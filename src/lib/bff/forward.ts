@@ -25,7 +25,7 @@ export async function forwardToBackend(request: NextRequest, segments: string[])
     return problemResponse(403, "Forbidden", "Request origin not allowed.");
   }
 
-  let body: BodyInit | undefined;
+  let body: string | ArrayBuffer | undefined;
   let contentType: string | undefined;
   if (mutating) {
     contentType = request.headers.get("content-type") ?? "application/json";
