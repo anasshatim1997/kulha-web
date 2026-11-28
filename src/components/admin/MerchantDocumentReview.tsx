@@ -16,7 +16,9 @@ export default function MerchantDocumentReview({merchantId,locale}:{merchantId:s
   const refresh=useCallback(async()=>{
     const response=await fetch("/api/bff/admin/merchants/"+merchantId+"/documents",{cache:"no-store"});
     if(!response.ok)throw new Error(t.loadError);
-    setItems(await response.json());
+    const payload: unknown = await response.json();
+    const documents = Array.isArray(payload) ? payload : payload && typeof payload === "object" && "items" in payload && Array.isArray(payload.items) ? payload.items : [];
+    setItems(documents as DocumentItem[]);
   },[merchantId,t.loadError]);
   useEffect(()=>{Promise.resolve().then(()=>refresh()).catch(e=>setError(e.message));},[refresh]);
   async function requestDocument() {
