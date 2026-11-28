@@ -11,6 +11,7 @@ export type BackendRequestInit = {
   method: string;
   body?: BodyInit;
   contentType?: string;
+  accept?: string;
   accessToken?: string;
   clientIp?: string;
   bffAuthenticated?: boolean;
@@ -20,7 +21,7 @@ export type BackendRequestInit = {
 /** Calls the Spring Boot API from the server. Never used from the browser. */
 export async function backendRequest(path: string, init: BackendRequestInit): Promise<Response> {
   const config = getConfig();
-  const headers: Record<string, string> = { Accept: "application/json" };
+  const headers: Record<string, string> = { Accept: init.accept ?? "application/json" };
   if (init.body !== undefined) headers["Content-Type"] = init.contentType ?? "application/json";
   if (init.accessToken) headers["Authorization"] = `Bearer ${init.accessToken}`;
   if (init.forwardedHeaders) Object.assign(headers, init.forwardedHeaders);
