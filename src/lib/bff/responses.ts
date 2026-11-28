@@ -27,6 +27,10 @@ export async function copyResponse(upstream: Response): Promise<NextResponse> {
   if (contentType) headers.set("Content-Type", contentType);
   const retryAfter = upstream.headers.get("retry-after");
   if (retryAfter) headers.set("Retry-After", retryAfter);
+  for (const name of ["content-disposition", "content-length", "x-content-type-options"]) {
+    const value = upstream.headers.get(name);
+    if (value) headers.set(name, value);
+  }
   return new NextResponse(responseBody(upstream), { status: upstream.status, headers });
 }
 
