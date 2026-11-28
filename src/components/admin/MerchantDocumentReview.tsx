@@ -9,7 +9,7 @@ export default function MerchantDocumentReview({merchantId,locale}:{merchantId:s
   const t=labels[locale];
   const [items,setItems]=useState<DocumentItem[]>([]);
   const [type,setType]=useState("CNIE");
-  const [description,setDescription]=useState("Upload a clear copy of the national identity card (CNIE).");
+  const [description,setDescription]=useState(()=>locale==="fr"?"Téléversez une copie lisible de la carte nationale d’identité (CNIE).":locale==="ar"?"حمّل نسخة واضحة من البطاقة الوطنية للتعريف (CNIE).":"Upload a clear copy of the national identity card (CNIE).");
   const [reason,setReason]=useState<Record<string,string>>({});
   const [error,setError]=useState("");
   const [busy,setBusy]=useState("");
