@@ -100,7 +100,7 @@ describe("forwardToBackend", () => {
     const init = fetchMock.mock.calls[0][1] as RequestInit;
     expect(init.body).toBeInstanceOf(ArrayBuffer);
     const headers = init.headers as Record<string, string>;
-    expect(headers["Content-Type"]).toMatch(/^multipart\\/form-data; boundary=/);
+    expect(headers["Content-Type"]).toMatch(/^multipart\/form-data; boundary=/);
   });
 
   it("preserves protected binary document responses", async () => {
