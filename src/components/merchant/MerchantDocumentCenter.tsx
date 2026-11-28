@@ -18,7 +18,7 @@ export default function MerchantDocumentCenter({locale}:{locale:SiteLocale}) {
     if(!response.ok) throw new Error(t.loadError);
     setRequests(await response.json());
   },[t.loadError]);
-  useEffect(()=>{load().catch(e=>setError(e.message));},[load]);
+  useEffect(()=>{Promise.resolve().then(()=>load()).catch(e=>setError(e.message));},[load]);
   async function submit(id:string) {
     const file=files[id];if(!file)return;
     setBusy(id);setError("");setSuccess("");
