@@ -14,7 +14,7 @@ export default function MerchantDocumentReview({merchantId,locale}:{merchantId:s
   const [error,setError]=useState("");
   const [busy,setBusy]=useState("");
   const refresh=useCallback(async()=>{
-    const response=await fetch("/api/bff/api/v1/admin/merchants/"+merchantId+"/documents",{cache:"no-store"});
+    const response=await fetch("/api/bff/admin/merchants/"+merchantId+"/documents",{cache:"no-store"});
     if(!response.ok)throw new Error(t.loadError);
     setItems(await response.json());
   },[merchantId,t.loadError]);
@@ -22,7 +22,7 @@ export default function MerchantDocumentReview({merchantId,locale}:{merchantId:s
   async function requestDocument() {
     setBusy("request");setError("");
     try {
-      const response=await fetch("/api/bff/api/v1/admin/merchants/"+merchantId+"/document-requests",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({documentType:type,description})});
+      const response=await fetch("/api/bff/admin/merchants/"+merchantId+"/document-requests",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({documentType:type,description})});
       if(!response.ok)throw new Error(t.requestError);
       await refresh();
     }catch(e){setError(e instanceof Error?e.message:"Request failed");}finally{setBusy("");}
@@ -30,7 +30,7 @@ export default function MerchantDocumentReview({merchantId,locale}:{merchantId:s
   async function review(id:string,decision:string) {
     setBusy(id);setError("");
     try {
-      const response=await fetch("/api/bff/api/v1/admin/documents/"+id+"/review",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({decision,reason:reason[id]||null})});
+      const response=await fetch("/api/bff/admin/documents/"+id+"/review",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({decision,reason:reason[id]||null})});
       if(!response.ok)throw new Error(t.reviewError);
       await refresh();
     }catch(e){setError(e instanceof Error?e.message:"Review failed");}finally{setBusy("");}
@@ -49,7 +49,7 @@ export default function MerchantDocumentReview({merchantId,locale}:{merchantId:s
     <div className="space-y-3">
       {items.map(item=><article key={item.id} className="space-y-3 rounded-lg border p-3">
         <div className="text-sm"><div className="font-medium">{item.originalFilename}</div><div>{item.contentType} · {Math.ceil(item.sizeBytes/1024)} KB · {item.status}</div><div>OCR: {item.ocrStatus}</div><div className="text-xs text-muted-foreground">{new Date(item.createdAt).toLocaleString()}</div></div>
-        <a href={"/api/bff/api/v1/admin/documents/"+item.id+"/content"} target="_blank" rel="noopener noreferrer" className="inline-flex rounded-lg border px-3 py-2 text-sm">{t.download}</a>
+        <a href={"/api/bff/admin/documents/"+item.id+"/content"} target="_blank" rel="noopener noreferrer" className="inline-flex rounded-lg border px-3 py-2 text-sm">{t.download}</a>
         <details><summary className="cursor-pointer text-sm">{t.ocr}</summary><pre className="max-h-64 overflow-auto whitespace-pre-wrap text-xs">{JSON.stringify(item.ocrPayload,null,2)}</pre></details>
         <textarea placeholder={t.reason} value={reason[item.id]||""} onChange={e=>setReason(current=>({...current,[item.id]:e.target.value}))} className="w-full rounded-md border p-2"/>
         <div className="flex flex-wrap gap-2"><button type="button" disabled={busy===item.id} onClick={()=>review(item.id,"VERIFIED")} className="rounded-lg border px-3 py-2">{t.verify}</button><button type="button" disabled={busy===item.id} onClick={()=>review(item.id,"REJECTED")} className="rounded-lg border px-3 py-2">{t.reject}</button><button type="button" disabled={busy===item.id} onClick={()=>review(item.id,"REUPLOAD_REQUIRED")} className="rounded-lg border px-3 py-2">{t.reupload}</button></div>
