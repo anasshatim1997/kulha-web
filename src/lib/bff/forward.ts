@@ -69,6 +69,7 @@ export async function forwardToBackend(request: NextRequest, segments: string[])
     method: request.method,
     body,
     contentType,
+    accept: path.endsWith("/content") ? "*/*" : undefined,
     accessToken,
     clientIp,
     forwardedHeaders,
