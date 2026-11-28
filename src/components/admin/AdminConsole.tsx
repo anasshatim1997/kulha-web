@@ -743,7 +743,7 @@ export function AdminConsole({locale,page}:{locale:SiteLocale;page:PageKey}){
                                         </dl>
                                     </article>
                                 </div>
-                                <MerchantDocumentReview merchantId={selectedMerchant.id}/>
+                                <MerchantDocumentReview merchantId={selectedMerchant.id} locale={locale}/>
                             </div>:<div className={styles.merchantVerifyMode} data-testid="merchant-review-workflow">
                                 <div className={styles.merchantStepper} aria-label={t.application}>
                                     <div className={styles.stepDone}><span>✓</span><strong>{t.stageApplication}</strong></div>
