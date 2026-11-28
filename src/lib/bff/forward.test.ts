@@ -1,4 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { NextRequest } from "next/server";
 import { resetRefreshCache } from "@/lib/auth/refresh";
 import { APP_ORIGIN, authorizationOf, jsonResponse, problem, request, setCookies, stubFetch } from "@/test/helpers";
 import { forwardToBackend } from "./forward";
@@ -80,6 +81,26 @@ describe("forwardToBackend", () => {
     expect(response.status).toBe(200);
     const headers = fetchMock.mock.calls[0][1]?.headers as Record<string, string>;
     expect(headers["Accept-Language"]).toBe("ar");
+  });
+
+  it("preserves multipart uploads and forwards the generated boundary", async () => {
+    const fetchMock = stubFetch();
+    fetchMock.mockResolvedValueOnce(jsonResponse({ id: "document-id" }));
+    const form = new FormData();
+    form.append("file", new Blob(["image bytes"], { type: "image/png" }), "identity.png");
+    const incoming = new NextRequest(new URL("/api/bff/merchants/me/document-requests/request-id/documents", APP_ORIGIN), {
+      method: "POST",
+      headers: { Origin: APP_ORIGIN, Cookie: "kulha_at=tok" },
+      body: form,
+    });
+
+    const response = await forwardToBackend(incoming, ["merchants", "me", "document-requests", "request-id", "documents"]);
+
+    expect(response.status).toBe(200);
+    const init = fetchMock.mock.calls[0][1] as RequestInit;
+    expect(init.body).toBeInstanceOf(ArrayBuffer);
+    const headers = init.headers as Record<string, string>;
+    expect(headers["Content-Type"]).toMatch(/^multipart\\/form-data; boundary=/);
   });
 
   it("forwards the JSON body and the query string", async () => {
