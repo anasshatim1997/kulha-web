@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 
 type RequestItem = { id:string; documentType:string; description:string; dueAt:string|null; status:string; createdAt:string };
 
@@ -10,12 +10,12 @@ export default function MerchantDocumentCenter() {
   const [busy,setBusy]=useState<string|null>(null);
   const [error,setError]=useState("");
   const [success,setSuccess]=useState("");
-  async function load() {
+  const load=useCallback(async()=>{
     const response=await fetch("/api/bff/api/v1/merchants/me/document-requests",{cache:"no-store"});
     if(!response.ok) throw new Error("Unable to load document requests");
     setRequests(await response.json());
-  }
-  useEffect(()=>{load().catch(e=>setError(e.message));},[]);
+  },[]);
+  useEffect(()=>{load().catch(e=>setError(e.message));},[load]);
   async function submit(id:string) {
     const file=files[id];if(!file)return;
     setBusy(id);setError("");setSuccess("");
