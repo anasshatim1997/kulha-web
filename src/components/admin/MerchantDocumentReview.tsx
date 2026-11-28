@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 
 type DocumentItem={id:string;requestId:string;originalFilename:string;contentType:string;sizeBytes:number;status:string;ocrStatus:string;ocrPayload:unknown;createdAt:string};
 export default function MerchantDocumentReview({merchantId}:{merchantId:string}) {
@@ -10,12 +10,12 @@ export default function MerchantDocumentReview({merchantId}:{merchantId:string})
   const [reason,setReason]=useState<Record<string,string>>({});
   const [error,setError]=useState("");
   const [busy,setBusy]=useState("");
-  async function refresh() {
+  const refresh=useCallback(async()=>{
     const response=await fetch("/api/bff/api/v1/admin/merchants/"+merchantId+"/documents",{cache:"no-store"});
     if(!response.ok)throw new Error("Unable to load verification dossier");
     setItems(await response.json());
-  }
-  useEffect(()=>{refresh().catch(e=>setError(e.message));},[merchantId]);
+  },[merchantId]);
+  useEffect(()=>{refresh().catch(e=>setError(e.message));},[refresh]);
   async function requestDocument() {
     setBusy("request");setError("");
     try {
