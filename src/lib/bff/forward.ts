@@ -9,7 +9,8 @@ import { trustedProxyClientIp } from "@/lib/security/client-ip";
 import { resolveBackendPath } from "./policy";
 import { copyResponse, problemResponse } from "./responses";
 
-const MAX_BODY_BYTES = 10_600_000;
+const MAX_BODY_BYTES = 100_000;
+const MAX_MULTIPART_BODY_BYTES = 10_600_000;
 const METHODS = new Set(["GET", "POST", "PUT", "PATCH", "DELETE"]);
 
 /** Browser calls stay on this origin; access and refresh tokens remain in HttpOnly cookies. */
@@ -33,7 +34,8 @@ export async function forwardToBackend(request: NextRequest, segments: string[])
       ? await request.arrayBuffer()
       : await request.text();
     const bodySize = typeof body === "string" ? new TextEncoder().encode(body).byteLength : body.byteLength;
-    if (bodySize > MAX_BODY_BYTES) return problemResponse(413, "Request too large");
+    const bodyLimit = contentType.toLowerCase().startsWith("multipart/form-data") ? MAX_MULTIPART_BODY_BYTES : MAX_BODY_BYTES;
+    if (bodySize > bodyLimit) return problemResponse(413, "Request too large");
   }
 
   let accessToken = request.cookies.get(ACCESS_COOKIE)?.value;
