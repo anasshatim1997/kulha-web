@@ -7,6 +7,7 @@ import { canRevealSupportCustomerDetails, SUPPORT_DISCLOSURE_REASON_MAX_LENGTH }
 import { useSession } from "@/components/session/SessionProvider";
 import { AlertTriangle, ArrowUpRight, CalendarDays, CheckCircle2, ChevronDown, ChevronLeft, ChevronRight, ClipboardList, Clock3, LayoutDashboard, Eye, EyeOff, FileText, Filter, Flag, Image as ImageIcon, LifeBuoy, Lock, Mail, MapPin, PackageCheck, Phone, Search, ShieldCheck, Store, Tag, X, LogOut, Building2, MessageSquare, Send, Inbox, UserCheck, ShieldAlert, StickyNote, PhoneCall, PanelLeftClose, PanelLeftOpen, Languages, SlidersHorizontal } from "lucide-react";
 import styles from "./AdminConsole.module.css";
+import MerchantDocumentReview from "./MerchantDocumentReview";
 import type { SiteLocale } from "@/lib/i18n/site-copy";
 import { localePath, switchLocalePath } from "@/lib/navigation";
 
@@ -742,7 +743,7 @@ export function AdminConsole({locale,page}:{locale:SiteLocale;page:PageKey}){
                                         </dl>
                                     </article>
                                 </div>
-                                <div className={styles.merchantDocumentsNotice}><span><FileText size={19}/></span><div><strong>{t.noDocumentsTitle}</strong><small>{t.noDocumentsBody}</small></div></div>
+                                <MerchantDocumentReview merchantId={selectedMerchant.id}/>
                             </div>:<div className={styles.merchantVerifyMode} data-testid="merchant-review-workflow">
                                 <div className={styles.merchantStepper} aria-label={t.application}>
                                     <div className={styles.stepDone}><span>✓</span><strong>{t.stageApplication}</strong></div>
