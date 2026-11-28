@@ -14,7 +14,7 @@ export default function MerchantDocumentCenter({locale}:{locale:SiteLocale}) {
   const [error,setError]=useState("");
   const [success,setSuccess]=useState("");
   const load=useCallback(async()=>{
-    const response=await fetch("/api/bff/api/v1/merchants/me/document-requests",{cache:"no-store"});
+    const response=await fetch("/api/bff/merchants/me/document-requests",{cache:"no-store"});
     if(!response.ok) throw new Error(t.loadError);
     setRequests(await response.json());
   },[t.loadError]);
@@ -24,7 +24,7 @@ export default function MerchantDocumentCenter({locale}:{locale:SiteLocale}) {
     setBusy(id);setError("");setSuccess("");
     try {
       const body=new FormData();body.append("file",file);
-      const response=await fetch("/api/bff/api/v1/merchants/me/document-requests/"+id+"/documents",{method:"POST",body});
+      const response=await fetch("/api/bff/merchants/me/document-requests/"+id+"/documents",{method:"POST",body});
       if(!response.ok) throw new Error(t.error);
       setSuccess(t.success);setFiles(current=>({...current,[id]:null}));await load();
     } catch(e) {setError(e instanceof Error?e.message:"Upload failed");}
