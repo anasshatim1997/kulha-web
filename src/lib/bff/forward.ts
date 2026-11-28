@@ -9,7 +9,7 @@ import { trustedProxyClientIp } from "@/lib/security/client-ip";
 import { resolveBackendPath } from "./policy";
 import { copyResponse, problemResponse } from "./responses";
 
-const MAX_BODY_BYTES = 100_000;
+const MAX_BODY_BYTES = 10_600_000;
 const METHODS = new Set(["GET", "POST", "PUT", "PATCH", "DELETE"]);
 
 /** Browser calls stay on this origin; access and refresh tokens remain in HttpOnly cookies. */
@@ -25,10 +25,15 @@ export async function forwardToBackend(request: NextRequest, segments: string[])
     return problemResponse(403, "Forbidden", "Request origin not allowed.");
   }
 
-  let body: string | undefined;
+  let body: BodyInit | undefined;
+  let contentType: string | undefined;
   if (mutating) {
-    body = await request.text();
-    if (body.length > MAX_BODY_BYTES) return problemResponse(413, "Request too large");
+    contentType = request.headers.get("content-type") ?? "application/json";
+    body = contentType.toLowerCase().startsWith("multipart/form-data")
+      ? await request.arrayBuffer()
+      : await request.text();
+    const bodySize = typeof body === "string" ? new TextEncoder().encode(body).byteLength : body.byteLength;
+    if (bodySize > MAX_BODY_BYTES) return problemResponse(413, "Request too large");
   }
 
   let accessToken = request.cookies.get(ACCESS_COOKIE)?.value;
@@ -61,6 +66,7 @@ export async function forwardToBackend(request: NextRequest, segments: string[])
   const call = () => backendRequest(`${path}${request.nextUrl.search}`, {
     method: request.method,
     body,
+    contentType,
     accessToken,
     clientIp,
     forwardedHeaders,
