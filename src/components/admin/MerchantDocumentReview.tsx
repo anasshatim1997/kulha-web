@@ -18,7 +18,7 @@ export default function MerchantDocumentReview({merchantId,locale}:{merchantId:s
     if(!response.ok)throw new Error(t.loadError);
     setItems(await response.json());
   },[merchantId,t.loadError]);
-  useEffect(()=>{refresh().catch(e=>setError(e.message));},[refresh]);
+  useEffect(()=>{Promise.resolve().then(()=>refresh()).catch(e=>setError(e.message));},[refresh]);
   async function requestDocument() {
     setBusy("request");setError("");
     try {
