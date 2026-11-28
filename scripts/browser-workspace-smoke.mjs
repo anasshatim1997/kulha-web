@@ -239,6 +239,16 @@ const backend = createServer(async (request, response) => {
         const rows = merchantRows.filter(item => item.status === url.searchParams.get("status"));
         return json(response, page(rows, url));
     }
+    const merchantDocuments = path.match(/^\/admin\/merchants\/([^/]+)\/documents$/);
+    if (merchantDocuments && method === "GET") return json(response, []);
+    if (path.match(/^\/admin\/merchants\/[^/]+\/document-requests$/) && method === "POST") {
+        await bodyOf(request);
+        return json(response, { id: "00000000-0000-4000-8000-000000000151", status: "REQUESTED" }, 201);
+    }
+    if (path.match(/^\/admin\/documents\/[^/]+\/review$/) && method === "POST") {
+        await bodyOf(request);
+        return json(response, {});
+    }
     const selectedMerchant = merchantRows.find(item => path === `/admin/merchants/${item.id}`);
     if (selectedMerchant && method === "GET") return json(response, selectedMerchant);
     const merchantDecision = path.match(/^\/admin\/merchants\/([^/]+)\/(approve|request-information|reject)$/);
