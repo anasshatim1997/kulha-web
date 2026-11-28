@@ -103,6 +103,30 @@ describe("forwardToBackend", () => {
     expect(headers["Content-Type"]).toMatch(/^multipart\\/form-data; boundary=/);
   });
 
+  it("preserves protected binary document responses", async () => {
+    const fetchMock = stubFetch();
+    fetchMock.mockResolvedValueOnce(new Response(new Uint8Array([37, 80, 68, 70]), {
+      status: 200,
+      headers: {
+        "Content-Type": "application/pdf",
+        "Content-Disposition": "attachment; filename=identity.pdf",
+        "X-Content-Type-Options": "nosniff",
+      },
+    }));
+
+    const response = await forwardToBackend(
+      request("/api/bff/admin/documents/document-id/content", { cookies: { kulha_at: "tok" } }),
+      ["admin", "documents", "document-id", "content"],
+    );
+
+    const headers = fetchMock.mock.calls[0][1]?.headers as Record<string, string>;
+    expect(headers.Accept).toBe("*/*");
+    expect(response.headers.get("content-type")).toBe("application/pdf");
+    expect(response.headers.get("content-disposition")).toContain("identity.pdf");
+    expect(response.headers.get("x-content-type-options")).toBe("nosniff");
+    expect(new Uint8Array(await response.arrayBuffer())).toEqual(new Uint8Array([37, 80, 68, 70]));
+  });
+
   it("forwards the JSON body and the query string", async () => {
     const fetchMock = stubFetch();
     fetchMock.mockResolvedValueOnce(jsonResponse({ items: [] }));
