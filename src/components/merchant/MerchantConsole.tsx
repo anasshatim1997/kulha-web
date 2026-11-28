@@ -6,6 +6,7 @@ import { api } from "@/lib/api/client";
 import { localePath } from "@/lib/navigation";
 import type { SiteLocale } from "@/lib/i18n/site-copy";
 import styles from "./MerchantConsole.module.css";
+import MerchantDocumentCenter from "./MerchantDocumentCenter";
 
 type PageKey = "dashboard" | "orders" | "staff" | "sales";
 type Shop = { name: string; city: string };
@@ -73,7 +74,7 @@ export function MerchantConsole({locale,page}:{locale:SiteLocale;page:PageKey;sh
  const title=page==="dashboard"?t.dashboard:page==="orders"?t.orders:page==="staff"?t.staff:t.salesTitle;
  const todayLabel=new Intl.DateTimeFormat(locale==="ar"?"ar-MA":locale==="en"?"en-MA":"fr-MA",{timeZone:"Africa/Casablanca",weekday:"long",day:"numeric",month:"long"}).format(new Date());
  const todayTitle=(locale==="ar"?"اليوم، ":locale==="en"?"Today, ":"Aujourd’hui, ")+todayLabel;
- if(loading)return <main className={styles.page} dir={locale==="ar"?"rtl":"ltr"}><div className={styles.skeleton}/><div className={styles.skeletonGrid}><i/><i/><i/><i/></div><div className={styles.skeletonPanel}/></main>;
+ if(loading)return <main className={styles.page} dir={locale==="ar"?"rtl":"ltr"}><div className={styles.skeleton}/><div className={styles.skeletonGrid}><i/><i/><i/><i/></div><div className={styles.skeletonPanel}/>{page==="dashboard"&&<section className={styles.panel}><MerchantDocumentCenter/></section>}</main>;
  if(failed)return <main className={styles.page} dir={locale==="ar"?"rtl":"ltr"}><div className={styles.alert}>{message}<button onClick={()=>{setLoading(true);setFailed(false);setReload(v=>v+1);}}>{t.retry}</button></div></main>;
 
  return <main className={styles.page} dir={locale==="ar"?"rtl":"ltr"}>
