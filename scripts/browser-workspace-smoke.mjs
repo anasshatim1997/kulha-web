@@ -876,6 +876,9 @@ try {
         if (!(await page.getByText("Connexion commerçant", { exact: true }).isVisible())) {
             throw new Error("The dedicated merchant login heading did not render.");
         }
+        if (await page.locator(".auth-mode-switch").count()) {
+            throw new Error("Merchant login must not expose the customer login/register switch.");
+        }
         await context.close();
         process.stdout.write("PASS shop-owner entry: public registration and sign-in routes are reachable and sign-in returns to merchant application\\n");
     }
