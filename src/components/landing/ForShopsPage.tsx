@@ -23,7 +23,7 @@ export function ForShopsPage({ locale }: { locale: SiteLocale }) {
   const t = ui[locale];
   const direction = locale === "ar" ? "rtl" : "ltr";
   const registerHref = localePath(locale, "/register/merchant");
-  const signInHref = `${localePath(locale, "/merchant/login")}?next=${encodeURIComponent(localePath(locale, "/merchant/apply"))}`;
+  const signInHref = localePath(locale, "/merchant/login");
   const steps = t.stepTitles.map((title, index) => ({ title, body: index < 4 ? copy.merchantPoints[index] : t.lastStep }));
   return (
     <main className={styles.page} dir={direction} lang={locale === "ar" ? "ar-MA" : locale}>
