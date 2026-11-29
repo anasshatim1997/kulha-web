@@ -1,4 +1,3 @@
-```
 import {createServer} from "node:http";
 import {createServer as createNetServer} from "node:net";
 import {spawn, spawnSync} from "node:child_process";
@@ -1368,6 +1367,21 @@ try {
         process.stdout.write("PASS merchant onboarding: customer redirect, accessible type selection, FR/AR RTL, information request, resubmission, approval and merchant workspace activation\n");
     }
 
+    {
+        const context = await loginContext(browser, "admin-token", { width: 1366, height: 768 });
+        const page = await context.newPage();
+        const logoutRequests = [];
+        page.on("request", request => {
+            if (new URL(request.url()).pathname === "/api/auth/logout") logoutRequests.push(request);
+        });
+        await page.goto(origin + "/en/admin/merchant-review", { waitUntil: "networkidle" });
+        const signOut = page.getByRole("button", { name: "Sign out" });
+        await signOut.evaluate(element => { element.click(); element.click(); });
+        await page.waitForURL(url => url.pathname === "/", { timeout: 10000 });
+        if (logoutRequests.length !== 1) throw new Error("Repeated sign-out activation must issue one logout request and one route transition.");
+        await context.close();
+    }
+
     // Orders: the status filter changes the backend query, not just the selected tab.
     {
         const context = await loginContext(browser, "merchant-token");
@@ -1651,4 +1665,3 @@ try {
     stopApp();
     backend.close();
 }
-```
