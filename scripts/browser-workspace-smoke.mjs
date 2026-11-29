@@ -179,7 +179,7 @@ const backend = createServer(async (request, response) => {
             "cache-control": "no-cache, no-transform",
             connection: "keep-alive",
         });
-        response.write("event: merchant-status\\ndata: " + JSON.stringify({ status: merchantApplication?.status ?? "PENDING" }) + "\\n\\n");
+        response.write("event: merchant-status\ndata: " + JSON.stringify({ status: merchantApplication?.status ?? "PENDING" }) + "\n\n");
         merchantEventSubscribers.add(response);
         response.on("close", () => merchantEventSubscribers.delete(response));
         return;
@@ -282,7 +282,7 @@ const backend = createServer(async (request, response) => {
         target.decisionReason = payload.reason ?? null;
         if (target.id === merchant.id) merchantStatus = target.status;
         if (target.status === "APPROVED") {
-            const message = "event: merchant-status\\ndata: " + JSON.stringify({ status: "APPROVED" }) + "\\n\\n";
+            const message = "event: merchant-status\ndata: " + JSON.stringify({ status: "APPROVED" }) + "\n\n";
             for (const subscriber of merchantEventSubscribers) subscriber.write(message);
         }
         return json(response, {});
