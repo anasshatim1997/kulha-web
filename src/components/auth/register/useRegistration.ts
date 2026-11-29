@@ -31,7 +31,9 @@ export function useRegistration({ locale, audience }: { locale: SiteLocale; audi
   const [showPolicyDialog, setShowPolicyDialog] = useState(false);
   const normalizedEmail = values.email.trim().toLowerCase();
   const destination = localePath(locale, merchant ? "/merchant/apply" : "/offers");
-  const loginAfterRegister = `${localePath(locale, "/login")}?email=${encodeURIComponent(normalizedEmail)}&next=${encodeURIComponent(destination)}`;
+  const loginAfterRegister = merchant
+    ? `${localePath(locale, "/merchant/login")}?email=${encodeURIComponent(normalizedEmail)}`
+    : `${localePath(locale, "/login")}?email=${encodeURIComponent(normalizedEmail)}&next=${encodeURIComponent(destination)}`;
 
   // Where the person was heading when the consent dialog interrupted them (the Google button), if anywhere.
   const pendingGoogleHref = useRef<string | null>(null);
