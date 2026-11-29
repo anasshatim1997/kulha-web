@@ -35,6 +35,7 @@ const requests = [];
 let staff = [];
 let merchantStatus = "PENDING";
 let merchantApplication = null;
+const merchantEventSubscribers = new Set();
 let offerStatus = "PUBLISHED";
 let caseStatus = "OPEN";
 
@@ -172,6 +173,17 @@ const backend = createServer(async (request, response) => {
             phone: null, emailVerified: true, roles: [role],
         });
     }
+    if (path === "/merchants/me/events" && method === "GET") {
+        response.writeHead(200, {
+            "content-type": "text/event-stream; charset=utf-8",
+            "cache-control": "no-cache, no-transform",
+            connection: "keep-alive",
+        });
+        response.write("event: merchant-status\\ndata: " + JSON.stringify({ status: merchantApplication?.status ?? "PENDING" }) + "\\n\\n");
+        merchantEventSubscribers.add(response);
+        response.on("close", () => merchantEventSubscribers.delete(response));
+        return;
+    }
     if (path === "/merchants/me" && method === "GET") {
         if (!merchantApplication) return json(response, { title: "Not found", status: 404 }, 404);
         return json(response, merchantApplication);
@@ -269,6 +281,10 @@ const backend = createServer(async (request, response) => {
         target.status = merchantDecision[2] === "approve" ? "APPROVED" : merchantDecision[2] === "request-information" ? "INFO_REQUIRED" : "REJECTED";
         target.decisionReason = payload.reason ?? null;
         if (target.id === merchant.id) merchantStatus = target.status;
+        if (target.status === "APPROVED") {
+            const message = "event: merchant-status\\ndata: " + JSON.stringify({ status: "APPROVED" }) + "\\n\\n";
+            for (const subscriber of merchantEventSubscribers) subscriber.write(message);
+        }
         return json(response, {});
     }
     if (path === "/admin/offers" && method === "GET") {
@@ -865,6 +881,10 @@ try {
             if (await page.locator(".auth-benefit-panel").count()) {
                 throw new Error("Verification page must not use the split sign-in layout.");
             }
+            await page.goto(origin + route.path + "#token=browser-smoke-token&intent=merchant", { waitUntil: "networkidle" });
+            if (await page.locator(".rail").count()) throw new Error("Merchant verification must not display the onboarding sidebar.");
+            const pageOverflow = await page.evaluate(() => document.documentElement.scrollHeight - window.innerHeight);
+            if (pageOverflow > 2) throw new Error("Verification page should fit the viewport without unnecessary scrolling: " + route.path + " overflow=" + pageOverflow);
         }
         await context.close();
         process.stdout.write("PASS localized standalone email verification empty state\\n");
@@ -1290,14 +1310,14 @@ try {
         await waitForBackendRequest(item => item.method === "POST" && item.path.endsWith("/approve"), "Merchant application approval");
         await approvalContext.close();
 
-        await page.getByRole("button", { name: "Check application status" }).click();
-        await waitForBackendRequest(item => item.method === "GET" && item.path === "/merchants/me/workspace", "Approved merchant workspace");
-        await page.getByRole("heading", { level: 1 }).waitFor({ state: "visible" });
+        await page.getByRole("heading", { name: "Your shop is approved" }).waitFor({ state: "visible", timeout: 10000 });
         if (merchantApplication.status !== "APPROVED") throw new Error("Merchant application did not reach APPROVED after the admin decision.");
         await page.screenshot({
             path: join("artifacts/browser-screenshots", "merchant-application-approved-390x844.png"),
             animations: "disabled",
         });
+        await page.waitForURL("**/en/merchant/dashboard", { timeout: 10000 });
+        await waitForBackendRequest(item => item.method === "GET" && item.path === "/merchants/me/workspace", "Approved merchant workspace");
         await context.close();
         process.stdout.write("PASS merchant onboarding: customer redirect, accessible type selection, FR/AR RTL, information request, resubmission, approval and merchant workspace activation\n");
     }
