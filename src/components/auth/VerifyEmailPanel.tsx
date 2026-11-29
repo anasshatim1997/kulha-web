@@ -64,7 +64,11 @@ export function VerifyEmailPanel({ locale: localeProp }: { locale?: SiteLocale }
     if (status !== "signedIn") return;
     headingRef.current?.focus();
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    if (reduced) return;
+    if (reduced) {
+      window.dispatchEvent(new Event("kulha:navigation-start"));
+      router.replace(destination);
+      return;
+    }
     const timer = window.setTimeout(() => {
       window.dispatchEvent(new Event("kulha:navigation-start"));
       router.replace(destination);
