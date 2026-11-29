@@ -10,8 +10,11 @@ export async function GET(request: NextRequest) {
     login.searchParams.set("oauth", "not_configured");
     return NextResponse.redirect(login);
   }
-  const next = safeNext(request.nextUrl.searchParams.get("next"));
-  const { cookie, state, challenge } = createOAuthState(next);
+  const requestedNext = request.nextUrl.searchParams.get("next");
+  const next = requestedNext ? safeNext(requestedNext) : ""; 
+  const localeValue = request.nextUrl.searchParams.get("locale");
+  const locale = localeValue === "en" || localeValue === "ar" ? localeValue : "fr";
+  const { cookie, state, challenge } = createOAuthState(next, locale);
   const authorization = new URL("https://accounts.google.com/o/oauth2/v2/auth");
   authorization.searchParams.set("client_id", config.googleClientId);
   authorization.searchParams.set("redirect_uri", config.googleRedirectUri);
