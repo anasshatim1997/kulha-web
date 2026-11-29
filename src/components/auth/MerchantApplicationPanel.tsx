@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
 import { useSession } from "@/components/session/SessionProvider";
 import { useToast } from "@/components/feedback/ToastProvider";
@@ -102,50 +102,6 @@ function Shell({ locale, children }: { locale: SiteLocale; children: ReactNode }
     return <div className="mw-shell" dir={locale === "ar" ? "rtl" : "ltr"}>{children}</div>;
 }
 
-function CheckIcon() {
-    return (
-        <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-            <path d="m5 12.5 4.5 4.5L19 7.5" />
-        </svg>
-    );
-}
-
-function Tracker({ t, current, alert = false, detail }: { t: Copy; current: 1 | 2 | 3; alert?: boolean; detail?: ReactNode }) {
-    const steps = [
-        [t.trackSend, t.trackSendBody],
-        [t.trackReview, t.trackReviewBody],
-        [t.trackPublish, t.trackPublishBody],
-    ] as const;
-    return (
-        <ol className="mw-tracker" aria-label={t.trackerLabel}>
-            {steps.map(([title, body], index) => {
-                const number = index + 1;
-                const done = number < current;
-                const active = number === current;
-                const stateClass = done ? "mw-step-done" : active ? (alert ? "mw-step-alert" : "mw-step-current") : "";
-                return (
-                    <li key={title} className={`mw-step ${stateClass}`} aria-current={active ? "step" : undefined}>
-                        <span className="mw-step-mark" aria-hidden="true">{done ? <CheckIcon /> : active && alert ? "!" : number}</span>
-                        <div className="mw-step-text"><strong>{title}</strong>{active && detail ? detail : <span>{body}</span>}</div>
-                    </li>
-                );
-            })}
-        </ol>
-    );
-}
-
-function Aside({ title, body, children }: { title: string; body?: string; children: ReactNode }) {
-    return (
-        <aside className="mw-aside">
-            <div className="mw-aside-top">
-                <h2 className="mw-aside-title">{title}</h2>
-            </div>
-            {body && <p className="mw-aside-body">{body}</p>}
-            {children}
-        </aside>
-    );
-}
-
 function describedBy(id: string, hint?: string, error?: string) {
     return [error ? `${id}-error` : hint ? `${id}-hint` : null].filter(Boolean).join(" ") || undefined;
 }
@@ -165,6 +121,7 @@ function Details({ merchant, t, wide = false }: { merchant: MerchantRecord; t: C
 
 export function MerchantApplicationPanel() {
     const pathname = usePathname();
+    const router = useRouter();
     const locale = localeFromPath(pathname) as SiteLocale;
     const t: Copy = merchantCopy[locale];
     const { state, reload } = useSession();
@@ -176,6 +133,8 @@ export function MerchantApplicationPanel() {
     const stepHeadingRef = useRef<HTMLHeadingElement>(null);
     const previousStepRef = useRef(step);
     const approvalRefreshRef = useRef<string | null>(null);
+    const approvalTransitionRef = useRef(false);
+    const [approvalTransition, setApprovalTransition] = useState(false);
     const [direction, setDirection] = useState<"forward" | "back">("forward");
     const [hoursTouched, setHoursTouched] = useState(false);
     const [hoursErrorDay, setHoursErrorDay] = useState<DayKey | undefined>(undefined);
@@ -206,7 +165,7 @@ export function MerchantApplicationPanel() {
     }, [step]);
 
     useEffect(() => {
-        if (!merchant || merchant.status !== "APPROVED" || !user) return;
+        if (!merchant || merchant.status !== "APPROVED" || !user || approvalTransitionRef.current) return;
         if (user.roles.some(role => ["MERCHANT", "MERCHANT_OWNER"].includes(role))) return;
         if (approvalRefreshRef.current === merchant.id) return;
         approvalRefreshRef.current = merchant.id;
@@ -247,6 +206,40 @@ export function MerchantApplicationPanel() {
             .finally(() => { if (active) setSettledKey(requestKey); });
         return () => { active = false; };
     }, [requestKey]);
+
+    useEffect(() => {
+        if (!merchant || merchant.status !== "PENDING" || !user) return;
+        const stream = new EventSource("/api/bff/merchants/me/events");
+        const onStatus = (event: Event) => {
+            const payload = JSON.parse((event as MessageEvent<string>).data) as { status?: string };
+            if (payload.status !== "APPROVED" || approvalTransitionRef.current) return;
+            approvalTransitionRef.current = true;
+            void (async () => {
+                try {
+                    const latest = await api.get<MerchantRecord>("/merchants/me");
+                    setMerchant(latest);
+                    if (latest.status !== "APPROVED") {
+                        approvalTransitionRef.current = false;
+                        return;
+                    }
+                    await reload();
+                    setApprovalTransition(true);
+                    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+                    window.setTimeout(() => {
+                        window.dispatchEvent(new Event("kulha:navigation-start"));
+                        router.replace(localePath(locale, "/merchant/dashboard"));
+                    }, reducedMotion ? 0 : 1800);
+                } catch {
+                    approvalTransitionRef.current = false;
+                }
+            })();
+        };
+        stream.addEventListener("merchant-status", onStatus);
+        return () => {
+            stream.removeEventListener("merchant-status", onStatus);
+            stream.close();
+        };
+    }, [merchant?.id, merchant?.status, user?.id, locale, reload, router]);
 
     async function resendVerification() {
         if (!user) return;
@@ -429,33 +422,47 @@ export function MerchantApplicationPanel() {
         return <MerchantConsole locale={locale} page="dashboard" shop={{ name: merchant.name, city: merchant.city }} />;
     }
 
+    if (approvalTransition) {
+        return (
+            <Shell key="approved" locale={locale}>
+                <section className={`mw-card mw-card-centered ${styles.approvalState}`} role="status" aria-live="polite">
+                    <span className={styles.approvalMark} aria-hidden="true">
+                        <svg viewBox="0 0 64 64" fill="none"><circle cx="32" cy="32" r="29" /><path d="m17 33 10 10 21-23" /></svg>
+                    </span>
+                    <h1 className="mw-card-title">{pick(locale, "Your shop is approved", "Votre commerce est approuvé", "تمت الموافقة على متجرك")}</h1>
+                    <p className="mw-card-lead">{pick(locale, "Everything is ready. Opening your merchant workspace…", "Tout est prêt. Ouverture de votre espace commerçant…", "كل شيء جاهز. جارٍ فتح مساحة التاجر…")}</p>
+                </section>
+            </Shell>
+        );
+    }
+
+    if (merchant && merchant.status === "APPROVED") {
+        return <MerchantConsole locale={locale} page="dashboard" shop={{ name: merchant.name, city: merchant.city }} />;
+    }
+
     if (merchant && merchant.status !== "REJECTED" && merchant.status !== "INFO_REQUIRED") {
         const suspended = merchant.status === "SUSPENDED";
         return (
             <Shell key="pending" locale={locale}>
-                <header className={`mw-head mw-rise`}>
+                <header className="mw-head mw-rise">
                     <h1 className="mw-title">{suspended ? t.suspendedTitle : t.pendingTitle}</h1>
                     <p className="mw-lead">{suspended ? t.suspendedBody : t.pendingBody}</p>
                 </header>
-                <div className="mw-grid">
-                    <div className={`mw-aside-slot mw-slide-in`}>
-                        <Aside title={t.trackerLabel}>
-                            <Tracker t={t} current={2} alert={suspended} />
-                        </Aside>
+                <section className={`mw-card mw-rise ${styles.pendingState}`} aria-labelledby="merchant-pending-title">
+                    <div className="mw-card-head-row">
+                        <h2 id="merchant-pending-title" className="mw-card-title">{merchant.name}</h2>
+                        <span className="mw-pill">{t.statuses[merchant.status]}</span>
                     </div>
-                    <section className={`mw-card mw-rise`} style={{ animationDelay: "120ms" }}>
-                        <div className="mw-card-head-row">
-                            <h2 className="mw-card-title">{merchant.name}</h2>
-                            <span className="mw-pill">{t.statuses[merchant.status]}</span>
-                        </div>
-                        {merchant.decisionReason && <p className="mw-reason"><strong>{t.reason}:</strong> {merchant.decisionReason}</p>}
-                        <Details merchant={merchant} t={t} />
-                        <div className="mw-actions-row">
-                            <Button variant="ghost" onClick={() => setReloadKey(value => value + 1)}>{t.refreshStatus}</Button>
-                            <Link href={localePath(locale, "/account")} className="mw-back-link">{t.workspaceBack}</Link>
-                        </div>
-                    </section>
-                </div>
+                    {merchant.decisionReason && <p className="mw-reason"><strong>{t.reason}:</strong> {merchant.decisionReason}</p>}
+                    <Details merchant={merchant} t={t} />
+                    {!suspended && <p className={styles.pendingStatus} role="status">
+                        <span className={styles.pendingDot} aria-hidden="true" />
+                        {pick(locale, "We’re checking for updates automatically. You can leave this page open.", "Nous vérifions les mises à jour automatiquement. Vous pouvez laisser cette page ouverte.", "نتحقق من التحديثات تلقائياً. يمكنك ترك هذه الصفحة مفتوحة.")}
+                    </p>}
+                    <div className="mw-actions-row">
+                        <Link href={localePath(locale, "/account")} className="mw-back-link">{t.workspaceBack}</Link>
+                    </div>
+                </section>
             </Shell>
         );
     }
