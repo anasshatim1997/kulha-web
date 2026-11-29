@@ -1323,6 +1323,8 @@ try {
             animations: "disabled",
         });
         await page.waitForURL("**/en/merchant/dashboard", { timeout: 10000 });
+        await page.locator(".ws-sidebar-merchant").waitFor({ state: "visible" });
+        await page.getByRole("navigation", { name: "Shop workspace" }).getByRole("link", { name: "Offers" }).waitFor({ state: "visible" });
         await waitForBackendRequest(item => item.method === "GET" && item.path === "/merchants/me/workspace", "Approved merchant workspace");
         await context.close();
         process.stdout.write("PASS merchant onboarding: customer redirect, accessible type selection, FR/AR RTL, information request, resubmission, approval and merchant workspace activation\n");
