@@ -882,6 +882,7 @@ try {
     }
 
     const routes = [
+        { path: "/fr/merchant/apply", token: "customer-token", heading: "Configurez votre commerce" },
         { path: "/en/merchant/orders", token: "merchant-token", heading: "Orders" , compact: true },
         { path: "/en/merchant/reservations/scan", token: "merchant-token", heading: "Validate a pickup" , compact: true },
         { path: "/en/merchant/staff", token: "merchant-token", heading: "Staff" , compact: true },
