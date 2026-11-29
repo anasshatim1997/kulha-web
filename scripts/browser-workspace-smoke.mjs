@@ -931,6 +931,7 @@ try {
             if (route.path === "/en/admin/merchant-review") {
                 const documentReview = page.getByTestId("merchant-document-review");
                 await documentReview.waitFor({ state: "visible" });
+                await documentReview.locator("textarea").nth(1).waitFor({ state: "visible" });
                 const textareaCount = await documentReview.locator("textarea").count();
                 if (textareaCount < 2) throw new Error("Document request and review notes must both be available.");
                 const resizeModes = await documentReview.locator("textarea").evaluateAll(elements => elements.map(element => getComputedStyle(element).resize));
