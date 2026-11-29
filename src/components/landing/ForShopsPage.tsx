@@ -44,7 +44,7 @@ export function ForShopsPage({ locale }: { locale: SiteLocale }) {
               <div className={styles.offerTop}><span className={styles.offerTag}>{t.offer}</span><span className={styles.stock}>{t.left}</span></div>
               <div className={styles.offerArt} aria-hidden="true"><span>🥐</span><span>🥖</span><span>🥯</span></div>
               <h2>{t.sample}</h2>
-              <div className={styles.prices}><span><small>{t.oldPrice}</small><s>40 MAD</s></span><span><small>{t.price}</small><strong>20 MAD</strong></span></div>
+              <div className={styles.prices}><span><small>{t.oldPrice}</small><s>— MAD</s></span><span><small>{t.price}</small><strong>— MAD</strong></span></div>
               <p className={styles.pickup}><span aria-hidden="true">◷</span>{t.pickup}</p>
             </article>
           </div>
