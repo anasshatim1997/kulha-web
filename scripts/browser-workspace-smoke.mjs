@@ -240,7 +240,17 @@ const backend = createServer(async (request, response) => {
         return json(response, page(rows, url));
     }
     const merchantDocuments = path.match(/^\/admin\/merchants\/([^/]+)\/documents$/);
-    if (merchantDocuments && method === "GET") return json(response, []);
+    if (merchantDocuments && method === "GET") return json(response, [{
+        id: "00000000-0000-4000-8000-000000000152",
+        requestId: "00000000-0000-4000-8000-000000000151",
+        originalFilename: "identity-card.pdf",
+        contentType: "application/pdf",
+        sizeBytes: 25600,
+        status: "UPLOADED",
+        ocrStatus: "SUCCEEDED",
+        ocrPayload: { text: "KULHA browser smoke document" },
+        createdAt: "2026-11-28T10:00:00Z"
+    }]);
     if (path.match(/^\/admin\/merchants\/[^/]+\/document-requests$/) && method === "POST") {
         await bodyOf(request);
         return json(response, { id: "00000000-0000-4000-8000-000000000151", status: "REQUESTED" }, 201);
