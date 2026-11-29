@@ -118,6 +118,8 @@ export function SiteHeader() {
 
   if (/\/admin\/login\/?$/.test(pathname) || isAdminWorkspace) return null;
 
+  if (isWorkspace && !isAdminWorkspace && !isMerchant) return null;
+
   if (isCustomerWorkspace && !isAuthPage && !isWorkspace) {
     const discoverHref = localePath(locale, "/offers");
     const mapHref = localePath(locale, "/offers/map");
