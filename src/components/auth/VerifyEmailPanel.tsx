@@ -3,7 +3,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { useSession } from "@/components/session/SessionProvider";
 import { Button, LinkButton } from "@/components/ui/Button";
 import { ApiError, api, authApi } from "@/lib/api/client";
@@ -16,7 +16,6 @@ import { useEmailTokenFragment } from "@/lib/auth/use-email-token-fragment";
 import styles from "./VerifyEmail.module.css";
 
 const STORAGE_KEY = "kulha:after-verification-path";
-const MERCHANT_ROLES = ["MERCHANT", "MERCHANT_OWNER", "MERCHANT_STAFF"];
 
 function Envelope() {
   return (
@@ -33,6 +32,15 @@ function SuccessMark() {
   return <span className={styles.successMark} aria-hidden="true"><svg viewBox="0 0 64 64" fill="none"><circle cx="32" cy="32" r="28" fill="#7ec34a" /><path d="m18 32 9 9 20-21" stroke="#073324" strokeWidth="5" strokeLinecap="round" strokeLinejoin="round" /></svg></span>;
 }
 
+function subscribeToMerchantIntent(callback: () => void) {
+  window.addEventListener("storage", callback);
+  return () => window.removeEventListener("storage", callback);
+}
+
+function getMerchantIntentSnapshot() {
+  return Boolean(window.localStorage.getItem(STORAGE_KEY));
+}
+
 export function VerifyEmailPanel({ locale: localeProp }: { locale?: SiteLocale }) {
   const pathname = usePathname();
   const locale = localeProp ?? localeFromPath(pathname);
@@ -43,14 +51,10 @@ export function VerifyEmailPanel({ locale: localeProp }: { locale?: SiteLocale }
   const { reload } = useSession();
   const headingRef = useRef<HTMLHeadingElement>(null);
   const [status, setStatus] = useState<"ready" | "confirming" | "signedIn" | "noSession" | "invalid">("ready");
-  const [merchantIntent, setMerchantIntent] = useState(linkIntent === "merchant");
+  const storedMerchantIntent = useSyncExternalStore(subscribeToMerchantIntent, getMerchantIntentSnapshot, () => false);
+  const merchantIntent = linkIntent === "merchant" || storedMerchantIntent;
   const [destination, setDestination] = useState(localePath(locale, "/offers"));
   const [error, setError] = useState<string | null>(null);
-
-  useEffect(() => {
-    if (!ready) return;
-    if (linkIntent === "merchant" || window.localStorage.getItem(STORAGE_KEY)) setMerchantIntent(true);
-  }, [ready, linkIntent]);
 
   useEffect(() => {
     if (ready && status === "ready") headingRef.current?.focus();
@@ -77,7 +81,7 @@ export function VerifyEmailPanel({ locale: localeProp }: { locale?: SiteLocale }
     if (!token || status === "confirming") return;
     setStatus("confirming");
     setError(null);
-    let hasMerchantIntent = linkIntent === "merchant" || Boolean(window.localStorage.getItem(STORAGE_KEY));
+    let hasMerchantIntent = merchantIntent;
     window.localStorage.removeItem(STORAGE_KEY);
     try {
       const result = await authApi.verifyEmail(token);
@@ -91,7 +95,6 @@ export function VerifyEmailPanel({ locale: localeProp }: { locale?: SiteLocale }
       }
       const user = result.signedIn ? await reload() : null;
       const next = resolveSignedInPath({ locale, roles: user?.roles ?? [], merchantIntent: hasMerchantIntent });
-      setMerchantIntent(hasMerchantIntent);
       setDestination(next);
       setStatus(result.signedIn ? "signedIn" : "noSession");
     } catch (cause) {
