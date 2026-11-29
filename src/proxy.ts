@@ -23,7 +23,7 @@ export function proxy(request: NextRequest) {
   }
 
   const isAdminLoginPath = /^\/(?:(?:en|ar)\/)?admin\/login\/?$/.test(pathname);
-  const isMerchantLoginPath = /^\/merchant\/login\/?$/.test(pathname);
+  const isMerchantLoginPath = /^\/(?:(?:en|ar)\/)?merchant\/login\/?$/.test(pathname);
   const protectedPath = !isAdminLoginPath && !isMerchantLoginPath && (/^\/(?:account|merchant|admin|reservations)(?:\/|$)/.test(pathname)
     || /^\/(?:en|ar)\/(?:account|merchant|reservations)(?:\/|$)/.test(pathname));
   if (protectedPath && !request.cookies.has("kulha_rt")) {
