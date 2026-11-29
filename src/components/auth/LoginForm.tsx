@@ -24,7 +24,7 @@ export function LoginForm({ locale = "fr", adminOnly = false, defaultNext }: { l
   const router = useRouter();
   const searchParams = useSearchParams();
   const explicitNext = searchParams.get("next");
-  const next = explicitNext ? safeNext(explicitNext, localePath(locale, "/offers")) : defaultNext ? safeNext(defaultNext, localePath(locale, "/offers")) : undefined;
+  const next = explicitNext ? safeNext(explicitNext, localePath(locale, "/offers")) : defaultNext ? safeNext(localePath(locale, defaultNext), localePath(locale, "/offers")) : undefined;
   const { reload, signOut } = useSession();
   const [values, setValues] = useState(() => ({ email: searchParams.get("email")?.trim() ?? "", password: "" }));
   const [errors, setErrors] = useState<Record<string, string>>({});
