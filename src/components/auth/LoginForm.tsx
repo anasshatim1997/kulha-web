@@ -18,13 +18,13 @@ import { defaultSignedInPath, localePath, safeNext } from "@/lib/navigation";
 import { fieldErrors, loginSchema } from "@/lib/validation/schemas";
 import { useToast } from "@/components/feedback/ToastProvider";
 
-export function LoginForm({ locale = "fr", adminOnly = false }: { locale?: SiteLocale; adminOnly?: boolean }) {
+export function LoginForm({ locale = "fr", adminOnly = false, defaultNext }: { locale?: SiteLocale; adminOnly?: boolean; defaultNext?: string }) {
   const t = authCopy[locale];
   const toast = useToast();
   const router = useRouter();
   const searchParams = useSearchParams();
   const explicitNext = searchParams.get("next");
-  const next = safeNext(explicitNext, localePath(locale, adminOnly ? "/admin/merchant-review" : "/offers"));
+  const next = safeNext(explicitNext, localePath(locale, defaultNext ?? (adminOnly ? "/admin/merchant-review" : "/offers")));
   const { reload, signOut } = useSession();
   const [values, setValues] = useState(() => ({ email: searchParams.get("email")?.trim() ?? "", password: "" }));
   const [errors, setErrors] = useState<Record<string, string>>({});
@@ -67,7 +67,7 @@ export function LoginForm({ locale = "fr", adminOnly = false }: { locale?: SiteL
       toast.success({ title: t.loginSubmit, description: t.loginLead });
       navigationStarted = true;
       window.dispatchEvent(new Event("kulha:navigation-start"));
-      const destination = explicitNext ? next : adminOnly ? localePath(locale, "/admin/merchant-review") : defaultSignedInPath(locale, user?.roles ?? []);
+      const destination = explicitNext || defaultNext ? next : adminOnly ? localePath(locale, "/admin/merchant-review") : defaultSignedInPath(locale, user?.roles ?? []);
       router.replace(destination);
     } catch (error) {
       const message = describeError(error, { 401: t.invalidLogin });
