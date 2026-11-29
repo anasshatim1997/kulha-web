@@ -875,10 +875,11 @@ try {
         const page = await context.newPage();
         const shopPage = await page.goto(origin + "/for-shops", { waitUntil: "networkidle" });
         if (shopPage?.status() !== 200) throw new Error("The public shop-owner landing page did not load.");
-        const registerLink = page.locator('a[href="/register/merchant"]').last();
-        const loginLink = page.locator('a[href^="/merchant/login"]');
+        const registerLink = page.getByRole("link", { name: /Créer mon compte commerçant/ }).first();
+        const loginLink = page.getByRole("link", { name: /Déjà un compte commerçant/ }).first();
         if (!(await registerLink.isVisible()) || !(await loginLink.isVisible())) {
-            throw new Error("The shop-owner page must expose both registration and sign-in actions.");
+            const links = await page.locator("a").evaluateAll(items => items.map(item => ({ text: item.textContent?.trim(), href: item.getAttribute("href"), visible: Boolean(item.getClientRects().length) })));
+            throw new Error("The shop-owner page must expose both registration and sign-in actions. Links: " + JSON.stringify(links));
         }
         await registerLink.click();
         await page.waitForURL("**/register/merchant");
@@ -886,7 +887,7 @@ try {
             throw new Error("The shop-owner registration form did not load.");
         }
         await page.goto(origin + "/for-shops", { waitUntil: "networkidle" });
-        const loginHref = await page.locator('a[href^="/merchant/login"]').first().getAttribute("href");
+        const loginHref = await page.getByRole("link", { name: /Déjà un compte commerçant/ }).first().getAttribute("href");
         if (loginHref !== "/merchant/login") {
             throw new Error("The shop-owner sign-in link must use the dedicated merchant login route and return to the application.");
         }
@@ -901,7 +902,7 @@ try {
             await assertNoHorizontalOverflow(page, "/for-shops", width);
         }
         await page.setViewportSize({ width: 1280, height: 900 });
-        await page.locator('a[href^="/merchant/login"]').first().click();
+        await page.getByRole("link", { name: /Déjà un compte commerçant/ }).first().click();
         await page.waitForURL("**/merchant/login");
         if (!(await page.locator('input[name="email"]').isVisible())) {
             throw new Error("The shop-owner sign-in form did not load.");
