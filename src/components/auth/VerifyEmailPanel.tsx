@@ -53,6 +53,10 @@ export function VerifyEmailPanel({ locale: localeProp }: { locale?: SiteLocale }
   }, [ready, linkIntent]);
 
   useEffect(() => {
+    if (ready && status === "ready") headingRef.current?.focus();
+  }, [ready, status]);
+
+  useEffect(() => {
     if (status !== "signedIn") return;
     headingRef.current?.focus();
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -102,7 +106,7 @@ export function VerifyEmailPanel({ locale: localeProp }: { locale?: SiteLocale }
     }
   }
 
-  const merchantRail = merchantIntent && status === "ready";
+  const merchantRail = merchantIntent && (status === "ready" || status === "confirming");
   const nextCopy = destination.includes("/merchant/apply") ? t.nextApplication : destination.includes("/merchant/dashboard") ? t.nextDashboard : t.nextBrowse;
   const signInHref = merchantIntent ? localePath(locale, "/merchant/login") : localePath(locale, "/login");
 
@@ -121,20 +125,15 @@ export function VerifyEmailPanel({ locale: localeProp }: { locale?: SiteLocale }
             <div className={styles.resend}><ResendVerificationForm locale={locale} /></div>
             <Link className={styles.quietLink} href={localePath(locale, "/login")}>{t.backToSignIn}</Link>
           </>}
-          {status === "ready" && token && <>
+          {(status === "ready" || status === "confirming") && token && <>
             <Envelope />
             <p className={styles.kicker}>{t.kicker}</p>
             <h1 id="verify-heading" ref={headingRef} tabIndex={-1} className={styles.title}>{t.readyTitle}</h1>
             <p className={styles.body}>{t.readyBody}</p>
             {merchantRail && <ol className={styles.rail} aria-label={locale === "ar" ? "خطوات انضمام المتجر" : locale === "en" ? "Shop onboarding steps" : "Étapes d’inscription du commerce"}>{merchantPoints.map((point, index) => <li key={point} className={index === 1 ? styles.activeStep : ""}><span>{index + 1}</span><span>{point}</span></li>)}</ol>}
             {error && <p className={styles.error} role="alert">{error}</p>}
-            <Button type="button" onClick={() => void confirm()} className={styles.primary}>{t.confirm}</Button>
+            <Button type="button" onClick={() => void confirm()} className={styles.primary} loading={status === "confirming"} aria-busy={status === "confirming"}>{status === "confirming" ? t.confirming : t.confirm}</Button>
           </>}
-          {status === "confirming" && <div className={styles.pending} aria-busy="true">
-            <span className={styles.spinner} aria-hidden="true" />
-            <h1 id="verify-heading" ref={headingRef} tabIndex={-1} className={styles.title}>{t.confirming}</h1>
-            <p className={styles.body}>{t.readyBody}</p>
-          </div>}
           {status === "signedIn" && <div className={styles.successState}>
             <SuccessMark />
             <h1 id="verify-heading" ref={headingRef} tabIndex={-1} className={styles.title}>{t.successTitle}</h1>
