@@ -118,7 +118,7 @@ export function SiteHeader() {
 
   if (/\/admin\/login\/?$/.test(pathname) || isAdminWorkspace) return null;
 
-  if (isWorkspace && !isAdminWorkspace && !isMerchant) {
+  if (isWorkspace && !isAdminWorkspace && (!isMerchant || /\/merchant\/apply\/?$/.test(pathname))) {
     return (
       <header className="site-header site-header-auth" dir={copy.dir}>
         <div className="nav-shell">
