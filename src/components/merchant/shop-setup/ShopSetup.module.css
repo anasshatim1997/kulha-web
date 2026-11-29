@@ -566,6 +566,20 @@
   box-shadow: 0 0 0 4px rgb(217 154 24 / 0.14);
 }
 
+.pendingDot::after {
+  position: absolute;
+  inset: -4px;
+  border: 1px solid rgb(217 154 24 / 0.48);
+  border-radius: 50%;
+  content: "";
+  animation: pendingPulse 1.8s ease-out infinite;
+}
+
+@keyframes pendingPulse {
+  0% { opacity: 0.8; transform: scale(0.72); }
+  100% { opacity: 0; transform: scale(1.8); }
+}
+
 .approvalState {
   width: min(100%, 680px);
   min-height: 380px;
@@ -615,5 +629,5 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .approvalMark, .approvalMark path { animation: none; stroke-dashoffset: 0; }
+  .pendingDot::after, .approvalMark, .approvalMark path { animation: none; stroke-dashoffset: 0; }
 }
