@@ -10,11 +10,11 @@ import { GoogleOAuthButton } from "@/components/auth/GoogleOAuthButton";
 import { Button } from "@/components/ui/Button";
 import { PasswordField } from "@/components/ui/PasswordField";
 import { TextField } from "@/components/ui/TextField";
-import { authApi } from "@/lib/api/client";
+import { api, authApi } from "@/lib/api/client";
 import { describeError } from "@/lib/api/errors";
 import { authCopy } from "@/lib/i18n/auth-copy";
 import type { SiteLocale } from "@/lib/i18n/site-copy";
-import { defaultSignedInPath, localePath, safeNext } from "@/lib/navigation";
+import { localePath, resolveSignedInPath, safeNext } from "@/lib/navigation";
 import { fieldErrors, loginSchema } from "@/lib/validation/schemas";
 import { useToast } from "@/components/feedback/ToastProvider";
 
@@ -24,7 +24,7 @@ export function LoginForm({ locale = "fr", adminOnly = false, defaultNext }: { l
   const router = useRouter();
   const searchParams = useSearchParams();
   const explicitNext = searchParams.get("next");
-  const next = safeNext(explicitNext, localePath(locale, defaultNext ?? (adminOnly ? "/admin/merchant-review" : "/offers")));
+  const next = explicitNext ? safeNext(explicitNext, localePath(locale, "/offers")) : defaultNext ? safeNext(defaultNext, localePath(locale, "/offers")) : undefined;
   const { reload, signOut } = useSession();
   const [values, setValues] = useState(() => ({ email: searchParams.get("email")?.trim() ?? "", password: "" }));
   const [errors, setErrors] = useState<Record<string, string>>({});
@@ -67,7 +67,20 @@ export function LoginForm({ locale = "fr", adminOnly = false, defaultNext }: { l
       toast.success({ title: t.loginSubmit, description: t.loginLead });
       navigationStarted = true;
       window.dispatchEvent(new Event("kulha:navigation-start"));
-      const destination = explicitNext || defaultNext ? next : adminOnly ? localePath(locale, "/admin/merchant-review") : defaultSignedInPath(locale, user?.roles ?? []);
+      let merchantIntent = false;
+      if (!explicitNext && !defaultNext && !adminOnly && !user?.roles.some(role => ["ADMIN", "SUPER_ADMIN", "MODERATOR", "SUPPORT", "MERCHANT", "MERCHANT_OWNER", "MERCHANT_STAFF"].includes(role))) {
+        try {
+          await api.get("/merchants/me");
+          merchantIntent = true;
+        } catch {
+          merchantIntent = false;
+        }
+      }
+      const destination = explicitNext || defaultNext
+        ? next as string
+        : adminOnly
+          ? localePath(locale, "/admin/merchant-review")
+          : resolveSignedInPath({ locale, roles: user?.roles ?? [], merchantIntent });
       router.replace(destination);
     } catch (error) {
       const message = describeError(error, { 401: t.invalidLogin });
@@ -92,7 +105,7 @@ export function LoginForm({ locale = "fr", adminOnly = false, defaultNext }: { l
         <Button type="submit" loading={pending} className="w-full">{pending ? t.loginPending : t.loginSubmit}</Button>
       </form>
       {!adminOnly && <div className="mt-5">
-        <GoogleOAuthButton label={t.googleContinue} next={next} />
+        <GoogleOAuthButton label={t.googleContinue} next={next} locale={locale} />
       </div>}
     </>
   );
