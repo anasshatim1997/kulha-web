@@ -99,6 +99,9 @@ export async function forwardToBackend(request: NextRequest, segments: string[])
     let upstream = await call();
     if (upstream.status === 401 && accessToken && refreshToken && !refreshed) {
       if (await tryRefresh()) upstream = await call();
+      else if (refreshUnavailable) {
+        return problemResponse(503, "Session temporarily unavailable", "The session could not be refreshed. Please retry shortly.");
+      }
     }
 
     const response = await copyResponse(upstream);
