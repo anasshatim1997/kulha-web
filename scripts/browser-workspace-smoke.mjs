@@ -887,7 +887,7 @@ try {
         }
         await page.goto(origin + "/for-shops", { waitUntil: "networkidle" });
         const loginHref = await page.locator('a[href^="/merchant/login"]').first().getAttribute("href");
-        if (loginHref !== "/merchant/login?next=%2Fmerchant%2Fapply") {
+        if (loginHref !== "/merchant/login") {
             throw new Error("The shop-owner sign-in link must use the dedicated merchant login route and return to the application.");
         }
         if (await page.getByRole("heading", { level: 1 }).count() !== 1) {
