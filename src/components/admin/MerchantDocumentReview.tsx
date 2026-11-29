@@ -214,7 +214,7 @@ export default function MerchantDocumentReview({ merchantId, locale }: { merchan
   }
 
   return (
-    <section className={styles.panel} dir={locale === "ar" ? "rtl" : "ltr"}>
+    <section className={styles.panel} dir={locale === "ar" ? "rtl" : "ltr"} data-testid="merchant-document-review">
       <header className={styles.header}>
         <div>
           <span className={styles.eyebrow}>{t.eyebrow}</span>
