@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { defaultSignedInPath, localeFromPath, localePath, safeNext, switchLocalePath, isMerchantWorkspacePath, isCustomerAccountPath, shouldUseCustomerWorkspace, isCanonicalFrenchAuthPath } from "./navigation";
+import { defaultSignedInPath, resolveSignedInPath, localeFromPath, localePath, safeNext, switchLocalePath, isMerchantWorkspacePath, isCustomerAccountPath, shouldUseCustomerWorkspace, isCanonicalFrenchAuthPath } from "./navigation";
 
 describe("safeNext", () => {
   it("keeps simple paths of this site", () => {
@@ -111,5 +111,24 @@ describe("post-auth destination", () => {
   });
   it("keeps merchants in their workspace", () => {
     expect(defaultSignedInPath("fr", ["CUSTOMER", "MERCHANT"])).toBe("/merchant/dashboard");
+  });
+});
+
+describe("resolveSignedInPath", () => {
+  it.each([
+    ["fr", [], false, "/account"],
+    ["en", ["CUSTOMER"], false, "/en/offers"],
+    ["ar", ["CUSTOMER"], false, "/ar/offers"],
+    ["fr", ["CUSTOMER"], true, "/merchant/apply"],
+    ["en", ["CUSTOMER"], true, "/en/merchant/apply"],
+    ["ar", ["CUSTOMER"], true, "/ar/merchant/apply"],
+    ["fr", ["MERCHANT"], true, "/merchant/dashboard"],
+    ["en", ["MERCHANT_OWNER"], true, "/en/merchant/dashboard"],
+    ["ar", ["MERCHANT_STAFF"], true, "/ar/merchant/dashboard"],
+    ["fr", ["SUPPORT"], true, "/admin/merchant-review"],
+    ["en", ["SUPER_ADMIN"], false, "/en/admin/merchant-review"],
+    ["ar", ["MODERATOR"], false, "/ar/admin/merchant-review"],
+  ] as const)("resolves %s roles %j intent %s", (locale, roles, merchantIntent, expected) => {
+    expect(resolveSignedInPath({ locale, roles, merchantIntent })).toBe(expected);
   });
 });
