@@ -49,7 +49,8 @@ const labels = {
     received: "Reçu le",
     ocrStatus: "État OCR",
     noOcr: "Aucune donnée OCR disponible",
-    required: "Champ obligatoire"
+    required: "Champ obligatoire",
+    reasonRequired: "Ajoutez un motif avant de refuser ou de demander un nouvel envoi."
   },
   en: {
     eyebrow: "BUSINESS COMPLIANCE",
@@ -83,7 +84,8 @@ const labels = {
     received: "Received",
     ocrStatus: "OCR status",
     noOcr: "No OCR data available",
-    required: "Required field"
+    required: "Required field",
+    reasonRequired: "Add a reason before rejecting or requesting a new upload."
   },
   ar: {
     eyebrow: "الامتثال التجاري",
@@ -117,7 +119,8 @@ const labels = {
     received: "تاريخ الاستلام",
     ocrStatus: "حالة OCR",
     noOcr: "لا تتوفر بيانات OCR",
-    required: "حقل إلزامي"
+    required: "حقل إلزامي",
+    reasonRequired: "أضف سبباً قبل الرفض أو طلب إعادة الإرسال."
   }
 } as const;
 
@@ -189,6 +192,10 @@ export default function MerchantDocumentReview({ merchantId, locale }: { merchan
   }
 
   async function review(id: string, decision: string) {
+    if (decision !== "VERIFIED" && !reason[id]?.trim()) {
+      setError(t.reasonRequired);
+      return;
+    }
     setBusy(id);
     setError("");
     try {
@@ -269,7 +276,7 @@ export default function MerchantDocumentReview({ merchantId, locale }: { merchan
             {items.map(item => (
               <article key={item.id} className={styles.documentCard}>
                 <div className={styles.documentTop}>
-                  <div className={styles.fileMark} aria-hidden="true">PDF</div>
+                  <div className={styles.fileMark} aria-hidden="true">{item.contentType === "application/pdf" ? "PDF" : "IMG"}</div>
                   <div className={styles.fileIdentity}>
                     <h4>{item.originalFilename}</h4>
                     <p>{item.contentType} <span>·</span> {formatSize(item.sizeBytes)}</p>
