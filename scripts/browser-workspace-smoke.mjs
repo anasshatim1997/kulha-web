@@ -901,7 +901,23 @@ try {
             await page.setViewportSize({ width, height: width === 360 ? 780 : 900 });
             await assertNoHorizontalOverflow(page, "/for-shops", width);
         }
-        await page.setViewportSize({ width: 1280, height: 900 });
+        for (const localized of [
+            { path: "/en/for-shops", direction: "ltr", register: /Create my shop account/ },
+            { path: "/ar/for-shops", direction: "rtl", register: /إنشاء حساب المتجر/ }
+        ]) {
+            const response = await page.goto(origin + localized.path, { waitUntil: "networkidle" });
+            if (response?.status() !== 200) throw new Error("Localized shop-owner page failed: " + localized.path);
+            if (await page.locator("main").getAttribute("dir") !== localized.direction) {
+                throw new Error("Shop-owner page direction is incorrect: " + localized.path);
+            }
+            if (await page.getByRole("heading", { level: 1 }).count() !== 1 || !(await page.getByRole("link", { name: localized.register }).first().isVisible())) {
+                throw new Error("Localized shop-owner page content did not render: " + localized.path);
+            }
+            await page.setViewportSize({ width: 360, height: 780 });
+            await assertNoHorizontalOverflow(page, localized.path, 360);
+            await page.setViewportSize({ width: 1280, height: 900 });
+        }
+        await page.goto(origin + "/for-shops", { waitUntil: "networkidle" });
         await page.getByRole("link", { name: /Déjà un compte commerçant/ }).first().click();
         await page.waitForURL("**/merchant/login");
         if (!(await page.locator('input[name="email"]').isVisible())) {
