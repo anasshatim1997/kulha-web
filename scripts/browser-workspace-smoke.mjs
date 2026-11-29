@@ -831,6 +831,26 @@ try {
     {
         const context = await browser.newContext({ viewport: { width: 1280, height: 900 } });
         const page = await context.newPage();
+        const frenchInfoPaths = ["/for-shops", "/about", "/faq", "/how-it-works", "/categories", "/contact", "/pickup-policy"];
+        for (const path of frenchInfoPaths) {
+            const response = await page.goto(origin + path, { waitUntil: "networkidle" });
+            if (response?.status() !== 200) throw new Error("French information page " + path + " returned " + response?.status());
+            if (await page.locator("body").innerText().then(text => text.includes("404 · PAGE INTROUVABLE"))) {
+                throw new Error("French information page " + path + " rendered the 404 page.");
+            }
+        }
+        const frenchUtilityPaths = ["/privacy", "/terms"];
+        for (const path of frenchUtilityPaths) {
+            const response = await page.goto(origin + path, { waitUntil: "networkidle" });
+            if (response?.status() !== 200) throw new Error("French legal page " + path + " returned " + response?.status());
+        }
+        await context.close();
+        process.stdout.write("PASS French canonical routes: information and legal pages resolve through the locale segment\\n");
+    }
+
+    {
+        const context = await browser.newContext({ viewport: { width: 1280, height: 900 } });
+        const page = await context.newPage();
         const shopPage = await page.goto(origin + "/for-shops", { waitUntil: "networkidle" });
         if (shopPage?.status() !== 200) throw new Error("The public shop-owner landing page did not load.");
         const registerLink = page.locator('a[href="/register/merchant"]').last();
