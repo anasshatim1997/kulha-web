@@ -828,6 +828,35 @@ try {
         throw error;
     }
     process.stdout.write("[SMOKE] Chromium launched.\n");
+    {
+        const context = await browser.newContext({ viewport: { width: 1280, height: 900 } });
+        const page = await context.newPage();
+        const shopPage = await page.goto(origin + "/for-shops", { waitUntil: "networkidle" });
+        if (shopPage?.status() !== 200) throw new Error("The public shop-owner landing page did not load.");
+        const registerLink = page.locator('a[href="/register/merchant"]').last();
+        const loginLink = page.locator('a.info-cta-login');
+        if (!(await registerLink.isVisible()) || !(await loginLink.isVisible())) {
+            throw new Error("The shop-owner page must expose both registration and sign-in actions.");
+        }
+        await registerLink.click();
+        await page.waitForURL("**/register/merchant");
+        if (!(await page.locator('input[name="fullName"]').isVisible())) {
+            throw new Error("The shop-owner registration form did not load.");
+        }
+        await page.goto(origin + "/for-shops", { waitUntil: "networkidle" });
+        const loginHref = await page.locator('a.info-cta-login').getAttribute("href");
+        if (!loginHref?.includes("/login?next=") || !loginHref.includes("merchant%2Fapply")) {
+            throw new Error("The shop-owner sign-in link must return the owner to the merchant application.");
+        }
+        await page.locator('a.info-cta-login').click();
+        await page.waitForURL("**/login?next=*");
+        if (!(await page.locator('input[name="email"]').isVisible())) {
+            throw new Error("The shop-owner sign-in form did not load.");
+        }
+        await context.close();
+        process.stdout.write("PASS shop-owner entry: public registration and sign-in routes are reachable and sign-in returns to merchant application\\n");
+    }
+
 
     // Public, customer and merchant experiences retain the full responsive matrix.
     const sizes = [
@@ -936,6 +965,22 @@ try {
                 if (textareaCount < 2) throw new Error("Document request and review notes must both be available.");
                 const resizeModes = await documentReview.locator("textarea").evaluateAll(elements => elements.map(element => getComputedStyle(element).resize));
                 if (resizeModes.some(mode => mode !== "none")) throw new Error("Document review textareas must not be user-resizable: " + JSON.stringify(resizeModes));
+                const requestType = documentReview.locator("select").first();
+                const instructions = documentReview.locator("textarea").first();
+                const initialInstructions = await instructions.inputValue();
+                if (!initialInstructions.includes("carte nationale")) throw new Error("CNIE instructions must be suggested by default.");
+                await requestType.selectOption("RC");
+                if (!(await instructions.inputValue()).toLowerCase().includes("registre de commerce")) throw new Error("Commercial-register instructions must change with the selected document.");
+                await requestType.selectOption("ICE");
+                if (!(await instructions.inputValue()).includes("identifiant commun")) throw new Error("ICE instructions must change with the selected document.");
+                const requestLayout = await documentReview.evaluate(element => {
+                    const select = element.querySelector("select").getBoundingClientRect();
+                    const textarea = element.querySelector(".requestFields textarea").getBoundingClientRect();
+                    return { selectBottom: select.bottom, textareaTop: textarea.top, textareaHeight: textarea.height };
+                });
+                if (requestLayout.textareaTop < requestLayout.selectBottom || requestLayout.textareaHeight < 180) {
+                    throw new Error("Document type and instructions must stack vertically with a spacious instructions field: " + JSON.stringify(requestLayout));
+                }
             }
             } catch {
                 const matches = await page.getByText(route.heading, { exact: true }).evaluateAll(els => els.map(e => ({
