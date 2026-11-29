@@ -32,6 +32,10 @@ export function SessionProvider({ children }: { children: ReactNode }) {
   const [state, setState] = useState<SessionState>({ status: "loading" });
   const signingOutRef = useRef(false);
 
+  useEffect(() => {
+    if (state.status === "authenticated") signingOutRef.current = false;
+  }, [state.status]);
+
   const reload = useCallback(async (): Promise<Me | null> => {
     try {
       const user = await api.get<Me>("/me");
