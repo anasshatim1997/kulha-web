@@ -45,7 +45,6 @@ export function VerifyEmailPanel({ locale: localeProp }: { locale?: SiteLocale }
   const pathname = usePathname();
   const locale = localeProp ?? localeFromPath(pathname);
   const t = authCopy[locale].verify;
-  const merchantPoints = authCopy[locale].merchantPoints;
   const { token, intent: linkIntent, ready } = useEmailTokenFragment();
   const router = useRouter();
   const { reload } = useSession();
@@ -112,7 +111,6 @@ export function VerifyEmailPanel({ locale: localeProp }: { locale?: SiteLocale }
     }
   }
 
-  const merchantRail = merchantIntent && (status === "ready" || status === "confirming");
   const nextCopy = destination.includes("/merchant/apply") ? t.nextApplication : destination.includes("/merchant/dashboard") ? t.nextDashboard : t.nextBrowse;
   const signInHref = merchantIntent ? localePath(locale, "/merchant/login") : localePath(locale, "/login");
 
@@ -136,9 +134,8 @@ export function VerifyEmailPanel({ locale: localeProp }: { locale?: SiteLocale }
             <p className={styles.kicker}>{t.kicker}</p>
             <h1 id="verify-heading" ref={headingRef} tabIndex={-1} className={styles.title}>{t.readyTitle}</h1>
             <p className={styles.body}>{t.readyBody}</p>
-            {merchantRail && <ol className={styles.rail} aria-label={locale === "ar" ? "خطوات انضمام المتجر" : locale === "en" ? "Shop onboarding steps" : "Étapes d’inscription du commerce"}>{merchantPoints.map((point, index) => <li key={point} className={index === 1 ? styles.activeStep : ""}><span>{index + 1}</span><span>{point}</span></li>)}</ol>}
             {error && <p className={styles.error} role="alert">{error}</p>}
-            <Button type="button" onClick={() => void confirm()} className={styles.primary} loading={status === "confirming"} aria-busy={status === "confirming"}>{status === "confirming" ? t.confirming : t.confirm}</Button>
+            <Button type="button" onClick={() => void confirm()} className={styles.primary} disabled={status === "confirming"} aria-busy={status === "confirming"}>{status === "confirming" && <span className={styles.buttonSpinner} aria-hidden="true" />}{status === "confirming" ? t.confirming : t.confirm}</Button>
           </>}
           {status === "signedIn" && <div className={styles.successState}>
             <SuccessMark />
