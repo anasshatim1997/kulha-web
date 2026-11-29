@@ -12,8 +12,8 @@ import { localeFromPath, localePath, resolveSignedInPath, safeNext } from "@/lib
 const fingerprint = (value: string) => (value ? createHash("sha256").update(value).digest("hex").slice(0, 8) : "NOT SET");
 
 /** Back to the login page in the language the person started from. */
-function loginPath(origin: string, reason: string, next?: string) {
-  const url = new URL(localePath(next ? localeFromPath(next) : "fr", "/login"), origin);
+function loginPath(origin: string, reason: string, next?: string, locale: "fr" | "en" | "ar" = "fr") {
+  const url = new URL(localePath(next ? localeFromPath(next) : locale, "/login"), origin);
   url.searchParams.set("oauth", reason);
   return url;
 }
@@ -37,8 +37,9 @@ export async function GET(request: NextRequest) {
   const config = getConfig();
   const origin = config.appOrigin;
   let next: string | undefined;
+  let requestedLocale: "fr" | "en" | "ar" = "fr";
   const fail = (reason: string) => {
-    const response = NextResponse.redirect(loginPath(origin, reason, next));
+    const response = NextResponse.redirect(loginPath(origin, reason, next, requestedLocale));
     response.cookies.set(GOOGLE_OAUTH_COOKIE, "", { ...googleOAuthCookieOptions(config.secureCookies), maxAge: 0 });
     response.headers.set("Cache-Control", "no-store");
     return response;
@@ -62,7 +63,10 @@ export async function GET(request: NextRequest) {
   const code = request.nextUrl.searchParams.get("code");
   const returnedState = request.nextUrl.searchParams.get("state");
   const oauth = readOAuthState(request.cookies.get(GOOGLE_OAUTH_COOKIE)?.value);
-  if (oauth) next = oauth.next || undefined;
+  if (oauth) {
+    next = oauth.next || undefined;
+    requestedLocale = oauth.locale;
+  }
   if (!code || !returnedState || !oauth || returnedState !== oauth.state) {
     // Usually a missing/expired state cookie (more than 10 minutes on Google's page, or cookies blocked),
     // or GOOGLE_OAUTH_STATE_SECRET differing between instances.
