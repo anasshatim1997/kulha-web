@@ -6,6 +6,7 @@ import { LoginForm } from "@/components/auth/LoginForm";
 import { CustomerRegisterForm } from "@/components/auth/CustomerRegisterForm";
 import { RegisterShell } from "@/components/auth/RegisterShell";
 import { LocalizedInfoPage } from "@/components/landing/LocalizedInfoPage";
+import { ForShopsPage } from "@/components/landing/ForShopsPage";
 import { BasketDiscovery } from "@/components/landing/BasketDiscovery";
 import { AccountPanel } from "@/components/auth/AccountPanel";
 import { pageCopy, infoSlugs } from "@/lib/i18n/page-copy";
@@ -27,8 +28,11 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
   if (slug === "login") return { title: authCopy[locale as SiteLocale].loginTitle };
   if (slug === "register") return { title: authCopy[locale as SiteLocale].registerTitle };
   if (slug === "account") return { title: locale === "en" ? "My KULHA! space" : locale === "ar" ? "مساحتي على KULHA!" : "Mon espace KULHA!" };
-  if (!infoSlugs.includes(slug as (typeof infoSlugs)[number])) return { title: "Kulha!" };
-  return { title: pageCopy[locale as SiteLocale][slug as (typeof infoSlugs)[number]].title };
+  if (!infoSlugs.includes(slug as (typeof infoSlugs)[number])) return { title: "KULHA!" };
+  const page = pageCopy[locale as SiteLocale][slug as (typeof infoSlugs)[number]];
+  return slug === "for-shops"
+    ? { title: page.title, description: page.lead }
+    : { title: page.title };
 }
 
 export default async function LocaleSubPage({ params, searchParams }: { params: Promise<{ locale: string; slug: string }>; searchParams: Promise<Record<string, string | string[] | undefined>> }) {
@@ -36,6 +40,7 @@ export default async function LocaleSubPage({ params, searchParams }: { params: 
   if (!locales.includes(locale as SiteLocale)) notFound();
   const selectedLocale = locale as SiteLocale;
 
+  if (slug === "for-shops") return <ForShopsPage locale={selectedLocale} />;
   if (slug === "account") {
     return <div className="mx-auto w-full max-w-5xl px-4 py-8 sm:py-12"><AccountPanel /></div>;
   }
