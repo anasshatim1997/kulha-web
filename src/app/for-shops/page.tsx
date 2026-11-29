@@ -1,8 +1,9 @@
 import type { Metadata } from "next";
-import { LocalizedInfoPage } from "@/components/landing/LocalizedInfoPage";
+import { ForShopsPage } from "@/components/landing/ForShopsPage";
 import { pageCopy } from "@/lib/i18n/page-copy";
 
-export const metadata: Metadata = { title: "Pour les commerces | KULHA!" };
+export const metadata: Metadata = { title: pageCopy.fr["for-shops"].title, description: pageCopy.fr["for-shops"].lead };
+
 export default function Page() {
-  return <LocalizedInfoPage locale="fr" slug="for-shops" page={pageCopy.fr["for-shops"]} />;
+  return <ForShopsPage locale="fr" />;
 }
