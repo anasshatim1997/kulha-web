@@ -24,7 +24,7 @@ export default async function LocalizedMerchantLoginPage({ params }: { params: P
   return (
     <AuthCard locale={locale as SiteLocale} mode="login" merchantOnly title={t.title} lead={t.lead}>
       <Suspense>
-        <LoginForm locale={locale as SiteLocale} defaultNext="/merchant/apply" />
+        <LoginForm locale={locale as SiteLocale} />
       </Suspense>
     </AuthCard>
   );
