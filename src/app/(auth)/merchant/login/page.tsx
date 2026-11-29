@@ -7,7 +7,7 @@ export const metadata: Metadata = { title: "Connexion commerçant | KULHA!", rob
 
 export default function MerchantLoginPage() {
   return (
-    <AuthCard mode="login" title="Connexion commerçant" lead="Accédez à votre espace commerçant KULHA!">
+    <AuthCard mode="login" merchantOnly title="Connexion commerçant" lead="Accédez à votre espace commerçant KULHA!">
       <Suspense>
         <LoginForm defaultNext="/merchant/apply" />
       </Suspense>
