@@ -879,6 +879,15 @@ try {
         if (await page.locator(".auth-mode-switch").count()) {
             throw new Error("Merchant login must not expose the customer login/register switch.");
         }
+        for (const localized of [{ path: "/en/merchant/login", heading: "Merchant sign in" }, { path: "/ar/merchant/login", heading: "تسجيل دخول التاجر" }]) {
+            const localizedResponse = await page.goto(origin + localized.path, { waitUntil: "networkidle" });
+            if (localizedResponse?.status() !== 200 || !(await page.getByText(localized.heading, { exact: true }).isVisible())) {
+                throw new Error("Localized merchant login did not render: " + localized.path);
+            }
+            if (await page.locator(".auth-mode-switch").count()) {
+                throw new Error("Localized merchant login must not expose the customer login/register switch.");
+            }
+        }
         await context.close();
         process.stdout.write("PASS shop-owner entry: public registration and sign-in routes are reachable and sign-in returns to merchant application\\n");
     }
