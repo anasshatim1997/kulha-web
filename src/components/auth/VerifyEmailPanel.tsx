@@ -82,7 +82,6 @@ export function VerifyEmailPanel({ locale: localeProp }: { locale?: SiteLocale }
     setStatus("confirming");
     setError(null);
     let hasMerchantIntent = merchantIntent;
-    window.localStorage.removeItem(STORAGE_KEY);
     try {
       const result = await authApi.verifyEmail(token);
       if (!hasMerchantIntent) {
