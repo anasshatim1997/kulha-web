@@ -14,10 +14,11 @@ type AuthCardProps = {
   children: ReactNode;
   locale?: SiteLocale;
   mode?: AuthMode;
+  merchantOnly?: boolean;
 };
 
 /** Sign-in and account recovery: a KULHA! welcome beside a focused form. (Sign-up has its own RegisterShell.) */
-export function AuthCard({ title, lead, children, locale = "fr", mode }: AuthCardProps) {
+export function AuthCard({ title, lead, children, locale = "fr", mode, merchantOnly = false }: AuthCardProps) {
   const copy = authCopy[locale];
   const direction = locale === "ar" ? "rtl" : "ltr";
   const panelTitle = mode === "login" ? copy.panelLoginTitle : copy.panelTitle;
@@ -55,7 +56,7 @@ export function AuthCard({ title, lead, children, locale = "fr", mode }: AuthCar
       <section className="auth-form-shell" aria-labelledby="auth-title">
         <div className="auth-form-wrap">
           <Card className="auth-form-card auth-login-card">
-            {mode && (
+            {mode && !merchantOnly && (
               <nav className="auth-mode-switch" aria-label={locale === "ar" ? "نوع الوصول" : locale === "en" ? "Account access" : "Accès au compte"}>
                 <Link href={localePath(locale, "/login")} aria-current={mode === "login" ? "page" : undefined} className={mode === "login" ? "is-active" : ""}>{copy.modeLogin}</Link>
                 <Link href={localePath(locale, "/register")}>{copy.modeRegister}</Link>
