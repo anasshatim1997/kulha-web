@@ -918,6 +918,14 @@ try {
             await page.goto(origin + route.path, { waitUntil: "networkidle", timeout: 30000 });
             try {
                 await page.getByText(route.heading, { exact: true }).locator("visible=true").first().waitFor({ state: "visible", timeout: 15000 });
+            if (route.path === "/en/admin/merchant-review") {
+                const documentReview = page.getByTestId("merchant-document-review");
+                await documentReview.waitFor({ state: "visible" });
+                const textareaCount = await documentReview.locator("textarea").count();
+                if (textareaCount < 2) throw new Error("Document request and review notes must both be available.");
+                const resizeModes = await documentReview.locator("textarea").evaluateAll(elements => elements.map(element => getComputedStyle(element).resize));
+                if (resizeModes.some(mode => mode !== "none")) throw new Error("Document review textareas must not be user-resizable: " + JSON.stringify(resizeModes));
+            }
             } catch {
                 const matches = await page.getByText(route.heading, { exact: true }).evaluateAll(els => els.map(e => ({
                     tag: e.tagName,
