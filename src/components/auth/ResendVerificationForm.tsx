@@ -5,10 +5,9 @@ import { Alert } from "@/components/ui/Alert";
 import { Button } from "@/components/ui/Button";
 import { TextField } from "@/components/ui/TextField";
 import { ApiError, api } from "@/lib/api/client";
-import { describeError } from "@/lib/api/errors";
 import { authCopy } from "@/lib/i18n/auth-copy";
 import type { SiteLocale } from "@/lib/i18n/site-copy";
-import { emailSchema, fieldErrors } from "@/lib/validation/schemas";
+import { emailSchema } from "@/lib/validation/schemas";
 import { useToast } from "@/components/feedback/ToastProvider";
 import { z } from "zod";
 
@@ -28,7 +27,7 @@ export function ResendVerificationForm({ locale = "fr" }: { locale?: SiteLocale 
     setFormError(null);
     const parsed = schema.safeParse({ email });
     if (!parsed.success) {
-      setError(fieldErrors(parsed.error).email);
+      setError(t.invalidEmail);
       return;
     }
     setError(undefined);
@@ -38,7 +37,7 @@ export function ResendVerificationForm({ locale = "fr" }: { locale?: SiteLocale 
       setDone(true);
       toast.success({ title: t.resent });
     } catch (e) {
-      const message = e instanceof ApiError && e.status === 429 ? t.rateLimit : describeError(e);
+      const message = e instanceof ApiError && e.status === 429 ? t.rateLimit : t.error;
       setFormError(message);
       toast.error({ title: t.resendTitle, description: message });
     } finally {
