@@ -1,3 +1,4 @@
+```
 import {createServer} from "node:http";
 import {createServer as createNetServer} from "node:net";
 import {spawn, spawnSync} from "node:child_process";
@@ -370,8 +371,42 @@ await new Promise((resolve, reject) => {
 process.stdout.write(`Smoke mock API listening on 127.0.0.1:${apiPort}\n`);
 process.stdout.write(`Smoke app will listen on 0.0.0.0:${port}\n`);
 
+const appEnv = { ...process.env, API_BASE_URL: `http://127.0.0.1:${apiPort}`, APP_ORIGIN: origin, NODE_ENV: "production" };
+
+// `next start` serves a production build and exits immediately if `.next` has none.
+// Build first so the smoke test always exercises the current source, using the same
+// API_BASE_URL/APP_ORIGIN as the server in case next.config.ts reads them at build time.
+// The build runs asynchronously (not spawnSync) so the mock API above stays responsive
+// if any page fetches from it during the build.
+// Set SMOKE_SKIP_BUILD=1 to reuse an existing `.next` build. Only do that together with a
+// fixed SMOKE_API_PORT, because the default API port changes on every run.
+async function buildApp() {
+    if (process.env.SMOKE_SKIP_BUILD === "1") {
+        process.stdout.write("[SMOKE] SMOKE_SKIP_BUILD=1, reusing the existing .next build.\n");
+        return;
+    }
+    process.stdout.write("[SMOKE] Building the Next.js app (next build)...\n");
+    const build = spawn(isWindows ? "pnpm.cmd" : "pnpm", ["exec", "next", "build"], {
+        env: appEnv,
+        stdio: "inherit",
+        ...(isWindows ? { shell: true } : {}),
+    });
+    const code = await new Promise((resolve, reject) => {
+        build.once("error", reject);
+        build.once("exit", (exitCode, signal) => resolve(exitCode ?? (signal ? 1 : 0)));
+    });
+    if (code !== 0) throw new Error(`next build failed with exit code ${code}. Fix the build errors above and re-run the smoke test.`);
+    process.stdout.write("[SMOKE] Build finished.\n");
+}
+try {
+    await buildApp();
+} catch (error) {
+    backend.close();
+    throw error;
+}
+
 const app = spawn(isWindows ? "pnpm.cmd" : "pnpm", ["exec", "next", "start", "--hostname", "0.0.0.0", "--port", String(port)], {
-    env: { ...process.env, API_BASE_URL: `http://127.0.0.1:${apiPort}`, APP_ORIGIN: origin, NODE_ENV: "production" },
+    env: appEnv,
     stdio: "inherit",
     ...(isWindows ? { shell: true } : {}),
 });
@@ -962,7 +997,6 @@ try {
         process.stdout.write("PASS shop-owner entry: public registration and sign-in routes are reachable and sign-in returns to merchant application\\n");
     }
 
-
     // Public, customer and merchant experiences retain the full responsive matrix.
     const sizes = [
         { width: 1920, height: 1080 }, { width: 1440, height: 900 },
@@ -1062,41 +1096,41 @@ try {
             await page.goto(origin + route.path, { waitUntil: "networkidle", timeout: 30000 });
             try {
                 await page.getByText(route.heading, { exact: true }).locator("visible=true").first().waitFor({ state: "visible", timeout: 15000 });
-            if (route.path === "/fr/merchant/apply" && await page.locator(".ws-sidebar").count()) {
-                throw new Error("Unapproved merchant applicants must not see the merchant workspace sidebar.");
-            }
-            if (route.path === "/en/admin/merchant-review") {
-                const documentReview = page.getByTestId("merchant-document-review");
-                await documentReview.waitFor({ state: "visible" });
-                await documentReview.locator("textarea").nth(1).waitFor({ state: "visible" });
-                const textareaCount = await documentReview.locator("textarea").count();
-                if (textareaCount < 2) throw new Error("Document request and review notes must both be available.");
-                const resizeModes = await documentReview.locator("textarea").evaluateAll(elements => elements.map(element => getComputedStyle(element).resize));
-                if (resizeModes.some(mode => mode !== "none")) throw new Error("Document review textareas must not be user-resizable: " + JSON.stringify(resizeModes));
-                const requestType = documentReview.locator("select").first();
-                const instructions = documentReview.locator("textarea").first();
-                const instructionTerms = route.path.startsWith("/fr/")
-                    ? { identity: "carte nationale", register: "registre de commerce", company: "identifiant commun" }
-                    : route.path.startsWith("/ar/")
-                        ? { identity: "البطاقة الوطنية", register: "السجل التجاري", company: "المعرف الموحد" }
-                        : { identity: "national identity card", register: "commercial register", company: "common company identifier" };
-                const initialInstructions = await instructions.inputValue();
-                if (!initialInstructions.toLowerCase().includes(instructionTerms.identity.toLowerCase())) throw new Error("CNIE instructions must be suggested in the active locale.");
-                await requestType.selectOption("RC");
-                if (!(await instructions.inputValue()).toLowerCase().includes(instructionTerms.register.toLowerCase())) throw new Error("Commercial-register instructions must change with the selected document in the active locale.");
-                await requestType.selectOption("ICE");
-                if (!(await instructions.inputValue()).toLowerCase().includes(instructionTerms.company.toLowerCase())) throw new Error("ICE instructions must change with the selected document in the active locale.");
-                const selectBounds = await requestType.boundingBox();
-                const instructionsBounds = await instructions.boundingBox();
-                const requestLayout = {
-                    selectBottom: selectBounds?.y + (selectBounds?.height ?? 0),
-                    textareaTop: instructionsBounds?.y,
-                    textareaHeight: instructionsBounds?.height ?? 0
-                };
-                if (requestLayout.textareaTop < requestLayout.selectBottom || requestLayout.textareaHeight < 180) {
-                    throw new Error("Document type and instructions must stack vertically with a spacious instructions field: " + JSON.stringify(requestLayout));
+                if (route.path === "/fr/merchant/apply" && await page.locator(".ws-sidebar").count()) {
+                    throw new Error("Unapproved merchant applicants must not see the merchant workspace sidebar.");
                 }
-            }
+                if (route.path === "/en/admin/merchant-review") {
+                    const documentReview = page.getByTestId("merchant-document-review");
+                    await documentReview.waitFor({ state: "visible" });
+                    await documentReview.locator("textarea").nth(1).waitFor({ state: "visible" });
+                    const textareaCount = await documentReview.locator("textarea").count();
+                    if (textareaCount < 2) throw new Error("Document request and review notes must both be available.");
+                    const resizeModes = await documentReview.locator("textarea").evaluateAll(elements => elements.map(element => getComputedStyle(element).resize));
+                    if (resizeModes.some(mode => mode !== "none")) throw new Error("Document review textareas must not be user-resizable: " + JSON.stringify(resizeModes));
+                    const requestType = documentReview.locator("select").first();
+                    const instructions = documentReview.locator("textarea").first();
+                    const instructionTerms = route.path.startsWith("/fr/")
+                        ? { identity: "carte nationale", register: "registre de commerce", company: "identifiant commun" }
+                        : route.path.startsWith("/ar/")
+                            ? { identity: "البطاقة الوطنية", register: "السجل التجاري", company: "المعرف الموحد" }
+                            : { identity: "national identity card", register: "commercial register", company: "common company identifier" };
+                    const initialInstructions = await instructions.inputValue();
+                    if (!initialInstructions.toLowerCase().includes(instructionTerms.identity.toLowerCase())) throw new Error("CNIE instructions must be suggested in the active locale.");
+                    await requestType.selectOption("RC");
+                    if (!(await instructions.inputValue()).toLowerCase().includes(instructionTerms.register.toLowerCase())) throw new Error("Commercial-register instructions must change with the selected document in the active locale.");
+                    await requestType.selectOption("ICE");
+                    if (!(await instructions.inputValue()).toLowerCase().includes(instructionTerms.company.toLowerCase())) throw new Error("ICE instructions must change with the selected document in the active locale.");
+                    const selectBounds = await requestType.boundingBox();
+                    const instructionsBounds = await instructions.boundingBox();
+                    const requestLayout = {
+                        selectBottom: selectBounds?.y + (selectBounds?.height ?? 0),
+                        textareaTop: instructionsBounds?.y,
+                        textareaHeight: instructionsBounds?.height ?? 0
+                    };
+                    if (requestLayout.textareaTop < requestLayout.selectBottom || requestLayout.textareaHeight < 180) {
+                        throw new Error("Document type and instructions must stack vertically with a spacious instructions field: " + JSON.stringify(requestLayout));
+                    }
+                }
             } catch (cause) {
                 const failure = cause instanceof Error ? cause.message : String(cause);
                 const matches = await page.getByText(route.heading, { exact: true }).evaluateAll(els => els.map(e => ({
@@ -1323,8 +1357,12 @@ try {
             animations: "disabled",
         });
         await page.waitForURL("**/en/merchant/dashboard", { timeout: 10000 });
-        await page.locator(".ws-sidebar-merchant").waitFor({ state: "visible" });
-        await page.getByRole("navigation", { name: "Shop workspace" }).getByRole("link", { name: "Offers" }).waitFor({ state: "visible" });
+        const merchantSidebar = page.locator(".ws-sidebar-merchant");
+        await merchantSidebar.waitFor({ state: "visible", timeout: 10000 });
+        const merchantNavigation = page.getByRole("navigation", { name: "Shop workspace" });
+        for (const option of ["Dashboard", "Orders", "Offers", "Pickup"]) {
+            await merchantNavigation.getByRole("link", { name: option }).waitFor({ state: "visible" });
+        }
         await waitForBackendRequest(item => item.method === "GET" && item.path === "/merchants/me/workspace", "Approved merchant workspace");
         await context.close();
         process.stdout.write("PASS merchant onboarding: customer redirect, accessible type selection, FR/AR RTL, information request, resubmission, approval and merchant workspace activation\n");
@@ -1613,3 +1651,4 @@ try {
     stopApp();
     backend.close();
 }
+```
