@@ -9,7 +9,7 @@ export default function MerchantLoginPage() {
   return (
     <AuthCard mode="login" merchantOnly title="Connexion commerçant" lead="Accédez à votre espace commerçant KULHA!">
       <Suspense>
-        <LoginForm defaultNext="/merchant/apply" />
+        <LoginForm />
       </Suspense>
     </AuthCard>
   );
