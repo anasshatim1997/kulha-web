@@ -998,11 +998,13 @@ try {
                 if (!(await instructions.inputValue()).toLowerCase().includes(instructionTerms.register.toLowerCase())) throw new Error("Commercial-register instructions must change with the selected document in the active locale.");
                 await requestType.selectOption("ICE");
                 if (!(await instructions.inputValue()).toLowerCase().includes(instructionTerms.company.toLowerCase())) throw new Error("ICE instructions must change with the selected document in the active locale.");
-                const requestLayout = await documentReview.evaluate(element => {
-                    const select = element.querySelector("select").getBoundingClientRect();
-                    const textarea = element.querySelector(".requestFields textarea").getBoundingClientRect();
-                    return { selectBottom: select.bottom, textareaTop: textarea.top, textareaHeight: textarea.height };
-                });
+                const selectBounds = await requestType.boundingBox();
+                const instructionsBounds = await instructions.boundingBox();
+                const requestLayout = {
+                    selectBottom: selectBounds?.y + (selectBounds?.height ?? 0),
+                    textareaTop: instructionsBounds?.y,
+                    textareaHeight: instructionsBounds?.height ?? 0
+                };
                 if (requestLayout.textareaTop < requestLayout.selectBottom || requestLayout.textareaHeight < 180) {
                     throw new Error("Document type and instructions must stack vertically with a spacious instructions field: " + JSON.stringify(requestLayout));
                 }
