@@ -1271,7 +1271,7 @@ try {
         await waitForBackendRequest(item => item.method === "POST" && item.path === "/merchants/apply", "Merchant application submission");
         await page.getByRole("heading", { name: "Application under review" }).waitFor({ state: "visible" });
         await assertNoHorizontalOverflow(page, "/en/merchant/apply", 390);
-        await page.goto(origin + "/ar/merchant/apply", { waitUntil: "networkidle" });
+        await page.goto(origin + "/ar/merchant/apply", { waitUntil: "domcontentloaded" });
         await page.locator('.mw-shell[dir="rtl"]').waitFor({ state: "visible" });
         await assertNoHorizontalOverflow(page, "/ar/merchant/apply", 390);
 
