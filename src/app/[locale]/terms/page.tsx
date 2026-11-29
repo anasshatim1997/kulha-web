@@ -4,7 +4,7 @@ import { LegalPolicyPage } from "@/components/legal/LegalPolicyPage";
 import { legalCopy } from "@/lib/i18n/legal-copy";
 import type { SiteLocale } from "@/lib/i18n/site-copy";
 
-const locales: SiteLocale[] = ["en", "ar"];
+const locales: SiteLocale[] = ["fr", "en", "ar"];
 
 export function generateStaticParams() {
   return locales.map((locale) => ({ locale }));
