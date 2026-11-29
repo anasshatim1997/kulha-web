@@ -1,0 +1,31 @@
+.page { min-height: min(760px, calc(100svh - 88px)); display: grid; place-items: center; padding: clamp(24px, 5vw, 64px) 18px; background: #fcf4e7; color: #073324; }
+.card { width: min(100%, 560px); padding: clamp(26px, 5vw, 48px); border: 1px solid #e6ddcf; border-radius: 24px; background: #fffaf1; box-shadow: 0 1px 2px rgb(7 51 36 / .06), 0 14px 40px rgb(7 51 36 / .09); text-align: center; }
+.brandMark { display: grid; place-items: center; margin: 0 auto 8px; }
+.brandMark img { width: 88px; height: 80px; object-fit: contain; }
+.envelope { display: block; width: 112px; height: 88px; margin: 8px auto 20px; }
+.kicker { margin: 0 0 10px; color: #0a5638; font-size: 12px; font-weight: 900; letter-spacing: .12em; text-transform: uppercase; }
+.title { margin: 0; color: #073324; font-size: clamp(30px, 5vw, 42px); line-height: 1.08; font-weight: 900; letter-spacing: -.04em; outline: none; }
+.body { max-width: 43ch; margin: 14px auto 0; color: #425b4d; font-size: 16px; line-height: 1.65; }
+.primary { display: inline-flex; width: 100%; min-height: 52px; align-items: center; justify-content: center; margin-top: 26px; padding: 12px 24px; border: 0; border-radius: 100px; background: #fdbe2e; color: #073324; font-size: 16px; font-weight: 900; text-decoration: none; box-shadow: 0 7px 0 rgb(0 0 0 / .12); transition: transform .15s ease, box-shadow .15s ease; }
+.primary:hover { transform: translateY(-2px); box-shadow: 0 9px 0 rgb(0 0 0 / .12); }
+.primary:focus-visible, .quietLink:focus-visible { outline: 3px solid #fdbe2e; outline-offset: 4px; }
+.rail { display: grid; gap: 10px; margin: 24px 0 0; padding: 0; list-style: none; text-align: start; }
+.rail li { display: flex; align-items: center; gap: 12px; color: #64776a; font-size: 14px; font-weight: 750; }
+.rail li > span:first-child { display: grid; flex: 0 0 28px; width: 28px; height: 28px; place-items: center; border: 1px solid #c9d2c7; border-radius: 50%; color: #617367; font-size: 12px; font-weight: 900; }
+.rail .activeStep { color: #073324; }
+.rail .activeStep > span:first-child { border-color: #fdbe2e; background: #fdbe2e; color: #073324; box-shadow: 0 0 0 3px rgb(253 190 46 / .2); }
+.pending { padding-block: 26px; }
+.spinner { display: block; width: 38px; height: 38px; margin: 0 auto 22px; border: 4px solid #e6ddcf; border-top-color: #0a5638; border-radius: 50%; animation: spin .8s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+.successMark { display: block; width: 64px; height: 64px; margin: 4px auto 22px; animation: success-in .35s ease-out both; }
+.successMark svg { display: block; width: 100%; height: 100%; }
+@keyframes success-in { from { opacity: 0; transform: scale(.75); } to { opacity: 1; transform: scale(1); } }
+.invalidCard { border-color: #f0c4b9; background: #fff8f5; }
+.invalidIcon { display: grid; width: 48px; height: 48px; place-items: center; margin: 8px auto 18px; border-radius: 50%; background: #ee3f29; color: white; font-size: 28px; font-weight: 900; }
+.error { margin: 16px 0 0; color: #b52e1e; font-weight: 750; }
+.resend { margin-top: 24px; padding-top: 22px; border-top: 1px solid #e6ddcf; text-align: start; }
+.resend :global(input) { min-height: 48px; font-size: 16px; }
+.resend :global(button) { min-height: 48px; border-radius: 100px; }
+.quietLink { display: inline-block; min-height: 44px; margin-top: 18px; padding: 10px 12px; color: #0a5638; font-size: 14px; font-weight: 850; text-decoration: underline; text-underline-offset: 4px; }
+@media (max-width: 480px) { .page { min-height: calc(100svh - 72px); padding: 18px 12px 28px; } .card { padding: 24px 18px; } .rail li { align-items: flex-start; } }
+@media (prefers-reduced-motion: reduce) { .spinner, .successMark { animation: none; } .primary { transition: none; } }
