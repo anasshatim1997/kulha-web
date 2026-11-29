@@ -849,12 +849,34 @@ try {
     }
 
     {
+        const context = await browser.newContext({ viewport: { width: 390, height: 844 } });
+        const page = await context.newPage();
+        for (const route of [
+            { path: "/verify-email", heading: "Vérifiez votre boîte de réception" },
+            { path: "/en/verify-email", heading: "Check your inbox" },
+            { path: "/ar/verify-email", heading: "تحقق من بريدك الوارد" }
+        ]) {
+            const response = await page.goto(origin + route.path, { waitUntil: "networkidle" });
+            if (response?.status() !== 200) throw new Error("Verification page failed: " + route.path);
+            await page.getByRole("heading", { name: route.heading }).waitFor({ state: "visible" });
+            if (!(await page.locator('input[name="email"]').isVisible())) {
+                throw new Error("Verification page must provide the resend email form: " + route.path);
+            }
+            if (await page.locator(".auth-benefit-panel").count()) {
+                throw new Error("Verification page must not use the split sign-in layout.");
+            }
+        }
+        await context.close();
+        process.stdout.write("PASS localized standalone email verification empty state\\n");
+    }
+
+    {
         const context = await browser.newContext({ viewport: { width: 1280, height: 900 } });
         const page = await context.newPage();
         const shopPage = await page.goto(origin + "/for-shops", { waitUntil: "networkidle" });
         if (shopPage?.status() !== 200) throw new Error("The public shop-owner landing page did not load.");
         const registerLink = page.locator('a[href="/register/merchant"]').last();
-        const loginLink = page.locator('a.info-cta-login');
+        const loginLink = page.locator('a[href^="/merchant/login"]');
         if (!(await registerLink.isVisible()) || !(await loginLink.isVisible())) {
             throw new Error("The shop-owner page must expose both registration and sign-in actions.");
         }
@@ -864,11 +886,22 @@ try {
             throw new Error("The shop-owner registration form did not load.");
         }
         await page.goto(origin + "/for-shops", { waitUntil: "networkidle" });
-        const loginHref = await page.locator('a.info-cta-login').getAttribute("href");
-        if (loginHref !== "/merchant/login") {
-            throw new Error("The shop-owner sign-in link must use the dedicated merchant login route.");
+        const loginHref = await page.locator('a[href^="/merchant/login"]').first().getAttribute("href");
+        if (loginHref !== "/merchant/login?next=%2Fmerchant%2Fapply") {
+            throw new Error("The shop-owner sign-in link must use the dedicated merchant login route and return to the application.");
         }
-        await page.locator('a.info-cta-login').click();
+        if (await page.getByRole("heading", { level: 1 }).count() !== 1) {
+            throw new Error("The shop-owner landing page must have exactly one main heading.");
+        }
+        if (await page.locator("ol").filter({ has: page.locator("li") }).count() === 0) {
+            throw new Error("The shop-owner page must show its onboarding timeline.");
+        }
+        for (const width of [360, 768, 1280]) {
+            await page.setViewportSize({ width, height: width === 360 ? 780 : 900 });
+            await assertNoHorizontalOverflow(page, "/for-shops", width);
+        }
+        await page.setViewportSize({ width: 1280, height: 900 });
+        await page.locator('a[href^="/merchant/login"]').first().click();
         await page.waitForURL("**/merchant/login");
         if (!(await page.locator('input[name="email"]').isVisible())) {
             throw new Error("The shop-owner sign-in form did not load.");
