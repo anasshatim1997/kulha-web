@@ -134,6 +134,7 @@ export function MerchantApplicationPanel() {
     const previousStepRef = useRef(step);
     const approvalRefreshRef = useRef<string | null>(null);
     const approvalTransitionRef = useRef(false);
+    const approvalRedirectTimerRef = useRef<number | null>(null);
     const [approvalTransition, setApprovalTransition] = useState(false);
     const [direction, setDirection] = useState<"forward" | "back">("forward");
     const [hoursTouched, setHoursTouched] = useState(false);
@@ -160,6 +161,10 @@ export function MerchantApplicationPanel() {
     const requestKey = canLoad ? `${userId}:${reloadKey}` : null;
     const loading = requestKey !== null && settledKey !== requestKey;
     const loadError = requestKey !== null && loadFailure?.key === requestKey ? loadFailure.message : null;
+
+    useEffect(() => () => {
+        if (approvalRedirectTimerRef.current !== null) window.clearTimeout(approvalRedirectTimerRef.current);
+    }, []);
 
     useEffect(() => {
         if (previousStepRef.current === step) return;
@@ -228,7 +233,7 @@ export function MerchantApplicationPanel() {
                     await reload();
                     setApprovalTransition(true);
                     const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-                    window.setTimeout(() => {
+                    approvalRedirectTimerRef.current = window.setTimeout(() => {
                         window.dispatchEvent(new Event("kulha:navigation-start"));
                         router.replace(localePath(locale, "/merchant/dashboard"));
                     }, reducedMotion ? 0 : 1800);
