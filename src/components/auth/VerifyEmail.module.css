@@ -1,4 +1,4 @@
-.page { box-sizing: border-box; min-height: 100svh; display: grid; place-items: center; padding: clamp(16px, 3vw, 36px) 18px; background: #fcf4e7; color: #073324; }
+.page { box-sizing: border-box; min-height: calc(100svh - 70px); display: grid; place-items: center; padding: clamp(16px, 3vw, 36px) 18px; background: #fcf4e7; color: #073324; }
 .card { box-sizing: border-box; width: min(100%, 560px); padding: clamp(22px, 4vw, 40px); border: 1px solid #e6ddcf; border-radius: 24px; background: #fffaf1; box-shadow: 0 1px 2px rgb(7 51 36 / .06), 0 14px 40px rgb(7 51 36 / .09); text-align: center; }
 .brandMark { display: grid; place-items: center; margin: 0 auto 8px; }
 .brandMark img { width: 72px; height: 66px; object-fit: contain; }
@@ -25,6 +25,6 @@
 .resend :global(button) { min-height: 48px; border: 0; border-radius: 100px; background: #fdbe2e; color: #073324; font-weight: 900; box-shadow: 0 7px 0 rgb(0 0 0 / .12); }
 .resend :global(button:focus-visible), .resend :global(input:focus-visible) { outline: 3px solid #fdbe2e; outline-offset: 3px; }
 .quietLink { display: inline-block; min-height: 44px; margin-top: 18px; padding: 10px 12px; color: #0a5638; font-size: 14px; font-weight: 850; text-decoration: underline; text-underline-offset: 4px; }
-@media (max-width: 480px) { .page { padding: 14px 12px; } .card { padding: 22px 18px; } }
+@media (max-width: 480px) { .page { min-height: calc(100svh - 64px); padding: 14px 12px; } .card { padding: 22px 18px; } }
 .page > .card { max-width: 100%; }
 @media (prefers-reduced-motion: reduce) { .spinner, .buttonSpinner, .successMark { animation: none; } .primary { transition: none; } }
