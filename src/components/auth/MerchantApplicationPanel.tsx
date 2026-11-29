@@ -152,6 +152,9 @@ export function MerchantApplicationPanel() {
     // Loading state is derived from "which request has settled" instead of being toggled inside the
     // effect, so a retry (reloadKey) or a different user automatically counts as loading again.
     const userId = user?.id ?? null;
+    const merchantId = merchant?.id ?? null;
+    const merchantStatus = merchant?.status ?? null;
+    const userHasMerchantRole = user?.roles.some(role => ["MERCHANT", "MERCHANT_OWNER"].includes(role)) ?? false;
     const emailVerified = Boolean(user?.emailVerified);
     const canLoad = state.status !== "loading" && userId !== null && emailVerified;
     const requestKey = canLoad ? `${userId}:${reloadKey}` : null;
@@ -165,12 +168,12 @@ export function MerchantApplicationPanel() {
     }, [step]);
 
     useEffect(() => {
-        if (!merchant || merchant.status !== "APPROVED" || !user || approvalTransitionRef.current) return;
-        if (user.roles.some(role => ["MERCHANT", "MERCHANT_OWNER"].includes(role))) return;
-        if (approvalRefreshRef.current === merchant.id) return;
-        approvalRefreshRef.current = merchant.id;
+        if (!merchantId || merchantStatus !== "APPROVED" || !userId || approvalTransitionRef.current) return;
+        if (userHasMerchantRole) return;
+        if (approvalRefreshRef.current === merchantId) return;
+        approvalRefreshRef.current = merchantId;
         void reload();
-    }, [merchant?.id, merchant?.status, user?.id, user?.roles, reload]);
+    }, [merchantId, merchantStatus, userId, userHasMerchantRole, reload]);
 
     useEffect(() => {
         if (requestKey === null) return;
@@ -208,7 +211,7 @@ export function MerchantApplicationPanel() {
     }, [requestKey]);
 
     useEffect(() => {
-        if (!merchant || merchant.status !== "PENDING" || !user) return;
+        if (!merchantId || merchantStatus !== "PENDING" || !userId) return;
         const stream = new EventSource("/api/bff/merchants/me/events");
         const onStatus = (event: Event) => {
             const payload = JSON.parse((event as MessageEvent<string>).data) as { status?: string };
@@ -239,7 +242,7 @@ export function MerchantApplicationPanel() {
             stream.removeEventListener("merchant-status", onStatus);
             stream.close();
         };
-    }, [merchant?.id, merchant?.status, user?.id, locale, reload, router]);
+    }, [merchantId, merchantStatus, userId, locale, reload, router]);
 
     async function resendVerification() {
         if (!user) return;
