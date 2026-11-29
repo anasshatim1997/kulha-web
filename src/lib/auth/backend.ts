@@ -16,6 +16,7 @@ export type BackendRequestInit = {
   clientIp?: string;
   bffAuthenticated?: boolean;
   forwardedHeaders?: Record<string, string>;
+  timeoutMs?: number | null;
 };
 
 /** Calls the Spring Boot API from the server. Never used from the browser. */
@@ -37,7 +38,7 @@ export async function backendRequest(path: string, init: BackendRequestInit): Pr
       headers,
       body: init.body,
       cache: "no-store",
-      signal: AbortSignal.timeout(10_000),
+      signal: init.timeoutMs === null ? undefined : AbortSignal.timeout(init.timeoutMs ?? 10_000),
     });
   } catch {
     throw new BackendUnavailableError();
