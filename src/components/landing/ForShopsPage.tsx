@@ -75,7 +75,7 @@ export function ForShopsPage({ locale }: { locale: SiteLocale }) {
       </section>
 
       <section className={styles.pilot} aria-labelledby="pilot-title">
-        <div><p className={styles.sectionKicker}>KULHA! · PILOT</p><h2 id="pilot-title">{t.pilot}</h2><p>{page.sections[2].paragraphs[0]}</p></div>
+        <div><p className={styles.sectionKicker}>KULHA!</p><h2 id="pilot-title">{t.pilot}</h2><p>{page.sections[2].paragraphs[0]}</p></div>
         <span className={styles.status}><i aria-hidden="true" />{t.pilotStatus}</span>
       </section>
 
