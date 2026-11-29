@@ -18,13 +18,13 @@ import { localePath, resolveSignedInPath, safeNext } from "@/lib/navigation";
 import { fieldErrors, loginSchema } from "@/lib/validation/schemas";
 import { useToast } from "@/components/feedback/ToastProvider";
 
-export function LoginForm({ locale = "fr", adminOnly = false, defaultNext }: { locale?: SiteLocale; adminOnly?: boolean; defaultNext?: string }) {
+export function LoginForm({ locale = "fr", adminOnly = false }: { locale?: SiteLocale; adminOnly?: boolean }) {
   const t = authCopy[locale];
   const toast = useToast();
   const router = useRouter();
   const searchParams = useSearchParams();
   const explicitNext = searchParams.get("next");
-  const next = explicitNext ? safeNext(explicitNext, localePath(locale, "/offers")) : defaultNext ? safeNext(localePath(locale, defaultNext), localePath(locale, "/offers")) : undefined;
+  const next = explicitNext ? safeNext(explicitNext, localePath(locale, "/offers")) : undefined;
   const { reload, signOut } = useSession();
   const [values, setValues] = useState(() => ({ email: searchParams.get("email")?.trim() ?? "", password: "" }));
   const [errors, setErrors] = useState<Record<string, string>>({});
@@ -68,7 +68,7 @@ export function LoginForm({ locale = "fr", adminOnly = false, defaultNext }: { l
       navigationStarted = true;
       window.dispatchEvent(new Event("kulha:navigation-start"));
       let merchantIntent = false;
-      if (!explicitNext && !defaultNext && !adminOnly && !user?.roles.some(role => ["ADMIN", "SUPER_ADMIN", "MODERATOR", "SUPPORT", "MERCHANT", "MERCHANT_OWNER", "MERCHANT_STAFF"].includes(role))) {
+      if (!explicitNext && !adminOnly && !user?.roles.some(role => ["ADMIN", "SUPER_ADMIN", "MODERATOR", "SUPPORT", "MERCHANT", "MERCHANT_OWNER", "MERCHANT_STAFF"].includes(role))) {
         try {
           await api.get("/merchants/me");
           merchantIntent = true;
@@ -76,7 +76,7 @@ export function LoginForm({ locale = "fr", adminOnly = false, defaultNext }: { l
           merchantIntent = false;
         }
       }
-      const destination = explicitNext || defaultNext
+      const destination = explicitNext
         ? next as string
         : adminOnly
           ? localePath(locale, "/admin/merchant-review")
