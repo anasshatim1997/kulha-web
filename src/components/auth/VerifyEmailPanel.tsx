@@ -21,6 +21,7 @@ export function VerifyEmailPanel() {
   const { reload } = useSession();
   const [status, setStatus] = useState<"idle" | "pending" | "done" | "signedIn" | "invalid">("idle");
   const [error, setError] = useState<string | null>(null);
+  const [destination, setDestination] = useState("/offers");
 
   if (!ready) {
     return <p className="text-sm text-forest-600">{messages.common.loading}</p>;
@@ -44,13 +45,18 @@ export function VerifyEmailPanel() {
         const user = await reload();
         const savedNext = window.localStorage.getItem("kulha:after-verification-path");
         window.localStorage.removeItem("kulha:after-verification-path");
-        const merchantApplicationPath = savedNext && /^\/(?:en\/|ar\/)?merchant\/dashboard$/.test(savedNext)
-          ? savedNext
-          : null;
+        const isMerchantApplication = savedNext && /^\/(?:en\/|ar\/)?merchant\/apply$/.test(savedNext);
+        const isMerchantDashboard = savedNext && /^\/(?:en\/|ar\/)?merchant\/dashboard$/.test(savedNext);
+        const next = isMerchantApplication || (isMerchantDashboard && user?.roles.some(role => ["MERCHANT", "MERCHANT_OWNER", "MERCHANT_STAFF"].includes(role)))
+          ? savedNext as string
+          : user?.roles.some(role => ["MERCHANT", "MERCHANT_OWNER", "MERCHANT_STAFF"].includes(role))
+            ? "/merchant/dashboard"
+            : "/offers";
+        setDestination(next);
         setStatus("signedIn");
         toast.success({ title: t.doneSignedIn });
         window.dispatchEvent(new Event("kulha:navigation-start"));
-        router.replace(merchantApplicationPath ?? (user?.roles.includes("MERCHANT") ? "/merchant/dashboard" : "/offers"));
+        router.replace(next);
         return;
       }
       setStatus("done");
@@ -70,8 +76,8 @@ export function VerifyEmailPanel() {
     return (
       <div className="space-y-5">
         <Alert tone="success">{t.doneSignedIn}</Alert>
-        <LinkButton href="/offers" className="w-full">
-          {t.continueToAccount}
+        <LinkButton href={destination} className="w-full">
+          {destination.includes("/merchant/") ? t.merchantNext : t.continueToAccount}
         </LinkButton>
       </div>
     );
@@ -84,7 +90,7 @@ export function VerifyEmailPanel() {
         <LinkButton href="/login" className="w-full">
           {messages.auth.login.submit}
         </LinkButton>
-        <LinkButton href="/login?next=%2Fmerchant%2Fdashboard" variant="ghost" className="w-full">
+        <LinkButton href="/merchant/login" variant="ghost" className="w-full">
           {t.merchantNext}
         </LinkButton>
       </div>
