@@ -22,7 +22,7 @@ export default async function LocalizedMerchantLoginPage({ params }: { params: P
   if (!locales.includes(locale as SiteLocale)) notFound();
   const t = copy[locale as "en" | "ar"];
   return (
-    <AuthCard locale={locale as SiteLocale} mode="login" title={t.title} lead={t.lead}>
+    <AuthCard locale={locale as SiteLocale} mode="login" merchantOnly title={t.title} lead={t.lead}>
       <Suspense>
         <LoginForm locale={locale as SiteLocale} defaultNext="/merchant/apply" />
       </Suspense>
