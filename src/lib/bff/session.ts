@@ -1,7 +1,7 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { backendRequest, BackendUnavailableError } from "@/lib/auth/backend";
 import { ACCESS_COOKIE, REFRESH_COOKIE, applySessionCookies, clearSessionCookies } from "@/lib/auth/cookies";
-import { parseTokens } from "@/lib/auth/tokens";
+import { parseTokens, type SessionTokens } from "@/lib/auth/tokens";
 import { refreshSession } from "@/lib/auth/refresh";
 import { getConfig } from "@/lib/config";
 import { isTrustedMutation } from "@/lib/security/origin";
@@ -16,7 +16,7 @@ export async function handleMerchantStatusEvents(request: NextRequest): Promise<
   const clientIp = trustedProxyClientIp(request.headers);
   const refreshToken = request.cookies.get(REFRESH_COOKIE)?.value;
   let accessToken = request.cookies.get(ACCESS_COOKIE)?.value;
-  let refreshed: Awaited<ReturnType<typeof refreshSession>> extends { status: "ok"; tokens: infer T } ? T | undefined : never;
+  let refreshed: SessionTokens | undefined;
   let sessionEnded = false;
 
   const tryRefresh = async () => {
