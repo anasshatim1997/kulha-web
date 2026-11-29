@@ -123,7 +123,7 @@ export function useRegistration({ locale, audience }: { locale: SiteLocale; audi
     setPending(true);
     try {
       const { fullName, email, phone, password } = parsed.data;
-      await api.post("/auth/register", { fullName, email, password, ...(phone ? { phone } : {}) }, { timeoutMs: 30000 });
+      await api.post("/auth/register", { fullName, email, password, accountType: merchant ? "MERCHANT" : "CUSTOMER", ...(phone ? { phone } : {}) }, { timeoutMs: 30000 });
       if (merchant) window.localStorage.setItem("kulha:after-verification-path", destination);
       setDone(true);
       toast.success({ title: merchant ? t.merchantDoneTitle : t.doneTitle, description: merchant ? t.merchantDone : t.done });
