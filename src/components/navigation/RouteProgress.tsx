@@ -58,6 +58,7 @@ export function RouteProgress() {
   }, [clearTimers]);
 
   const start = useCallback(() => {
+    if (startedAtRef.current > 0) return;
     clearTimers();
     startedAtRef.current = Date.now();
     setProgress(7);
