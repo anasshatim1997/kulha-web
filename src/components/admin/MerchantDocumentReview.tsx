@@ -124,6 +124,34 @@ const labels = {
   }
 } as const;
 
+
+function documentInstructions(locale: SiteLocale, type: string) {
+  const suggestions: Record<string, Record<string, string>> = {
+    fr: {
+      CNIE: "Merci de transmettre une copie recto-verso, nette et en cours de validité de votre carte nationale d’identité (CNIE). Veillez à ce que votre photo, votre nom complet et le numéro de la carte soient parfaitement lisibles.",
+      RC: "Merci de transmettre une copie récente et complète de votre registre de commerce (RC), avec le numéro d’immatriculation, la dénomination commerciale et les informations du tribunal clairement visibles.",
+      ICE: "Merci de transmettre un document officiel indiquant votre identifiant commun de l’entreprise (ICE) à 15 chiffres ainsi que la dénomination légale de votre entreprise.",
+      PATENT: "Merci de transmettre votre attestation de taxe professionnelle (patente) ou un document fiscal équivalent. Le nom de l’entreprise, l’activité et l’adresse doivent être lisibles.",
+      OTHER: "Merci de préciser le nom du document demandé et de transmettre une copie complète, lisible et à jour. Veuillez vous assurer que toutes les informations utiles sont visibles."
+    },
+    en: {
+      CNIE: "Please provide a clear, valid copy of both sides of your national identity card (CNIE). Make sure your photo, full name and card number are readable.",
+      RC: "Please provide a recent, complete copy of your commercial register (RC), with the registration number, business name and court details clearly visible.",
+      ICE: "Please provide an official document showing your 15-digit common company identifier (ICE) and your company's legal name.",
+      PATENT: "Please provide your professional tax registration certificate (patente) or an equivalent tax document. The business name, activity and address must be readable.",
+      OTHER: "Please specify the document required and provide a complete, current and readable copy. Make sure all relevant information is visible."
+    },
+    ar: {
+      CNIE: "يرجى إرسال نسخة واضحة وسارية من وجهي البطاقة الوطنية للتعريف (CNIE)، مع التأكد من وضوح الصورة والاسم الكامل ورقم البطاقة.",
+      RC: "يرجى إرسال نسخة حديثة وكاملة من السجل التجاري (RC)، مع إظهار رقم التسجيل والاسم التجاري ومعلومات المحكمة بوضوح.",
+      ICE: "يرجى إرسال وثيقة رسمية تتضمن المعرف الموحد للمقاولة (ICE) المكوّن من 15 رقماً والاسم القانوني للمقاولة.",
+      PATENT: "يرجى إرسال شهادة الضريبة المهنية (Patente) أو وثيقة ضريبية معادلة، مع وضوح اسم المقاولة والنشاط والعنوان.",
+      OTHER: "يرجى تحديد اسم الوثيقة المطلوبة وإرسال نسخة كاملة وواضحة وحديثة، مع التأكد من ظهور جميع المعلومات الضرورية."
+    }
+  };
+  return suggestions[locale][type] ?? suggestions[locale].OTHER;
+}
+
 function formatSize(bytes: number) {
   if (bytes < 1024 * 1024) return `${Math.max(1, Math.ceil(bytes / 1024))} KB`;
   return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
@@ -141,11 +169,7 @@ export default function MerchantDocumentReview({ merchantId, locale }: { merchan
   const t = labels[locale];
   const [items, setItems] = useState<DocumentItem[]>([]);
   const [type, setType] = useState<string>("CNIE");
-  const [description, setDescription] = useState(() => locale === "fr"
-    ? "Merci de transmettre une copie lisible de votre carte nationale d’identité (CNIE)."
-    : locale === "ar"
-      ? "يرجى إرسال نسخة واضحة من البطاقة الوطنية للتعريف (CNIE)."
-      : "Please upload a clear copy of your national identity card (CNIE).");
+  const [description, setDescription] = useState(() => documentInstructions(locale, "CNIE"));
   const [reason, setReason] = useState<Record<string, string>>({});
   const [error, setError] = useState("");
   const [busy, setBusy] = useState("");
@@ -239,13 +263,14 @@ export default function MerchantDocumentReview({ merchantId, locale }: { merchan
         <div className={styles.requestFields}>
           <label className={styles.field}>
             <span>{t.type}</span>
-            <select value={type} onChange={event => setType(event.target.value)}>
+            <select value={type} onChange={event => { setType(event.target.value); setDescription(documentInstructions(locale, event.target.value)); }}>
               {t.typeValues.map((value, index) => <option key={value} value={value}>{t.types[index]}</option>)}
             </select>
           </label>
           <label className={styles.field}>
             <span>{t.description}</span>
-            <textarea rows={3} value={description} onChange={event => setDescription(event.target.value)} maxLength={2000} />
+            <textarea rows={8} value={description} onChange={event => setDescription(event.target.value)} maxLength={2000} aria-describedby="document-instructions-hint" />
+            <small id="document-instructions-hint" className={styles.fieldHint}>{locale === "ar" ? "اقتراح قابل للتعديل حسب نوع الوثيقة المحددة." : locale === "en" ? "Suggested wording for the selected document. You can edit it before sending." : "Suggestion adaptée au document sélectionné. Vous pouvez la modifier avant l’envoi."}</small>
           </label>
         </div>
         <div className={styles.requestFooter}>
