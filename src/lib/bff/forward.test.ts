@@ -249,7 +249,7 @@ describe("forwardToBackend", () => {
     expect(cookies).toContain("Max-Age=0");
   });
 
-  it("keeps the cookies when the API is only temporarily unavailable during a refresh", async () => {
+  it("returns a retryable response and keeps cookies when refresh is temporarily unavailable", async () => {
     const fetchMock = stubFetch();
     fetchMock
       .mockResolvedValueOnce(problem(401, "Unauthorized"))
@@ -260,7 +260,8 @@ describe("forwardToBackend", () => {
       ["me"],
     );
 
-    expect(response.status).toBe(401);
+    expect(response.status).toBe(503);
+    expect(await response.json()).toMatchObject({ title: "Session temporarily unavailable", status: 503 });
     expect(setCookies(response)).toEqual([]);
   });
 
