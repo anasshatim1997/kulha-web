@@ -40,7 +40,7 @@ export function ResendVerificationForm({ locale = "fr" }: { locale?: SiteLocale 
     } catch (e) {
       const message = e instanceof ApiError && e.status === 429 ? t.rateLimit : describeError(e);
       setFormError(message);
-      toast.error({ title: t.title, description: message });
+      toast.error({ title: t.resendTitle, description: message });
     } finally {
       setPending(false);
     }
