@@ -2,60 +2,307 @@
 
 import { useCallback, useEffect, useState } from "react";
 import type { SiteLocale } from "@/lib/i18n/site-copy";
+import styles from "./MerchantDocumentReview.module.css";
 
-type DocumentItem={id:string;requestId:string;originalFilename:string;contentType:string;sizeBytes:number;status:string;ocrStatus:string;ocrPayload:unknown;createdAt:string};
-const labels={fr:{title:"Dossier de vérification des documents",type:"Type de document",description:"Détails de la demande",request:"Demander le document",sending:"Envoi…",refresh:"Actualiser le dossier",download:"Télécharger le document original",ocr:"Données OCR",reason:"Motif ou instructions de vérification",verify:"Vérifier",reject:"Refuser",reupload:"Demander un nouvel envoi",loadError:"Impossible de charger le dossier",requestError:"Impossible de demander le document",reviewError:"Impossible d’enregistrer la décision"},en:{title:"Document verification dossier",type:"Document type",description:"Request details",request:"Request document",sending:"Sending…",refresh:"Refresh dossier",download:"Download original document",ocr:"OCR extraction data",reason:"Review reason or instructions",verify:"Verify",reject:"Reject",reupload:"Request re-upload",loadError:"Unable to load verification dossier",requestError:"Unable to request document",reviewError:"Unable to record review"},ar:{title:"ملف التحقق من الوثائق",type:"نوع الوثيقة",description:"تفاصيل الطلب",request:"طلب الوثيقة",sending:"جارٍ الإرسال…",refresh:"تحديث الملف",download:"تنزيل الوثيقة الأصلية",ocr:"بيانات التعرف الضوئي",reason:"سبب المراجعة أو التعليمات",verify:"تحقق",reject:"رفض",reupload:"طلب إعادة الإرسال",loadError:"تعذر تحميل ملف التحقق",requestError:"تعذر طلب الوثيقة",reviewError:"تعذر تسجيل القرار"}} as const;
-export default function MerchantDocumentReview({merchantId,locale}:{merchantId:string;locale:SiteLocale}) {
-  const t=labels[locale];
-  const [items,setItems]=useState<DocumentItem[]>([]);
-  const [type,setType]=useState("CNIE");
-  const [description,setDescription]=useState(()=>locale==="fr"?"Téléversez une copie lisible de la carte nationale d’identité (CNIE).":locale==="ar"?"حمّل نسخة واضحة من البطاقة الوطنية للتعريف (CNIE).":"Upload a clear copy of the national identity card (CNIE).");
-  const [reason,setReason]=useState<Record<string,string>>({});
-  const [error,setError]=useState("");
-  const [busy,setBusy]=useState("");
-  const refresh=useCallback(async()=>{
-    const response=await fetch("/api/bff/admin/merchants/"+merchantId+"/documents",{cache:"no-store"});
-    if(!response.ok)throw new Error(t.loadError);
+type DocumentItem = {
+  id: string;
+  requestId: string;
+  originalFilename: string;
+  contentType: string;
+  sizeBytes: number;
+  status: string;
+  ocrStatus: string;
+  ocrPayload: unknown;
+  createdAt: string;
+};
+
+const labels = {
+  fr: {
+    eyebrow: "CONFORMITÉ DU COMMERCE",
+    title: "Vérification des documents",
+    intro: "Demandez les pièces nécessaires, puis examinez les documents transmis par ce commerce.",
+    requestTitle: "Nouvelle demande",
+    requestIntro: "Le commerçant recevra cette demande dans son espace professionnel.",
+    type: "Document demandé",
+    description: "Instructions pour le commerçant",
+    request: "Envoyer la demande",
+    sending: "Envoi en cours…",
+    refresh: "Actualiser",
+    documentsTitle: "Documents transmis",
+    emptyTitle: "Aucun document transmis",
+    emptyBody: "Les documents envoyés par le commerçant apparaîtront ici.",
+    download: "Télécharger l’original",
+    ocr: "Consulter l’extraction OCR",
+    reason: "Note de vérification",
+    reasonHint: "Indiquez le motif en cas de refus ou les précisions utiles.",
+    verify: "Valider le document",
+    reject: "Refuser",
+    reupload: "Demander un nouvel envoi",
+    loading: "Chargement du dossier…",
+    loadError: "Impossible de charger le dossier.",
+    requestError: "Impossible d’envoyer la demande.",
+    reviewError: "Impossible d’enregistrer la décision.",
+    types: ["Carte nationale d’identité (CNIE)", "Registre de commerce (RC)", "Identifiant commun de l’entreprise (ICE)", "Patente / taxe professionnelle", "Autre document"],
+    typeValues: ["CNIE", "RC", "ICE", "PATENT", "OTHER"],
+    file: "Fichier",
+    size: "Taille",
+    received: "Reçu le",
+    ocrStatus: "État OCR",
+    noOcr: "Aucune donnée OCR disponible",
+    required: "Champ obligatoire"
+  },
+  en: {
+    eyebrow: "BUSINESS COMPLIANCE",
+    title: "Document verification",
+    intro: "Request the required records, then review the documents submitted by this business.",
+    requestTitle: "New document request",
+    requestIntro: "The shop owner will receive this request in their business workspace.",
+    type: "Requested document",
+    description: "Instructions for the shop owner",
+    request: "Send request",
+    sending: "Sending…",
+    refresh: "Refresh",
+    documentsTitle: "Submitted documents",
+    emptyTitle: "No documents submitted",
+    emptyBody: "Documents uploaded by the shop owner will appear here.",
+    download: "Download original",
+    ocr: "View OCR extraction",
+    reason: "Review note",
+    reasonHint: "Add a reason when rejecting or any useful review detail.",
+    verify: "Verify document",
+    reject: "Reject",
+    reupload: "Request a new upload",
+    loading: "Loading dossier…",
+    loadError: "Unable to load the dossier.",
+    requestError: "Unable to send the request.",
+    reviewError: "Unable to save the decision.",
+    types: ["National identity card (CNIE)", "Commercial register (RC)", "Company identifier (ICE)", "Professional tax registration", "Other document"],
+    typeValues: ["CNIE", "RC", "ICE", "PATENT", "OTHER"],
+    file: "File",
+    size: "Size",
+    received: "Received",
+    ocrStatus: "OCR status",
+    noOcr: "No OCR data available",
+    required: "Required field"
+  },
+  ar: {
+    eyebrow: "الامتثال التجاري",
+    title: "التحقق من الوثائق",
+    intro: "اطلب الوثائق اللازمة ثم راجع الملفات التي يرسلها هذا المتجر.",
+    requestTitle: "طلب وثيقة جديدة",
+    requestIntro: "سيظهر الطلب لصاحب المتجر في مساحة العمل الخاصة به.",
+    type: "الوثيقة المطلوبة",
+    description: "تعليمات لصاحب المتجر",
+    request: "إرسال الطلب",
+    sending: "جارٍ الإرسال…",
+    refresh: "تحديث",
+    documentsTitle: "الوثائق المرسلة",
+    emptyTitle: "لم يتم إرسال وثائق بعد",
+    emptyBody: "ستظهر هنا الوثائق التي يرفعها صاحب المتجر.",
+    download: "تنزيل النسخة الأصلية",
+    ocr: "عرض بيانات OCR",
+    reason: "ملاحظة المراجعة",
+    reasonHint: "أضف سبب الرفض أو أي تفاصيل مفيدة للمراجعة.",
+    verify: "تأكيد الوثيقة",
+    reject: "رفض",
+    reupload: "طلب إعادة الإرسال",
+    loading: "جارٍ تحميل الملف…",
+    loadError: "تعذر تحميل الملف.",
+    requestError: "تعذر إرسال الطلب.",
+    reviewError: "تعذر حفظ القرار.",
+    types: ["البطاقة الوطنية للتعريف (CNIE)", "السجل التجاري (RC)", "المعرف الموحد للمقاولة (ICE)", "الضريبة المهنية", "وثيقة أخرى"],
+    typeValues: ["CNIE", "RC", "ICE", "PATENT", "OTHER"],
+    file: "الملف",
+    size: "الحجم",
+    received: "تاريخ الاستلام",
+    ocrStatus: "حالة OCR",
+    noOcr: "لا تتوفر بيانات OCR",
+    required: "حقل إلزامي"
+  }
+} as const;
+
+function formatSize(bytes: number) {
+  if (bytes < 1024 * 1024) return `${Math.max(1, Math.ceil(bytes / 1024))} KB`;
+  return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
+}
+
+function formatDate(value: string, locale: SiteLocale) {
+  return new Intl.DateTimeFormat(locale === "ar" ? "ar-MA" : locale === "en" ? "en-MA" : "fr-MA", {
+    dateStyle: "medium",
+    timeStyle: "short",
+    timeZone: "Africa/Casablanca"
+  }).format(new Date(value));
+}
+
+export default function MerchantDocumentReview({ merchantId, locale }: { merchantId: string; locale: SiteLocale }) {
+  const t = labels[locale];
+  const [items, setItems] = useState<DocumentItem[]>([]);
+  const [type, setType] = useState<string>("CNIE");
+  const [description, setDescription] = useState(() => locale === "fr"
+    ? "Merci de transmettre une copie lisible de votre carte nationale d’identité (CNIE)."
+    : locale === "ar"
+      ? "يرجى إرسال نسخة واضحة من البطاقة الوطنية للتعريف (CNIE)."
+      : "Please upload a clear copy of your national identity card (CNIE).");
+  const [reason, setReason] = useState<Record<string, string>>({});
+  const [error, setError] = useState("");
+  const [busy, setBusy] = useState("");
+  const [loading, setLoading] = useState(true);
+
+  const refresh = useCallback(async () => {
+    const response = await fetch("/api/bff/admin/merchants/" + merchantId + "/documents", { cache: "no-store" });
+    if (!response.ok) throw new Error(t.loadError);
     const payload: unknown = await response.json();
-    const documents = Array.isArray(payload) ? payload : payload && typeof payload === "object" && "items" in payload && Array.isArray(payload.items) ? payload.items : [];
+    const documents = Array.isArray(payload)
+      ? payload
+      : payload && typeof payload === "object" && "items" in payload && Array.isArray(payload.items)
+        ? payload.items
+        : [];
     setItems(documents as DocumentItem[]);
-  },[merchantId,t.loadError]);
-  useEffect(()=>{Promise.resolve().then(()=>refresh()).catch(e=>setError(e.message));},[refresh]);
+  }, [merchantId, t.loadError]);
+
+  useEffect(() => {
+    let active = true;
+    Promise.resolve().then(() => refresh()).catch((cause: unknown) => {
+      if (active) setError(cause instanceof Error ? cause.message : t.loadError);
+    }).finally(() => {
+      if (active) setLoading(false);
+    });
+    return () => { active = false; };
+  }, [refresh, t.loadError]);
+
   async function requestDocument() {
-    setBusy("request");setError("");
+    setBusy("request");
+    setError("");
     try {
-      const response=await fetch("/api/bff/admin/merchants/"+merchantId+"/document-requests",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({documentType:type,description})});
-      if(!response.ok)throw new Error(t.requestError);
+      const response = await fetch("/api/bff/admin/merchants/" + merchantId + "/document-requests", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ documentType: type, description })
+      });
+      if (!response.ok) throw new Error(t.requestError);
       await refresh();
-    }catch(e){setError(e instanceof Error?e.message:"Request failed");}finally{setBusy("");}
+    } catch (cause) {
+      setError(cause instanceof Error ? cause.message : t.requestError);
+    } finally {
+      setBusy("");
+    }
   }
-  async function review(id:string,decision:string) {
-    setBusy(id);setError("");
+
+  async function review(id: string, decision: string) {
+    setBusy(id);
+    setError("");
     try {
-      const response=await fetch("/api/bff/admin/documents/"+id+"/review",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({decision,reason:reason[id]||null})});
-      if(!response.ok)throw new Error(t.reviewError);
+      const response = await fetch("/api/bff/admin/documents/" + id + "/review", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ decision, reason: reason[id]?.trim() || null })
+      });
+      if (!response.ok) throw new Error(t.reviewError);
       await refresh();
-    }catch(e){setError(e instanceof Error?e.message:"Review failed");}finally{setBusy("");}
+    } catch (cause) {
+      setError(cause instanceof Error ? cause.message : t.reviewError);
+    } finally {
+      setBusy("");
+    }
   }
-  return <section className="space-y-5 rounded-xl border p-4">
-    <h2 className="text-lg font-semibold">{t.title}</h2>
-    {error&&<p role="alert" className="text-sm text-red-600">{error}</p>}
-    <div className="space-y-2">
-      <label className="block text-sm font-medium">{t.type}</label>
-      <input value={type} onChange={e=>setType(e.target.value)} className="w-full rounded-md border p-2"/>
-      <label className="block text-sm font-medium">{t.description}</label>
-      <textarea value={description} onChange={e=>setDescription(e.target.value)} className="w-full rounded-md border p-2"/>
-      <button type="button" onClick={requestDocument} disabled={busy==="request"||!type.trim()||!description.trim()} className="rounded-lg border px-4 py-2 disabled:opacity-50">{busy==="request"?t.sending:t.request}</button>
-      <button type="button" onClick={()=>refresh().catch(e=>setError(e.message))} className="rounded-lg border px-4 py-2">{t.refresh}</button>
-    </div>
-    <div className="space-y-3">
-      {items.map(item=><article key={item.id} className="space-y-3 rounded-lg border p-3">
-        <div className="text-sm"><div className="font-medium">{item.originalFilename}</div><div>{item.contentType} · {Math.ceil(item.sizeBytes/1024)} KB · {item.status}</div><div>OCR: {item.ocrStatus}</div><div className="text-xs text-muted-foreground">{new Date(item.createdAt).toLocaleString()}</div></div>
-        <a href={"/api/bff/admin/documents/"+item.id+"/content"} target="_blank" rel="noopener noreferrer" className="inline-flex rounded-lg border px-3 py-2 text-sm">{t.download}</a>
-        <details><summary className="cursor-pointer text-sm">{t.ocr}</summary><pre className="max-h-64 overflow-auto whitespace-pre-wrap text-xs">{JSON.stringify(item.ocrPayload,null,2)}</pre></details>
-        <textarea placeholder={t.reason} value={reason[item.id]||""} onChange={e=>setReason(current=>({...current,[item.id]:e.target.value}))} className="w-full rounded-md border p-2"/>
-        <div className="flex flex-wrap gap-2"><button type="button" disabled={busy===item.id} onClick={()=>review(item.id,"VERIFIED")} className="rounded-lg border px-3 py-2">{t.verify}</button><button type="button" disabled={busy===item.id} onClick={()=>review(item.id,"REJECTED")} className="rounded-lg border px-3 py-2">{t.reject}</button><button type="button" disabled={busy===item.id} onClick={()=>review(item.id,"REUPLOAD_REQUIRED")} className="rounded-lg border px-3 py-2">{t.reupload}</button></div>
-      </article>)}
-    </div>
-  </section>;
+
+  return (
+    <section className={styles.panel} dir={locale === "ar" ? "rtl" : "ltr"}>
+      <header className={styles.header}>
+        <div>
+          <span className={styles.eyebrow}>{t.eyebrow}</span>
+          <h2>{t.title}</h2>
+          <p>{t.intro}</p>
+        </div>
+        <button type="button" className={styles.refresh} onClick={() => refresh().catch(cause => setError(cause instanceof Error ? cause.message : t.loadError))}>
+          <span aria-hidden="true">↻</span>{t.refresh}
+        </button>
+      </header>
+
+      {error && <p role="alert" className={styles.error}>{error}</p>}
+
+      <section className={styles.requestCard} aria-labelledby="document-request-title">
+        <div className={styles.sectionHeading}>
+          <span className={styles.sectionNumber}>01</span>
+          <div>
+            <h3 id="document-request-title">{t.requestTitle}</h3>
+            <p>{t.requestIntro}</p>
+          </div>
+        </div>
+        <div className={styles.requestFields}>
+          <label className={styles.field}>
+            <span>{t.type}</span>
+            <select value={type} onChange={event => setType(event.target.value)}>
+              {t.typeValues.map((value, index) => <option key={value} value={value}>{t.types[index]}</option>)}
+            </select>
+          </label>
+          <label className={styles.field}>
+            <span>{t.description}</span>
+            <textarea rows={3} value={description} onChange={event => setDescription(event.target.value)} maxLength={2000} />
+          </label>
+        </div>
+        <div className={styles.requestFooter}>
+          <span>{description.length}/2000</span>
+          <button type="button" className={styles.primary} onClick={requestDocument} disabled={busy === "request" || !type.trim() || !description.trim()}>
+            {busy === "request" ? t.sending : t.request}
+          </button>
+        </div>
+      </section>
+
+      <section className={styles.documentsSection} aria-labelledby="submitted-documents-title">
+        <div className={styles.sectionHeading}>
+          <span className={styles.sectionNumber}>02</span>
+          <div>
+            <h3 id="submitted-documents-title">{t.documentsTitle}</h3>
+          </div>
+        </div>
+        {loading ? (
+          <p className={styles.empty}>{t.loading}</p>
+        ) : items.length === 0 ? (
+          <div className={styles.emptyState}>
+            <span className={styles.emptyMark} aria-hidden="true">↗</span>
+            <h4>{t.emptyTitle}</h4>
+            <p>{t.emptyBody}</p>
+          </div>
+        ) : (
+          <div className={styles.documentList}>
+            {items.map(item => (
+              <article key={item.id} className={styles.documentCard}>
+                <div className={styles.documentTop}>
+                  <div className={styles.fileMark} aria-hidden="true">PDF</div>
+                  <div className={styles.fileIdentity}>
+                    <h4>{item.originalFilename}</h4>
+                    <p>{item.contentType} <span>·</span> {formatSize(item.sizeBytes)}</p>
+                  </div>
+                  <span className={styles.status}>{item.status.replaceAll("_", " ")}</span>
+                </div>
+                <dl className={styles.metadata}>
+                  <div><dt>{t.received}</dt><dd>{formatDate(item.createdAt, locale)}</dd></div>
+                  <div><dt>{t.ocrStatus}</dt><dd>{item.ocrStatus}</dd></div>
+                </dl>
+                <div className={styles.documentActions}>
+                  <a href={"/api/bff/admin/documents/" + item.id + "/content"} target="_blank" rel="noopener noreferrer" className={styles.download}>
+                    {t.download}<span aria-hidden="true">↗</span>
+                  </a>
+                  <details className={styles.ocr}>
+                    <summary>{t.ocr}</summary>
+                    <pre>{item.ocrPayload ? JSON.stringify(item.ocrPayload, null, 2) : t.noOcr}</pre>
+                  </details>
+                </div>
+                <label className={styles.reviewField}>
+                  <span>{t.reason}</span>
+                  <textarea rows={2} value={reason[item.id] || ""} onChange={event => setReason(current => ({ ...current, [item.id]: event.target.value }))} maxLength={500} placeholder={t.reasonHint} />
+                </label>
+                <div className={styles.reviewActions}>
+                  <button type="button" className={styles.approve} disabled={busy === item.id} onClick={() => review(item.id, "VERIFIED")}>{busy === item.id ? t.sending : t.verify}</button>
+                  <button type="button" className={styles.reject} disabled={busy === item.id} onClick={() => review(item.id, "REJECTED")}>{t.reject}</button>
+                  <button type="button" className={styles.secondary} disabled={busy === item.id} onClick={() => review(item.id, "REUPLOAD_REQUIRED")}>{t.reupload}</button>
+                </div>
+              </article>
+            ))}
+          </div>
+        )}
+      </section>
+    </section>
+  );
 }
