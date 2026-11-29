@@ -1062,6 +1062,9 @@ try {
             await page.goto(origin + route.path, { waitUntil: "networkidle", timeout: 30000 });
             try {
                 await page.getByText(route.heading, { exact: true }).locator("visible=true").first().waitFor({ state: "visible", timeout: 15000 });
+            if (route.path === "/fr/merchant/apply" && await page.locator(".ws-sidebar").count()) {
+                throw new Error("Unapproved merchant applicants must not see the merchant workspace sidebar.");
+            }
             if (route.path === "/en/admin/merchant-review") {
                 const documentReview = page.getByTestId("merchant-document-review");
                 await documentReview.waitFor({ state: "visible" });
