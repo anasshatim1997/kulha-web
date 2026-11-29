@@ -30,6 +30,7 @@ function isUnauthenticated(error: unknown): boolean {
 export function SessionProvider({ children }: { children: ReactNode }) {
   const router = useRouter();
   const [state, setState] = useState<SessionState>({ status: "loading" });
+  const signingOutRef = useRef(false);
 
   const reload = useCallback(async (): Promise<Me | null> => {
     try {
@@ -43,6 +44,8 @@ export function SessionProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const signOut = useCallback(async () => {
+    if (signingOutRef.current) return;
+    signingOutRef.current = true;
     try {
       await authApi.logout();
     } finally {
