@@ -6,7 +6,7 @@ import { GOOGLE_OAUTH_COOKIE, googleOAuthCookieOptions, readOAuthState } from "@
 import { parseTokens } from "@/lib/auth/tokens";
 import { getConfig } from "@/lib/config";
 import { trustedProxyClientIp } from "@/lib/security/client-ip";
-import { localeFromPath, localePath, safeNext } from "@/lib/navigation";
+import { localeFromPath, localePath, resolveSignedInPath, safeNext } from "@/lib/navigation";
 
 /** First 8 hex characters of SHA-256, to compare the shared secret with the API's log line without revealing it. */
 const fingerprint = (value: string) => (value ? createHash("sha256").update(value).digest("hex").slice(0, 8) : "NOT SET");
@@ -62,7 +62,7 @@ export async function GET(request: NextRequest) {
   const code = request.nextUrl.searchParams.get("code");
   const returnedState = request.nextUrl.searchParams.get("state");
   const oauth = readOAuthState(request.cookies.get(GOOGLE_OAUTH_COOKIE)?.value);
-  if (oauth) next = oauth.next;
+  if (oauth) next = oauth.next || undefined;
   if (!code || !returnedState || !oauth || returnedState !== oauth.state) {
     // Usually a missing/expired state cookie (more than 10 minutes on Google's page, or cookies blocked),
     // or GOOGLE_OAUTH_STATE_SECRET differing between instances.
@@ -108,7 +108,18 @@ export async function GET(request: NextRequest) {
       return fail("authentication_failed");
     }
 
-    const response = NextResponse.redirect(new URL(safeNext(oauth.next), origin));
+    let destination = oauth.next ? safeNext(oauth.next) : "";
+    if (!destination) {
+      const profile = await backendRequest("/api/v1/me", { method: "GET", accessToken: tokens.accessToken, bffAuthenticated: true });
+      const user = profile.ok ? await profile.json().catch(() => null) as { roles?: string[] } | null : null;
+      let merchantIntent = false;
+      if (!user?.roles?.some(role => ["ADMIN", "SUPER_ADMIN", "MODERATOR", "SUPPORT", "MERCHANT", "MERCHANT_OWNER", "MERCHANT_STAFF"].includes(role))) {
+        const application = await backendRequest("/api/v1/merchants/me", { method: "GET", accessToken: tokens.accessToken, bffAuthenticated: true });
+        merchantIntent = application.status === 200;
+      }
+      destination = resolveSignedInPath({ locale: oauth.locale, roles: user?.roles ?? [], merchantIntent });
+    }
+    const response = NextResponse.redirect(new URL(destination, origin));
     applySessionCookies(response, tokens, config.secureCookies);
     response.cookies.set(GOOGLE_OAUTH_COOKIE, "", { ...googleOAuthCookieOptions(config.secureCookies), maxAge: 0 });
     response.headers.set("Cache-Control", "no-store");
