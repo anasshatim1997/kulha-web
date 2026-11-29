@@ -37,7 +37,7 @@ export function ResendVerificationForm({ locale = "fr" }: { locale?: SiteLocale 
       setDone(true);
       toast.success({ title: t.resent });
     } catch (e) {
-      const message = e instanceof ApiError && e.status === 429 ? t.rateLimit : t.error;
+      const message = e instanceof ApiError && e.status === 429 ? t.rateLimit : t.resendError;
       setFormError(message);
       toast.error({ title: t.resendTitle, description: message });
     } finally {
