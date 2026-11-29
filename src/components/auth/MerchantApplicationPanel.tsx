@@ -225,13 +225,14 @@ export function MerchantApplicationPanel() {
             void (async () => {
                 try {
                     const latest = await api.get<MerchantRecord>("/merchants/me");
-                    setMerchant(latest);
                     if (latest.status !== "APPROVED") {
+                        setMerchant(latest);
                         approvalTransitionRef.current = false;
                         return;
                     }
-                    await reload();
                     setApprovalTransition(true);
+                    setMerchant(latest);
+                    await reload();
                     const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
                     approvalRedirectTimerRef.current = window.setTimeout(() => {
                         window.dispatchEvent(new Event("kulha:navigation-start"));
