@@ -92,7 +92,7 @@ export async function forwardToBackend(request: NextRequest, segments: string[])
   try {
     if (!accessToken || accessTokenExpiresSoon(accessToken)) {
       const refreshedNow = await tryRefresh();
-      if (!refreshedNow && refreshUnavailable) {
+      if (!refreshedNow && refreshUnavailable && !accessToken) {
         return problemResponse(503, "Session temporarily unavailable", "The session could not be refreshed. Please retry shortly.");
       }
     }
