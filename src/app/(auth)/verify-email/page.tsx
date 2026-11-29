@@ -1,17 +1,11 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import { VerifyEmailPanel } from "@/components/auth/VerifyEmailPanel";
-import { AuthCard } from "@/components/layout/AuthCard";
-import { messages } from "@/lib/i18n/messages";
+import type { SiteLocale } from "@/lib/i18n/site-copy";
+import { authCopy } from "@/lib/i18n/auth-copy";
 
-export const metadata: Metadata = { title: messages.auth.verify.title, robots: { index: false } };
+export const metadata: Metadata = { title: authCopy.fr.verify.readyTitle, robots: { index: false } };
 
 export default function VerifyEmailPage() {
-  return (
-    <AuthCard title={messages.auth.verify.title} lead={messages.auth.verify.lead}>
-      <Suspense>
-        <VerifyEmailPanel />
-      </Suspense>
-    </AuthCard>
-  );
+  return <Suspense><VerifyEmailPanel locale={"fr" satisfies SiteLocale} /></Suspense>;
 }
