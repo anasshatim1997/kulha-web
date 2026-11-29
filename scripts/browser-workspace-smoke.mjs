@@ -865,13 +865,16 @@ try {
         }
         await page.goto(origin + "/for-shops", { waitUntil: "networkidle" });
         const loginHref = await page.locator('a.info-cta-login').getAttribute("href");
-        if (!loginHref?.includes("/login?next=") || !loginHref.includes("merchant%2Fapply")) {
-            throw new Error("The shop-owner sign-in link must return the owner to the merchant application.");
+        if (loginHref !== "/merchant/login") {
+            throw new Error("The shop-owner sign-in link must use the dedicated merchant login route.");
         }
         await page.locator('a.info-cta-login').click();
-        await page.waitForURL("**/login?next=*");
+        await page.waitForURL("**/merchant/login");
         if (!(await page.locator('input[name="email"]').isVisible())) {
             throw new Error("The shop-owner sign-in form did not load.");
+        }
+        if (!(await page.getByText("Connexion commerçant", { exact: true }).isVisible())) {
+            throw new Error("The dedicated merchant login heading did not render.");
         }
         await context.close();
         process.stdout.write("PASS shop-owner entry: public registration and sign-in routes are reachable and sign-in returns to merchant application\\n");
