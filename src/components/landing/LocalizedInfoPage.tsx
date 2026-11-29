@@ -34,7 +34,10 @@ export function LocalizedInfoPage({ locale, page, slug }: { locale: SiteLocale; 
       <div className="content-panel info-cta">
         <h2>{page.ctaTitle}</h2>
         <p>{page.ctaBody}</p>
-        <Link href={localePath(locale, ctaHref)} className="button button-yellow">{page.cta}<span aria-hidden="true">↗</span></Link>
+        <div className="info-cta-actions">
+          <Link href={localePath(locale, ctaHref)} className="button button-yellow">{page.cta}<span aria-hidden="true">↗</span></Link>
+          {slug === "for-shops" && <Link href={`${localePath(locale, "/login")}?next=${encodeURIComponent(localePath(locale, "/merchant/apply"))}`} className="info-cta-login">{locale === "ar" ? "لديك حساب بالفعل؟ سجّل الدخول" : locale === "en" ? "Already have a shop account? Sign in" : "Vous avez déjà un compte commerçant ? Se connecter"}</Link>}
+        </div>
       </div>
     </div>
   );
