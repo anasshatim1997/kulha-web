@@ -1,8 +1,10 @@
 import type { MouseEvent } from "react";
 import { buttonClass } from "@/components/ui/Button";
 
-export function GoogleOAuthButton({ label, next, onClick, disabled = false }: { label: string; next?: string; disabled?: boolean; onClick?: (event: MouseEvent<HTMLAnchorElement>) => void }) {
-  const query = next ? `?next=${encodeURIComponent(next)}` : "";
+export function GoogleOAuthButton({ label, next, locale = "fr", onClick, disabled = false }: { label: string; next?: string; locale?: "fr" | "en" | "ar"; disabled?: boolean; onClick?: (event: MouseEvent<HTMLAnchorElement>) => void }) {
+  const params = new URLSearchParams({ locale });
+  if (next) params.set("next", next);
+  const query = `?${params.toString()}`;
   return (
     <a href={`/api/auth/google${query}`} data-skip-route-progress="true" onClick={(event) => { if (disabled) { event.preventDefault(); return; } onClick?.(event); /* Show the progress screen only when the browser really is leaving for Google. */ if (!event.defaultPrevented) window.dispatchEvent(new Event("kulha:navigation-start")); }} aria-disabled={disabled} tabIndex={disabled ? -1 : 0} className={buttonClass("ghost", `w-full !bg-white shadow-sm transition-shadow hover:!bg-white hover:shadow-md${disabled ? " pointer-events-none cursor-not-allowed opacity-50" : ""}`)}>
       <svg aria-hidden="true" viewBox="0 0 48 48" className="h-5 w-5">
