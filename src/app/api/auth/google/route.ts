@@ -1,12 +1,14 @@
 import { NextRequest, NextResponse } from "next/server";
 import { createOAuthState, GOOGLE_OAUTH_COOKIE, googleOAuthCookieOptions } from "@/lib/auth/google-oauth";
 import { getConfig } from "@/lib/config";
-import { safeNext } from "@/lib/navigation";
+import { localePath, safeNext } from "@/lib/navigation";
 
 export async function GET(request: NextRequest) {
   const config = getConfig();
   if (!config.googleClientId || !config.googleClientSecret || !config.googleOAuthStateSecret) {
-    const login = new URL("/login", config.appOrigin);
+    const requestedLocale = request.nextUrl.searchParams.get("locale");
+    const locale = requestedLocale === "en" || requestedLocale === "ar" ? requestedLocale : "fr";
+    const login = new URL(localePath(locale, "/login"), config.appOrigin);
     login.searchParams.set("oauth", "not_configured");
     return NextResponse.redirect(login);
   }
