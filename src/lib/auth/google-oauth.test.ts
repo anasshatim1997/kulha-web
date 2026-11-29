@@ -12,6 +12,13 @@ describe("Google OAuth transient state", () => {
     expect(result.challenge).toBe(createHash("sha256").update(result.state.verifier).digest("base64url"));
   });
 
+  it("preserves the selected locale when no explicit destination is supplied", () => {
+    vi.stubEnv("GOOGLE_OAUTH_STATE_SECRET", "test-only-long-secret");
+    const result = createOAuthState("", "ar");
+    expect(readOAuthState(result.cookie)?.locale).toBe("ar");
+    expect(readOAuthState(result.cookie)?.next).toBe("");
+  });
+
   it("rejects a tampered state cookie", () => {
     vi.stubEnv("GOOGLE_OAUTH_STATE_SECRET", "test-only-long-secret");
     const result = createOAuthState("/account");
