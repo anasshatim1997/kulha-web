@@ -11,7 +11,19 @@ import { copyResponse, problemResponse } from "./responses";
 
 const MAX_BODY_BYTES = 100_000;
 const MAX_MULTIPART_BODY_BYTES = 10_600_000;
+
 const METHODS = new Set(["GET", "POST", "PUT", "PATCH", "DELETE"]);
+
+function accessTokenExpiresSoon(token: string): boolean {
+  try {
+    const payload = token.split(".")[1];
+    if (!payload) return false;
+    const claims = JSON.parse(Buffer.from(payload, "base64url").toString("utf8")) as { exp?: unknown };
+    return typeof claims.exp === "number" && claims.exp * 1000 - Date.now() <= 60_000;
+  } catch {
+    return false;
+  }
+}
 
 /** Browser calls stay on this origin; access and refresh tokens remain in HttpOnly cookies. */
 export async function forwardToBackend(request: NextRequest, segments: string[]): Promise<NextResponse> {
@@ -42,6 +54,7 @@ export async function forwardToBackend(request: NextRequest, segments: string[])
   const refreshToken = request.cookies.get(REFRESH_COOKIE)?.value;
   let refreshed: SessionTokens | undefined;
   let sessionEnded = false;
+  let refreshUnavailable = false;
 
   const tryRefresh = async (): Promise<boolean> => {
     if (!refreshToken) return false;
@@ -52,6 +65,7 @@ export async function forwardToBackend(request: NextRequest, segments: string[])
       return true;
     }
     if (result.status === "invalid") sessionEnded = true;
+    if (result.status === "unavailable") refreshUnavailable = true;
     return false;
   };
 
@@ -76,7 +90,12 @@ export async function forwardToBackend(request: NextRequest, segments: string[])
   });
 
   try {
-    if (!accessToken) await tryRefresh();
+    if (!accessToken || accessTokenExpiresSoon(accessToken)) {
+      const refreshedNow = await tryRefresh();
+      if (!refreshedNow && refreshUnavailable) {
+        return problemResponse(503, "Session temporarily unavailable", "The session could not be refreshed. Please retry shortly.");
+      }
+    }
     let upstream = await call();
     if (upstream.status === 401 && accessToken && refreshToken && !refreshed) {
       if (await tryRefresh()) upstream = await call();
