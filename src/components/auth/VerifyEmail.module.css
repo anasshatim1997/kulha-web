@@ -26,6 +26,7 @@
 .resend { margin-top: 24px; padding-top: 22px; border-top: 1px solid #e6ddcf; text-align: start; }
 .resend :global(input) { min-height: 48px; font-size: 16px; }
 .resend :global(button) { min-height: 48px; border: 0; border-radius: 100px; background: #fdbe2e; color: #073324; font-weight: 900; box-shadow: 0 7px 0 rgb(0 0 0 / .12); }
+.resend :global(button:focus-visible), .resend :global(input:focus-visible) { outline: 3px solid #fdbe2e; outline-offset: 3px; }
 .quietLink { display: inline-block; min-height: 44px; margin-top: 18px; padding: 10px 12px; color: #0a5638; font-size: 14px; font-weight: 850; text-decoration: underline; text-underline-offset: 4px; }
 @media (max-width: 480px) { .page { min-height: calc(100svh - 72px); padding: 18px 12px 28px; } .card { padding: 24px 18px; } .rail li { align-items: flex-start; } }
 @media (prefers-reduced-motion: reduce) { .spinner, .successMark { animation: none; } .primary { transition: none; } }
