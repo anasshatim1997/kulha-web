@@ -59,9 +59,17 @@ export function shouldUseCustomerWorkspace(pathname: string, roles: readonly str
   if (/^\/(?:(?:en|ar)\/)?(?:login|admin\/login|register(?:\/merchant)?|forgot-password|reset-password|verify-email)\/?$/.test(pathname)) return false;
   return true;
 }
+const ADMIN_ROLES = ["ADMIN", "SUPER_ADMIN", "MODERATOR", "SUPPORT"];
+const MERCHANT_ROLES = ["MERCHANT", "MERCHANT_OWNER", "MERCHANT_STAFF"];
+
+export function resolveSignedInPath(options: { locale: SiteLocale; roles: readonly string[]; merchantIntent: boolean }): string {
+  if (options.roles.some(role => ADMIN_ROLES.includes(role))) return localePath(options.locale, "/admin/merchant-review");
+  if (options.roles.some(role => MERCHANT_ROLES.includes(role))) return localePath(options.locale, "/merchant/dashboard");
+  if (options.merchantIntent) return localePath(options.locale, "/merchant/apply");
+  if (options.roles.includes("CUSTOMER")) return localePath(options.locale, "/offers");
+  return localePath(options.locale, "/account");
+}
+
 export function defaultSignedInPath(locale: SiteLocale, roles: readonly string[]): string {
-  if (roles.some(role => ["ADMIN", "SUPER_ADMIN", "MODERATOR", "SUPPORT"].includes(role))) return localePath(locale, "/admin/merchant-review");
-  if (roles.some(role => ["MERCHANT", "MERCHANT_OWNER", "MERCHANT_STAFF"].includes(role))) return localePath(locale, "/merchant/dashboard");
-  if (roles.includes("CUSTOMER")) return localePath(locale, "/offers");
-  return localePath(locale, "/account");
+  return resolveSignedInPath({ locale, roles, merchantIntent: false });
 }
