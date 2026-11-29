@@ -13,12 +13,12 @@ import { authCopy } from "@/lib/i18n/auth-copy";
 import type { SiteLocale } from "@/lib/i18n/site-copy";
 import { localePath } from "@/lib/navigation";
 
-const locales: SiteLocale[] = ["en", "ar"];
+const locales: SiteLocale[] = ["fr", "en", "ar"];
 const extraSlugs = ["login", "register", "account"] as const;
 type AuthSlug = (typeof extraSlugs)[number];
 
 export function generateStaticParams() {
-  return locales.flatMap((locale) => [...infoSlugs, ...extraSlugs].map((slug) => ({ locale, slug })));
+  return locales.flatMap((locale) => (locale === "fr" ? [...infoSlugs] : [...infoSlugs, ...extraSlugs]).map((slug) => ({ locale, slug })));
 }
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string; slug: string }> }): Promise<Metadata> {
