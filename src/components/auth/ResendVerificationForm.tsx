@@ -4,17 +4,18 @@ import { useState, type FormEvent } from "react";
 import { Alert } from "@/components/ui/Alert";
 import { Button } from "@/components/ui/Button";
 import { TextField } from "@/components/ui/TextField";
-import { api } from "@/lib/api/client";
+import { ApiError, api } from "@/lib/api/client";
 import { describeError } from "@/lib/api/errors";
-import { messages } from "@/lib/i18n/messages";
+import { authCopy } from "@/lib/i18n/auth-copy";
+import type { SiteLocale } from "@/lib/i18n/site-copy";
 import { emailSchema, fieldErrors } from "@/lib/validation/schemas";
 import { useToast } from "@/components/feedback/ToastProvider";
 import { z } from "zod";
 
-const t = messages.auth.verify;
 const schema = z.object({ email: emailSchema });
 
-export function ResendVerificationForm() {
+export function ResendVerificationForm({ locale = "fr" }: { locale?: SiteLocale }) {
+  const t = authCopy[locale].verify;
   const toast = useToast();
   const [email, setEmail] = useState("");
   const [error, setError] = useState<string | undefined>();
@@ -37,7 +38,7 @@ export function ResendVerificationForm() {
       setDone(true);
       toast.success({ title: t.resent });
     } catch (e) {
-      const message = describeError(e);
+      const message = e instanceof ApiError && e.status === 429 ? t.rateLimit : describeError(e);
       setFormError(message);
       toast.error({ title: t.title, description: message });
     } finally {
@@ -54,7 +55,7 @@ export function ResendVerificationForm() {
       <TextField
         id="resend-email"
         name="email"
-        label={messages.fields.email}
+        label={t.email}
         type="email"
         autoComplete="email"
         inputMode="email"
