@@ -987,12 +987,17 @@ try {
                 if (resizeModes.some(mode => mode !== "none")) throw new Error("Document review textareas must not be user-resizable: " + JSON.stringify(resizeModes));
                 const requestType = documentReview.locator("select").first();
                 const instructions = documentReview.locator("textarea").first();
+                const instructionTerms = route.path.startsWith("/fr/")
+                    ? { identity: "carte nationale", register: "registre de commerce", company: "identifiant commun" }
+                    : route.path.startsWith("/ar/")
+                        ? { identity: "البطاقة الوطنية", register: "السجل التجاري", company: "المعرف الموحد" }
+                        : { identity: "national identity card", register: "commercial register", company: "common company identifier" };
                 const initialInstructions = await instructions.inputValue();
-                if (!initialInstructions.includes("carte nationale")) throw new Error("CNIE instructions must be suggested by default.");
+                if (!initialInstructions.toLowerCase().includes(instructionTerms.identity.toLowerCase())) throw new Error("CNIE instructions must be suggested in the active locale.");
                 await requestType.selectOption("RC");
-                if (!(await instructions.inputValue()).toLowerCase().includes("registre de commerce")) throw new Error("Commercial-register instructions must change with the selected document.");
+                if (!(await instructions.inputValue()).toLowerCase().includes(instructionTerms.register.toLowerCase())) throw new Error("Commercial-register instructions must change with the selected document in the active locale.");
                 await requestType.selectOption("ICE");
-                if (!(await instructions.inputValue()).includes("identifiant commun")) throw new Error("ICE instructions must change with the selected document.");
+                if (!(await instructions.inputValue()).toLowerCase().includes(instructionTerms.company.toLowerCase())) throw new Error("ICE instructions must change with the selected document in the active locale.");
                 const requestLayout = await documentReview.evaluate(element => {
                     const select = element.querySelector("select").getBoundingClientRect();
                     const textarea = element.querySelector(".requestFields textarea").getBoundingClientRect();
@@ -1002,7 +1007,8 @@ try {
                     throw new Error("Document type and instructions must stack vertically with a spacious instructions field: " + JSON.stringify(requestLayout));
                 }
             }
-            } catch {
+            } catch (cause) {
+                const failure = cause instanceof Error ? cause.message : String(cause);
                 const matches = await page.getByText(route.heading, { exact: true }).evaluateAll(els => els.map(e => ({
                     tag: e.tagName,
                     cls: String(e.className).slice(0, 80),
@@ -1012,7 +1018,7 @@ try {
                 })));
                 console.log("VIEWPORT", size.width + "x" + size.height, JSON.stringify(matches, null, 2));
                 const bodyText = (await page.locator("body").innerText()).slice(0, 1200);
-                throw new Error(`Workspace did not render ${route.path}; current URL=${page.url()}; body=${bodyText}; backend requests=${JSON.stringify(requests.slice(-12))}`);
+                throw new Error(`Workspace did not render ${route.path}; failure=${failure}; current URL=${page.url()}; body=${bodyText}; backend requests=${JSON.stringify(requests.slice(-12))}`);
             }
             await page.evaluate(() => window.scrollTo(0, 0));
             await assertNoHorizontalOverflow(page, route.path, size.width);
