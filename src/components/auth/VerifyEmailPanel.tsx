@@ -1,117 +1,162 @@
 "use client";
 
-import { useRouter } from "next/navigation";
-import { useState } from "react";
+import Image from "next/image";
+import Link from "next/link";
+import { usePathname, useRouter } from "next/navigation";
+import { useEffect, useRef, useState } from "react";
 import { useSession } from "@/components/session/SessionProvider";
-import { Alert } from "@/components/ui/Alert";
 import { Button, LinkButton } from "@/components/ui/Button";
-import { ApiError, authApi } from "@/lib/api/client";
+import { ApiError, api, authApi } from "@/lib/api/client";
 import { describeError } from "@/lib/api/errors";
-import { messages } from "@/lib/i18n/messages";
+import { authCopy } from "@/lib/i18n/auth-copy";
+import type { SiteLocale } from "@/lib/i18n/site-copy";
+import { localeFromPath, localePath, resolveSignedInPath } from "@/lib/navigation";
 import { ResendVerificationForm } from "./ResendVerificationForm";
 import { useEmailTokenFragment } from "@/lib/auth/use-email-token-fragment";
-import { useToast } from "@/components/feedback/ToastProvider";
+import styles from "./VerifyEmail.module.css";
 
-const t = messages.auth.verify;
+const STORAGE_KEY = "kulha:after-verification-path";
+const MERCHANT_ROLES = ["MERCHANT", "MERCHANT_OWNER", "MERCHANT_STAFF"];
 
-export function VerifyEmailPanel() {
-  const { token, ready } = useEmailTokenFragment();
-  const toast = useToast();
+function Envelope() {
+  return (
+    <svg viewBox="0 0 112 88" fill="none" aria-hidden="true" className={styles.envelope}>
+      <rect x="8" y="17" width="96" height="62" rx="13" fill="#fff1c7" stroke="#0a5638" strokeWidth="3" />
+      <path d="m12 24 44 34 44-34" stroke="#0a5638" strokeWidth="3.5" strokeLinecap="round" strokeLinejoin="round" />
+      <circle cx="84" cy="22" r="17" fill="#7ec34a" stroke="#fffaf1" strokeWidth="4" />
+      <path d="m76 22 5.5 5.5L92 16" stroke="#073324" strokeWidth="3.5" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  );
+}
+
+function SuccessMark() {
+  return <span className={styles.successMark} aria-hidden="true"><svg viewBox="0 0 64 64" fill="none"><circle cx="32" cy="32" r="28" fill="#7ec34a" /><path d="m18 32 9 9 20-21" stroke="#073324" strokeWidth="5" strokeLinecap="round" strokeLinejoin="round" /></svg></span>;
+}
+
+export function VerifyEmailPanel({ locale: localeProp }: { locale?: SiteLocale }) {
+  const pathname = usePathname();
+  const locale = localeProp ?? localeFromPath(pathname);
+  const t = authCopy[locale].verify;
+  const merchantPoints = authCopy[locale].merchantPoints;
+  const { token, intent: linkIntent, ready } = useEmailTokenFragment();
   const router = useRouter();
   const { reload } = useSession();
-  const [status, setStatus] = useState<"idle" | "pending" | "done" | "signedIn" | "invalid">("idle");
+  const headingRef = useRef<HTMLHeadingElement>(null);
+  const [status, setStatus] = useState<"ready" | "confirming" | "signedIn" | "noSession" | "invalid">("ready");
+  const [merchantIntent, setMerchantIntent] = useState(linkIntent === "merchant");
+  const [destination, setDestination] = useState(localePath(locale, "/offers"));
   const [error, setError] = useState<string | null>(null);
-  const [destination, setDestination] = useState("/offers");
 
-  if (!ready) {
-    return <p className="text-sm text-forest-600">{messages.common.loading}</p>;
-  }
+  useEffect(() => {
+    if (!ready) return;
+    if (linkIntent === "merchant" || window.localStorage.getItem(STORAGE_KEY)) setMerchantIntent(true);
+  }, [ready, linkIntent]);
 
-  if (!token) {
-    return (
-      <div className="space-y-5">
-        <Alert tone="error">{t.missingToken}</Alert>
-        <ResendVerificationForm />
-      </div>
-    );
-  }
+  useEffect(() => {
+    if (status !== "signedIn") return;
+    headingRef.current?.focus();
+    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (reduced) return;
+    const timer = window.setTimeout(() => {
+      window.dispatchEvent(new Event("kulha:navigation-start"));
+      router.replace(destination);
+    }, 1500);
+    return () => window.clearTimeout(timer);
+  }, [status, destination, router]);
+
+  useEffect(() => {
+    if (status === "ready" || status === "confirming") return;
+    headingRef.current?.focus();
+  }, [status]);
 
   async function confirm() {
-    setStatus("pending");
+    if (!token || status === "confirming") return;
+    setStatus("confirming");
     setError(null);
+    let hasMerchantIntent = linkIntent === "merchant" || Boolean(window.localStorage.getItem(STORAGE_KEY));
+    window.localStorage.removeItem(STORAGE_KEY);
     try {
-      const result = await authApi.verifyEmail(token as string);
-      if (result.signedIn) {
-        const user = await reload();
-        const savedNext = window.localStorage.getItem("kulha:after-verification-path");
-        window.localStorage.removeItem("kulha:after-verification-path");
-        const isMerchantApplication = savedNext && /^\/(?:en\/|ar\/)?merchant\/apply$/.test(savedNext);
-        const isMerchantDashboard = savedNext && /^\/(?:en\/|ar\/)?merchant\/dashboard$/.test(savedNext);
-        const next = isMerchantApplication || (isMerchantDashboard && user?.roles.some(role => ["MERCHANT", "MERCHANT_OWNER", "MERCHANT_STAFF"].includes(role)))
-          ? savedNext as string
-          : user?.roles.some(role => ["MERCHANT", "MERCHANT_OWNER", "MERCHANT_STAFF"].includes(role))
-            ? "/merchant/dashboard"
-            : "/offers";
-        setDestination(next);
-        setStatus("signedIn");
-        toast.success({ title: t.doneSignedIn });
-        window.dispatchEvent(new Event("kulha:navigation-start"));
-        router.replace(next);
-        return;
+      const result = await authApi.verifyEmail(token);
+      if (!hasMerchantIntent) {
+        try {
+          await api.get("/merchants/me");
+          hasMerchantIntent = true;
+        } catch {
+          hasMerchantIntent = false;
+        }
       }
-      setStatus("done");
-      toast.success({ title: t.done });
-    } catch (e) {
-      if (e instanceof ApiError && e.status === 400) {
+      const user = result.signedIn ? await reload() : null;
+      const next = resolveSignedInPath({ locale, roles: user?.roles ?? [], merchantIntent: hasMerchantIntent });
+      setMerchantIntent(hasMerchantIntent);
+      setDestination(next);
+      setStatus(result.signedIn ? "signedIn" : "noSession");
+    } catch (cause) {
+      if (cause instanceof ApiError && [400, 410].includes(cause.status)) {
         setStatus("invalid");
       } else {
-        setError(describeError(e));
-        toast.error({ title: messages.errors.generic, description: describeError(e) });
-        setStatus("idle");
+        setError(describeError(cause));
+        setStatus("ready");
       }
+    } finally {
+      window.localStorage.removeItem(STORAGE_KEY);
     }
   }
 
-  if (status === "signedIn") {
-    return (
-      <div className="space-y-5">
-        <Alert tone="success">{t.doneSignedIn}</Alert>
-        <LinkButton href={destination} className="w-full">
-          {destination.includes("/merchant/") ? t.merchantNext : t.continueToAccount}
-        </LinkButton>
-      </div>
-    );
-  }
+  const merchantRail = merchantIntent && status === "ready";
+  const nextCopy = destination.includes("/merchant/apply") ? t.nextApplication : destination.includes("/merchant/dashboard") ? t.nextDashboard : t.nextBrowse;
+  const signInHref = merchantIntent ? localePath(locale, "/merchant/login") : localePath(locale, "/login");
 
-  if (status === "done") {
-    return (
-      <div className="space-y-5">
-        <Alert tone="success">{t.done}</Alert>
-        <LinkButton href="/login" className="w-full">
-          {messages.auth.login.submit}
-        </LinkButton>
-        <LinkButton href="/merchant/login" variant="ghost" className="w-full">
-          {t.merchantNext}
-        </LinkButton>
-      </div>
-    );
-  }
-
-  if (status === "invalid") {
-    return (
-      <div className="space-y-5">
-        <Alert tone="error">{t.invalid}</Alert>
-        <ResendVerificationForm />
-      </div>
-    );
-  }
+  if (!ready) return <div className={styles.card} aria-busy="true"><p>{t.confirming}</p></div>;
 
   return (
-    <div className="space-y-5">
-      {error && <Alert tone="error">{error}</Alert>}
-      <Button type="button" variant="accent" loading={status === "pending"} onClick={() => void confirm()} className="w-full">
-        {status === "pending" ? t.submitting : t.submit}
-      </Button>
-    </div>
+    <main className={styles.page} dir={locale === "ar" ? "rtl" : "ltr"} lang={locale === "ar" ? "ar-MA" : locale}>
+      <section className={`${styles.card} ${status === "invalid" ? styles.invalidCard : ""}`} aria-labelledby="verify-heading">
+        <div className={styles.brandMark}><Image src="/brand/kulha-bag.png" alt="" width={88} height={80} priority /></div>
+        <div className={styles.liveRegion} aria-live="polite" aria-atomic="true">
+          {status === "ready" && !token && <>
+            <Envelope />
+            <p className={styles.kicker}>{t.kicker}</p>
+            <h1 id="verify-heading" ref={headingRef} tabIndex={-1} className={styles.title}>{t.missingTitle}</h1>
+            <p className={styles.body}>{t.missingBody}</p>
+            <div className={styles.resend}><ResendVerificationForm locale={locale} /></div>
+            <Link className={styles.quietLink} href={localePath(locale, "/login")}>{t.backToSignIn}</Link>
+          </>}
+          {status === "ready" && token && <>
+            <Envelope />
+            <p className={styles.kicker}>{t.kicker}</p>
+            <h1 id="verify-heading" ref={headingRef} tabIndex={-1} className={styles.title}>{t.readyTitle}</h1>
+            <p className={styles.body}>{t.readyBody}</p>
+            {merchantRail && <ol className={styles.rail} aria-label={locale === "ar" ? "خطوات انضمام المتجر" : locale === "en" ? "Shop onboarding steps" : "Étapes d’inscription du commerce"}>{merchantPoints.map((point, index) => <li key={point} className={index === 1 ? styles.activeStep : ""}><span>{index + 1}</span><span>{point}</span></li>)}</ol>}
+            {error && <p className={styles.error} role="alert">{error}</p>}
+            <Button type="button" onClick={() => void confirm()} className={styles.primary}>{t.confirm}</Button>
+          </>}
+          {status === "confirming" && <div className={styles.pending} aria-busy="true">
+            <span className={styles.spinner} aria-hidden="true" />
+            <h1 id="verify-heading" ref={headingRef} tabIndex={-1} className={styles.title}>{t.confirming}</h1>
+            <p className={styles.body}>{t.readyBody}</p>
+          </div>}
+          {status === "signedIn" && <div className={styles.successState}>
+            <SuccessMark />
+            <h1 id="verify-heading" ref={headingRef} tabIndex={-1} className={styles.title}>{t.successTitle}</h1>
+            <p className={styles.body}>{nextCopy}</p>
+            <LinkButton href={destination} className={styles.primary}>{t.continueNow}</LinkButton>
+          </div>}
+          {status === "noSession" && <div className={styles.successState}>
+            <SuccessMark />
+            <h1 id="verify-heading" ref={headingRef} tabIndex={-1} className={styles.title}>{t.successTitle}</h1>
+            <p className={styles.body}>{nextCopy}</p>
+            <LinkButton href={signInHref} className={styles.primary}>{t.signIn}</LinkButton>
+          </div>}
+          {status === "invalid" && <>
+            <span className={styles.invalidIcon} aria-hidden="true">!</span>
+            <p className={styles.kicker}>{t.kicker}</p>
+            <h1 id="verify-heading" ref={headingRef} tabIndex={-1} className={styles.title}>{t.invalidTitle}</h1>
+            <p className={styles.body}>{t.invalidBody}</p>
+            <div className={styles.resend}><ResendVerificationForm locale={locale} /></div>
+            <Link className={styles.quietLink} href={signInHref}>{t.backToSignIn}</Link>
+          </>}
+        </div>
+      </section>
+    </main>
   );
 }
