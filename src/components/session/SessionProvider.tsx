@@ -2,7 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
-import { api, authApi } from "@/lib/api/client";
+import { api, authApi, ApiError } from "@/lib/api/client";
 
 export type Me = {
   id: string;
@@ -17,12 +17,15 @@ export type SessionState = { status: "loading" } | { status: "anonymous" } | { s
 
 type SessionValue = {
   state: SessionState;
-  /** Loads the current user again, for example right after a login. */
   reload: () => Promise<Me | null>;
   signOut: () => Promise<void>;
 };
 
 const SessionContext = createContext<SessionValue | null>(null);
+
+function isUnauthenticated(error: unknown): boolean {
+  return error instanceof ApiError && error.status === 401;
+}
 
 export function SessionProvider({ children }: { children: ReactNode }) {
   const router = useRouter();
@@ -33,8 +36,8 @@ export function SessionProvider({ children }: { children: ReactNode }) {
       const user = await api.get<Me>("/me");
       setState({ status: "authenticated", user });
       return user;
-    } catch {
-      setState({ status: "anonymous" });
+    } catch (error) {
+      if (isUnauthenticated(error)) setState({ status: "anonymous" });
       return null;
     }
   }, []);
@@ -51,18 +54,45 @@ export function SessionProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     let cancelled = false;
-    api
-      .get<Me>("/me")
-      .then((user) => {
+    let timer: number | undefined;
+    let attempts = 0;
+
+    const load = async () => {
+      try {
+        const user = await api.get<Me>("/me");
         if (!cancelled) setState({ status: "authenticated", user });
-      })
-      .catch(() => {
-        if (!cancelled) setState({ status: "anonymous" });
-      });
+      } catch (error) {
+        if (cancelled) return;
+        if (isUnauthenticated(error)) {
+          setState({ status: "anonymous" });
+          return;
+        }
+        attempts += 1;
+        timer = window.setTimeout(load, Math.min(1000 * 2 ** Math.min(attempts, 4), 15000));
+      }
+    };
+
+    void load();
     return () => {
       cancelled = true;
+      if (timer !== undefined) window.clearTimeout(timer);
     };
   }, []);
+
+  useEffect(() => {
+    if (state.status !== "authenticated") return;
+    const refresh = () => {
+      if (document.visibilityState === "visible") void reload();
+    };
+    const interval = window.setInterval(refresh, 4 * 60 * 1000);
+    window.addEventListener("focus", refresh);
+    document.addEventListener("visibilitychange", refresh);
+    return () => {
+      window.clearInterval(interval);
+      window.removeEventListener("focus", refresh);
+      document.removeEventListener("visibilitychange", refresh);
+    };
+  }, [state.status, reload]);
 
   const value = useMemo(() => ({ state, reload, signOut }), [state, reload, signOut]);
   return <SessionContext.Provider value={value}>{children}</SessionContext.Provider>;
