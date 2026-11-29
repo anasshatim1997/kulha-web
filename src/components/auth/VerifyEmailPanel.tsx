@@ -116,7 +116,7 @@ export function VerifyEmailPanel({ locale: localeProp }: { locale?: SiteLocale }
   const nextCopy = destination.includes("/merchant/apply") ? t.nextApplication : destination.includes("/merchant/dashboard") ? t.nextDashboard : t.nextBrowse;
   const signInHref = merchantIntent ? localePath(locale, "/merchant/login") : localePath(locale, "/login");
 
-  if (!ready) return <div className={styles.card} aria-busy="true"><p>{t.confirming}</p></div>;
+  if (!ready) return <main className={styles.page} dir={locale === "ar" ? "rtl" : "ltr"} lang={locale === "ar" ? "ar-MA" : locale}><section className={styles.card} aria-busy="true"><span className={styles.spinner} aria-hidden="true" /><p role="status">{t.loading}</p></section></main>;
 
   return (
     <main className={styles.page} dir={locale === "ar" ? "rtl" : "ltr"} lang={locale === "ar" ? "ar-MA" : locale}>
