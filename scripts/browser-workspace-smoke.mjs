@@ -1296,9 +1296,12 @@ try {
         await page.getByRole("button", { name: "Continue" }).click();
         await page.getByLabel("Street address").fill("24 Avenue Hassan II, entrée côté jardin");
         await page.getByRole("button", { name: "Continue" }).click();
+        const eventStreamsBeforeResubmission = requests.filter(item => item.method === "GET" && item.path === "/merchants/me/events").length;
         await page.getByRole("button", { name: "Update and resubmit application" }).click();
         await waitForBackendRequest(item => item.method === "PUT" && item.path === "/merchants/me", "Merchant application resubmission");
         await page.getByRole("heading", { name: "Application under review" }).waitFor({ state: "visible" });
+        await waitForBackendRequest(item => item.method === "GET" && item.path === "/merchants/me/events" && requests.filter(request => request.method === "GET" && request.path === "/merchants/me/events").length > eventStreamsBeforeResubmission, "Merchant status event stream");
+        if (merchantEventSubscribers.size === 0) throw new Error("The pending merchant page did not keep an approval event stream open.");
 
         const approvalContext = await loginContext(browser, "admin-token", { width: 1366, height: 768 });
         const approvalPage = await approvalContext.newPage();
