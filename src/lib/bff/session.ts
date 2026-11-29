@@ -1,13 +1,73 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { backendRequest, BackendUnavailableError } from "@/lib/auth/backend";
-import { REFRESH_COOKIE, applySessionCookies, clearSessionCookies } from "@/lib/auth/cookies";
+import { ACCESS_COOKIE, REFRESH_COOKIE, applySessionCookies, clearSessionCookies } from "@/lib/auth/cookies";
 import { parseTokens } from "@/lib/auth/tokens";
+import { refreshSession } from "@/lib/auth/refresh";
 import { getConfig } from "@/lib/config";
 import { isTrustedMutation } from "@/lib/security/origin";
 import { trustedProxyClientIp } from "@/lib/security/client-ip";
 import { copyResponse, problemResponse } from "./responses";
 
+
 const MAX_BODY_BYTES = 10_000;
+
+export async function handleMerchantStatusEvents(request: NextRequest): Promise<NextResponse> {
+  const config = getConfig();
+  const clientIp = trustedProxyClientIp(request.headers);
+  const refreshToken = request.cookies.get(REFRESH_COOKIE)?.value;
+  let accessToken = request.cookies.get(ACCESS_COOKIE)?.value;
+  let refreshed: Awaited<ReturnType<typeof refreshSession>> extends { status: "ok"; tokens: infer T } ? T | undefined : never;
+  let sessionEnded = false;
+
+  const tryRefresh = async () => {
+    if (!refreshToken) return false;
+    const result = await refreshSession(refreshToken, Date.now(), clientIp);
+    if (result.status === "ok") {
+      refreshed = result.tokens;
+      accessToken = result.tokens.accessToken;
+      return true;
+    }
+    if (result.status === "invalid") sessionEnded = true;
+    return false;
+  };
+
+  try {
+    if (!accessToken) await tryRefresh();
+    const call = () => backendRequest("/api/v1/merchants/me/events", {
+      method: "GET",
+      accept: "text/event-stream",
+      accessToken,
+      clientIp,
+      timeoutMs: null,
+    });
+    let upstream = await call();
+    if (upstream.status === 401 && accessToken && refreshToken && !refreshed) {
+      if (await tryRefresh()) upstream = await call();
+    }
+    if (!upstream.ok || !upstream.body) {
+      const response = await copyResponse(upstream);
+      if (refreshed) applySessionCookies(response, refreshed, config.secureCookies);
+      else if (sessionEnded) clearSessionCookies(response, config.secureCookies);
+      return response;
+    }
+    const response = new NextResponse(upstream.body, {
+      status: upstream.status,
+      headers: {
+        "Content-Type": "text/event-stream; charset=utf-8",
+        "Cache-Control": "no-cache, no-transform",
+        Connection: "keep-alive",
+        "X-Accel-Buffering": "no",
+      },
+    });
+    if (refreshed) applySessionCookies(response, refreshed, config.secureCookies);
+    return response;
+  } catch (error) {
+    if (error instanceof BackendUnavailableError) {
+      return problemResponse(502, "Service unavailable", "The server cannot be reached. Try again shortly.");
+    }
+    throw error;
+  }
+}
 
 /** Logs in through the API and stores the tokens in HttpOnly cookies. The browser never receives them. */
 export async function handleLogin(request: NextRequest): Promise<NextResponse> {
