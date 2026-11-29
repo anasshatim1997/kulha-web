@@ -907,7 +907,7 @@ try {
         ]) {
             const response = await page.goto(origin + localized.path, { waitUntil: "networkidle" });
             if (response?.status() !== 200) throw new Error("Localized shop-owner page failed: " + localized.path);
-            if (await page.locator("main").getAttribute("dir") !== localized.direction) {
+            if (await page.locator("main").last().getAttribute("dir") !== localized.direction) {
                 throw new Error("Shop-owner page direction is incorrect: " + localized.path);
             }
             if (await page.getByRole("heading", { level: 1 }).count() !== 1 || !(await page.getByRole("link", { name: localized.register }).first().isVisible())) {
