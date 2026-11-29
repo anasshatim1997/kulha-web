@@ -118,7 +118,26 @@ export function SiteHeader() {
 
   if (/\/admin\/login\/?$/.test(pathname) || isAdminWorkspace) return null;
 
-  if (isWorkspace && !isAdminWorkspace && !isMerchant) return null;
+  if (isWorkspace && !isAdminWorkspace && !isMerchant) {
+    return (
+      <header className="site-header site-header-auth" dir={copy.dir}>
+        <div className="nav-shell">
+          <Link href={home} aria-label="Kulha!" className="brand-link"><Logo /></Link>
+          <div className="nav-actions">
+            <label className="language-select-label">
+              <span className="sr-only">{copy.nav.language}</span>
+              <select aria-label={copy.nav.language} value={locale} onChange={(event) => {
+                window.dispatchEvent(new Event("kulha:navigation-start"));
+                router.push(switchLocalePath(pathname, event.target.value as SiteLocale));
+              }}>
+                {localeOptions.map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}
+              </select>
+            </label>
+          </div>
+        </div>
+      </header>
+    );
+  }
 
   if (isCustomerWorkspace && !isAuthPage && !isWorkspace) {
     const discoverHref = localePath(locale, "/offers");
