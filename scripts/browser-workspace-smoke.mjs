@@ -610,11 +610,9 @@ async function assertAdminStatusControls(page, route, width, height) {
 async function openMerchantVerifyMode(page) {
     const panel = page.getByTestId("merchant-review-detail-panel");
     await panel.waitFor({ state: "visible" });
-    const toggle = panel.locator("header button[aria-pressed]").first();
-    await toggle.waitFor({ state: "visible" });
-    if ((await toggle.getAttribute("aria-pressed")) !== "true") await toggle.click();
     const workflow = page.getByTestId("merchant-review-workflow");
     await workflow.waitFor({ state: "visible" });
+    await panel.getByTestId("merchant-document-review").waitFor({ state: "visible" });
     return workflow;
 }
 async function setOfferViewMode(page, mode) {
