@@ -136,15 +136,11 @@ export function PendingReview({ locale, merchant, t }: Props) {
                 ) : (
                     <>
                         <div className={styles.pendingMain}>
-                            <div className={styles.uploadPane}>
-                                <MerchantDocumentCenter locale={locale} compact />
-                            </div>
-                            <div className={styles.sideColumn}>
-                                <section className={styles.statusCard} aria-labelledby="merchant-progress-title">
+                            <section className={styles.statusCard} aria-labelledby="merchant-progress-title">
                                     <div className={styles.statusHead}>
                                         <div>
-                                            <span className={styles.statusEyebrow}>{text(locale, "APPLICATION STATUS", "SUIVI DU DOSSIER", "حالة الطلب")}</span>
-                                            <h2 id="merchant-progress-title">{t.trackerLabel}</h2>
+                                            <span className={styles.statusEyebrow}>{text(locale, "YOUR APPLICATION JOURNEY", "VOTRE PARCOURS", "مراحل طلبك")}</span>
+                                            <h2 id="merchant-progress-title">{text(locale, "Your application steps", "Les étapes de votre inscription", "مراحل تسجيلك")}</h2>
                                         </div>
                                         <span className={styles.statusPill}>{t.statuses[merchant.status]}</span>
                                     </div>
@@ -174,6 +170,10 @@ export function PendingReview({ locale, merchant, t }: Props) {
                                         <BackLink href={accountHref} label={t.workspaceBack} className={styles.ghostBack} />
                                     </div>
                                 </section>
+                            <div className={styles.sideColumn}>
+                                <div className={styles.uploadPane}>
+                                    <MerchantDocumentCenter locale={locale} compact />
+                                </div>
                                 <aside className={styles.aside} aria-label={text(locale, "Business details", "Informations du commerce", "معلومات المتجر")}>
                                     <section className={styles.summary} aria-labelledby="merchant-pending-title">
                                         <div className={styles.summaryHead}>
