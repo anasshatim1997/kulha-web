@@ -137,7 +137,40 @@ export function PendingReview({ locale, merchant, t }: Props) {
                     <>
                         <div className={styles.pendingMain}>
                             <MerchantDocumentCenter locale={locale} compact />
+                            <section className={styles.statusCard} aria-labelledby="merchant-progress-title">
+                                <div className={styles.statusHead}>
+                                    <h2 id="merchant-progress-title">{t.trackerLabel}</h2>
+                                    <span className={styles.statusPill}>{t.statuses[merchant.status]}</span>
+                                </div>
 
+                                {reason}
+
+                                <ol className={styles.journey}>
+                                    {steps.map((step) => (
+                                        <li key={step.key} className={`${styles.journeyStep} ${step.className}`} aria-current={step.key === "review" ? "step" : undefined}>
+                                            <span className={styles.journeyMarker} aria-hidden="true">
+                                                {step.key === "send" ? <CheckIcon /> : step.key === "review" ? <ClockIcon /> : null}
+                                            </span>
+                                            <div className={styles.journeyText}>
+                                                <strong>{step.title}{step.hint && <span className={styles.srOnly}> ({step.hint})</span>}</strong>
+                                                <span>{step.body}</span>
+                                            </div>
+                                        </li>
+                                    ))}
+                                </ol>
+
+                                <div className={styles.statusFoot}>
+                                    <p className={styles.liveNote} role="status">
+                                        {text(
+                                            locale,
+                                            "We’re checking for updates automatically. You can leave this page open.",
+                                            "Nous vérifions les mises à jour automatiquement. Vous pouvez laisser cette page ouverte.",
+                                            "نتحقق من التحديثات تلقائياً. يمكنك ترك هذه الصفحة مفتوحة.",
+                                        )}
+                                    </p>
+                                    <BackLink href={accountHref} label={t.workspaceBack} className={styles.ghostBack} />
+                                </div>
+                            </section>
                         </div>
                         <aside className={styles.aside} aria-label={text(locale, "What you sent", "Ce que vous avez envoyé", "ما أرسلته")}>
                             <section className={styles.summary} aria-labelledby="merchant-pending-title">
