@@ -134,7 +134,28 @@ export function PendingReview({ locale, merchant, t }: Props) {
                         <BackLink href={accountHref} label={t.workspaceBack} className={styles.back} />
                     </section>
                 ) : (
-                    <div className={styles.pendingMain}>
+                <aside className={styles.aside} aria-label={text(locale, "What you sent", "Ce que vous avez envoyé", "ما أرسلته")}>
+                    <section className={styles.summary} aria-labelledby="merchant-pending-title">
+                        <div className={styles.summaryHead}>
+                            <span className={styles.avatar} aria-hidden="true">{initial}</span>
+                            <div className={styles.summaryId}>
+                                <h2 id="merchant-pending-title" className={styles.summaryName}>{merchant.name}</h2>
+                                <span className={styles.typeTag}>{t.types[merchant.businessType]}</span>
+                            </div>
+                        </div>
+
+                        <dl className={styles.facts}>
+                            <div className={styles.fact}>
+                                <dt>{t.address}</dt>
+                                <dd>{merchant.address}{place && <span className={styles.factSub}>{place}</span>}</dd>
+                            </div>
+                            <div className={styles.fact}><dt>{t.phone}</dt><dd><bdi dir="ltr">{merchant.phone}</bdi></dd></div>
+                            <div className={styles.fact}><dt>{t.openingHours}</dt><dd><Hours openingHours={merchant.openingHours} t={t} /></dd></div>
+                        </dl>
+                    </section>
+                </aside>
+
+                                    <div className={styles.pendingMain}>
                     <section className={styles.statusCard} aria-labelledby="merchant-progress-title">
                         <div className={styles.statusHead}>
                             <h2 id="merchant-progress-title">{t.trackerLabel}</h2>
@@ -172,27 +193,6 @@ export function PendingReview({ locale, merchant, t }: Props) {
                     <MerchantDocumentCenter locale={locale} compact />
                     </div>
                 )}
-
-                <aside className={styles.aside} aria-label={text(locale, "What you sent", "Ce que vous avez envoyé", "ما أرسلته")}>
-                    <section className={styles.summary} aria-labelledby="merchant-pending-title">
-                        <div className={styles.summaryHead}>
-                            <span className={styles.avatar} aria-hidden="true">{initial}</span>
-                            <div className={styles.summaryId}>
-                                <h2 id="merchant-pending-title" className={styles.summaryName}>{merchant.name}</h2>
-                                <span className={styles.typeTag}>{t.types[merchant.businessType]}</span>
-                            </div>
-                        </div>
-
-                        <dl className={styles.facts}>
-                            <div className={styles.fact}>
-                                <dt>{t.address}</dt>
-                                <dd>{merchant.address}{place && <span className={styles.factSub}>{place}</span>}</dd>
-                            </div>
-                            <div className={styles.fact}><dt>{t.phone}</dt><dd><bdi dir="ltr">{merchant.phone}</bdi></dd></div>
-                            <div className={styles.fact}><dt>{t.openingHours}</dt><dd><Hours openingHours={merchant.openingHours} t={t} /></dd></div>
-                        </dl>
-                    </section>
-                </aside>
             </div>
         </div>
     );
