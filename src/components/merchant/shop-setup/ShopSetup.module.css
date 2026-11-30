@@ -1343,3 +1343,108 @@
         padding-block: 6px;
     }
 }
+
+
+.pendingPage {
+    box-sizing: border-box;
+    height: calc(100dvh - 88px);
+    max-height: calc(100dvh - 88px);
+    min-height: 0;
+    padding-block: 18px 20px;
+    gap: 12px;
+    overflow: hidden;
+}
+.pendingPage .head h1 { font-size: clamp(24px, 2vw, 30px); }
+.pendingPage .head p { margin-top: 4px; font-size: 14px; }
+.pendingPage .layout { flex: 1 1 auto; min-height: 0; }
+.pendingMain {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0;
+    min-height: 0;
+    height: 100%;
+}
+.pendingMain > * { height: auto; }
+.pendingPage .aside { min-height: 0; }
+.pendingPage .summary {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    gap: 22px;
+    height: auto;
+    padding: 12px 0 0;
+    border: 0;
+    border-top: 1px solid #e4dac7;
+    border-radius: 0;
+    background: transparent;
+    box-shadow: none;
+}
+.pendingPage .summaryHead { flex: 0 0 220px; gap: 10px; }
+.pendingPage .avatar { width: 34px; height: 34px; font-size: 15px; }
+.pendingPage .summaryName { font-size: 14px; }
+.pendingPage .typeTag { padding: 1px 8px; font-size: 10px; }
+.pendingPage .facts {
+    display: grid;
+    flex: 1 1 auto;
+    grid-template-columns: minmax(0, 1.2fr) minmax(130px, .8fr) minmax(0, 1.4fr);
+    gap: 12px;
+    min-width: 0;
+}
+.pendingPage .fact,
+.pendingPage .fact:first-child {
+    min-width: 0;
+    padding: 0 12px;
+    border: 0;
+    border-inline-start: 1px solid #e4dac7;
+}
+.pendingPage .fact dt { font-size: 10px; }
+.pendingPage .fact dd { font-size: 12px; line-height: 1.35; }
+.pendingPage .factSub { font-size: 11px; }
+.pendingPage .hoursList { gap: 4px 7px; font-size: 10px; }
+.statusCard {
+    flex: 0 0 auto;
+    gap: 12px;
+    padding: 14px 18px;
+    border-radius: 0;
+    box-shadow: none;
+}
+.statusHead h2 { font-size: 15px; }
+.statusPill { padding: 4px 10px; font-size: 11px; }
+.statusReason { padding: 8px 10px; font-size: 12px; }
+.journey { gap: 0; }
+.journeyStep { display: grid; grid-template-columns: 28px minmax(0, 1fr); align-items: center; column-gap: 9px; padding-inline-end: 12px; }
+.journeyStep:not(:last-child)::before { inset-inline-start: 34px; inset-inline-end: 8px; top: 13px; height: 2px; }
+.journeyMarker { width: 26px; height: 26px; border-width: 1.5px; }
+.journeyMarker svg { width: 14px; height: 14px; }
+.journeyCurrent .journeyMarker::after { inset: -4px; }
+.journeyText { gap: 1px; padding-top: 0; }
+.journeyText strong { font-size: 12px; }
+.journeyText > span { font-size: 10px; line-height: 1.35; }
+.statusFoot { gap: 10px; margin-top: 0; padding-top: 9px; }
+.liveNote { flex-basis: auto; font-size: 11px; }
+.ghostBack { min-height: 30px; padding-inline: 10px; font-size: 11px; }
+@media (min-width: 761px) {
+    .pendingMain > :first-child { flex: 1 1 auto; min-height: 0; }
+}
+@media (max-height: 760px) and (min-width: 761px) {
+    .pendingPage { padding-block: 10px 12px; gap: 8px; }
+    .pendingPage .summary { padding-top: 8px; }
+    .statusCard { gap: 8px; padding: 10px 14px; }
+    .statusFoot { padding-top: 6px; }
+}
+@media (max-width: 760px) {
+    .pendingPage { height: auto; max-height: none; min-height: 0; overflow: visible; padding-block: 20px; }
+    .pendingMain { height: auto; gap: 18px; }
+    .pendingPage .summary { align-items: flex-start; flex-direction: column; gap: 12px; padding-top: 14px; }
+    .pendingPage .summaryHead { flex: 0 0 auto; }
+    .pendingPage .facts { grid-template-columns: minmax(0, 1fr); gap: 10px; }
+    .pendingPage .fact,
+    .pendingPage .fact:first-child { padding: 8px 0 0; border-top: 1px solid #e4dac7; border-inline-start: 0; }
+    .statusCard { gap: 14px; padding: 16px; border-radius: 14px; }
+    .journey { display: flex; flex-direction: column; gap: 0; }
+    .journeyStep { display: grid; grid-template-columns: 28px minmax(0, 1fr); padding: 0 0 12px; }
+    .journeyStep:not(:last-child)::before { inset-inline-start: 12px; inset-inline-end: auto; top: 28px; bottom: 0; width: 2px; height: auto; }
+    .journeyText { padding-top: 0; }
+    .statusFoot { align-items: flex-start; flex-direction: column; }
+}
