@@ -194,13 +194,15 @@
 }
 
 .compact {
+  position: relative;
   gap: 22px;
   min-width: 0;
   padding: clamp(20px, 2.4vw, 30px);
-  border: 1px solid #e8dfcd;
+  border: 2px solid #b8cbb8;
+  border-top: 5px solid #0b3d28;
   border-radius: 26px;
-  background: #fffdf8;
-  box-shadow: 0 12px 32px rgb(28 54 37 / 5%);
+  background: #fffefa;
+  box-shadow: 0 14px 36px rgb(7 51 36 / 9%);
 }
 .compact .header {
   align-items: flex-start;
