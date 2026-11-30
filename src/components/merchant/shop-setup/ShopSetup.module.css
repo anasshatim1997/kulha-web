@@ -549,7 +549,6 @@
 
 /* This is a status screen, so it uses a tighter frame than the form and is built to fit a laptop window without scrolling. */
 .pendingPage { gap: 20px; padding-block: clamp(20px, 3vh, 28px) clamp(24px, 3.4vh, 36px); }
-.documentWorkspace { grid-column: 1 / -1; min-width: 0; }
 
 /* Status card: the one bold surface on the screen. It stretches to the height of the summary beside it. */
 .statusCard {
