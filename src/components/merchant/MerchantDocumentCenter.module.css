@@ -737,3 +737,87 @@
         overflow: visible;
     }
 }
+
+
+.compact .header h2 {
+    font-size: clamp(27px, 2.15vw, 33px);
+    line-height: 1.2;
+}
+.compact .header p {
+    font-size: 17px;
+    line-height: 1.55;
+}
+.compact .list {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 15px;
+    overflow: visible;
+    padding: 0;
+}
+.compact .request {
+    gap: 14px;
+    padding: 18px;
+}
+.compact .requestTitle h3 {
+    font-size: 19px;
+    line-height: 1.35;
+}
+.compact .requestTitle p {
+    font-size: 13px;
+}
+.compact .status {
+    font-size: 13px;
+}
+.compact .instructions {
+    padding: 14px 16px;
+}
+.compact .instructions span {
+    font-size: 12px;
+}
+.compact .instructions p {
+    font-size: 16px;
+    line-height: 1.55;
+}
+.compact .due {
+    font-size: 14px;
+}
+.compact .uploadBox {
+    min-height: 96px;
+    padding: 17px 18px;
+}
+.compact .uploadCopy strong {
+    font-size: 17px;
+}
+.compact .uploadCopy small {
+    font-size: 14px;
+}
+.compact .submit {
+    min-height: 50px;
+    font-size: 16px;
+}
+.compact .uploadActions > span {
+    font-size: 14px;
+}
+.compact .empty h3 {
+    font-size: 20px;
+}
+.compact .empty p {
+    font-size: 16px;
+}
+.compact .success,
+.compact .error {
+    font-size: 15px;
+}
+@media (max-width: 760px) {
+    .compact .header h2 {
+        font-size: 25px;
+    }
+    .compact .header p {
+        font-size: 15px;
+    }
+    .compact .requestTitle h3 {
+        font-size: 17px;
+    }
+    .compact .instructions p {
+        font-size: 14px;
+    }
+}
