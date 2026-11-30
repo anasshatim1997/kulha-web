@@ -157,6 +157,11 @@ function formatSize(bytes: number) {
   return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
 }
 
+function formatOcrPayload(payload: unknown) {
+  if (payload && typeof payload === "object" && "text" in payload && typeof payload.text === "string") return payload.text;
+  return JSON.stringify(payload, null, 2);
+}
+
 function formatDate(value: string, locale: SiteLocale) {
   return new Intl.DateTimeFormat(locale === "ar" ? "ar-MA" : locale === "en" ? "en-MA" : "fr-MA", {
     dateStyle: "medium",
@@ -312,13 +317,16 @@ export default function MerchantDocumentReview({ merchantId, locale }: { merchan
                   <div><dt>{t.received}</dt><dd>{formatDate(item.createdAt, locale)}</dd></div>
                   <div><dt>{t.ocrStatus}</dt><dd>{item.ocrStatus}</dd></div>
                 </dl>
+                <div className={styles.preview}>
+                  <iframe src={"/api/bff/admin/documents/" + item.id + "/content"} title={item.originalFilename} loading="lazy" referrerPolicy="no-referrer" />
+                </div>
                 <div className={styles.documentActions}>
                   <a href={"/api/bff/admin/documents/" + item.id + "/content"} target="_blank" rel="noopener noreferrer" className={styles.download}>
                     {t.download}<span aria-hidden="true">↗</span>
                   </a>
                   <details className={styles.ocr} open>
                     <summary>{t.ocr}</summary>
-                    <pre>{item.ocrPayload ? JSON.stringify(item.ocrPayload, null, 2) : t.noOcr}</pre>
+                    <pre>{item.ocrPayload ? formatOcrPayload(item.ocrPayload) : t.noOcr}</pre>
                   </details>
                 </div>
                 <label className={styles.reviewField}>
