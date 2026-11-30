@@ -104,7 +104,9 @@ function documentLabel(type: string, locale: SiteLocale) {
   return names[type]?.[locale] ?? type;
 }
 
-function statusLabel(status: string, t: typeof labels.fr) {
+type MerchantDocumentLabels = (typeof labels)[SiteLocale];
+
+function statusLabel(status: string, t: MerchantDocumentLabels) {
   const names: Record<string, string> = {
     REQUESTED: t.requested,
     REUPLOAD_REQUIRED: t.reupload,
