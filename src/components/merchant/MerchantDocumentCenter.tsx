@@ -231,7 +231,7 @@ export default function MerchantDocumentCenter({ locale, compact = false }: { lo
                 {canUpload ? (
                   <div className={styles.uploadRow}>
                     <label className={styles.uploadBox}>
-                      <span className={styles.uploadIcon} aria-hidden="true">↑</span>
+                      <span className={styles.uploadIcon} aria-hidden="true"><svg viewBox="0 0 20 20" width="18" height="18" fill="none"><path d="M10 13V3m0 0L6.5 6.5M10 3l3.5 3.5M4 12.5v3A1.5 1.5 0 005.5 17h9a1.5 1.5 0 001.5-1.5v-3" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round"/></svg></span>
                       <span className={styles.uploadCopy}>
                         <strong>{file ? file.name : t.choose}</strong>
                         <small>{file ? (file.size / (1024 * 1024)).toFixed(1) + " MB · " + t.fileReady : t.formats}</small>
