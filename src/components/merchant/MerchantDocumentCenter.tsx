@@ -230,23 +230,28 @@ export default function MerchantDocumentCenter({ locale, compact = false }: { lo
                 {item.dueAt && <p className={styles.due}>{t.due} · {dateLabel(item.dueAt, locale)}</p>}
                 {canUpload ? (
                   <div className={styles.uploadRow}>
-                    <label className={styles.uploadBox}>
-                      <span className={styles.uploadIcon} aria-hidden="true"><svg viewBox="0 0 20 20" width="18" height="18" fill="none"><path d="M10 13V3m0 0L6.5 6.5M10 3l3.5 3.5M4 12.5v3A1.5 1.5 0 005.5 17h9a1.5 1.5 0 001.5-1.5v-3" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round"/></svg></span>
-                      <span className={styles.uploadCopy}>
-                        <strong>{file ? file.name : t.choose}</strong>
-                        <small>{file ? (file.size / (1024 * 1024)).toFixed(1) + " MB · " + t.fileReady : t.formats}</small>
-                      </span>
-                      <input
-                        type="file"
-                        accept="image/jpeg,image/png,application/pdf"
-                        aria-label={documentLabel(item.documentType, locale)}
-                        onChange={event => chooseFile(item.id, event.target.files?.[0] ?? null, event.currentTarget)}
-                      />
-                    </label>
-                    {file && <button type="button" className={styles.remove} onClick={() => setFiles(current => ({ ...current, [item.id]: null }))}>{t.remove}</button>}
-                    <button type="button" className={styles.submit} disabled={!file || busy === item.id} onClick={() => submit(item.id)}>
-                      {busy === item.id ? t.uploading : t.submit}
-                    </button>
+                    <div className={styles.uploadControls}>
+                      <label className={styles.uploadBox}>
+                        <span className={styles.uploadIcon} aria-hidden="true"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><path d="M12 16V4M7 9l5-5 5 5M4 16v3a1 1 0 001 1h14a1 1 0 001-1v-3"/></svg></span>
+                        <span className={styles.uploadCopy}>
+                          <strong>{file ? file.name : locale === "ar" ? "اسحب الملف إلى هنا أو اختره" : locale === "en" ? "Drop your file here or choose one" : "Glissez votre fichier ici ou choisissez-le"}</strong>
+                          <small>{file ? (file.size / (1024 * 1024)).toFixed(1) + " MB · " + t.fileReady : t.formats}</small>
+                        </span>
+                        <input
+                          type="file"
+                          accept="image/jpeg,image/png,application/pdf"
+                          aria-label={documentLabel(item.documentType, locale)}
+                          onChange={event => chooseFile(item.id, event.target.files?.[0] ?? null, event.currentTarget)}
+                        />
+                      </label>
+                      {file && <button type="button" className={styles.remove} onClick={() => setFiles(current => ({ ...current, [item.id]: null }))}>{t.remove}</button>}
+                      <div className={styles.uploadActions}>
+                        <button type="button" className={styles.submit} disabled={!file || busy === item.id} onClick={() => submit(item.id)}>
+                          {busy === item.id ? t.uploading : t.submit}
+                        </button>
+                        {!file && <span>{locale === "ar" ? "اختر ملفاً للمتابعة." : locale === "en" ? "Choose a file to continue." : "Choisissez un fichier pour continuer."}</span>}
+                      </div>
+                    </div>
                   </div>
                 ) : (
                   <p className={styles.closedState}>{statusLabel(item.status, t)}</p>
