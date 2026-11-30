@@ -340,11 +340,7 @@ export function MerchantApplicationPanel() {
         event.preventDefault();
         setFieldError(null);
         if (!checkStep(step)) return;
-        if (step === LAST_STEP && !identityDocument) {
-            setFieldError(pick(locale, "Please upload a clear copy of your valid national identity card.", "Veuillez joindre une copie nette et valide de votre carte nationale d’identité.", "يرجى إرفاق نسخة واضحة وسارية من بطاقتك الوطنية."));
-            return;
-        }
-        if (step === LAST_STEP && identityDocument && (!['image/jpeg', 'image/png', 'application/pdf'].includes(identityDocument.type) || identityDocument.size > 10 * 1024 * 1024)) {
+        if (step === LAST_STEP && identityDocument && (!["image/jpeg", "image/png", "application/pdf"].includes(identityDocument.type) || identityDocument.size > 10 * 1024 * 1024)) {
             setFieldError(pick(locale, "Choose a JPG, PNG or PDF file no larger than 10 MB.", "Choisissez un fichier JPG, PNG ou PDF de 10 Mo maximum.", "اختر ملف JPG أو PNG أو PDF لا يتجاوز 10 ميغابايت."));
             return;
         }
@@ -355,6 +351,16 @@ export function MerchantApplicationPanel() {
 
         setSubmitting(true);
         try {
+            let identityRequest: { id: string; documentType: string; status: string } | undefined;
+            if (merchant) {
+                const requests = await api.get<Array<{ id: string; documentType: string; status: string }>>("/merchants/me/document-requests");
+                identityRequest = requests.find(item => item.documentType === "CNIE" && ["REQUESTED", "REUPLOAD_REQUIRED", "SUBMITTED", "VERIFIED"].includes(item.status));
+            }
+            const requiresIdentityUpload = !identityRequest || ["REQUESTED", "REUPLOAD_REQUIRED"].includes(identityRequest.status);
+            if (requiresIdentityUpload && !identityDocument) {
+                setFieldError(pick(locale, "Please upload a clear copy of your valid national identity card.", "Veuillez joindre une copie nette et valide de votre carte nationale d’identité.", "يرجى إرفاق نسخة واضحة وسارية من بطاقتك الوطنية."));
+                return;
+            }
             const payload = {
                 name: values.name.trim(),
                 businessType: values.businessType,
@@ -371,8 +377,6 @@ export function MerchantApplicationPanel() {
                 ? await api.put<MerchantRecord>("/merchants/me", payload)
                 : await api.post<MerchantRecord>("/merchants/apply", payload);
             setMerchant(saved);
-            const requests = await api.get<Array<{ id: string; documentType: string; status: string }>>("/merchants/me/document-requests");
-            let identityRequest = requests.find(item => item.documentType === "CNIE" && ["REQUESTED", "REUPLOAD_REQUIRED", "SUBMITTED", "VERIFIED"].includes(item.status));
             if (!identityRequest) {
                 identityRequest = await api.post<{ id: string; documentType: string; status: string }>("/merchants/me/document-requests", {
                     documentType: "CNIE",
@@ -587,8 +591,9 @@ export function MerchantApplicationPanel() {
                                 <div className={styles.field}>
                                     <label htmlFor="merchant-cnie" className={styles.label}>{pick(locale, "National identity card (CNIE)", "Carte nationale d’identité (CNIE)", "البطاقة الوطنية للتعريف (CNIE)")}</label>
                                     <p className={styles.hint}>{pick(locale, "Please provide a clear, valid copy of both sides of your national identity card (CNIE). Make sure your photo, full name and card number are readable.", "Merci de transmettre une copie recto-verso, nette et en cours de validité de votre carte nationale d’identité (CNIE). Veillez à ce que votre photo, votre nom complet et le numéro de la carte soient parfaitement lisibles.", "يرجى إرسال نسخة واضحة وسارية من وجهي البطاقة الوطنية للتعريف (CNIE)، مع التأكد من وضوح الصورة والاسم الكامل ورقم البطاقة.")}</p>
-                                    <input id="merchant-cnie" name="identityDocument" type="file" accept="image/jpeg,image/png,application/pdf" className={styles.input} onChange={event => { const file = event.target.files?.[0] ?? null; setIdentityDocument(file); setFieldError(null); }} aria-describedby="merchant-cnie-hint" required />
+                                    <input id="merchant-cnie" name="identityDocument" type="file" accept="image/jpeg,image/png,application/pdf" className={styles.input} onChange={event => { const file = event.target.files?.[0] ?? null; setIdentityDocument(file); setFieldError(null); }} aria-describedby="merchant-cnie-hint" />
                                     <p id="merchant-cnie-hint" className={styles.hint}>{pick(locale, "JPG, PNG or PDF · 10 MB maximum · both sides must be readable", "JPG, PNG ou PDF · 10 Mo maximum · les deux faces doivent être lisibles", "JPG أو PNG أو PDF · 10 ميغابايت كحد أقصى · يجب أن يكون الوجهان واضحين")}</p>
+                                    <p className={styles.hint}>{pick(locale, "If your CNIE is already submitted and no new copy was requested, you do not need to upload it again.", "Si votre CNIE a déjà été transmise et qu’aucun nouvel envoi n’a été demandé, vous n’avez pas besoin de la joindre à nouveau.", "إذا سبق لك إرسال بطاقتك ولم يُطلب منك إرسال نسخة جديدة، فلا حاجة إلى إعادة رفعها.")}</p>
                                     {identityDocument && <p className={styles.hint}>{identityDocument.name} · {(identityDocument.size / (1024 * 1024)).toFixed(1)} MB</p>}
                                 </div>
                             )}
