@@ -50,7 +50,8 @@ const labels = {
     ocrStatus: "État OCR",
     noOcr: "Aucune donnée OCR disponible",
     required: "Champ obligatoire",
-    reasonRequired: "Ajoutez un motif avant de refuser ou de demander un nouvel envoi."
+    reasonRequired: "Ajoutez un motif avant de refuser ou de demander un nouvel envoi.",
+    requestSent: "Demande envoyée au commerçant."
   },
   en: {
     eyebrow: "BUSINESS COMPLIANCE",
@@ -85,7 +86,8 @@ const labels = {
     ocrStatus: "OCR status",
     noOcr: "No OCR data available",
     required: "Required field",
-    reasonRequired: "Add a reason before rejecting or requesting a new upload."
+    reasonRequired: "Add a reason before rejecting or requesting a new upload.",
+    requestSent: "The document request was sent to the shop owner."
   },
   ar: {
     eyebrow: "الامتثال التجاري",
@@ -120,7 +122,8 @@ const labels = {
     ocrStatus: "حالة OCR",
     noOcr: "لا تتوفر بيانات OCR",
     required: "حقل إلزامي",
-    reasonRequired: "أضف سبباً قبل الرفض أو طلب إعادة الإرسال."
+    reasonRequired: "أضف سبباً قبل الرفض أو طلب إعادة الإرسال.",
+    requestSent: "تم إرسال طلب الوثيقة إلى صاحب المتجر."
   }
 } as const;
 
@@ -177,6 +180,7 @@ export default function MerchantDocumentReview({ merchantId, locale }: { merchan
   const [description, setDescription] = useState(() => documentInstructions(locale, "CNIE"));
   const [reason, setReason] = useState<Record<string, string>>({});
   const [error, setError] = useState("");
+  const [success, setSuccess] = useState("");
   const [busy, setBusy] = useState("");
   const [loading, setLoading] = useState(true);
 
@@ -205,6 +209,7 @@ export default function MerchantDocumentReview({ merchantId, locale }: { merchan
   async function requestDocument() {
     setBusy("request");
     setError("");
+    setSuccess("");
     try {
       const response = await fetch("/api/bff/admin/merchants/" + merchantId + "/document-requests", {
         method: "POST",
@@ -212,6 +217,7 @@ export default function MerchantDocumentReview({ merchantId, locale }: { merchan
         body: JSON.stringify({ documentType: type, description })
       });
       if (!response.ok) throw new Error(t.requestError);
+      setSuccess(t.requestSent);
       await refresh();
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : t.requestError);
@@ -256,6 +262,7 @@ export default function MerchantDocumentReview({ merchantId, locale }: { merchan
       </header>
 
       {error && <p role="alert" className={styles.error}>{error}</p>}
+      {success && <p role="status" className={styles.success}>{success}</p>}
 
       <section className={styles.requestCard} aria-labelledby="document-request-title">
         <div className={styles.sectionHeading}>
