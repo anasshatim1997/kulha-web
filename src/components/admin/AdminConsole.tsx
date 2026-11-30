@@ -225,7 +225,7 @@ export function AdminConsole({locale,page}:{locale:SiteLocale;page:PageKey}){
     };const {state,signOut}=useSession();const actorId=state.status==="authenticated"?state.user.id:"";const roles=state.status==="authenticated"?state.user.roles:[];const isSupportOnly=roles.includes("SUPPORT")&&!roles.includes("ADMIN")&&!roles.includes("SUPER_ADMIN");
     const [loading,setLoading]=useState(true);const [failed,setFailed]=useState(false);const [overview,setOverview]=useState<OverviewData|null>(null);const [reload,setReload]=useState(0);const [message,setMessage]=useState("");const [query,setQuery]=useState("");const [sidebarCollapsed,setSidebarCollapsed]=useState(false);
     const [todayChecks,setTodayChecks]=useState([false,false,false]);const [todayChecksMerchantId,setTodayChecksMerchantId]=useState<string|null>(null);const [todayVerifyMerchantId,setTodayVerifyMerchantId]=useState<string|null>(null);const [todayReason,setTodayReason]=useState("");const [todayDecisionAction,setTodayDecisionAction]=useState<MerchantAction|null>(null);const [todayDecisionMerchantId,setTodayDecisionMerchantId]=useState<string|null>(null);
-    const [merchants,setMerchants]=useState<Page<Merchant>|null>(null);const [merchantStatus,setMerchantStatus]=useState("PENDING");const [merchantPage,setMerchantPage]=useState(()=>Math.max(0,Number(searchParams.get("page"))||0));const requestedMerchantId=useRef(page==="merchant-review"?searchParams.get("selected"):null);const [selectedMerchant,setSelectedMerchant]=useState<Merchant|null>(null);const [merchantViewMode,setMerchantViewMode]=useState<"read"|"verify">("read");const [merchantAction,setMerchantAction]=useState<MerchantAction|null>(null);const [checks,setChecks]=useState([false,false,false]);const [tabCounts,setTabCounts]=useState<{pending:number|null;info:number|null;approved:number|null;rejected:number|null}>({pending:null,info:null,approved:null,rejected:null});
+    const [merchants,setMerchants]=useState<Page<Merchant>|null>(null);const [merchantStatus,setMerchantStatus]=useState("PENDING");const [merchantPage,setMerchantPage]=useState(()=>Math.max(0,Number(searchParams.get("page"))||0));const requestedMerchantId=useRef(page==="merchant-review"?searchParams.get("selected"):null);const [selectedMerchant,setSelectedMerchant]=useState<Merchant|null>(null);const [merchantViewMode,setMerchantViewMode]=useState<"read"|"verify">("verify");const [merchantAction,setMerchantAction]=useState<MerchantAction|null>(null);const [checks,setChecks]=useState([false,false,false]);const [tabCounts,setTabCounts]=useState<{pending:number|null;info:number|null;approved:number|null;rejected:number|null}>({pending:null,info:null,approved:null,rejected:null});
     const [offers,setOffers]=useState<Page<Offer>|null>(null);const [offerStatus,setOfferStatus]=useState("");const [offerPage,setOfferPage]=useState(()=>Math.max(0,Number(searchParams.get("page"))||0));const requestedOfferId=useRef(page==="offer-moderation"?searchParams.get("selected"):null);const [selectedOffer,setSelectedOffer]=useState<Offer|null>(null);const [offerViewMode,setOfferViewMode]=useState<"read"|"write">("read");const [offerAction,setOfferAction]=useState<OfferAction>("suspend");
     const [cases,setCases]=useState<Page<CaseItem>|null>(null);const [caseStatus,setCaseStatus]=useState("OPEN");const [casePage,setCasePage]=useState(()=>Math.max(0,Number(searchParams.get("page"))||0));const requestedCaseReference=useRef(page==="support-cases"?searchParams.get("selected"):null);const [selectedCase,setSelectedCase]=useState<{summary:CaseItem;timeline:Timeline[]}|null>(null);const [caseCounts,setCaseCounts]=useState<{open:number|null;escalated:number|null;waiting:number|null;resolved:number|null}>({open:null,escalated:null,waiting:null,resolved:null});
     const [audit,setAudit]=useState<AuditPage|null>(null);const [auditPage,setAuditPage]=useState(0);const [auditPageSize,setAuditPageSize]=useState(AUDIT_PAGE_SIZE);const [selectedAuditId,setSelectedAuditId]=useState<string|null>(null);const [auditSearch,setAuditSearch]=useState("");const [auditFrom,setAuditFrom]=useState("");const [auditTo,setAuditTo]=useState("");const [auditAction,setAuditAction]=useState("");const [auditResult,setAuditResult]=useState("");const [auditQuickRange,setAuditQuickRange]=useState<"today"|"7"|"30"|null>(null);const [auditFiltersExpanded,setAuditFiltersExpanded]=useState(false);
@@ -237,7 +237,7 @@ export function AdminConsole({locale,page}:{locale:SiteLocale;page:PageKey}){
     useEffect(()=>{let active=true;
         const load=async()=>{try{
             if(page==="overview"){const results=await Promise.all([api.get<Page<Merchant>>("/admin/merchants?status=PENDING&page=0&size=30"),api.get<Page<Offer>>("/admin/offers?page=0&size=30"),api.get<Page<CaseItem>>("/admin/support-cases?status=OPEN&page=0&size=10"),api.get<AuditPage>("/admin/audit-log?page=0&size=5")]);if(active){setOverview({merchants:results[0],offers:results[1],cases:results[2],audit:results[3]});setFailed(false);}}
-            if(page==="merchant-review"){const data=await api.get<Page<Merchant>>("/admin/merchants?status="+merchantStatus+"&page="+merchantPage+"&size="+MERCHANT_PAGE_SIZE);if(active){setMerchants(data);setFailed(false);setSelectedMerchant(data.items.find(item=>item.id===requestedMerchantId.current)??data.items[0]??null);requestedMerchantId.current=null;setMerchantViewMode("read");setMerchantAction(null);setChecks([false,false,false]);setReason("");setInternalNote("");}
+            if(page==="merchant-review"){const data=await api.get<Page<Merchant>>("/admin/merchants?status="+merchantStatus+"&page="+merchantPage+"&size="+MERCHANT_PAGE_SIZE);if(active){setMerchants(data);setFailed(false);setSelectedMerchant(data.items.find(item=>item.id===requestedMerchantId.current)??data.items[0]??null);requestedMerchantId.current=null;setMerchantViewMode("verify");setMerchantAction(null);setChecks([false,false,false]);setReason("");setInternalNote("");}
                 const statuses=["PENDING","INFO_REQUIRED","APPROVED","REJECTED"] as const;
                 const stats=await Promise.allSettled(statuses.map(status=>status===merchantStatus?Promise.resolve(data):api.get<Page<Merchant>>("/admin/merchants?status="+status+"&page=0&size=1")));
                 if(active)setTabCounts({pending:stats[0].status==="fulfilled"?stats[0].value.total:null,info:stats[1].status==="fulfilled"?stats[1].value.total:null,approved:stats[2].status==="fulfilled"?stats[2].value.total:null,rejected:stats[3].status==="fulfilled"?stats[3].value.total:null});}
@@ -715,9 +715,6 @@ export function AdminConsole({locale,page}:{locale:SiteLocale;page:PageKey}){
                             </div>
                             <div className={styles.merchantDetailHeaderActions}>
                                 <span className={styles.pill+" "+merchantTone(selectedMerchant.status)}>{merchantLabel(selectedMerchant.status)}</span>
-                                <button type="button" className={styles.merchantModeButton} aria-pressed={merchantViewMode==="verify"} onClick={()=>setMerchantViewMode(current=>current==="read"?"verify":"read")}>
-                                    {merchantViewMode==="read"?<><ShieldCheck size={17} aria-hidden="true"/>{t.merchantVerifyButton}</>:<><Eye size={17} aria-hidden="true"/>{t.merchantReadButton}</>}
-                                </button>
                             </div>
                         </header>
                         <div className={styles.merchantDetailScroll}>
@@ -745,6 +742,28 @@ export function AdminConsole({locale,page}:{locale:SiteLocale;page:PageKey}){
                                 </div>
                                 <MerchantDocumentReview merchantId={selectedMerchant.id} locale={locale}/>
                             </div>:<div className={styles.merchantVerifyMode} data-testid="merchant-review-workflow">
+                                <div className={styles.merchantReadModeHeading}><div><span>{locale==="fr"?"DOSSIER TRANSMIS":locale==="ar"?"الملف المقدم":"SUBMITTED PROFILE"}</span><h3>{t.businessDetails}</h3></div><small>{dateTime(selectedMerchant.createdAt,locale)}</small></div>
+                                <div className={styles.merchantReadGroups}>
+                                    <article className={styles.merchantReadGroup}>
+                                        <header><span><Store size={19}/></span><div><strong>{t.merchantIdentityGroup}</strong><small>{locale==="fr"?"Informations principales":locale==="ar"?"المعلومات الأساسية":"Core business information"}</small></div></header>
+                                        <dl><div><dt>{t.business}</dt><dd>{selectedMerchant.businessType||"—"}</dd></div><div><dt>{locale==="fr"?"Ville":locale==="ar"?"المدينة":"City"}</dt><dd>{selectedMerchant.city||"—"}</dd></div></dl>
+                                    </article>
+                                    <article className={styles.merchantReadGroup}>
+                                        <header><span><Mail size={19}/></span><div><strong>{t.merchantContactGroup}</strong><small>{locale==="fr"?"Coordonnées du responsable":locale==="ar"?"بيانات المسؤول":"Owner contact information"}</small></div></header>
+                                        <dl><div><dt>{t.owner}</dt><dd>{selectedMerchant.ownerEmail||"—"}</dd></div><div><dt>{t.phone}</dt><dd>{selectedMerchant.phone||"—"}</dd></div></dl>
+                                    </article>
+                                    <article className={styles.merchantReadGroup}>
+                                        <header><span><MapPin size={19}/></span><div><strong>{t.merchantEstablishmentGroup}</strong><small>{locale==="fr"?"Localisation et disponibilité":locale==="ar"?"الموقع وأوقات العمل":"Location and opening times"}</small></div></header>
+                                        <dl>
+                                            <div><dt>{t.address}</dt><dd>{selectedMerchant.address||selectedMerchant.city||"—"}</dd></div>
+                                            {selectedMerchant.district&&<div><dt>{t.merchantDistrict}</dt><dd>{selectedMerchant.district}</dd></div>}
+                                            <div><dt>{t.hours}</dt><dd>{selectedMerchant.openingHours||"—"}</dd></div>
+                                            {typeof selectedMerchant.latitude==="number"&&typeof selectedMerchant.longitude==="number"&&<div><dt>{t.merchantCoordinates}</dt><dd><bdi dir="ltr">{selectedMerchant.latitude.toFixed(5)}, {selectedMerchant.longitude.toFixed(5)}</bdi></dd></div>}
+                                            {selectedMerchant.pickupInstructions&&<div><dt>{t.merchantPickupInstructions}</dt><dd>{selectedMerchant.pickupInstructions}</dd></div>}
+                                        </dl>
+                                    </article>
+                                </div>
+                                <MerchantDocumentReview merchantId={selectedMerchant.id} locale={locale}/>
                                 <div className={styles.merchantStepper} aria-label={t.application}>
                                     <div className={styles.stepDone}><span>✓</span><strong>{t.stageApplication}</strong></div>
                                     <div className={styles.stepCurrent}><span>2</span><strong>{t.stageChecks}</strong></div>
