@@ -223,6 +223,8 @@ export default function MerchantDocumentReview({ merchantId, locale }: { merchan
 
   const activeRequests = requests.filter(item => ["REQUESTED", "SUBMITTED", "VERIFIED", "REUPLOAD_REQUIRED"].includes(item.status));
   const requestedTypes = new Set(activeRequests.map(item => item.documentType));
+  const editorTypes = selectedTypes.length ? selectedTypes : t.typeValues.filter(value => !requestedTypes.has(value));
+  const editorType = editorTypes.includes(activeType) ? activeType : editorTypes[0] ?? "CNIE";
 
   async function requestDocument() {
     if (!selectedTypes.length) return;
@@ -341,19 +343,19 @@ export default function MerchantDocumentReview({ merchantId, locale }: { merchan
             })}
           </div>
         </fieldset>
-        {selectedTypes.length > 0 && (
+        {editorTypes.length > 0 && (
           <div className={styles.instructionEditor}>
             <div className={styles.instructionTop}>
               <label htmlFor="document-instructions">{locale === "ar" ? "تعليمات الوثيقة" : locale === "en" ? "Instructions for selected document" : "Consignes pour le document sélectionné"}</label>
-              <select value={activeType} onChange={event => setActiveType(event.target.value)}>
-                {selectedTypes.map(value => <option key={value} value={value}>{t.types[t.typeValues.indexOf(value as typeof t.typeValues[number])] || value}</option>)}
+              <select value={editorType} onChange={event => setActiveType(event.target.value)}>
+                {editorTypes.map(value => <option key={value} value={value}>{t.types[t.typeValues.indexOf(value as typeof t.typeValues[number])] || value}</option>)}
               </select>
             </div>
             <textarea
               id="document-instructions"
               rows={4}
-              value={descriptions[activeType] ?? documentInstructions(locale, activeType)}
-              onChange={event => setDescriptions(current => ({ ...current, [activeType]: event.target.value }))}
+              value={descriptions[editorType] ?? documentInstructions(locale, editorType)}
+              onChange={event => setDescriptions(current => ({ ...current, [editorType]: event.target.value }))}
               maxLength={2000}
             />
             <small>{locale === "ar" ? "يمكنك تخصيص التعليمات لكل وثيقة قبل الإرسال." : locale === "en" ? "Instructions are saved separately for each selected document." : "Les consignes sont personnalisables séparément pour chaque document sélectionné."}</small>
