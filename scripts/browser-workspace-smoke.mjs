@@ -73,6 +73,7 @@ const supportCase = {
     updatedAt: now.toISOString(), resolvedAt: null,
 };
 const ownDocumentRequests = [];
+const adminDocumentRequests = [];
 const merchantRows = [
     merchant,
     { ...merchant, id: "00000000-0000-4000-8000-000000000117", name: "Épicerie Atlas", businessType: "GROCERY", ownerEmail: "atlas@kulha.test", city: "Rabat", status: "PENDING" },
@@ -280,9 +281,14 @@ const backend = createServer(async (request, response) => {
         ocrPayload: { text: "KULHA browser smoke document" },
         createdAt: "2026-11-28T10:00:00Z"
     }]);
-    if (path.match(/^\/admin\/merchants\/[^/]+\/document-requests$/) && method === "POST") {
-        await bodyOf(request);
-        return json(response, { id: "00000000-0000-4000-8000-000000000151", status: "REQUESTED" }, 201);
+    if (path.match(/^\/admin\/merchants\/([^/]+)\/document-requests$/) && method === "GET") return json(response, adminDocumentRequests);
+    if (path.match(/^\/admin\/merchants\/([^/]+)\/document-requests$/) && method === "POST") {
+        const payload = await bodyOf(request);
+        const existing = adminDocumentRequests.find(item => item.documentType === payload.documentType && ["REQUESTED", "SUBMITTED", "VERIFIED", "REUPLOAD_REQUIRED"].includes(item.status));
+        if (existing) return json(response, existing);
+        const item = { id: "00000000-0000-4000-8000-" + String(adminDocumentRequests.length + 151).padStart(12, "0"), documentType: payload.documentType, description: payload.description, status: "REQUESTED", dueAt: null, createdAt: new Date().toISOString() };
+        adminDocumentRequests.push(item);
+        return json(response, item, 201);
     }
     if (path.match(/^\/admin\/documents\/[^/]+\/review$/) && method === "POST") {
         await bodyOf(request);
@@ -1325,6 +1331,7 @@ try {
         await page.getByRole("button", { name: "Continue" }).click();
         await page.getByRole("button", { name: "Continue" }).click();
         await page.getByLabel("National identity card (CNIE)").setInputFiles({ name: "cnie.png", mimeType: "image/png", buffer: Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]) });
+        await page.locator(".uploadFileMeta").waitFor({ state: "visible" });
         await page.getByRole("button", { name: "Submit shop application" }).click();
         await waitForBackendRequest(item => item.method === "POST" && item.path === "/merchants/apply", "Merchant application submission");
         await waitForBackendRequest(item => item.method === "POST" && item.path === "/merchants/me/document-requests", "Initial CNIE request");
@@ -1339,6 +1346,10 @@ try {
         const adminPage = await adminContext.newPage();
         await adminPage.goto(origin + "/en/admin/merchant-review", { waitUntil: "networkidle" });
         const firstReview = await openMerchantVerifyMode(adminPage);
+        await adminPage.getByLabel("Commercial register (RC)").check();
+        await adminPage.getByRole("button", { name: "Send selected requests" }).click();
+        await waitForBackendRequest(item => item.method === "POST" && /^\/admin\/merchants\/.+\/document-requests$/.test(item.path), "Admin document request");
+        await adminPage.getByText("Commercial register (RC)", { exact: true }).first().waitFor({ state: "visible" });
         const informationDecision = adminPage.getByTestId("merchant-review-decision");
         await informationDecision.getByRole("button", { name: "Request information" }).click();
         await informationDecision.getByLabel("Reason (required)").fill("Please confirm the pickup entrance address.");
