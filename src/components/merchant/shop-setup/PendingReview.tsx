@@ -134,6 +134,7 @@ export function PendingReview({ locale, merchant, t }: Props) {
                         <BackLink href={accountHref} label={t.workspaceBack} className={styles.back} />
                     </section>
                 ) : (
+                    <div className={styles.pendingMain}>
                     <section className={styles.statusCard} aria-labelledby="merchant-progress-title">
                         <div className={styles.statusHead}>
                             <h2 id="merchant-progress-title">{t.trackerLabel}</h2>
@@ -167,8 +168,9 @@ export function PendingReview({ locale, merchant, t }: Props) {
                             </p>
                             <BackLink href={accountHref} label={t.workspaceBack} className={styles.ghostBack} />
                         </div>
-                        <MerchantDocumentCenter locale={locale} compact />
                     </section>
+                    <MerchantDocumentCenter locale={locale} compact />
+                    </div>
                 )}
 
                 <aside className={styles.aside} aria-label={text(locale, "What you sent", "Ce que vous avez envoyé", "ما أرسلته")}>
