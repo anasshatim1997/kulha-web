@@ -2,44 +2,258 @@
 
 import { useCallback, useEffect, useState } from "react";
 import type { SiteLocale } from "@/lib/i18n/site-copy";
+import styles from "./MerchantDocumentCenter.module.css";
 
-type RequestItem = { id:string; documentType:string; description:string; dueAt:string|null; status:string; createdAt:string };
+type RequestItem = { id: string; documentType: string; description: string; dueAt: string | null; status: string; createdAt: string };
 
-const labels={fr:{title:"Vérification des documents",lead:"Téléversez uniquement les documents demandés par KULHA. Vos documents restent privés et servent à la vérification.",empty:"Aucun document demandé pour le moment.",status:"Statut",due:"Échéance",submit:"Envoyer le document",uploading:"Téléversement…",success:"Document envoyé pour vérification.",error:"Échec du téléversement. Réessayez.",tooLarge:"Le fichier doit faire 10 Mo maximum.",loadError:"Impossible de charger les demandes de documents."},en:{title:"Document verification",lead:"Upload only the documents requested by KULHA. Your documents are private and used for verification.",empty:"No documents requested at this time.",status:"Status",due:"Due",submit:"Submit document",uploading:"Uploading…",success:"Document submitted for review.",error:"Upload failed. Please try again.",tooLarge:"The file must be 10 MB or smaller.",loadError:"Unable to load document requests."},ar:{title:"التحقق من الوثائق",lead:"حمّل الوثائق التي طلبتها كُلحا فقط. تبقى وثائقك خاصة وتُستخدم لأغراض التحقق.",empty:"لا توجد وثائق مطلوبة حالياً.",status:"الحالة",due:"آخر أجل",submit:"إرسال الوثيقة",uploading:"جارٍ التحميل…",success:"تم إرسال الوثيقة للمراجعة.",error:"فشل التحميل. حاول مرة أخرى.",tooLarge:"يجب ألا يتجاوز حجم الملف 10 ميغابايت.",loadError:"تعذر تحميل طلبات الوثائق."}} as const;
-export default function MerchantDocumentCenter({locale}:{locale:SiteLocale}) {
-  const t=labels[locale];
-  const [requests,setRequests]=useState<RequestItem[]>([]);
-  const [files,setFiles]=useState<Record<string,File|null>>({});
-  const [busy,setBusy]=useState<string|null>(null);
-  const [error,setError]=useState("");
-  const [success,setSuccess]=useState("");
-  const load=useCallback(async()=>{
-    const response=await fetch("/api/bff/merchants/me/document-requests",{cache:"no-store"});
-    if(!response.ok) throw new Error(t.loadError);
-    setRequests(await response.json());
-  },[t.loadError]);
-  useEffect(()=>{Promise.resolve().then(()=>load()).catch(e=>setError(e.message));},[load]);
-  async function submit(id:string) {
-    const file=files[id];if(!file)return;
-    setBusy(id);setError("");setSuccess("");
-    try {
-      const body=new FormData();body.append("file",file);
-      const response=await fetch("/api/bff/merchants/me/document-requests/"+id+"/documents",{method:"POST",body});
-      if(!response.ok) throw new Error(t.error);
-      setSuccess(t.success);setFiles(current=>({...current,[id]:null}));await load();
-    } catch(e) {setError(e instanceof Error?e.message:"Upload failed");}
-    finally {setBusy(null);}
+const labels = {
+  fr: {
+    eyebrow: "ESPACE PROFESSIONNEL",
+    title: "Documents à transmettre",
+    lead: "Retrouvez ici les pièces demandées par l’équipe KULHA. Sélectionnez le fichier correspondant à chaque demande pour le transmettre en toute sécurité.",
+    emptyTitle: "Aucun document demandé",
+    emptyBody: "Lorsqu’une pièce sera nécessaire, elle apparaîtra ici avec les consignes de l’équipe.",
+    status: "Statut",
+    due: "Échéance",
+    submit: "Envoyer le document",
+    uploading: "Envoi en cours…",
+    success: "Document transmis. L’équipe KULHA peut maintenant le vérifier.",
+    error: "Échec du téléversement. Réessayez.",
+    tooLarge: "Le fichier ne doit pas dépasser 10 Mo.",
+    invalidType: "Choisissez un fichier JPG, PNG ou PDF.",
+    loadError: "Impossible de charger les demandes de documents.",
+    choose: "Choisir un fichier",
+    change: "Changer",
+    remove: "Retirer",
+    formats: "JPG, PNG ou PDF · 10 Mo maximum",
+    noFile: "Aucun fichier sélectionné",
+    requested: "À transmettre",
+    reupload: "Nouvel envoi demandé",
+    submitted: "Reçu · en vérification",
+    verified: "Document validé",
+    rejected: "Demande clôturée",
+    requestDate: "Demande reçue le",
+    fileReady: "Prêt à être envoyé"
+  },
+  en: {
+    eyebrow: "MERCHANT WORKSPACE",
+    title: "Documents to submit",
+    lead: "All documents requested by the KULHA team appear here. Choose the matching file for each request and submit it securely.",
+    emptyTitle: "No documents requested",
+    emptyBody: "When a document is needed, it will appear here with the team's instructions.",
+    status: "Status",
+    due: "Due",
+    submit: "Submit document",
+    uploading: "Uploading…",
+    success: "Document submitted. The KULHA team can now review it.",
+    error: "Upload failed. Please try again.",
+    tooLarge: "The file must be 10 MB or smaller.",
+    invalidType: "Choose a JPG, PNG or PDF file.",
+    loadError: "Unable to load document requests.",
+    choose: "Choose a file",
+    change: "Change",
+    remove: "Remove",
+    formats: "JPG, PNG or PDF · 10 MB maximum",
+    noFile: "No file selected",
+    requested: "Requested",
+    reupload: "New upload requested",
+    submitted: "Received · under review",
+    verified: "Document verified",
+    rejected: "Request closed",
+    requestDate: "Request received",
+    fileReady: "Ready to submit"
+  },
+  ar: {
+    eyebrow: "مساحة التاجر",
+    title: "الوثائق المطلوب إرسالها",
+    lead: "تظهر هنا جميع الوثائق التي طلبها فريق كُلحا. اختر الملف المناسب لكل طلب وأرسله بأمان.",
+    emptyTitle: "لا توجد وثائق مطلوبة",
+    emptyBody: "عند الحاجة إلى وثيقة، ستظهر هنا مع تعليمات الفريق.",
+    status: "الحالة",
+    due: "آخر أجل",
+    submit: "إرسال الوثيقة",
+    uploading: "جارٍ التحميل…",
+    success: "تم إرسال الوثيقة. يمكن لفريق كُلحا مراجعتها الآن.",
+    error: "فشل التحميل. حاول مرة أخرى.",
+    tooLarge: "يجب ألا يتجاوز حجم الملف 10 ميغابايت.",
+    invalidType: "اختر ملف JPG أو PNG أو PDF.",
+    loadError: "تعذر تحميل طلبات الوثائق.",
+    choose: "اختيار ملف",
+    change: "تغيير",
+    remove: "إزالة",
+    formats: "JPG أو PNG أو PDF · 10 ميغابايت كحد أقصى",
+    noFile: "لم يتم اختيار ملف",
+    requested: "مطلوبة",
+    reupload: "مطلوب إعادة الإرسال",
+    submitted: "تم الاستلام · قيد المراجعة",
+    verified: "تم التحقق من الوثيقة",
+    rejected: "تم إغلاق الطلب",
+    requestDate: "تاريخ استلام الطلب",
+    fileReady: "جاهز للإرسال"
   }
-  return <section className="space-y-4">
-    <header><h2 className="text-xl font-semibold">{t.title}</h2><p className="text-sm text-muted-foreground">{t.lead}</p></header>
-    {error&&<p role="alert" className="text-sm text-red-600">{error}</p>}
-    {success&&<p role="status" className="text-sm">{success}</p>}
-    {requests.length===0?<p>{t.empty}</p>:requests.map(item=><article key={item.id} className="rounded-xl border p-4 space-y-3">
-      <div><h3 className="font-medium">{item.documentType}</h3><p className="text-sm">{item.description}</p><p className="text-xs text-muted-foreground">{t.status}: {item.status}{item.dueAt? " · "+t.due+" "+new Date(item.dueAt).toLocaleDateString():""}</p></div>
-      {["REQUESTED","REUPLOAD_REQUIRED"].includes(item.status)&&<div className="flex flex-col gap-2 sm:flex-row sm:items-center">
-        <input type="file" accept="image/jpeg,image/png,application/pdf" onChange={e=>{const file=e.target.files?.[0]??null;if(file&&file.size>10*1024*1024){setError(t.tooLarge);setFiles(current=>({...current,[item.id]:null}));e.target.value="";return;}setError("");setFiles(current=>({...current,[item.id]:file}));}} aria-label={"Select "+item.documentType}/>
-        <button type="button" disabled={!files[item.id]||busy===item.id} onClick={()=>submit(item.id)} className="rounded-lg border px-4 py-2 disabled:opacity-50">{busy===item.id?t.uploading:t.submit}</button>
-      </div>}
-    </article>)}
-  </section>;
+} as const;
+
+function documentLabel(type: string, locale: SiteLocale) {
+  const names: Record<string, Record<SiteLocale, string>> = {
+    CNIE: { fr: "Carte nationale d’identité (CNIE)", en: "National identity card (CNIE)", ar: "البطاقة الوطنية للتعريف (CNIE)" },
+    RC: { fr: "Registre de commerce (RC)", en: "Commercial register (RC)", ar: "السجل التجاري (RC)" },
+    ICE: { fr: "Identifiant commun de l’entreprise (ICE)", en: "Company identifier (ICE)", ar: "المعرف الموحد للمقاولة (ICE)" },
+    PATENT: { fr: "Taxe professionnelle / patente", en: "Professional tax registration", ar: "الضريبة المهنية" },
+    OTHER: { fr: "Autre document", en: "Other document", ar: "وثيقة أخرى" }
+  };
+  return names[type]?.[locale] ?? type;
+}
+
+function statusLabel(status: string, t: typeof labels.fr) {
+  const names: Record<string, string> = {
+    REQUESTED: t.requested,
+    REUPLOAD_REQUIRED: t.reupload,
+    SUBMITTED: t.submitted,
+    VERIFIED: t.verified,
+    REJECTED: t.rejected
+  };
+  return names[status] ?? status.replaceAll("_", " ");
+}
+
+function dateLabel(value: string, locale: SiteLocale) {
+  return new Intl.DateTimeFormat(locale === "ar" ? "ar-MA" : locale === "en" ? "en-MA" : "fr-MA", {
+    dateStyle: "medium",
+    timeZone: "Africa/Casablanca"
+  }).format(new Date(value));
+}
+
+export default function MerchantDocumentCenter({ locale }: { locale: SiteLocale }) {
+  const t = labels[locale];
+  const [requests, setRequests] = useState<RequestItem[]>([]);
+  const [files, setFiles] = useState<Record<string, File | null>>({});
+  const [busy, setBusy] = useState<string | null>(null);
+  const [error, setError] = useState("");
+  const [success, setSuccess] = useState("");
+
+  const load = useCallback(async () => {
+    const response = await fetch("/api/bff/merchants/me/document-requests", { cache: "no-store" });
+    if (!response.ok) throw new Error(t.loadError);
+    const payload = await response.json();
+    setRequests(Array.isArray(payload) ? payload : []);
+  }, [t.loadError]);
+
+  useEffect(() => {
+    let active = true;
+    load().catch(cause => {
+      if (active) setError(cause instanceof Error ? cause.message : t.loadError);
+    });
+    return () => { active = false; };
+  }, [load, t.loadError]);
+
+  function chooseFile(id: string, file: File | null, input: HTMLInputElement) {
+    setError("");
+    if (file && !["image/jpeg", "image/png", "application/pdf"].includes(file.type)) {
+      setError(t.invalidType);
+      input.value = "";
+      setFiles(current => ({ ...current, [id]: null }));
+      return;
+    }
+    if (file && file.size > 10 * 1024 * 1024) {
+      setError(t.tooLarge);
+      input.value = "";
+      setFiles(current => ({ ...current, [id]: null }));
+      return;
+    }
+    setFiles(current => ({ ...current, [id]: file }));
+  }
+
+  async function submit(id: string) {
+    const file = files[id];
+    if (!file) return;
+    setBusy(id);
+    setError("");
+    setSuccess("");
+    try {
+      const body = new FormData();
+      body.append("file", file);
+      const response = await fetch("/api/bff/merchants/me/document-requests/" + id + "/documents", { method: "POST", body });
+      if (!response.ok) throw new Error(t.error);
+      setSuccess(t.success);
+      setFiles(current => ({ ...current, [id]: null }));
+      await load();
+    } catch (cause) {
+      setError(cause instanceof Error ? cause.message : t.error);
+    } finally {
+      setBusy(null);
+    }
+  }
+
+  return (
+    <section className={styles.page} dir={locale === "ar" ? "rtl" : "ltr"} aria-labelledby="merchant-documents-title">
+      <header className={styles.header}>
+        <div className={styles.headerIcon} aria-hidden="true">
+          <svg viewBox="0 0 32 32" width="27" height="27" fill="none">
+            <path d="M9 4.5h9l6 6V27H9z" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round"/>
+            <path d="M18 4.5v6h6M13 17h7M13 21h7" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round"/>
+          </svg>
+        </div>
+        <div>
+          <span className={styles.eyebrow}>{t.eyebrow}</span>
+          <h2 id="merchant-documents-title">{t.title}</h2>
+          <p>{t.lead}</p>
+        </div>
+      </header>
+      {error && <p role="alert" className={styles.error}>{error}</p>}
+      {success && <p role="status" className={styles.success}>{success}</p>}
+      {requests.length === 0 ? (
+        <div className={styles.empty}>
+          <span aria-hidden="true">✓</span>
+          <h3>{t.emptyTitle}</h3>
+          <p>{t.emptyBody}</p>
+        </div>
+      ) : (
+        <div className={styles.list}>
+          {requests.map((item, index) => {
+            const canUpload = ["REQUESTED", "REUPLOAD_REQUIRED"].includes(item.status);
+            const file = files[item.id];
+            return (
+              <article className={styles.request} key={item.id}>
+                <div className={styles.requestTop}>
+                  <div className={styles.requestIndex}>{String(index + 1).padStart(2, "0")}</div>
+                  <div className={styles.requestTitle}>
+                    <h3>{documentLabel(item.documentType, locale)}</h3>
+                    <p>{t.requestDate} · {dateLabel(item.createdAt, locale)}</p>
+                  </div>
+                  <span className={styles.status} data-status={item.status}>{statusLabel(item.status, t)}</span>
+                </div>
+                <div className={styles.instructions}>
+                  <span>{locale === "ar" ? "تعليمات الفريق" : locale === "en" ? "Team instructions" : "Consignes de l’équipe"}</span>
+                  <p>{item.description}</p>
+                </div>
+                {item.dueAt && <p className={styles.due}>{t.due} · {dateLabel(item.dueAt, locale)}</p>}
+                {canUpload ? (
+                  <div className={styles.uploadRow}>
+                    <label className={styles.uploadBox}>
+                      <span className={styles.uploadIcon} aria-hidden="true">↑</span>
+                      <span className={styles.uploadCopy}>
+                        <strong>{file ? file.name : t.choose}</strong>
+                        <small>{file ? (file.size / (1024 * 1024)).toFixed(1) + " MB · " + t.fileReady : t.formats}</small>
+                      </span>
+                      <input
+                        type="file"
+                        accept="image/jpeg,image/png,application/pdf"
+                        aria-label={documentLabel(item.documentType, locale)}
+                        onChange={event => chooseFile(item.id, event.target.files?.[0] ?? null, event.currentTarget)}
+                      />
+                    </label>
+                    {file && <button type="button" className={styles.remove} onClick={() => setFiles(current => ({ ...current, [item.id]: null }))}>{t.remove}</button>}
+                    <button type="button" className={styles.submit} disabled={!file || busy === item.id} onClick={() => submit(item.id)}>
+                      {busy === item.id ? t.uploading : t.submit}
+                    </button>
+                  </div>
+                ) : (
+                  <p className={styles.closedState}>{statusLabel(item.status, t)}</p>
+                )}
+              </article>
+            );
+          })}
+        </div>
+      )}
+    </section>
+  );
 }
