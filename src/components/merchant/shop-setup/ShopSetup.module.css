@@ -550,6 +550,73 @@
 /* This is a status screen, so it uses a tighter frame than the form and is built to fit a laptop window without scrolling. */
 .pendingPage { gap: 20px; padding-block: clamp(20px, 3vh, 28px) clamp(24px, 3.4vh, 36px); }
 .pendingMain { display: grid; align-content: start; gap: 20px; min-width: 0; }
+.pendingPage .layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 22px;
+    align-items: start;
+}
+.pendingPage .aside {
+    position: static;
+    display: block;
+    min-width: 0;
+}
+.pendingPage .summary {
+    display: grid;
+    grid-template-columns: minmax(220px, .85fr) minmax(0, 2fr);
+    align-items: center;
+    gap: 18px 26px;
+    padding: 18px 24px;
+    border-radius: 22px;
+    box-shadow: 0 5px 20px rgb(7 51 36 / 4%);
+}
+.pendingPage .summaryHead {
+    min-width: 0;
+}
+.pendingPage .facts {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    align-items: start;
+}
+.pendingPage .fact {
+    min-width: 0;
+    padding: 4px 16px;
+    border-top: 0;
+    border-inline-start: 1px solid var(--soft-line);
+}
+.pendingPage .fact:first-child {
+    border-inline-start: 0;
+    padding-inline-start: 0;
+}
+.pendingPage .fact dt {
+    font-size: 12px;
+    letter-spacing: .025em;
+}
+.pendingPage .fact dd {
+    font-size: 14px;
+}
+.pendingPage .hoursList {
+    gap: 7px 9px;
+    grid-template-columns: auto minmax(20px, 1fr) auto;
+    font-size: 12px;
+}
+@media (max-width: 760px) {
+    .pendingPage .summary {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 14px;
+        padding: 18px;
+    }
+    .pendingPage .facts {
+        grid-template-columns: minmax(0, 1fr);
+    }
+    .pendingPage .fact,
+    .pendingPage .fact:first-child {
+        padding: 10px 0 0;
+        border-top: 1px solid var(--soft-line);
+        border-inline-start: 0;
+    }
+}
+
 
 /* Status card: the one bold surface on the screen. It stretches to the height of the summary beside it. */
 .statusCard {
