@@ -212,7 +212,7 @@ const backend = createServer(async (request, response) => {
         ownDocumentRequests.push(item);
         return json(response, item, 201);
     }
-    const ownDocumentUpload = path.match(/^\\/merchants\\/me\\/document-requests\\/([^/]+)\\/documents$/);
+    const ownDocumentUpload = path.match(/^\/merchants\/me\/document-requests\/([^/]+)\/documents$/);
     if (ownDocumentUpload && method === "POST") {
         for await (const chunk of request) void chunk;
         const item = ownDocumentRequests.find(value => value.id === ownDocumentUpload[1]);
@@ -1330,7 +1330,7 @@ try {
         await page.getByRole("button", { name: "Submit shop application" }).click();
         await waitForBackendRequest(item => item.method === "POST" && item.path === "/merchants/apply", "Merchant application submission");
         await waitForBackendRequest(item => item.method === "POST" && item.path === "/merchants/me/document-requests", "Initial CNIE request");
-        await waitForBackendRequest(item => item.method === "POST" && /^\\/merchants\\/me\\/document-requests\\/.+\\/documents$/.test(item.path), "CNIE upload");
+        await waitForBackendRequest(item => item.method === "POST" && /^\/merchants\/me\/document-requests\/.+\/documents$/.test(item.path), "CNIE upload");
         await page.getByRole("heading", { name: "Application under review" }).waitFor({ state: "visible" });
         await assertNoHorizontalOverflow(page, "/en/merchant/apply", 390);
         await page.goto(origin + "/ar/merchant/apply", { waitUntil: "domcontentloaded" });
