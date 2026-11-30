@@ -1,6 +1,5 @@
 "use client";
 
-import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
 import { useSession } from "@/components/session/SessionProvider";
@@ -11,14 +10,16 @@ import { ApiError, api } from "@/lib/api/client";
 import { describeError } from "@/lib/api/errors";
 import { CustomerPreview, formatPreviewHours } from "@/components/merchant/shop-setup/CustomerPreview";
 import { MerchantConsole } from "@/components/merchant/MerchantConsole";
+import { PendingReview } from "@/components/merchant/shop-setup/PendingReview";
 import { SetupStepper } from "@/components/merchant/shop-setup/SetupStepper";
 import { WeekHoursEditor } from "@/components/merchant/shop-setup/WeekHoursEditor";
 import styles from "@/components/merchant/shop-setup/ShopSetup.module.css";
 import { merchantCopy } from "@/lib/i18n/merchant-copy";
 import { shopSetupCopy } from "@/lib/i18n/shop-setup-copy";
-import { defaultWeek, describeStoredHours, parseWeek, serializeWeek, validateWeek, type DayKey, type WeekSchedule } from "@/lib/merchant/opening-hours";
+import { defaultWeek, parseWeek, serializeWeek, validateWeek, type DayKey, type WeekSchedule } from "@/lib/merchant/opening-hours";
 import { localeFromPath, localePath } from "@/lib/navigation";
 import type { SiteLocale } from "@/lib/i18n/site-copy";
+import { isValidMoroccanPhone } from "@/lib/validation/phone";
 
 type BusinessType = "BAKERY" | "CAFE" | "RESTAURANT" | "SUPERMARKET" | "OTHER";
 type MerchantStatus = "PENDING" | "APPROVED" | "REJECTED" | "INFO_REQUIRED" | "SUSPENDED";
@@ -60,7 +61,7 @@ function validate(values: MerchantFormValues, t: Copy): { errors: FormErrors; ho
     if (!values.city.trim() || values.city.length > 80) errors.city = t.required;
     if (values.district.length > 80) errors.district = t.required;
     if (!values.phone.trim() || values.phone.length > 30) errors.phone = t.required;
-    else if (!/^[+0-9 ()-]{6,30}$/.test(values.phone.trim())) errors.phone = t.phoneError;
+    else if (!isValidMoroccanPhone(values.phone)) errors.phone = t.phoneError;
     const problem = validateWeek(values.hours);
     if (problem) {
         if (problem.code === "none") errors.openingHours = t.hoursNone;
@@ -104,19 +105,6 @@ function Shell({ locale, children }: { locale: SiteLocale; children: ReactNode }
 
 function describedBy(id: string, hint?: string, error?: string) {
     return [error ? `${id}-error` : hint ? `${id}-hint` : null].filter(Boolean).join(" ") || undefined;
-}
-
-function Details({ merchant, t, wide = false }: { merchant: MerchantRecord; t: Copy; wide?: boolean }) {
-    return (
-        <dl className={`mw-details${wide ? " mw-details-row" : ""}`}>
-            <div><dt>{t.type}</dt><dd>{t.types[merchant.businessType]}</dd></div>
-            <div><dt>{t.city}</dt><dd>{merchant.city}</dd></div>
-            {merchant.district && <div><dt>{t.district}</dt><dd>{merchant.district}</dd></div>}
-            <div className="mw-details-wide"><dt>{t.address}</dt><dd>{merchant.address}</dd></div>
-            <div><dt>{t.phone}</dt><dd>{merchant.phone}</dd></div>
-            <div className="mw-details-hours"><dt>{t.openingHours}</dt><dd>{describeStoredHours(merchant.openingHours, t.daysShort, t.hoursClosed)}</dd></div>
-        </dl>
-    );
 }
 
 export function MerchantApplicationPanel() {
@@ -235,8 +223,14 @@ export function MerchantApplicationPanel() {
                     await reload();
                     const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
                     approvalRedirectTimerRef.current = window.setTimeout(() => {
+                        const dashboard = localePath(locale, "/merchant/dashboard");
+                        if (window.location.pathname.replace(/\/+$/, "") === dashboard) {
+                            // Already on the workspace route: a same-URL replace would not remount this panel.
+                            setApprovalTransition(false);
+                            return;
+                        }
                         window.dispatchEvent(new Event("kulha:navigation-start"));
-                        router.replace(localePath(locale, "/merchant/dashboard"));
+                        router.replace(dashboard);
                     }, reducedMotion ? 0 : 1800);
                 } catch {
                     approvalTransitionRef.current = false;
@@ -427,10 +421,9 @@ export function MerchantApplicationPanel() {
         );
     }
 
-    if (merchant && merchant.status === "APPROVED") {
-        return <MerchantConsole locale={locale} page="dashboard" shop={{ name: merchant.name, city: merchant.city }} />;
-    }
-
+    // The live approval hand-off must be checked first: the event handler sets
+    // approvalTransition and merchant (status APPROVED) together, so testing the
+    // APPROVED status first would skip this screen and jump straight to the console.
     if (approvalTransition) {
         return (
             <Shell key="approved" locale={locale}>
@@ -450,30 +443,7 @@ export function MerchantApplicationPanel() {
     }
 
     if (merchant && merchant.status !== "REJECTED" && merchant.status !== "INFO_REQUIRED") {
-        const suspended = merchant.status === "SUSPENDED";
-        return (
-            <Shell key="pending" locale={locale}>
-                <header className="mw-head mw-rise">
-                    <h1 className="mw-title">{suspended ? t.suspendedTitle : t.pendingTitle}</h1>
-                    <p className="mw-lead">{suspended ? t.suspendedBody : t.pendingBody}</p>
-                </header>
-                <section className={`mw-card mw-rise ${styles.pendingState}`} aria-labelledby="merchant-pending-title">
-                    <div className="mw-card-head-row">
-                        <h2 id="merchant-pending-title" className="mw-card-title">{merchant.name}</h2>
-                        <span className="mw-pill">{t.statuses[merchant.status]}</span>
-                    </div>
-                    {merchant.decisionReason && <p className="mw-reason"><strong>{t.reason}:</strong> {merchant.decisionReason}</p>}
-                    <Details merchant={merchant} t={t} />
-                    {!suspended && <p className={styles.pendingStatus} role="status">
-                        <span className={styles.pendingDot} aria-hidden="true" />
-                        {pick(locale, "We’re checking for updates automatically. You can leave this page open.", "Nous vérifions les mises à jour automatiquement. Vous pouvez laisser cette page ouverte.", "نتحقق من التحديثات تلقائياً. يمكنك ترك هذه الصفحة مفتوحة.")}
-                    </p>}
-                    <div className="mw-actions-row">
-                        <Link href={localePath(locale, "/account")} className="mw-back-link">{t.workspaceBack}</Link>
-                    </div>
-                </section>
-            </Shell>
-        );
+        return <PendingReview key="pending" locale={locale} merchant={merchant} t={t} />;
     }
 
     const copy = shopSetupCopy[locale];

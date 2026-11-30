@@ -8,6 +8,7 @@ import { api } from "@/lib/api/client";
 import { describeError } from "@/lib/api/errors";
 import { customerDashboardCopy } from "@/lib/i18n/customer-dashboard-copy";
 import { localeFromPath, localePath } from "@/lib/navigation";
+import { isValidMoroccanPhone, phoneInvalidMessage } from "@/lib/validation/phone";
 import type { SiteLocale } from "@/lib/i18n/site-copy";
 import { useToast } from "@/components/feedback/ToastProvider";
 import "@/components/auth/account.css";
@@ -106,6 +107,12 @@ export function AccountPanel() {
         const cleanName = fullName.trim();
         if (!cleanName) {
             setProfileError(t.nameRequired);
+            return;
+        }
+        // Only a number typed now is checked, so an older saved number never blocks a change of name.
+        const cleanPhone = phone.trim();
+        if (cleanPhone && cleanPhone !== (user.phone ?? "") && !isValidMoroccanPhone(cleanPhone)) {
+            setProfileError(phoneInvalidMessage[locale]);
             return;
         }
         setSavingProfile(true);
@@ -214,7 +221,7 @@ export function AccountPanel() {
                         </label>
                         <label className="ac-field">
                             <span>{t.phone}</span>
-                            <input name="phone" type="tel" value={phone} onChange={(event) => setPhone(event.target.value)} autoComplete="tel" maxLength={30} placeholder="+212 6 00 00 00 00" />
+                            <input name="phone" type="tel" inputMode="tel" value={phone} onChange={(event) => { setPhone(event.target.value); if (profileError === phoneInvalidMessage[locale]) setProfileError(null); }} autoComplete="tel" maxLength={30} placeholder="+212 6 12 34 56 78" aria-invalid={profileError === phoneInvalidMessage[locale] ? true : undefined} />
                         </label>
                         <div className="ac-field ac-field--wide">
                             <label htmlFor="ac-email">{t.email}</label>

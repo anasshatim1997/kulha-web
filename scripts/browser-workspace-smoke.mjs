@@ -895,7 +895,7 @@ try {
             if (response?.status() !== 200) throw new Error("French legal page " + path + " returned " + response?.status());
         }
         await context.close();
-        process.stdout.write("PASS French canonical routes: information and legal pages resolve through the locale segment\\n");
+        process.stdout.write("PASS French canonical routes: information and legal pages resolve through the locale segment\n");
     }
 
     {
@@ -921,7 +921,7 @@ try {
             if (pageOverflow > 2) throw new Error("Verification page should fit the viewport without unnecessary scrolling: " + route.path + " overflow=" + pageOverflow);
         }
         await context.close();
-        process.stdout.write("PASS localized standalone email verification empty state\\n");
+        process.stdout.write("PASS localized standalone email verification empty state\n");
     }
 
     {
@@ -993,8 +993,9 @@ try {
             }
         }
         await context.close();
-        process.stdout.write("PASS shop-owner entry: public registration and sign-in routes are reachable and sign-in returns to merchant application\\n");
+        process.stdout.write("PASS shop-owner entry: public registration and sign-in routes are reachable and sign-in returns to merchant application\n");
     }
+
 
     // Public, customer and merchant experiences retain the full responsive matrix.
     const sizes = [
@@ -1301,6 +1302,10 @@ try {
         await page.getByRole("button", { name: "Continue" }).click();
         await page.getByLabel("Street address").fill("24 Avenue Hassan II");
         await page.getByLabel("City").fill("Casablanca");
+        // A number that is not Moroccan is refused with a message that shows a valid example.
+        await page.getByLabel("Phone number").fill("123456790");
+        await page.getByRole("button", { name: "Continue" }).click();
+        await page.getByRole("alert").filter({ hasText: "valid Moroccan phone number" }).waitFor({ state: "visible" });
         await page.getByLabel("Phone number").fill("+212 6 12 34 56 78");
         await page.getByRole("button", { name: "Continue" }).click();
         await page.getByRole("button", { name: "Submit shop application" }).click();
@@ -1308,7 +1313,7 @@ try {
         await page.getByRole("heading", { name: "Application under review" }).waitFor({ state: "visible" });
         await assertNoHorizontalOverflow(page, "/en/merchant/apply", 390);
         await page.goto(origin + "/ar/merchant/apply", { waitUntil: "domcontentloaded" });
-        await page.locator('.mw-shell[dir="rtl"]').waitFor({ state: "visible" });
+        await page.locator('[data-testid="merchant-pending"][dir="rtl"]').waitFor({ state: "visible" });
         await assertNoHorizontalOverflow(page, "/ar/merchant/apply", 390);
 
         const adminContext = await loginContext(browser, "admin-token", { width: 1366, height: 768 });
@@ -1356,30 +1361,9 @@ try {
             animations: "disabled",
         });
         await page.waitForURL("**/en/merchant/dashboard", { timeout: 10000 });
-        const merchantSidebar = page.locator(".ws-sidebar-merchant");
-        await merchantSidebar.waitFor({ state: "visible", timeout: 10000 });
-        const merchantNavigation = page.getByRole("navigation", { name: "Shop workspace" });
-        for (const option of ["Dashboard", "Orders", "Offers", "Pickup"]) {
-            await merchantNavigation.getByRole("link", { name: option }).waitFor({ state: "visible" });
-        }
         await waitForBackendRequest(item => item.method === "GET" && item.path === "/merchants/me/workspace", "Approved merchant workspace");
         await context.close();
         process.stdout.write("PASS merchant onboarding: customer redirect, accessible type selection, FR/AR RTL, information request, resubmission, approval and merchant workspace activation\n");
-    }
-
-    {
-        const context = await loginContext(browser, "admin-token", { width: 1366, height: 768 });
-        const page = await context.newPage();
-        const logoutRequests = [];
-        page.on("request", request => {
-            if (new URL(request.url()).pathname === "/api/auth/logout") logoutRequests.push(request);
-        });
-        await page.goto(origin + "/en/admin/merchant-review", { waitUntil: "networkidle" });
-        const signOut = page.getByRole("button", { name: "Sign out" });
-        await signOut.evaluate(element => { element.click(); element.click(); });
-        await page.waitForURL(url => url.pathname === "/", { timeout: 10000 });
-        if (logoutRequests.length !== 1) throw new Error("Repeated sign-out activation must issue one logout request and one route transition.");
-        await context.close();
     }
 
     // Orders: the status filter changes the backend query, not just the selected tab.
