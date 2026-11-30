@@ -142,9 +142,7 @@ export function PendingReview({ locale, merchant, t }: Props) {
                                     <h2 id="merchant-progress-title">{t.trackerLabel}</h2>
                                     <span className={styles.statusPill}>{t.statuses[merchant.status]}</span>
                                 </div>
-
                                 {reason}
-
                                 <ol className={styles.journey}>
                                     {steps.map((step) => (
                                         <li key={step.key} className={`${styles.journeyStep} ${step.className}`} aria-current={step.key === "review" ? "step" : undefined}>
@@ -158,7 +156,6 @@ export function PendingReview({ locale, merchant, t }: Props) {
                                         </li>
                                     ))}
                                 </ol>
-
                                 <div className={styles.statusFoot}>
                                     <p className={styles.liveNote} role="status">
                                         {text(
@@ -171,26 +168,25 @@ export function PendingReview({ locale, merchant, t }: Props) {
                                     <BackLink href={accountHref} label={t.workspaceBack} className={styles.ghostBack} />
                                 </div>
                             </section>
-                        <aside className={styles.aside} aria-label={text(locale, "What you sent", "Ce que vous avez envoyé", "ما أرسلته")}>
-                            <section className={styles.summary} aria-labelledby="merchant-pending-title">
-                                <div className={styles.summaryHead}>
-                                    <span className={styles.avatar} aria-hidden="true">{initial}</span>
-                                    <div className={styles.summaryId}>
-                                        <h2 id="merchant-pending-title" className={styles.summaryName}>{merchant.name}</h2>
-                                        <span className={styles.typeTag}>{t.types[merchant.businessType]}</span>
+                            <aside className={styles.aside} aria-label={text(locale, "Business details", "Informations du commerce", "معلومات المتجر")}>
+                                <section className={styles.summary} aria-labelledby="merchant-pending-title">
+                                    <div className={styles.summaryHead}>
+                                        <span className={styles.avatar} aria-hidden="true">{initial}</span>
+                                        <div className={styles.summaryId}>
+                                            <h2 id="merchant-pending-title" className={styles.summaryName}>{merchant.name}</h2>
+                                            <span className={styles.typeTag}>{t.types[merchant.businessType]}</span>
+                                        </div>
                                     </div>
-                                </div>
-
-                                <dl className={styles.facts}>
-                                    <div className={styles.fact}>
-                                        <dt>{t.address}</dt>
-                                        <dd>{merchant.address}{place && <span className={styles.factSub}>{place}</span>}</dd>
-                                    </div>
-                                    <div className={styles.fact}><dt>{t.phone}</dt><dd><bdi dir="ltr">{merchant.phone}</bdi></dd></div>
-                                    <div className={styles.fact}><dt>{t.openingHours}</dt><dd><Hours openingHours={merchant.openingHours} t={t} /></dd></div>
-                                </dl>
-                            </section>
-                        </aside>
+                                    <dl className={styles.facts}>
+                                        <div className={styles.fact}>
+                                            <dt>{t.address}</dt>
+                                            <dd>{merchant.address}{place && <span className={styles.factSub}>{place}</span>}</dd>
+                                        </div>
+                                        <div className={styles.fact}><dt>{t.phone}</dt><dd><bdi dir="ltr">{merchant.phone}</bdi></dd></div>
+                                        <div className={styles.fact}><dt>{t.openingHours}</dt><dd><Hours openingHours={merchant.openingHours} t={t} /></dd></div>
+                                    </dl>
+                                </section>
+                            </aside>
                         </div>
                     </>
                 )}
