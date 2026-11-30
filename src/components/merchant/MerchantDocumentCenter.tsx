@@ -32,7 +32,7 @@ const labels = {
     submitted: "Reçu · en vérification",
     verified: "Document validé",
     rejected: "Demande clôturée",
-    requestDate: "Demande reçue le",
+    requestDate: "Demandé le",
     fileReady: "Prêt à être envoyé"
   },
   en: {
@@ -224,7 +224,7 @@ export default function MerchantDocumentCenter({ locale, compact = false }: { lo
                   <span className={styles.status} data-status={item.status}>{statusLabel(item.status, t)}</span>
                 </div>
                 <div className={styles.instructions}>
-                  <span>{locale === "ar" ? "تعليمات الفريق" : locale === "en" ? "Team instructions" : "Consignes de l’équipe"}</span>
+                  <span>{locale === "ar" ? "تعليمات الفريق" : locale === "en" ? "Team instruction" : "Consigne de l’équipe"}</span>
                   <p>{item.description}</p>
                 </div>
                 {item.dueAt && <p className={styles.due}>{t.due} · {dateLabel(item.dueAt, locale)}</p>}
