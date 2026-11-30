@@ -589,12 +589,51 @@ export function MerchantApplicationPanel() {
 
                             {step === 3 && (
                                 <div className={styles.field}>
-                                    <label htmlFor="merchant-cnie" className={styles.label}>{pick(locale, "National identity card (CNIE)", "Carte nationale d’identité (CNIE)", "البطاقة الوطنية للتعريف (CNIE)")}</label>
-                                    <p className={styles.hint}>{pick(locale, "Please provide a clear, valid copy of both sides of your national identity card (CNIE). Make sure your photo, full name and card number are readable.", "Merci de transmettre une copie recto-verso, nette et en cours de validité de votre carte nationale d’identité (CNIE). Veillez à ce que votre photo, votre nom complet et le numéro de la carte soient parfaitement lisibles.", "يرجى إرسال نسخة واضحة وسارية من وجهي البطاقة الوطنية للتعريف (CNIE)، مع التأكد من وضوح الصورة والاسم الكامل ورقم البطاقة.")}</p>
-                                    <input id="merchant-cnie" name="identityDocument" type="file" accept="image/jpeg,image/png,application/pdf" className={styles.input} onChange={event => { const file = event.target.files?.[0] ?? null; setIdentityDocument(file); setFieldError(null); }} aria-describedby="merchant-cnie-hint" />
-                                    <p id="merchant-cnie-hint" className={styles.hint}>{pick(locale, "JPG, PNG or PDF · 10 MB maximum · both sides must be readable", "JPG, PNG ou PDF · 10 Mo maximum · les deux faces doivent être lisibles", "JPG أو PNG أو PDF · 10 ميغابايت كحد أقصى · يجب أن يكون الوجهان واضحين")}</p>
-                                    <p className={styles.hint}>{pick(locale, "If your CNIE is already submitted and no new copy was requested, you do not need to upload it again.", "Si votre CNIE a déjà été transmise et qu’aucun nouvel envoi n’a été demandé, vous n’avez pas besoin de la joindre à nouveau.", "إذا سبق لك إرسال بطاقتك ولم يُطلب منك إرسال نسخة جديدة، فلا حاجة إلى إعادة رفعها.")}</p>
-                                    {identityDocument && <p className={styles.hint}>{identityDocument.name} · {(identityDocument.size / (1024 * 1024)).toFixed(1)} MB</p>}
+                                    <div className={styles.uploadHeading}>
+                                        <div>
+                                            <label htmlFor="merchant-cnie" className={styles.label}>{pick(locale, "National identity card (CNIE)", "Carte nationale d’identité (CNIE)", "البطاقة الوطنية للتعريف (CNIE)")}</label>
+                                            <p className={styles.uploadLead}>{pick(locale, "One clear, valid document. Your photo, full name and card number must be readable.", "Un document net et en cours de validité. Votre photo, votre nom complet et le numéro de la carte doivent être lisibles.", "وثيقة واضحة وسارية. يجب أن تكون الصورة والاسم الكامل ورقم البطاقة مقروءة.")}</p>
+                                        </div>
+                                        <span className={styles.uploadRequired}>{pick(locale, "Required", "Obligatoire", "مطلوب")}</span>
+                                    </div>
+                                    <div className={styles.uploadZone}>
+                                        <div className={styles.uploadSymbol} aria-hidden="true">
+                                            <svg viewBox="0 0 32 32" width="30" height="30" fill="none">
+                                                <path d="M16 21V5m0 0-6 6m6-6 6 6M6 20v6h20v-6" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"/>
+                                            </svg>
+                                        </div>
+                                        <strong>{identityDocument ? identityDocument.name : pick(locale, "Choose your CNIE file", "Choisissez votre fichier CNIE", "اختر ملف بطاقتك الوطنية")}</strong>
+                                        <p>{pick(locale, "PDF or image · maximum 10 MB", "PDF ou image · 10 Mo maximum", "PDF أو صورة · 10 ميغابايت كحد أقصى")}</p>
+                                        <input
+                                            id="merchant-cnie"
+                                            name="identityDocument"
+                                            type="file"
+                                            accept="image/jpeg,image/png,application/pdf"
+                                            className={styles.uploadInput}
+                                            onChange={event => {
+                                                const file = event.target.files?.[0] ?? null;
+                                                if (file && file.size > 10 * 1024 * 1024) {
+                                                    setIdentityDocument(null);
+                                                    setFieldError(pick(locale, "The file must be 10 MB or smaller.", "Le fichier ne doit pas dépasser 10 Mo.", "يجب ألا يتجاوز حجم الملف 10 ميغابايت."));
+                                                    event.target.value = "";
+                                                    return;
+                                                }
+                                                setIdentityDocument(file);
+                                                setFieldError(null);
+                                            }}
+                                            aria-describedby="merchant-cnie-hint"
+                                        />
+                                        {identityDocument && (
+                                            <div className={styles.uploadFileMeta}>
+                                                <span>{identityDocument.type === "application/pdf" ? "PDF" : "IMG"}</span>
+                                                <div><strong>{identityDocument.name}</strong><small>{(identityDocument.size / (1024 * 1024)).toFixed(1)} MB</small></div>
+                                                <button type="button" onClick={() => { setIdentityDocument(null); const input = document.getElementById("merchant-cnie") as HTMLInputElement | null; if (input) input.value = ""; }}>{pick(locale, "Remove", "Retirer", "إزالة")}</button>
+                                            </div>
+                                        )}
+                                    </div>
+                                    <p id="merchant-cnie-hint" className={styles.uploadHint}>{pick(locale, "For both sides, upload one PDF containing the front and back, or a clear scan showing both sides. JPG, PNG or PDF · 10 MB maximum.", "Pour les deux faces, transmettez un seul PDF contenant le recto et le verso, ou un scan net montrant les deux faces. JPG, PNG ou PDF · 10 Mo maximum.", "لإرسال الوجهين، حمّل ملف PDF واحداً يتضمن الوجهين أو نسخة ممسوحة ضوئياً واضحة لكليهما. JPG أو PNG أو PDF · 10 ميغابايت كحد أقصى.")}</p>
+                                    <p className={styles.uploadPrivacy}>{pick(locale, "Your document is encrypted in storage and visible only to authorized verification staff.", "Votre document est stocké de manière sécurisée et visible uniquement par l’équipe habilitée à la vérification.", "يتم تخزين وثيقتك بشكل آمن ولا يطلع عليها إلا فريق التحقق المخوّل.")}</p>
+                                    <p className={styles.uploadHint}>{pick(locale, "If your CNIE is already submitted and no new copy was requested, you do not need to upload it again.", "Si votre CNIE a déjà été transmise et qu’aucun nouvel envoi n’a été demandé, vous n’avez pas besoin de la joindre à nouveau.", "إذا سبق لك إرسال بطاقتك ولم يُطلب منك إرسال نسخة جديدة، فلا حاجة إلى إعادة رفعها.")}</p>
                                 </div>
                             )}
 
