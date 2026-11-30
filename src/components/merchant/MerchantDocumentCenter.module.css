@@ -116,3 +116,88 @@
   .uploadRow { align-items: stretch; flex-direction: column; }
   .submit, .remove { width: 100%; }
 }
+
+.compact {
+  gap: 12px;
+  padding-top: 18px;
+  border-top: 1px solid rgb(255 255 255 / 22%);
+}
+.compact .header {
+  align-items: center;
+  gap: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+}
+.compact .headerIcon,
+.compact .eyebrow {
+  display: none;
+}
+.compact .header h2 {
+  color: #fff;
+  font-size: clamp(17px, 1.5vw, 20px);
+  letter-spacing: -.02em;
+}
+.compact .header p {
+  max-width: 650px;
+  margin-top: 4px;
+  color: rgb(255 255 255 / 78%);
+  font-size: 12px;
+  line-height: 1.5;
+}
+.compact .list {
+  gap: 10px;
+}
+.compact .request {
+  gap: 11px;
+  padding: 14px;
+  border-color: rgb(255 255 255 / 35%);
+  border-radius: 13px;
+  background: #fffdf8;
+  box-shadow: none;
+}
+.compact .requestIndex {
+  width: 32px;
+  height: 32px;
+  flex-basis: 32px;
+}
+.compact .requestTitle h3 {
+  font-size: 14px;
+}
+.compact .requestTop {
+  gap: 10px;
+}
+.compact .instructions {
+  padding: 10px 12px;
+}
+.compact .instructions p {
+  font-size: 12px;
+}
+.compact .uploadBox {
+  min-height: 52px;
+}
+.compact .empty {
+  padding: 18px;
+  border-color: rgb(255 255 255 / 35%);
+  background: rgb(255 255 255 / 8%);
+  color: #fff;
+}
+.compact .empty h3,
+.compact .empty p {
+  color: #fff;
+}
+.compact .empty > span {
+  background: rgb(255 255 255 / 15%);
+  color: #fff;
+}
+.compact .success {
+  border-color: rgb(255 255 255 / 30%);
+}
+.compact .error {
+  border-color: #f0cbc3;
+}
+@media (max-width: 640px) {
+  .compact .requestTop {
+    align-items: flex-start;
+  }
+}
