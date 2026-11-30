@@ -141,7 +141,7 @@ export default function MerchantDocumentCenter({ locale }: { locale: SiteLocale 
 
   useEffect(() => {
     let active = true;
-    load().catch(cause => {
+    Promise.resolve().then(() => load()).catch(cause => {
       if (active) setError(cause instanceof Error ? cause.message : t.loadError);
     });
     return () => { active = false; };
