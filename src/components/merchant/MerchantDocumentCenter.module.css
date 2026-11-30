@@ -401,3 +401,160 @@
     width: 100%;
   }
 }
+
+
+.compact {
+  align-content: start;
+  gap: 13px;
+  height: 100%;
+  min-height: 0;
+  padding: 18px;
+  border: 1px solid #e4e8de;
+  border-top: 3px solid #0b3d28;
+  border-radius: 20px;
+  background: #fffefa;
+  box-shadow: 0 5px 18px rgb(7 51 36 / 5%);
+}
+.compact .header {
+  align-items: flex-start;
+  gap: 0;
+  padding: 0 0 11px;
+  border: 0;
+  border-bottom: 1px solid #e9ece4;
+  border-radius: 0;
+  background: transparent;
+}
+.compact .header h2 {
+  font-size: 19px;
+  line-height: 1.15;
+}
+.compact .header p {
+  margin-top: 5px;
+  font-size: 11px;
+  line-height: 1.4;
+}
+.compact .list {
+  gap: 10px;
+  min-height: 0;
+}
+.compact .request {
+  gap: 10px;
+  padding: 12px;
+  border: 1px solid #e8eae2;
+  border-radius: 14px;
+  background: #fff;
+  box-shadow: none;
+}
+.compact .requestTop {
+  align-items: center;
+  gap: 8px;
+}
+.compact .requestIndex {
+  flex-basis: 32px;
+  width: 32px;
+  height: 32px;
+  border-radius: 9px;
+  font-size: 10px;
+}
+.compact .requestTitle h3 {
+  font-size: 14px;
+  line-height: 1.25;
+}
+.compact .requestTitle p {
+  margin-top: 2px;
+  font-size: 10px;
+}
+.compact .status {
+  max-width: 112px;
+  padding: 4px 7px;
+  font-size: 9px;
+}
+.compact .instructions {
+  gap: 3px;
+  padding: 8px 10px;
+  border-inline-start-width: 2px;
+  border-radius: 3px 8px 8px 3px;
+}
+.compact .instructions span {
+  font-size: 9px;
+}
+.compact .instructions p {
+  font-size: 11px;
+  line-height: 1.4;
+}
+.compact .uploadControls {
+  gap: 9px;
+}
+.compact .uploadBox {
+  align-items: center;
+  gap: 10px;
+  min-height: 72px;
+  padding: 10px;
+  border-radius: 12px;
+}
+.compact .uploadIcon {
+  width: 36px;
+  height: 36px;
+  flex-basis: 36px;
+  border-radius: 10px;
+}
+.compact .uploadIcon svg {
+  width: 19px;
+  height: 19px;
+}
+.compact .uploadCopy strong {
+  font-size: 12px;
+  line-height: 1.3;
+}
+.compact .uploadCopy small {
+  font-size: 10px;
+}
+.compact .uploadActions {
+  gap: 8px;
+}
+.compact .submit {
+  min-height: 38px;
+  padding-inline: 17px;
+  border-radius: 10px;
+  font-size: 12px;
+}
+.compact .uploadActions > span {
+  font-size: 10px;
+  line-height: 1.3;
+}
+.compact .empty {
+  gap: 6px;
+  padding: 20px 12px;
+}
+.compact .empty > span {
+  width: 34px;
+  height: 34px;
+}
+.compact .empty h3 {
+  font-size: 14px;
+}
+.compact .empty p {
+  font-size: 11px;
+}
+.compact .success,
+.compact .error {
+  padding: 8px 10px;
+  font-size: 11px;
+}
+@media (max-width: 760px) {
+  .compact {
+    height: auto;
+    padding: 16px;
+  }
+  .compact .uploadBox {
+    flex-direction: row;
+    text-align: start;
+  }
+  .compact .uploadActions {
+    align-items: stretch;
+    flex-direction: column;
+  }
+  .compact .submit {
+    width: 100%;
+  }
+}
