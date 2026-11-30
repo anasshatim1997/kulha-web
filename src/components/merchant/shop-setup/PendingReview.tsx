@@ -167,6 +167,7 @@ export function PendingReview({ locale, merchant, t }: Props) {
                             </p>
                             <BackLink href={accountHref} label={t.workspaceBack} className={styles.ghostBack} />
                         </div>
+                        <MerchantDocumentCenter locale={locale} compact />
                     </section>
                 )}
 
@@ -190,9 +191,6 @@ export function PendingReview({ locale, merchant, t }: Props) {
                         </dl>
                     </section>
                 </aside>
-                <section className={styles.documentWorkspace} aria-label={text(locale, "Identity documents", "Pièces justificatives", "وثائق الهوية")}>
-                    <MerchantDocumentCenter locale={locale}/>
-                </section>
             </div>
         </div>
     );
