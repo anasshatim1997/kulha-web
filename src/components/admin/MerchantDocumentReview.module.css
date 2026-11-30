@@ -141,3 +141,151 @@
   .metadata { grid-template-columns: minmax(0, 1fr); }
   .reviewActions > button { flex: 1 1 130px; }
 }
+
+
+.requestQueue {
+  display: grid;
+  gap: 0;
+  overflow: hidden;
+  border: 1px solid #e6e0d3;
+  border-radius: 13px;
+  background: #fff;
+}
+.queueHeading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 15px;
+  border-bottom: 1px solid #ece7dc;
+  color: #173d2e;
+  font-size: 12px;
+  font-weight: 850;
+}
+.queueHeading span {
+  display: grid;
+  min-width: 24px;
+  height: 24px;
+  place-items: center;
+  border-radius: 50%;
+  background: #edf2e9;
+  color: #31583f;
+  font-variant-numeric: tabular-nums;
+}
+.queueItem {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 12px 15px;
+  border-bottom: 1px solid #f0ece4;
+}
+.queueItem:last-child { border-bottom: 0; }
+.queueCopy { display: grid; min-width: 0; gap: 3px; }
+.queueCopy strong { color: #173d2e; font-size: 12px; font-weight: 850; }
+.queueCopy small { color: #68766c; font-size: 11px; line-height: 1.45; overflow-wrap: anywhere; }
+.queueStatus {
+  flex: 0 0 auto;
+  padding: 5px 8px;
+  border-radius: 7px;
+  background: #f2f0e9;
+  color: #536357;
+  font-size: 9px;
+  font-weight: 850;
+  letter-spacing: .04em;
+  text-transform: uppercase;
+}
+.queueStatus[data-status="REQUESTED"], .queueStatus[data-status="REUPLOAD_REQUIRED"] { background: #fff3d8; color: #825c0a; }
+.queueStatus[data-status="SUBMITTED"] { background: #eaf1fb; color: #315887; }
+.queueStatus[data-status="VERIFIED"] { background: #e8f2e8; color: #28623a; }
+.typePicker {
+  display: grid;
+  gap: 11px;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.typePicker legend {
+  margin-bottom: 10px;
+  color: #334c3d;
+  font-size: 12px;
+  font-weight: 850;
+}
+.typeOptions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px; }
+.typeOption {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  min-width: 0;
+  min-height: 64px;
+  padding: 11px 12px;
+  border: 1px solid #e4e2d7;
+  border-radius: 11px;
+  background: #fff;
+  cursor: pointer;
+  transition: border-color .16s ease, background .16s ease, box-shadow .16s ease;
+}
+.typeOption[data-selected="true"] { border-color: #477a55; background: #f1f6ee; box-shadow: inset 0 0 0 1px #477a55; }
+.typeOption[data-disabled="true"] { cursor: not-allowed; background: #f7f7f3; opacity: .72; }
+.typeOption input { position: absolute; width: 1px; height: 1px; opacity: 0; }
+.typeOption input:focus-visible + .typeOptionMark { outline: 3px solid #e8b94c; outline-offset: 3px; }
+.typeOptionMark {
+  display: grid;
+  flex: 0 0 22px;
+  width: 22px;
+  height: 22px;
+  place-items: center;
+  border: 1px solid #cbd4c8;
+  border-radius: 6px;
+  background: #fff;
+  color: #31583f;
+  font-size: 12px;
+  font-weight: 900;
+}
+.typeOption[data-selected="true"] .typeOptionMark { border-color: #31583f; background: #31583f; color: #fff; }
+.typeOptionText { display: grid; min-width: 0; gap: 3px; }
+.typeOptionText strong { color: #173d2e; font-size: 11px; line-height: 1.35; }
+.typeOptionText small { color: #6c796f; font-size: 10px; font-weight: 750; }
+.instructionEditor {
+  display: grid;
+  gap: 9px;
+  padding: 14px;
+  border: 1px solid #e6e0d3;
+  border-radius: 12px;
+  background: #faf9f4;
+}
+.instructionTop { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.instructionTop label { color: #334c3d; font-size: 12px; font-weight: 850; }
+.instructionTop select {
+  max-width: 58%;
+  min-width: 0;
+  min-height: 36px;
+  padding: 6px 9px;
+  border: 1px solid #dedfd4;
+  border-radius: 8px;
+  background: #fff;
+  color: #173d2e;
+  font-size: 11px;
+}
+.instructionEditor textarea {
+  width: 100%;
+  min-height: 104px;
+  resize: vertical;
+  padding: 11px 12px;
+  border: 1px solid #dedfd4;
+  border-radius: 9px;
+  background: #fff;
+  color: #173d2e;
+  font: inherit;
+  font-size: 12px;
+  line-height: 1.55;
+}
+.instructionEditor small { color: #69766d; font-size: 10px; }
+@media (max-width: 680px) {
+  .typeOptions { grid-template-columns: minmax(0, 1fr); }
+  .queueItem { align-items: flex-start; flex-direction: column; }
+  .instructionTop { align-items: stretch; flex-direction: column; }
+  .instructionTop select { max-width: none; }
+  .requestFooter { align-items: stretch; flex-direction: column; }
+  .requestFooter .primary { width: 100%; }
+}
