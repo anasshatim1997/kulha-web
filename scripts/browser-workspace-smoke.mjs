@@ -1353,6 +1353,8 @@ try {
         await page.getByRole("button", { name: "Continue" }).click();
         await page.getByLabel("Street address").fill("24 Avenue Hassan II, entrée côté jardin");
         await page.getByRole("button", { name: "Continue" }).click();
+        await page.getByRole("button", { name: "Continue" }).click();
+        await page.getByRole("button", { name: "Continue" }).click();
         const eventStreamsBeforeResubmission = requests.filter(item => item.method === "GET" && item.path === "/merchants/me/events").length;
         await page.getByRole("button", { name: "Update and resubmit application" }).click();
         await waitForBackendRequest(item => item.method === "PUT" && item.path === "/merchants/me", "Merchant application resubmission");
