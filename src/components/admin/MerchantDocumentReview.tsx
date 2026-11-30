@@ -31,7 +31,7 @@ const labels = {
     documentsTitle: "Documents transmis",
     emptyTitle: "Aucun document transmis",
     emptyBody: "Les documents envoyés par le commerçant apparaîtront ici.",
-    download: "Télécharger l’original",
+    download: "Visualiser le document",
     ocr: "Consulter l’extraction OCR",
     reason: "Note de vérification",
     reasonHint: "Indiquez le motif en cas de refus ou les précisions utiles.",
@@ -66,7 +66,7 @@ const labels = {
     documentsTitle: "Submitted documents",
     emptyTitle: "No documents submitted",
     emptyBody: "Documents uploaded by the shop owner will appear here.",
-    download: "Download original",
+    download: "Open document",
     ocr: "View OCR extraction",
     reason: "Review note",
     reasonHint: "Add a reason when rejecting or any useful review detail.",
@@ -101,7 +101,7 @@ const labels = {
     documentsTitle: "الوثائق المرسلة",
     emptyTitle: "لم يتم إرسال وثائق بعد",
     emptyBody: "ستظهر هنا الوثائق التي يرفعها صاحب المتجر.",
-    download: "تنزيل النسخة الأصلية",
+    download: "عرض الوثيقة",
     ocr: "عرض بيانات OCR",
     reason: "ملاحظة المراجعة",
     reasonHint: "أضف سبب الرفض أو أي تفاصيل مفيدة للمراجعة.",
@@ -316,7 +316,7 @@ export default function MerchantDocumentReview({ merchantId, locale }: { merchan
                   <a href={"/api/bff/admin/documents/" + item.id + "/content"} target="_blank" rel="noopener noreferrer" className={styles.download}>
                     {t.download}<span aria-hidden="true">↗</span>
                   </a>
-                  <details className={styles.ocr}>
+                  <details className={styles.ocr} open>
                     <summary>{t.ocr}</summary>
                     <pre>{item.ocrPayload ? JSON.stringify(item.ocrPayload, null, 2) : t.noOcr}</pre>
                   </details>
