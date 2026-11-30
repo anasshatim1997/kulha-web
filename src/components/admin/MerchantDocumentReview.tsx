@@ -223,7 +223,6 @@ export default function MerchantDocumentReview({ merchantId, locale }: { merchan
 
   const activeRequests = requests.filter(item => ["REQUESTED", "SUBMITTED", "VERIFIED", "REUPLOAD_REQUIRED"].includes(item.status));
   const requestedTypes = new Set(activeRequests.map(item => item.documentType));
-  const availableTypes = t.typeValues.filter(value => !requestedTypes.has(value));
 
   async function requestDocument() {
     if (!selectedTypes.length) return;
@@ -326,8 +325,12 @@ export default function MerchantDocumentReview({ merchantId, locale }: { merchan
                     checked={checked}
                     disabled={alreadyRequested || busy === "request"}
                     onChange={() => {
-                      setSelectedTypes(current => checked ? current.filter(item => item !== value) : [...current, value]);
-                      setActiveType(value);
+                      setSelectedTypes(current => {
+                        const next = checked ? current.filter(item => item !== value) : [...current, value];
+                        setActiveType(next.includes(activeType) ? activeType : next[0] ?? value);
+                        return next;
+                      });
+                      if (!checked) setActiveType(value);
                       setDescriptions(current => current[value] ? current : { ...current, [value]: documentInstructions(locale, value) });
                     }}
                   />
