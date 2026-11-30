@@ -303,7 +303,7 @@ export default function MerchantDocumentReview({ merchantId, locale }: { merchan
             {requests.map(item => (
               <div className={styles.queueItem} key={item.id}>
                 <div className={styles.queueCopy}>
-                  <strong>{t.types[t.typeValues.indexOf(item.documentType)] || item.documentType}</strong>
+                  <strong>{t.types[t.typeValues.indexOf(item.documentType as typeof t.typeValues[number])] || item.documentType}</strong>
                   <small>{item.description}</small>
                 </div>
                 <span className={styles.queueStatus} data-status={item.status}>{item.status.replaceAll("_", " ")}</span>
@@ -349,7 +349,7 @@ export default function MerchantDocumentReview({ merchantId, locale }: { merchan
             <div className={styles.instructionTop}>
               <label htmlFor="document-instructions">{locale === "ar" ? "تعليمات الوثيقة" : locale === "en" ? "Instructions for selected document" : "Consignes pour le document sélectionné"}</label>
               <select value={activeType} onChange={event => setActiveType(event.target.value)}>
-                {selectedTypes.map(value => <option key={value} value={value}>{t.types[t.typeValues.indexOf(value)] || value}</option>)}
+                {selectedTypes.map(value => <option key={value} value={value}>{t.types[t.typeValues.indexOf(value as typeof t.typeValues[number])] || value}</option>)}
               </select>
             </div>
             <textarea
