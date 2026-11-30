@@ -72,6 +72,7 @@ const supportCase = {
     assigneeName: "Support Agent", hiddenOffer: false, createdAt: now.toISOString(),
     updatedAt: now.toISOString(), resolvedAt: null,
 };
+const ownDocumentRequests = [];
 const merchantRows = [
     merchant,
     { ...merchant, id: "00000000-0000-4000-8000-000000000117", name: "Épicerie Atlas", businessType: "GROCERY", ownerEmail: "atlas@kulha.test", city: "Rabat", status: "PENDING" },
@@ -201,6 +202,22 @@ const backend = createServer(async (request, response) => {
         };
         merchantRows.unshift(merchantApplication);
         return json(response, merchantApplication, 201);
+    }
+    if (path === "/merchants/me/document-requests" && method === "GET") return json(response, ownDocumentRequests);
+    if (path === "/merchants/me/document-requests" && method === "POST") {
+        const payload = await bodyOf(request);
+        const existing = ownDocumentRequests.find(item => item.documentType === "CNIE" && ["REQUESTED", "SUBMITTED", "VERIFIED", "REUPLOAD_REQUIRED"].includes(item.status));
+        if (existing) return json(response, existing);
+        const item = { id: "00000000-0000-4000-8000-000000000151", documentType: "CNIE", description: payload.description, status: "REQUESTED", dueAt: null, createdAt: new Date().toISOString() };
+        ownDocumentRequests.push(item);
+        return json(response, item, 201);
+    }
+    const ownDocumentUpload = path.match(/^\\/merchants\\/me\\/document-requests\\/([^/]+)\\/documents$/);
+    if (ownDocumentUpload && method === "POST") {
+        for await (const chunk of request) void chunk;
+        const item = ownDocumentRequests.find(value => value.id === ownDocumentUpload[1]);
+        if (item) item.status = "SUBMITTED";
+        return json(response, { id: "00000000-0000-4000-8000-000000000152", status: "UPLOADED" }, 201);
     }
     if (path === "/merchants/me" && method === "PUT") {
         const payload = await bodyOf(request);
@@ -1308,8 +1325,12 @@ try {
         await page.getByRole("alert").filter({ hasText: "valid Moroccan phone number" }).waitFor({ state: "visible" });
         await page.getByLabel("Phone number").fill("+212 6 12 34 56 78");
         await page.getByRole("button", { name: "Continue" }).click();
+        await page.getByRole("button", { name: "Continue" }).click();
+        await page.getByLabel("National identity card (CNIE)").setInputFiles({ name: "cnie.png", mimeType: "image/png", buffer: Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]) });
         await page.getByRole("button", { name: "Submit shop application" }).click();
         await waitForBackendRequest(item => item.method === "POST" && item.path === "/merchants/apply", "Merchant application submission");
+        await waitForBackendRequest(item => item.method === "POST" && item.path === "/merchants/me/document-requests", "Initial CNIE request");
+        await waitForBackendRequest(item => item.method === "POST" && /^\\/merchants\\/me\\/document-requests\\/.+\\/documents$/.test(item.path), "CNIE upload");
         await page.getByRole("heading", { name: "Application under review" }).waitFor({ state: "visible" });
         await assertNoHorizontalOverflow(page, "/en/merchant/apply", 390);
         await page.goto(origin + "/ar/merchant/apply", { waitUntil: "domcontentloaded" });
