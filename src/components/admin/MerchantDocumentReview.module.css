@@ -38,6 +38,16 @@
 .refresh { flex: 0 0 auto; border: 1px solid #e3dac8; background: #fff; color: #315442; }
 .refresh:hover, .download:hover, .secondary:hover { border-color: #b8c9b9; background: #f4f6ef; }
 .refresh span { font-size: 17px; line-height: 1; }
+.success {
+  margin: 0;
+  padding: 11px 13px;
+  border: 1px solid #cbdcc9;
+  border-radius: 9px;
+  background: #f0f6ee;
+  color: #315b3e;
+  font-size: 12px;
+  font-weight: 750;
+}
 .error { margin: 0; padding: 11px 13px; border: 1px solid #efd0c7; border-radius: 9px; background: #fff2ee; color: #923b2f; font-size: 12px; font-weight: 750; }
 .requestCard { display: grid; gap: 17px; padding: 20px; border: 1px solid #eadfca; border-radius: 14px; background: #faf7ee; }
 .sectionHeading { display: flex; align-items: flex-start; gap: 12px; }
