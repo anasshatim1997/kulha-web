@@ -1123,7 +1123,9 @@ try {
                 if (route.path === "/en/admin/merchant-review") {
                     const documentReview = page.getByTestId("merchant-document-review");
                     await documentReview.waitFor({ state: "visible" });
-                    await documentReview.locator('input[type="checkbox"][value="CNIE"]').check();
+                    const cnieOption = documentReview.locator('input[type="checkbox"][value="CNIE"]');
+                    await cnieOption.check();
+                    if (!(await cnieOption.isChecked())) throw new Error("CNIE must be selected before requesting it.");
                     const requestType = documentReview.locator(".instructionTop select");
                     const instructions = documentReview.locator(".instructionEditor textarea");
                     await instructions.waitFor({ state: "visible" });
@@ -1138,10 +1140,14 @@ try {
                             : { identity: "national identity card", register: "commercial register", company: "common company identifier" };
                     const initialInstructions = await instructions.inputValue();
                     if (!initialInstructions.toLowerCase().includes(instructionTerms.identity.toLowerCase())) throw new Error("CNIE instructions must be suggested in the active locale.");
-                    await documentReview.locator('input[type="checkbox"][value="RC"]').check();
+                    const rcOption = documentReview.locator('input[type="checkbox"][value="RC"]');
+                    await rcOption.check();
+                    if (!(await rcOption.isChecked())) throw new Error("Commercial register must be selectable.");
                     await requestType.selectOption("RC");
                     if (!(await instructions.inputValue()).toLowerCase().includes(instructionTerms.register.toLowerCase())) throw new Error("Commercial-register instructions must change with the selected document in the active locale.");
-                    await documentReview.locator('input[type="checkbox"][value="ICE"]').check();
+                    const iceOption = documentReview.locator('input[type="checkbox"][value="ICE"]');
+                    await iceOption.check();
+                    if (!(await iceOption.isChecked())) throw new Error("Company identifier must be selectable.");
                     await requestType.selectOption("ICE");
                     if (!(await instructions.inputValue()).toLowerCase().includes(instructionTerms.company.toLowerCase())) throw new Error("ICE instructions must change with the selected document in the active locale.");
                     const selectBounds = await requestType.boundingBox();
