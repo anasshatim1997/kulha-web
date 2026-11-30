@@ -4,6 +4,7 @@ import type { merchantCopy } from "@/lib/i18n/merchant-copy";
 import type { SiteLocale } from "@/lib/i18n/site-copy";
 import { localePath } from "@/lib/navigation";
 import styles from "./ShopSetup.module.css";
+import MerchantDocumentCenter from "@/components/merchant/MerchantDocumentCenter";
 
 type Copy = (typeof merchantCopy)[SiteLocale];
 
@@ -187,6 +188,9 @@ export function PendingReview({ locale, merchant, t }: Props) {
                             <div className={styles.fact}><dt>{t.phone}</dt><dd><bdi dir="ltr">{merchant.phone}</bdi></dd></div>
                             <div className={styles.fact}><dt>{t.openingHours}</dt><dd><Hours openingHours={merchant.openingHours} t={t} /></dd></div>
                         </dl>
+                    </section>
+                    <section className={styles.summary} aria-label={text(locale, "Identity documents", "Pièces justificatives", "وثائق الهوية")}>
+                        <MerchantDocumentCenter locale={locale}/>
                     </section>
                 </aside>
             </div>
