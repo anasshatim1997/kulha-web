@@ -97,6 +97,11 @@
   background: #f6f2e7;
   border-color: #0b3d28;
 }
+.uploadBox[data-dragging="true"] {
+  border-color: #0b3d28;
+  background: #eef5e9;
+  box-shadow: inset 0 0 0 1px #0b3d28;
+}
 .uploadBox:focus-within {
   outline: 3px solid #f7c52f;
   outline-offset: 3px;
@@ -294,9 +299,10 @@
   border-radius: 16px;
   background: #fbfcf9;
 }
-.compact .uploadBox:hover {
+.compact .uploadBox:hover,
+.compact .uploadBox[data-dragging="true"] {
   border-color: #0b3d28;
-  background: #f2f6ef;
+  background: #eef5e9;
 }
 .compact .uploadIcon {
   width: 52px;
