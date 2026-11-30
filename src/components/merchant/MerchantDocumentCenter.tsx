@@ -124,7 +124,7 @@ function dateLabel(value: string, locale: SiteLocale) {
   }).format(new Date(value));
 }
 
-export default function MerchantDocumentCenter({ locale }: { locale: SiteLocale }) {
+export default function MerchantDocumentCenter({ locale, compact = false }: { locale: SiteLocale; compact?: boolean }) {
   const t = labels[locale];
   const [requests, setRequests] = useState<RequestItem[]>([]);
   const [files, setFiles] = useState<Record<string, File | null>>({});
@@ -186,7 +186,7 @@ export default function MerchantDocumentCenter({ locale }: { locale: SiteLocale 
   }
 
   return (
-    <section className={styles.page} dir={locale === "ar" ? "rtl" : "ltr"} aria-labelledby="merchant-documents-title">
+    <section className={`${styles.page} ${compact ? styles.compact : ""}`} dir={locale === "ar" ? "rtl" : "ltr"} aria-labelledby="merchant-documents-title">
       <header className={styles.header}>
         <div className={styles.headerIcon} aria-hidden="true">
           <svg viewBox="0 0 32 32" width="27" height="27" fill="none">
@@ -195,7 +195,7 @@ export default function MerchantDocumentCenter({ locale }: { locale: SiteLocale 
           </svg>
         </div>
         <div>
-          <span className={styles.eyebrow}>{t.eyebrow}</span>
+          {!compact && <span className={styles.eyebrow}>{t.eyebrow}</span>}
           <h2 id="merchant-documents-title">{t.title}</h2>
           <p>{t.lead}</p>
         </div>
