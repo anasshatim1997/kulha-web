@@ -189,10 +189,10 @@ export function PendingReview({ locale, merchant, t }: Props) {
                             <div className={styles.fact}><dt>{t.openingHours}</dt><dd><Hours openingHours={merchant.openingHours} t={t} /></dd></div>
                         </dl>
                     </section>
-                    <section className={styles.summary} aria-label={text(locale, "Identity documents", "Pièces justificatives", "وثائق الهوية")}>
-                        <MerchantDocumentCenter locale={locale}/>
-                    </section>
                 </aside>
+                <section className={styles.documentWorkspace} aria-label={text(locale, "Identity documents", "Pièces justificatives", "وثائق الهوية")}>
+                    <MerchantDocumentCenter locale={locale}/>
+                </section>
             </div>
         </div>
     );
