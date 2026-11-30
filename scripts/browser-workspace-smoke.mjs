@@ -1123,13 +1123,14 @@ try {
                 if (route.path === "/en/admin/merchant-review") {
                     const documentReview = page.getByTestId("merchant-document-review");
                     await documentReview.waitFor({ state: "visible" });
-                    await documentReview.locator("textarea").nth(1).waitFor({ state: "visible" });
+                    await documentReview.getByLabel("National identity card (CNIE)").check();
+                    const requestType = documentReview.locator(".instructionTop select");
+                    const instructions = documentReview.locator(".instructionEditor textarea");
+                    await instructions.waitFor({ state: "visible" });
                     const textareaCount = await documentReview.locator("textarea").count();
-                    if (textareaCount < 2) throw new Error("Document request and review notes must both be available.");
+                    if (textareaCount < 1) throw new Error("Document instructions must be available after selecting a document.");
                     const resizeModes = await documentReview.locator("textarea").evaluateAll(elements => elements.map(element => getComputedStyle(element).resize));
-                    if (resizeModes.some(mode => mode !== "none")) throw new Error("Document review textareas must not be user-resizable: " + JSON.stringify(resizeModes));
-                    const requestType = documentReview.locator("select").first();
-                    const instructions = documentReview.locator("textarea").first();
+                    if (resizeModes.some(mode => mode !== "none")) throw new Error("Document request textareas must not be user-resizable: " + JSON.stringify(resizeModes));
                     const instructionTerms = route.path.startsWith("/fr/")
                         ? { identity: "carte nationale", register: "registre de commerce", company: "identifiant commun" }
                         : route.path.startsWith("/ar/")
@@ -1137,8 +1138,10 @@ try {
                             : { identity: "national identity card", register: "commercial register", company: "common company identifier" };
                     const initialInstructions = await instructions.inputValue();
                     if (!initialInstructions.toLowerCase().includes(instructionTerms.identity.toLowerCase())) throw new Error("CNIE instructions must be suggested in the active locale.");
+                    await documentReview.getByLabel("Commercial register (RC)").check();
                     await requestType.selectOption("RC");
                     if (!(await instructions.inputValue()).toLowerCase().includes(instructionTerms.register.toLowerCase())) throw new Error("Commercial-register instructions must change with the selected document in the active locale.");
+                    await documentReview.getByLabel("Company identifier (ICE)").check();
                     await requestType.selectOption("ICE");
                     if (!(await instructions.inputValue()).toLowerCase().includes(instructionTerms.company.toLowerCase())) throw new Error("ICE instructions must change with the selected document in the active locale.");
                     const selectBounds = await requestType.boundingBox();
