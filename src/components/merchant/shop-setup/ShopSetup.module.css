@@ -1086,3 +1086,197 @@
     .uploadFileMeta > div { flex-basis: calc(100% - 54px); }
     .uploadFileMeta button { margin-inline-start: 49px; }
 }
+
+
+.pendingMain {
+    grid-template-columns: minmax(0, 1.08fr) repeat(2, minmax(0, .96fr));
+    gap: 16px;
+    align-items: stretch;
+}
+.pendingMain > * {
+    height: auto;
+    min-height: 100%;
+}
+.pendingPage .compact {
+    align-content: start;
+    gap: 18px;
+    padding: 22px;
+    border: 1px solid #e5e3d7;
+    border-top: 4px solid #0b3d28;
+    border-radius: 24px;
+    background: #fffefa;
+    box-shadow: 0 8px 24px rgb(7 51 36 / 5%);
+}
+.pendingPage .compact .header {
+    padding-bottom: 15px;
+}
+.pendingPage .compact .header h2 {
+    font-size: 21px;
+}
+.pendingPage .compact .header p {
+    font-size: 13px;
+}
+.pendingPage .compact .request {
+    gap: 14px;
+    padding: 16px;
+    border-radius: 16px;
+    background: #fbfcf8;
+    box-shadow: none;
+}
+.pendingPage .compact .requestTitle h3 {
+    font-size: 16px;
+}
+.pendingPage .compact .status {
+    white-space: normal;
+}
+.pendingPage .compact .uploadBox {
+    min-height: 92px;
+    gap: 12px;
+    padding: 15px;
+}
+.pendingPage .compact .uploadCopy strong {
+    font-size: 14px;
+}
+.pendingPage .compact .uploadCopy small {
+    font-size: 12px;
+}
+.pendingPage .compact .uploadActions {
+    gap: 10px;
+}
+.pendingPage .compact .uploadActions > span {
+    font-size: 12px;
+}
+.pendingPage .statusCard {
+    gap: 22px;
+    padding: 24px;
+    border: 1px solid #0b3d28;
+    border-radius: 24px;
+    box-shadow: 0 8px 24px rgb(7 51 36 / 10%);
+}
+.pendingPage .statusHead {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 12px;
+}
+.pendingPage .statusHead h2 {
+    font-size: 23px;
+}
+.pendingPage .journey {
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+}
+.pendingPage .journeyStep {
+    display: grid;
+    grid-template-columns: 36px minmax(0, 1fr);
+    align-items: start;
+    column-gap: 13px;
+    padding: 0 0 18px;
+}
+.pendingPage .journeyStep:last-child {
+    padding-bottom: 0;
+}
+.pendingPage .journeyStep:not(:last-child)::before {
+    inset-inline-start: 17px;
+    inset-inline-end: auto;
+    top: 38px;
+    bottom: 2px;
+    width: 2px;
+    height: auto;
+}
+.pendingPage .journeyDone:not(:last-child)::before {
+    background: #7ec34a;
+}
+.pendingPage .journeyCurrent:not(:last-child)::before {
+    background: linear-gradient(180deg, #f7c52f, rgb(255 255 255 / 18%));
+}
+.pendingPage .journeyMarker {
+    width: 36px;
+    height: 36px;
+}
+.pendingPage .journeyText {
+    gap: 3px;
+    padding-top: 2px;
+}
+.pendingPage .journeyText strong {
+    font-size: 15px;
+}
+.pendingPage .journeyText > span {
+    font-size: 13px;
+    line-height: 1.5;
+}
+.pendingPage .statusFoot {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 12px;
+    padding-top: 17px;
+}
+.pendingPage .liveNote {
+    flex: initial;
+    font-size: 13px;
+}
+.pendingPage .ghostBack {
+    min-height: 40px;
+    font-size: 13px;
+}
+.pendingPage .summary {
+    align-content: start;
+    gap: 16px;
+    height: 100%;
+    padding: 22px;
+    border: 1px solid #e5e3d7;
+    border-radius: 24px;
+    background: #fffefa;
+    box-shadow: 0 8px 24px rgb(7 51 36 / 5%);
+}
+.pendingPage .summaryHead {
+    align-items: flex-start;
+}
+.pendingPage .summaryName {
+    font-size: 19px;
+}
+.pendingPage .facts {
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+}
+.pendingPage .fact,
+.pendingPage .fact:first-child {
+    padding: 12px 0;
+    border-top: 1px solid var(--soft-line);
+    border-inline-start: 0;
+}
+.pendingPage .fact dt {
+    font-size: 12px;
+}
+.pendingPage .fact dd {
+    font-size: 14px;
+}
+.pendingPage .hoursList {
+    grid-template-columns: auto minmax(16px, 1fr) auto;
+    gap: 7px 8px;
+    font-size: 11px;
+}
+@media (max-width: 1080px) {
+    .pendingMain {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .pendingMain > :first-child {
+        grid-column: 1 / -1;
+    }
+}
+@media (max-width: 760px) {
+    .pendingMain {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 14px;
+    }
+    .pendingMain > :first-child {
+        grid-column: auto;
+    }
+    .pendingPage .compact,
+    .pendingPage .statusCard,
+    .pendingPage .summary {
+        padding: 18px;
+        border-radius: 20px;
+    }
+}
