@@ -129,6 +129,7 @@ export default function MerchantDocumentCenter({ locale, compact = false }: { lo
   const [requests, setRequests] = useState<RequestItem[]>([]);
   const [files, setFiles] = useState<Record<string, File | null>>({});
   const [busy, setBusy] = useState<string | null>(null);
+  const [dragging, setDragging] = useState<string | null>(null);
   const [error, setError] = useState("");
   const [success, setSuccess] = useState("");
 
@@ -147,17 +148,17 @@ export default function MerchantDocumentCenter({ locale, compact = false }: { lo
     return () => { active = false; };
   }, [load, t.loadError]);
 
-  function chooseFile(id: string, file: File | null, input: HTMLInputElement) {
+  function chooseFile(id: string, file: File | null, input: HTMLInputElement | null) {
     setError("");
     if (file && !["image/jpeg", "image/png", "application/pdf"].includes(file.type)) {
       setError(t.invalidType);
-      input.value = "";
+      if (input) input.value = "";
       setFiles(current => ({ ...current, [id]: null }));
       return;
     }
     if (file && file.size > 10 * 1024 * 1024) {
       setError(t.tooLarge);
-      input.value = "";
+      if (input) input.value = "";
       setFiles(current => ({ ...current, [id]: null }));
       return;
     }
@@ -231,7 +232,20 @@ export default function MerchantDocumentCenter({ locale, compact = false }: { lo
                 {canUpload ? (
                   <div className={styles.uploadRow}>
                     <div className={styles.uploadControls}>
-                      <label className={styles.uploadBox}>
+                      <label
+                        className={styles.uploadBox}
+                        data-dragging={dragging === item.id}
+                        onDragEnter={event => { event.preventDefault(); setDragging(item.id); }}
+                        onDragOver={event => event.preventDefault()}
+                        onDragLeave={event => {
+                          if (!event.currentTarget.contains(event.relatedTarget as Node | null)) setDragging(null);
+                        }}
+                        onDrop={event => {
+                          event.preventDefault();
+                          setDragging(null);
+                          chooseFile(item.id, event.dataTransfer.files?.[0] ?? null, null);
+                        }}
+                      >
                         <span className={styles.uploadIcon} aria-hidden="true"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><path d="M12 16V4M7 9l5-5 5 5M4 16v3a1 1 0 001 1h14a1 1 0 001-1v-3"/></svg></span>
                         <span className={styles.uploadCopy}>
                           <strong>{file ? file.name : locale === "ar" ? "اسحب الملف إلى هنا أو اختره" : locale === "en" ? "Drop your file here or choose one" : "Glissez votre fichier ici ou choisissez-le"}</strong>
