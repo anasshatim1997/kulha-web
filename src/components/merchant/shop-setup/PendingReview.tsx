@@ -136,57 +136,64 @@ export function PendingReview({ locale, merchant, t }: Props) {
                 ) : (
                     <>
                         <div className={styles.pendingMain}>
-                            <MerchantDocumentCenter locale={locale} compact />
-                            <section className={styles.statusCard} aria-labelledby="merchant-progress-title">
-                                <div className={styles.statusHead}>
-                                    <h2 id="merchant-progress-title">{t.trackerLabel}</h2>
-                                    <span className={styles.statusPill}>{t.statuses[merchant.status]}</span>
-                                </div>
-                                {reason}
-                                <ol className={styles.journey}>
-                                    {steps.map((step) => (
-                                        <li key={step.key} className={`${styles.journeyStep} ${step.className}`} aria-current={step.key === "review" ? "step" : undefined}>
-                                            <span className={styles.journeyMarker} aria-hidden="true">
-                                                {step.key === "send" ? <CheckIcon /> : step.key === "review" ? <ClockIcon /> : null}
-                                            </span>
-                                            <div className={styles.journeyText}>
-                                                <strong>{step.title}{step.hint && <span className={styles.srOnly}> ({step.hint})</span>}</strong>
-                                                <span>{step.body}</span>
-                                            </div>
-                                        </li>
-                                    ))}
-                                </ol>
-                                <div className={styles.statusFoot}>
-                                    <p className={styles.liveNote} role="status">
-                                        {text(
-                                            locale,
-                                            "We’re checking for updates automatically. You can leave this page open.",
-                                            "Nous vérifions les mises à jour automatiquement. Vous pouvez laisser cette page ouverte.",
-                                            "نتحقق من التحديثات تلقائياً. يمكنك ترك هذه الصفحة مفتوحة.",
-                                        )}
-                                    </p>
-                                    <BackLink href={accountHref} label={t.workspaceBack} className={styles.ghostBack} />
-                                </div>
-                            </section>
-                            <aside className={styles.aside} aria-label={text(locale, "Business details", "Informations du commerce", "معلومات المتجر")}>
-                                <section className={styles.summary} aria-labelledby="merchant-pending-title">
-                                    <div className={styles.summaryHead}>
-                                        <span className={styles.avatar} aria-hidden="true">{initial}</span>
-                                        <div className={styles.summaryId}>
-                                            <h2 id="merchant-pending-title" className={styles.summaryName}>{merchant.name}</h2>
-                                            <span className={styles.typeTag}>{t.types[merchant.businessType]}</span>
+                            <div className={styles.uploadPane}>
+                                <MerchantDocumentCenter locale={locale} compact />
+                            </div>
+                            <div className={styles.sideColumn}>
+                                <section className={styles.statusCard} aria-labelledby="merchant-progress-title">
+                                    <div className={styles.statusHead}>
+                                        <div>
+                                            <span className={styles.statusEyebrow}>{text(locale, "APPLICATION STATUS", "SUIVI DU DOSSIER", "حالة الطلب")}</span>
+                                            <h2 id="merchant-progress-title">{t.trackerLabel}</h2>
                                         </div>
+                                        <span className={styles.statusPill}>{t.statuses[merchant.status]}</span>
                                     </div>
-                                    <dl className={styles.facts}>
-                                        <div className={styles.fact}>
-                                            <dt>{t.address}</dt>
-                                            <dd>{merchant.address}{place && <span className={styles.factSub}>{place}</span>}</dd>
-                                        </div>
-                                        <div className={styles.fact}><dt>{t.phone}</dt><dd><bdi dir="ltr">{merchant.phone}</bdi></dd></div>
-                                        <div className={styles.fact}><dt>{t.openingHours}</dt><dd><Hours openingHours={merchant.openingHours} t={t} /></dd></div>
-                                    </dl>
+                                    {reason}
+                                    <ol className={styles.journey}>
+                                        {steps.map((step) => (
+                                            <li key={step.key} className={`${styles.journeyStep} ${step.className}`} aria-current={step.key === "review" ? "step" : undefined}>
+                                                <span className={styles.journeyMarker} aria-hidden="true">
+                                                    {step.key === "send" ? <CheckIcon /> : step.key === "review" ? <ClockIcon /> : null}
+                                                </span>
+                                                <div className={styles.journeyText}>
+                                                    <strong>{step.title}{step.hint && <span className={styles.srOnly}> ({step.hint})</span>}</strong>
+                                                    <span>{step.body}</span>
+                                                </div>
+                                            </li>
+                                        ))}
+                                    </ol>
+                                    <div className={styles.statusFoot}>
+                                        <p className={styles.liveNote} role="status">
+                                            {text(
+                                                locale,
+                                                "Updates are checked automatically.",
+                                                "Les mises à jour sont vérifiées automatiquement.",
+                                                "يتم التحقق من التحديثات تلقائياً.",
+                                            )}
+                                        </p>
+                                        <BackLink href={accountHref} label={t.workspaceBack} className={styles.ghostBack} />
+                                    </div>
                                 </section>
-                            </aside>
+                                <aside className={styles.aside} aria-label={text(locale, "Business details", "Informations du commerce", "معلومات المتجر")}>
+                                    <section className={styles.summary} aria-labelledby="merchant-pending-title">
+                                        <div className={styles.summaryHead}>
+                                            <span className={styles.avatar} aria-hidden="true">{initial}</span>
+                                            <div className={styles.summaryId}>
+                                                <h2 id="merchant-pending-title" className={styles.summaryName}>{merchant.name}</h2>
+                                                <span className={styles.typeTag}>{t.types[merchant.businessType]}</span>
+                                            </div>
+                                        </div>
+                                        <dl className={styles.facts}>
+                                            <div className={styles.fact}>
+                                                <dt>{t.address}</dt>
+                                                <dd>{merchant.address}{place && <span className={styles.factSub}>{place}</span>}</dd>
+                                            </div>
+                                            <div className={styles.fact}><dt>{t.phone}</dt><dd><bdi dir="ltr">{merchant.phone}</bdi></dd></div>
+                                            <div className={styles.fact}><dt>{t.openingHours}</dt><dd><Hours openingHours={merchant.openingHours} t={t} /></dd></div>
+                                        </dl>
+                                    </section>
+                                </aside>
+                            </div>
                         </div>
                     </>
                 )}
