@@ -4,6 +4,15 @@ import { useCallback, useEffect, useState } from "react";
 import type { SiteLocale } from "@/lib/i18n/site-copy";
 import styles from "./MerchantDocumentReview.module.css";
 
+type DocumentRequestItem = {
+  id: string;
+  documentType: string;
+  description: string;
+  dueAt: string | null;
+  status: string;
+  createdAt: string;
+};
+
 type DocumentItem = {
   id: string;
   requestId: string;
@@ -176,8 +185,10 @@ function formatDate(value: string, locale: SiteLocale) {
 export default function MerchantDocumentReview({ merchantId, locale }: { merchantId: string; locale: SiteLocale }) {
   const t = labels[locale];
   const [items, setItems] = useState<DocumentItem[]>([]);
-  const [type, setType] = useState<string>("CNIE");
-  const [description, setDescription] = useState(() => documentInstructions(locale, "CNIE"));
+  const [requests, setRequests] = useState<DocumentRequestItem[]>([]);
+  const [selectedTypes, setSelectedTypes] = useState<string[]>([]);
+  const [activeType, setActiveType] = useState<string>("CNIE");
+  const [descriptions, setDescriptions] = useState<Record<string, string>>({ CNIE: documentInstructions(locale, "CNIE") });
   const [reason, setReason] = useState<Record<string, string>>({});
   const [error, setError] = useState("");
   const [success, setSuccess] = useState("");
@@ -193,7 +204,11 @@ export default function MerchantDocumentReview({ merchantId, locale }: { merchan
       : payload && typeof payload === "object" && "items" in payload && Array.isArray(payload.items)
         ? payload.items
         : [];
+    const requestResponse = await fetch("/api/bff/admin/merchants/" + merchantId + "/document-requests", { cache: "no-store" });
+    if (!requestResponse.ok) throw new Error(t.loadError);
+    const requestPayload: unknown = await requestResponse.json();
     setItems(documents as DocumentItem[]);
+    setRequests(Array.isArray(requestPayload) ? requestPayload as DocumentRequestItem[] : []);
   }, [merchantId, t.loadError]);
 
   useEffect(() => {
@@ -206,18 +221,26 @@ export default function MerchantDocumentReview({ merchantId, locale }: { merchan
     return () => { active = false; };
   }, [refresh, t.loadError]);
 
+  const activeRequests = requests.filter(item => ["REQUESTED", "SUBMITTED", "VERIFIED", "REUPLOAD_REQUIRED"].includes(item.status));
+  const requestedTypes = new Set(activeRequests.map(item => item.documentType));
+  const availableTypes = t.typeValues.filter(value => !requestedTypes.has(value));
+
   async function requestDocument() {
+    if (!selectedTypes.length) return;
     setBusy("request");
     setError("");
     setSuccess("");
     try {
-      const response = await fetch("/api/bff/admin/merchants/" + merchantId + "/document-requests", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ documentType: type, description })
-      });
-      if (!response.ok) throw new Error(t.requestError);
-      setSuccess(t.requestSent);
+      for (const documentType of selectedTypes) {
+        const response = await fetch("/api/bff/admin/merchants/" + merchantId + "/document-requests", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ documentType, description: descriptions[documentType]?.trim() || documentInstructions(locale, documentType) })
+        });
+        if (!response.ok) throw new Error(t.requestError);
+      }
+      setSuccess(locale === "ar" ? "تم إرسال طلبات الوثائق المحددة." : locale === "en" ? "The selected document requests have been sent." : "Les demandes de documents sélectionnées ont été envoyées.");
+      setSelectedTypes([]);
       await refresh();
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : t.requestError);
@@ -269,26 +292,77 @@ export default function MerchantDocumentReview({ merchantId, locale }: { merchan
           <span className={styles.sectionNumber}>01</span>
           <div>
             <h3 id="document-request-title">{t.requestTitle}</h3>
-            <p>{t.requestIntro}</p>
+            <p>{locale === "ar" ? "حدد الوثائق المطلوبة. ستظهر الطلبات المرسلة وحالتها هنا." : locale === "en" ? "Choose the documents the shop must provide. Existing requests and their status stay visible here." : "Sélectionnez les pièces à transmettre. Les demandes déjà envoyées et leur statut restent visibles ici."}</p>
           </div>
         </div>
-        <div className={styles.requestFields}>
-          <label className={styles.field}>
-            <span>{t.type}</span>
-            <select value={type} onChange={event => { setType(event.target.value); setDescription(documentInstructions(locale, event.target.value)); }}>
-              {t.typeValues.map((value, index) => <option key={value} value={value}>{t.types[index]}</option>)}
-            </select>
-          </label>
-          <label className={styles.field}>
-            <span>{t.description}</span>
-            <textarea rows={8} value={description} onChange={event => setDescription(event.target.value)} maxLength={2000} aria-describedby="document-instructions-hint" />
-            <small id="document-instructions-hint" className={styles.fieldHint}>{locale === "ar" ? "اقتراح قابل للتعديل حسب نوع الوثيقة المحددة." : locale === "en" ? "Suggested wording for the selected document. You can edit it before sending." : "Suggestion adaptée au document sélectionné. Vous pouvez la modifier avant l’envoi."}</small>
-          </label>
-        </div>
+        {requests.length > 0 && (
+          <div className={styles.requestQueue} aria-label={locale === "ar" ? "الطلبات الحالية" : locale === "en" ? "Current document requests" : "Demandes de documents en cours"}>
+            <div className={styles.queueHeading}>
+              <strong>{locale === "ar" ? "متابعة الطلبات" : locale === "en" ? "Request tracking" : "Suivi des demandes"}</strong>
+              <span>{requests.length}</span>
+            </div>
+            {requests.map(item => (
+              <div className={styles.queueItem} key={item.id}>
+                <div className={styles.queueCopy}>
+                  <strong>{t.types[t.typeValues.indexOf(item.documentType)] || item.documentType}</strong>
+                  <small>{item.description}</small>
+                </div>
+                <span className={styles.queueStatus} data-status={item.status}>{item.status.replaceAll("_", " ")}</span>
+              </div>
+            ))}
+          </div>
+        )}
+        <fieldset className={styles.typePicker}>
+          <legend>{locale === "ar" ? "الوثائق المطلوبة" : locale === "en" ? "Documents to request" : "Pièces à demander"}</legend>
+          <div className={styles.typeOptions}>
+            {t.typeValues.map((value, index) => {
+              const alreadyRequested = requestedTypes.has(value);
+              const checked = selectedTypes.includes(value);
+              return (
+                <label key={value} className={styles.typeOption} data-selected={checked} data-disabled={alreadyRequested}>
+                  <input
+                    type="checkbox"
+                    value={value}
+                    checked={checked}
+                    disabled={alreadyRequested || busy === "request"}
+                    onChange={() => {
+                      setSelectedTypes(current => checked ? current.filter(item => item !== value) : [...current, value]);
+                      setActiveType(value);
+                      setDescriptions(current => current[value] ? current : { ...current, [value]: documentInstructions(locale, value) });
+                    }}
+                  />
+                  <span className={styles.typeOptionMark} aria-hidden="true">{alreadyRequested ? "✓" : checked ? "✓" : "+"}</span>
+                  <span className={styles.typeOptionText}>
+                    <strong>{t.types[index]}</strong>
+                    <small>{alreadyRequested ? (locale === "ar" ? "طلب موجود بالفعل" : locale === "en" ? "Already requested" : "Déjà demandé") : checked ? (locale === "ar" ? "محدد" : locale === "en" ? "Selected" : "Sélectionné") : (locale === "ar" ? "إضافة إلى الطلب" : locale === "en" ? "Add to request" : "Ajouter à la demande")}</small>
+                  </span>
+                </label>
+              );
+            })}
+          </div>
+        </fieldset>
+        {selectedTypes.length > 0 && (
+          <div className={styles.instructionEditor}>
+            <div className={styles.instructionTop}>
+              <label htmlFor="document-instructions">{locale === "ar" ? "تعليمات الوثيقة" : locale === "en" ? "Instructions for selected document" : "Consignes pour le document sélectionné"}</label>
+              <select value={activeType} onChange={event => setActiveType(event.target.value)}>
+                {selectedTypes.map(value => <option key={value} value={value}>{t.types[t.typeValues.indexOf(value)] || value}</option>)}
+              </select>
+            </div>
+            <textarea
+              id="document-instructions"
+              rows={4}
+              value={descriptions[activeType] ?? documentInstructions(locale, activeType)}
+              onChange={event => setDescriptions(current => ({ ...current, [activeType]: event.target.value }))}
+              maxLength={2000}
+            />
+            <small>{locale === "ar" ? "يمكنك تخصيص التعليمات لكل وثيقة قبل الإرسال." : locale === "en" ? "Instructions are saved separately for each selected document." : "Les consignes sont personnalisables séparément pour chaque document sélectionné."}</small>
+          </div>
+        )}
         <div className={styles.requestFooter}>
-          <span>{description.length}/2000</span>
-          <button type="button" className={styles.primary} onClick={requestDocument} disabled={busy === "request" || !type.trim() || !description.trim()}>
-            {busy === "request" ? t.sending : t.request}
+          <span>{selectedTypes.length ? (locale === "ar" ? selectedTypes.length + " وثيقة محددة" : locale === "en" ? selectedTypes.length + " selected" : selectedTypes.length + " pièce(s) sélectionnée(s)") : (locale === "ar" ? "لم يتم تحديد وثائق" : locale === "en" ? "No documents selected" : "Aucune pièce sélectionnée")}</span>
+          <button type="button" className={styles.primary} onClick={requestDocument} disabled={busy === "request" || selectedTypes.length === 0}>
+            {busy === "request" ? t.sending : (locale === "ar" ? "إرسال الطلبات المحددة" : locale === "en" ? "Send selected requests" : "Envoyer les demandes sélectionnées")}
           </button>
         </div>
       </section>
