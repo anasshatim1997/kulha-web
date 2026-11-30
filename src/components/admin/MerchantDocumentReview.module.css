@@ -269,8 +269,8 @@
 }
 .instructionEditor textarea {
   width: 100%;
-  min-height: 104px;
-  resize: vertical;
+  min-height: 180px;
+  resize: none;
   padding: 11px 12px;
   border: 1px solid #dedfd4;
   border-radius: 9px;
