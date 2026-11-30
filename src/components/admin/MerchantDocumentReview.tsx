@@ -325,12 +325,9 @@ export default function MerchantDocumentReview({ merchantId, locale }: { merchan
                     checked={checked}
                     disabled={alreadyRequested || busy === "request"}
                     onChange={() => {
-                      setSelectedTypes(current => {
-                        const next = checked ? current.filter(item => item !== value) : [...current, value];
-                        setActiveType(next.includes(activeType) ? activeType : next[0] ?? value);
-                        return next;
-                      });
-                      if (!checked) setActiveType(value);
+                      const next = checked ? selectedTypes.filter(item => item !== value) : [...selectedTypes, value];
+                      setSelectedTypes(next);
+                      setActiveType(next.includes(activeType) ? activeType : next[0] ?? value);
                       setDescriptions(current => current[value] ? current : { ...current, [value]: documentInstructions(locale, value) });
                     }}
                   />
