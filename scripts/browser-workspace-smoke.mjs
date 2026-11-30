@@ -1350,6 +1350,7 @@ try {
         await adminPage.getByRole("button", { name: "Send selected requests" }).click();
         await waitForBackendRequest(item => item.method === "POST" && /^\/admin\/merchants\/.+\/document-requests$/.test(item.path), "Admin document request");
         await adminPage.getByText("Commercial register (RC)", { exact: true }).first().waitFor({ state: "visible" });
+        if (!(await adminPage.getByLabel("Commercial register (RC)").isDisabled())) throw new Error("A document type remains selectable after its request was sent.");
         const informationDecision = adminPage.getByTestId("merchant-review-decision");
         await informationDecision.getByRole("button", { name: "Request information" }).click();
         await informationDecision.getByLabel("Reason (required)").fill("Please confirm the pickup entrance address.");
