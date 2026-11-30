@@ -1123,7 +1123,7 @@ try {
                 if (route.path === "/en/admin/merchant-review") {
                     const documentReview = page.getByTestId("merchant-document-review");
                     await documentReview.waitFor({ state: "visible" });
-                    await documentReview.getByLabel("National identity card (CNIE)").check();
+                    await documentReview.locator('input[type="checkbox"][value="CNIE"]').check();
                     const requestType = documentReview.locator(".instructionTop select");
                     const instructions = documentReview.locator(".instructionEditor textarea");
                     await instructions.waitFor({ state: "visible" });
@@ -1138,10 +1138,10 @@ try {
                             : { identity: "national identity card", register: "commercial register", company: "common company identifier" };
                     const initialInstructions = await instructions.inputValue();
                     if (!initialInstructions.toLowerCase().includes(instructionTerms.identity.toLowerCase())) throw new Error("CNIE instructions must be suggested in the active locale.");
-                    await documentReview.getByLabel("Commercial register (RC)").check();
+                    await documentReview.locator('input[type="checkbox"][value="RC"]').check();
                     await requestType.selectOption("RC");
                     if (!(await instructions.inputValue()).toLowerCase().includes(instructionTerms.register.toLowerCase())) throw new Error("Commercial-register instructions must change with the selected document in the active locale.");
-                    await documentReview.getByLabel("Company identifier (ICE)").check();
+                    await documentReview.locator('input[type="checkbox"][value="ICE"]').check();
                     await requestType.selectOption("ICE");
                     if (!(await instructions.inputValue()).toLowerCase().includes(instructionTerms.company.toLowerCase())) throw new Error("ICE instructions must change with the selected document in the active locale.");
                     const selectBounds = await requestType.boundingBox();
@@ -1349,11 +1349,11 @@ try {
         const adminPage = await adminContext.newPage();
         await adminPage.goto(origin + "/en/admin/merchant-review", { waitUntil: "networkidle" });
         const firstReview = await openMerchantVerifyMode(adminPage);
-        await adminPage.getByLabel("Commercial register (RC)").check();
+        await adminPage.locator('[data-testid="merchant-document-review"] input[type="checkbox"][value="RC"]').check();
         await adminPage.getByRole("button", { name: "Send selected requests" }).click();
         await waitForBackendRequest(item => item.method === "POST" && /^\/admin\/merchants\/.+\/document-requests$/.test(item.path), "Admin document request");
         await adminPage.getByText("Commercial register (RC)", { exact: true }).first().waitFor({ state: "visible" });
-        if (!(await adminPage.getByLabel("Commercial register (RC)").isDisabled())) throw new Error("A document type remains selectable after its request was sent.");
+        if (!(await adminPage.locator('[data-testid="merchant-document-review"] input[type="checkbox"][value="RC"]').isDisabled())) throw new Error("A document type remains selectable after its request was sent.");
         const informationDecision = adminPage.getByTestId("merchant-review-decision");
         await informationDecision.getByRole("button", { name: "Request information" }).click();
         await informationDecision.getByLabel("Reason (required)").fill("Please confirm the pickup entrance address.");
