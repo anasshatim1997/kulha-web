@@ -50,7 +50,7 @@ const businessTypes: BusinessType[] = ["BAKERY", "CAFE", "RESTAURANT", "SUPERMAR
 const fieldIds: Record<FieldKey, string> = {
     name: "merchant-name", address: "merchant-address", city: "merchant-city", district: "merchant-district", phone: "merchant-phone", openingHours: "merchant-hours",
 };
-const STEP_FIELDS: FieldKey[][] = [["name"], ["address", "city", "phone"], ["openingHours"]];
+const STEP_FIELDS: FieldKey[][] = [["name"], ["address", "city", "phone"], ["openingHours"], []];
 const LAST_STEP = STEP_FIELDS.length - 1;
 
 function validate(values: MerchantFormValues, t: Copy): { errors: FormErrors; hoursDay?: DayKey } {
@@ -131,6 +131,7 @@ export function MerchantApplicationPanel() {
     const [settledKey, setSettledKey] = useState<string | null>(null);
     const [loadFailure, setLoadFailure] = useState<{ key: string; message: string } | null>(null);
     const [submitting, setSubmitting] = useState(false);
+    const [identityDocument, setIdentityDocument] = useState<File | null>(null);
     const [resending, setResending] = useState(false);
     const [fieldError, setFieldError] = useState<string | null>(null);
     const [errors, setErrors] = useState<FormErrors>({});
@@ -339,6 +340,14 @@ export function MerchantApplicationPanel() {
         event.preventDefault();
         setFieldError(null);
         if (!checkStep(step)) return;
+        if (step === LAST_STEP && !identityDocument) {
+            setFieldError(pick(locale, "Please upload a clear copy of your valid national identity card.", "Veuillez joindre une copie nette et valide de votre carte nationale d’identité.", "يرجى إرفاق نسخة واضحة وسارية من بطاقتك الوطنية."));
+            return;
+        }
+        if (step === LAST_STEP && identityDocument && (!['image/jpeg', 'image/png', 'application/pdf'].includes(identityDocument.type) || identityDocument.size > 10 * 1024 * 1024)) {
+            setFieldError(pick(locale, "Choose a JPG, PNG or PDF file no larger than 10 MB.", "Choisissez un fichier JPG, PNG ou PDF de 10 Mo maximum.", "اختر ملف JPG أو PNG أو PDF لا يتجاوز 10 ميغابايت."));
+            return;
+        }
         if (step < LAST_STEP) {
             goTo(step + 1);
             return;
@@ -362,6 +371,20 @@ export function MerchantApplicationPanel() {
                 ? await api.put<MerchantRecord>("/merchants/me", payload)
                 : await api.post<MerchantRecord>("/merchants/apply", payload);
             setMerchant(saved);
+            const requests = await api.get<Array<{ id: string; documentType: string; status: string }>>("/merchants/me/document-requests");
+            let identityRequest = requests.find(item => item.documentType === "CNIE" && ["REQUESTED", "REUPLOAD_REQUIRED", "SUBMITTED", "VERIFIED"].includes(item.status));
+            if (!identityRequest) {
+                identityRequest = await api.post<{ id: string; documentType: string; status: string }>("/merchants/me/document-requests", {
+                    documentType: "CNIE",
+                    description: pick(locale, "Please provide a clear, valid copy of both sides of your national identity card (CNIE). Make sure your photo, full name and card number are readable.", "Merci de transmettre une copie recto-verso, nette et en cours de validité de votre carte nationale d’identité (CNIE). Veillez à ce que votre photo, votre nom complet et le numéro de la carte soient parfaitement lisibles.", "يرجى إرسال نسخة واضحة وسارية من وجهي البطاقة الوطنية للتعريف (CNIE)، مع التأكد من وضوح الصورة والاسم الكامل ورقم البطاقة.")
+                });
+            }
+            if (["REQUESTED", "REUPLOAD_REQUIRED"].includes(identityRequest.status)) {
+                const body = new FormData();
+                body.append("file", identityDocument as File);
+                const upload = await fetch("/api/bff/merchants/me/document-requests/" + identityRequest.id + "/documents", { method: "POST", body });
+                if (!upload.ok) throw new Error(pick(locale, "Your application was saved, but the identity document could not be uploaded. You can retry it from your review page.", "Votre dossier a été enregistré, mais la pièce d’identité n’a pas pu être envoyée. Vous pourrez réessayer depuis la page de suivi.", "تم حفظ طلبك، لكن تعذر إرسال وثيقة الهوية. يمكنك إعادة المحاولة من صفحة متابعة الطلب."));
+            }
             setFieldError(null);
             toast.success({ title: t.sentTitle, description: t.sentBody });
         } catch (error) {
@@ -448,10 +471,13 @@ export function MerchantApplicationPanel() {
 
     const copy = shopSetupCopy[locale];
     const isLast = step === LAST_STEP;
+    const identityStepTitle = pick(locale, "Identity document", "Pièce d’identité", "وثيقة الهوية");
+    const identityStepLead = pick(locale, "Send a clear, valid copy of your national identity card before submitting your application.", "Transmettez une copie nette et en cours de validité de votre carte nationale d’identité avant l’envoi du dossier.", "أرسل نسخة واضحة وسارية من بطاقتك الوطنية قبل تقديم الطلب.");
     const stepHeadings = [
         [copy.shopTitle, copy.shopLead],
         [copy.locationTitle, copy.locationLead],
         [copy.hoursTitle, copy.hoursLead],
+        [identityStepTitle, identityStepLead],
     ] as const;
     const previewMeta = [copy.types[values.businessType], values.city.trim()].filter(Boolean).join(" · ");
     const previewHours = hoursTouched || isLast ? formatPreviewHours(values.hours, t.daysShort, t.hoursClosed) : null;
@@ -463,7 +489,7 @@ export function MerchantApplicationPanel() {
                 <p>{copy.lead}</p>
             </header>
 
-            <SetupStepper label={copy.stepperLabel} steps={copy.steps} current={step} onGoTo={goTo} />
+            <SetupStepper label={copy.stepperLabel} steps={[...copy.steps, identityStepTitle]} current={step} onGoTo={goTo} />
 
             <div className={styles.layout}>
                 <section className={styles.card} aria-labelledby="merchant-form-title">
@@ -555,6 +581,16 @@ export function MerchantApplicationPanel() {
                                         </div>
                                     </div>
                                 </>
+                            )}
+
+                            {step === 3 && (
+                                <div className={styles.field}>
+                                    <label htmlFor="merchant-cnie" className={styles.label}>{pick(locale, "National identity card (CNIE)", "Carte nationale d’identité (CNIE)", "البطاقة الوطنية للتعريف (CNIE)")}</label>
+                                    <p className={styles.hint}>{pick(locale, "Merci de transmettre une copie recto-verso, nette et en cours de validité de votre carte nationale d’identité (CNIE). Veillez à ce que votre photo, votre nom complet et le numéro de la carte soient parfaitement lisibles.", "Merci de transmettre une copie recto-verso, nette et en cours de validité de votre carte nationale d’identité (CNIE). Veillez à ce que votre photo, votre nom complet et le numéro de la carte soient parfaitement lisibles.", "يرجى إرسال نسخة واضحة وسارية من وجهي البطاقة الوطنية للتعريف (CNIE)، مع التأكد من وضوح الصورة والاسم الكامل ورقم البطاقة.")}</p>
+                                    <input id="merchant-cnie" name="identityDocument" type="file" accept="image/jpeg,image/png,application/pdf" className={styles.input} onChange={event => { const file = event.target.files?.[0] ?? null; setIdentityDocument(file); setFieldError(null); }} aria-describedby="merchant-cnie-hint" required />
+                                    <p id="merchant-cnie-hint" className={styles.hint}>{pick(locale, "JPG, PNG or PDF · 10 MB maximum · both sides must be readable", "JPG, PNG ou PDF · 10 Mo maximum · les deux faces doivent être lisibles", "JPG أو PNG أو PDF · 10 ميغابايت كحد أقصى · يجب أن يكون الوجهان واضحين")}</p>
+                                    {identityDocument && <p className={styles.hint}>{identityDocument.name} · {(identityDocument.size / (1024 * 1024)).toFixed(1)} MB</p>}
+                                </div>
                             )}
 
                             {step === 2 && (
