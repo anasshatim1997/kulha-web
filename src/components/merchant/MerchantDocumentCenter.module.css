@@ -661,3 +661,79 @@
     .compact .uploadActions { align-items: stretch; flex-direction: column; }
     .compact .submit { width: 100%; }
 }
+
+
+.compact {
+    height: auto;
+    min-height: 0;
+    gap: 14px;
+}
+.compact .list {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 310px), 1fr));
+    align-content: start;
+    gap: 12px;
+    overflow: visible;
+    padding: 0;
+}
+.compact .request {
+    min-width: 0;
+    align-content: start;
+    gap: 12px;
+    padding: 15px;
+}
+.compact .requestTop {
+    align-items: flex-start;
+    flex-wrap: wrap;
+}
+.compact .requestTitle {
+    flex: 1 1 170px;
+}
+.compact .requestTitle h3 {
+    font-size: 16px;
+    line-height: 1.3;
+}
+.compact .status {
+    max-width: 100%;
+    font-size: 11px;
+}
+.compact .instructions {
+    padding: 11px 13px;
+}
+.compact .instructions p {
+    font-size: 13px;
+    line-height: 1.45;
+}
+.compact .uploadControls {
+    gap: 10px;
+}
+.compact .uploadBox {
+    min-height: 76px;
+    padding: 12px 14px;
+}
+.compact .uploadIcon {
+    width: 40px;
+    height: 40px;
+    flex-basis: 40px;
+}
+.compact .uploadCopy strong {
+    font-size: 14px;
+}
+.compact .uploadCopy small {
+    font-size: 12px;
+}
+.compact .submit {
+    min-height: 42px;
+    font-size: 13px;
+}
+.compact .uploadActions > span {
+    font-size: 12px;
+}
+@media (max-width: 760px) {
+    .compact {
+        height: auto;
+    }
+    .compact .list {
+        grid-template-columns: minmax(0, 1fr);
+        overflow: visible;
+    }
+}
