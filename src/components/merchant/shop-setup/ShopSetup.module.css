@@ -2415,3 +2415,188 @@
     font-size: 13px;
   }
 }
+
+
+@media (min-width: 761px) {
+  .pendingPage > .shopOverview {
+    position: static;
+    width: 100%;
+    min-width: 0;
+    margin: 12px 0 18px;
+  }
+  .pendingPage > .shopOverview .summary {
+    box-sizing: border-box;
+    display: grid;
+    grid-template-columns: minmax(230px, .8fr) minmax(0, 2fr);
+    align-items: center;
+    width: 100%;
+    height: auto;
+    min-height: 0;
+    gap: 24px;
+    padding: 20px 26px;
+    overflow: visible;
+  }
+  .pendingPage > .shopOverview .summaryHead {
+    display: flex;
+    align-items: center;
+    min-width: 0;
+    gap: 14px;
+  }
+  .pendingPage > .shopOverview .summaryId {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    min-width: 0;
+    gap: 5px;
+  }
+  .pendingPage > .shopOverview .facts {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(130px, .7fr) minmax(0, 1.4fr);
+    align-items: start;
+    min-width: 0;
+    gap: 16px;
+    margin: 0;
+  }
+  .pendingPage > .shopOverview .fact,
+  .pendingPage > .shopOverview .fact:first-child {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    gap: 5px;
+    padding: 0 0 0 16px;
+    border: 0;
+    border-left: 1px solid #e8e5db;
+  }
+  .pendingPage[dir="rtl"] > .shopOverview .fact,
+  .pendingPage[dir="rtl"] > .shopOverview .fact:first-child {
+    padding: 0 16px 0 0;
+    border-left: 0;
+    border-right: 1px solid #e8e5db;
+  }
+  .pendingPage > .shopOverview .fact dt {
+    display: block;
+    margin: 0;
+    color: #7c897d;
+    font-size: 11px;
+    font-weight: 900;
+    letter-spacing: .06em;
+    line-height: 1.3;
+    text-transform: uppercase;
+  }
+  .pendingPage > .shopOverview .fact dd {
+    min-width: 0;
+    margin: 0;
+    color: #254b36;
+    font-size: 14px;
+    line-height: 1.45;
+    overflow-wrap: anywhere;
+  }
+  .pendingPage > .shopOverview .hoursList {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    width: 100%;
+    margin: 0;
+    padding: 0;
+  }
+  .pendingPage > .shopOverview .hoursItem {
+    display: grid;
+    grid-template-columns: minmax(34px, auto) minmax(24px, 1fr) auto;
+    align-items: center;
+    gap: 7px;
+    width: 100%;
+    min-width: 0;
+  }
+  .pendingPage > .shopOverview .hoursDays,
+  .pendingPage > .shopOverview .hoursTime,
+  .pendingPage > .shopOverview .hoursClosed {
+    color: #526858;
+    font-size: 11px;
+    line-height: 1.3;
+    white-space: nowrap;
+  }
+  .pendingPage > .shopOverview .hoursTrack {
+    min-width: 24px;
+    height: 6px;
+    background: #edf0e8;
+  }
+  .pendingPage > .shopOverview .hoursBar {
+    background: #3c8159;
+  }
+  .pendingPage > .shopOverview .hoursRaw {
+    margin: 0;
+    color: #254b36;
+    font-size: 13px;
+    line-height: 1.45;
+  }
+}
+@media (max-width: 760px) {
+  .pendingPage > .shopOverview {
+    position: static;
+    width: 100%;
+    min-width: 0;
+    margin: 8px 0 14px;
+  }
+  .pendingPage > .shopOverview .summary {
+    box-sizing: border-box;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    width: 100%;
+    height: auto;
+    min-height: 0;
+    gap: 16px;
+    padding: 17px;
+    overflow: visible;
+  }
+  .pendingPage > .shopOverview .summaryHead {
+    display: flex;
+    align-items: center;
+    min-width: 0;
+  }
+  .pendingPage > .shopOverview .facts {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+    min-width: 0;
+  }
+  .pendingPage > .shopOverview .fact,
+  .pendingPage > .shopOverview .fact:first-child {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    min-width: 0;
+    padding: 10px 0 0;
+    border: 0;
+    border-top: 1px solid #ece9df;
+  }
+  .pendingPage > .shopOverview .fact dt {
+    display: block;
+    color: #7c897d;
+    font-size: 11px;
+    font-weight: 900;
+  }
+  .pendingPage > .shopOverview .fact dd {
+    margin: 0;
+    color: #254b36;
+    font-size: 13px;
+    overflow-wrap: anywhere;
+  }
+  .pendingPage > .shopOverview .hoursList {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    width: 100%;
+  }
+  .pendingPage > .shopOverview .hoursItem {
+    display: grid;
+    grid-template-columns: minmax(42px, auto) minmax(28px, 1fr) auto;
+    gap: 8px;
+    width: 100%;
+  }
+  .pendingPage > .shopOverview .hoursDays,
+  .pendingPage > .shopOverview .hoursTime,
+  .pendingPage > .shopOverview .hoursClosed {
+    font-size: 11px;
+    white-space: nowrap;
+  }
+}
