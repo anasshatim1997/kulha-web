@@ -33,7 +33,9 @@ const labels = {
     verified: "Document validé",
     rejected: "Demande clôturée",
     requestDate: "Demandé le",
-    fileReady: "Prêt à être envoyé"
+    fileReady: "Prêt à être envoyé",
+    expand: "Afficher les détails et envoyer",
+    collapse: "Masquer les détails"
   },
   en: {
     eyebrow: "MERCHANT WORKSPACE",
@@ -61,7 +63,9 @@ const labels = {
     verified: "Document verified",
     rejected: "Request closed",
     requestDate: "Request received",
-    fileReady: "Ready to submit"
+    fileReady: "Ready to submit",
+    expand: "Show details and upload",
+    collapse: "Hide details"
   },
   ar: {
     eyebrow: "مساحة التاجر",
@@ -89,7 +93,9 @@ const labels = {
     verified: "تم التحقق من الوثيقة",
     rejected: "تم إغلاق الطلب",
     requestDate: "تاريخ استلام الطلب",
-    fileReady: "جاهز للإرسال"
+    fileReady: "جاهز للإرسال",
+    expand: "عرض التفاصيل والإرسال",
+    collapse: "إخفاء التفاصيل"
   }
 } as const;
 
@@ -132,6 +138,7 @@ export default function MerchantDocumentCenter({ locale, compact = false }: { lo
   const [dragging, setDragging] = useState<string | null>(null);
   const [error, setError] = useState("");
   const [success, setSuccess] = useState("");
+  const [expandedRequest, setExpandedRequest] = useState<string | null>(null);
 
   const load = useCallback(async () => {
     const response = await fetch("/api/bff/merchants/me/document-requests", { cache: "no-store" });
@@ -215,15 +222,27 @@ export default function MerchantDocumentCenter({ locale, compact = false }: { lo
             const canUpload = ["REQUESTED", "REUPLOAD_REQUIRED"].includes(item.status);
             const file = files[item.id];
             return (
-              <article className={styles.request} key={item.id}>
-                <div className={styles.requestTop}>
-                  <div className={styles.requestIndex}>{String(index + 1).padStart(2, "0")}</div>
-                  <div className={styles.requestTitle}>
-                    <h3>{documentLabel(item.documentType, locale)}</h3>
-                    <p>{t.requestDate} · {dateLabel(item.createdAt, locale)}</p>
-                  </div>
-                  <span className={styles.status} data-status={item.status}>{statusLabel(item.status, t)}</span>
-                </div>
+              <article className={`${styles.request} ${expandedRequest === item.id ? styles.requestExpanded : ""}`} key={item.id}>
+                <button
+                  type="button"
+                  className={styles.requestToggle}
+                  aria-expanded={expandedRequest === item.id}
+                  aria-controls={`document-request-${item.id}`}
+                  aria-label={`${documentLabel(item.documentType, locale)} — ${expandedRequest === item.id ? t.collapse : t.expand}`}
+                  onClick={() => setExpandedRequest(current => current === item.id ? null : item.id)}
+                >
+                  <span className={styles.requestTop}>
+                    <span className={styles.requestIndex}>{String(index + 1).padStart(2, "0")}</span>
+                    <span className={styles.requestTitle}>
+                      <strong>{documentLabel(item.documentType, locale)}</strong>
+                      <span>{t.requestDate} · {dateLabel(item.createdAt, locale)}</span>
+                    </span>
+                    <span className={styles.status} data-status={item.status}>{statusLabel(item.status, t)}</span>
+                    <span className={styles.chevron} aria-hidden="true"><svg viewBox="0 0 20 20" width="20" height="20" fill="none"><path d="m5 7.5 5 5 5-5" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/></svg></span>
+                  </span>
+                </button>
+                <div className={styles.expansion} id={`document-request-${item.id}`} aria-hidden={expandedRequest !== item.id}>
+                  <div className={styles.expansionInner}>
                 <div className={styles.instructions}>
                   <span>{locale === "ar" ? "تعليمات الفريق" : locale === "en" ? "Team instruction" : "Consigne de l’équipe"}</span>
                   <p>{item.description}</p>
@@ -270,6 +289,8 @@ export default function MerchantDocumentCenter({ locale, compact = false }: { lo
                 ) : (
                   <p className={styles.closedState}>{statusLabel(item.status, t)}</p>
                 )}
+                  </div>
+                </div>
               </article>
             );
           })}
