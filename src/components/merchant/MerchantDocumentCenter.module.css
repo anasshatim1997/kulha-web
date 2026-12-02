@@ -193,772 +193,24 @@
   .submit, .remove { width: 100%; }
 }
 
+
 .compact {
-  position: relative;
-  gap: 22px;
-  min-width: 0;
-  padding: clamp(20px, 2.4vw, 30px);
-  border: 2px solid #b8cbb8;
-  border-top: 5px solid #0b3d28;
-  border-radius: 26px;
-  background: #fffefa;
-  box-shadow: 0 14px 36px rgb(7 51 36 / 9%);
-}
-.compact .header {
-  align-items: flex-start;
-  gap: 0;
-  padding: 0 0 18px;
-  border: 0;
-  border-bottom: 1px solid #eee7d9;
-  border-radius: 0;
-  background: transparent;
-}
-.compact .headerIcon,
-.compact .eyebrow {
-  display: none;
-}
-.compact .header h2 {
-  color: #123b2b;
-  font-size: clamp(22px, 2vw, 27px);
-  letter-spacing: -.035em;
-}
-.compact .header p {
-  max-width: 62ch;
-  margin-top: 7px;
-  color: #637267;
-  font-size: 15px;
-  line-height: 1.6;
-}
-.compact .list {
-  gap: 14px;
-}
-.compact .request {
-  gap: 17px;
-  padding: clamp(18px, 2vw, 24px);
-  border: 1px solid #eee7d9;
-  border-radius: 19px;
-  background: #fff;
-  box-shadow: 0 4px 16px rgb(28 54 37 / 4%);
-}
-.compact .requestTop {
-  align-items: flex-start;
-  gap: 12px;
-}
-.compact .requestIndex {
   display: grid;
-  flex-basis: 42px;
-  width: 42px;
-  height: 42px;
-  border-radius: 13px;
-  background: #edf2e9;
-  color: #24543a;
-}
-.compact .requestTitle h3 {
-  color: #0d2b1c;
-  font-size: 19px;
-  font-weight: 850;
-}
-.compact .requestTitle p {
-  margin-top: 4px;
-  color: #748176;
-  font-size: 13px;
-}
-.compact .status {
-  max-width: none;
-  padding: 6px 11px;
-  border: 1px solid #f0d69c;
-  border-radius: 999px;
-  background: #fff5df;
-  color: #80520b;
-  font-size: 12px;
-}
-.compact .instructions {
-  gap: 5px;
-  margin: 0;
-  padding: 14px 17px;
-  border: 0;
-  border-inline-start: 3px solid #e5b83f;
-  border-radius: 4px 12px 12px 4px;
-  background: #f7f3e9;
-}
-.compact .instructions span {
-  color: #526455;
-  font-size: 11px;
-  font-weight: 850;
-  letter-spacing: .055em;
-  text-transform: uppercase;
-}
-.compact .instructions p {
-  color: #263f30;
-  font-size: 14px;
-  font-weight: 550;
-  line-height: 1.6;
-}
-.compact .uploadBox {
-  min-height: 104px;
-  padding: 20px 22px;
-  border: 1.5px dashed #9ab5a0;
-  border-radius: 16px;
-  background: #fbfcf9;
-}
-.compact .uploadBox:hover,
-.compact .uploadBox[data-dragging="true"] {
-  border-color: #0b3d28;
-  background: #eef5e9;
-}
-.compact .uploadIcon {
-  width: 52px;
-  height: 52px;
-  flex-basis: 52px;
-  border-radius: 14px;
-  background: #0b3d28;
-  color: #f7c52f;
-}
-.compact .uploadCopy strong {
-  color: #173d2c;
-  font-size: 16px;
-}
-.compact .uploadCopy small {
-  color: #718075;
-  font-size: 13px;
-}
-.compact .submit {
-  min-height: 48px;
-  padding: 0 23px;
-  border-radius: 12px;
-  background: #0b3d28;
-  font-size: 14px;
-}
-.compact .submit:hover:not(:disabled) {
-  background: #14563a;
-}
-.compact .submit:disabled {
-  background: #e9e6dc;
-  color: #73786e;
-}
-.compact .uploadActions > span {
-  color: #748176;
-  font-size: 13px;
-}
-.compact .empty {
-  padding: 30px 22px;
-  border-color: #d9e2d5;
-  background: #f7f9f5;
-}
-.compact .empty h3 {
-  color: #173d2e;
-}
-.compact .empty p {
-  color: #69776d;
-}
-.compact .empty > span {
-  background: #e9f1e6;
-  color: #315d3b;
-}
-.compact .success {
-  border-color: #cfe0cc;
-  background: #f1f7ef;
-  color: #315d3b;
-}
-.compact .error {
-  border-color: #f0cbc3;
-  background: #fff5f2;
-  color: #963b2e;
-}
-@media (max-width: 640px) {
-  .compact {
-    gap: 17px;
-    padding: 17px;
-    border-radius: 21px;
-  }
-  .compact .request {
-    gap: 15px;
-    padding: 16px;
-    border-radius: 16px;
-  }
-  .compact .requestTop {
-    align-items: flex-start;
-    flex-direction: row;
-    flex-wrap: wrap;
-  }
-  .compact .requestTitle {
-    flex-basis: calc(100% - 58px);
-  }
-  .compact .status {
-    margin-inline-start: 54px;
-  }
-  .compact .uploadBox {
-    flex-direction: column;
-    gap: 11px;
-    padding: 20px 14px;
-    text-align: center;
-  }
-  .compact .uploadActions {
-    align-items: stretch;
-    flex-direction: column;
-  }
-  .compact .submit {
-    width: 100%;
-  }
-}
-
-
-.compact {
   align-content: start;
-  gap: 13px;
-  height: 100%;
-  min-height: 0;
-  padding: 18px;
-  border: 1px solid #e4e8de;
-  border-top: 3px solid #0b3d28;
-  border-radius: 20px;
-  background: #fffefa;
-  box-shadow: 0 5px 18px rgb(7 51 36 / 5%);
-}
-.compact .header {
-  align-items: flex-start;
-  gap: 0;
-  padding: 0 0 11px;
+  gap: 17px;
+  min-width: 0;
+  padding: 0;
   border: 0;
-  border-bottom: 1px solid #e9ece4;
   border-radius: 0;
   background: transparent;
-}
-.compact .header h2 {
-  font-size: 19px;
-  line-height: 1.15;
-}
-.compact .header p {
-  margin-top: 5px;
-  font-size: 11px;
-  line-height: 1.4;
-}
-.compact .list {
-  gap: 10px;
-  min-height: 0;
-}
-.compact .request {
-  gap: 10px;
-  padding: 12px;
-  border: 1px solid #e8eae2;
-  border-radius: 14px;
-  background: #fff;
   box-shadow: none;
 }
-.compact .requestTop {
-  align-items: center;
-  gap: 8px;
-}
-.compact .requestIndex {
-  flex-basis: 32px;
-  width: 32px;
-  height: 32px;
-  border-radius: 9px;
-  font-size: 10px;
-}
-.compact .requestTitle h3 {
-  font-size: 14px;
-  line-height: 1.25;
-}
-.compact .requestTitle p {
-  margin-top: 2px;
-  font-size: 10px;
-}
-.compact .status {
-  max-width: 112px;
-  padding: 4px 7px;
-  font-size: 9px;
-}
-.compact .instructions {
-  gap: 3px;
-  padding: 8px 10px;
-  border-inline-start-width: 2px;
-  border-radius: 3px 8px 8px 3px;
-}
-.compact .instructions span {
-  font-size: 9px;
-}
-.compact .instructions p {
-  font-size: 11px;
-  line-height: 1.4;
-}
-.compact .uploadControls {
-  gap: 9px;
-}
-.compact .uploadBox {
-  align-items: center;
-  gap: 10px;
-  min-height: 72px;
-  padding: 10px;
-  border-radius: 12px;
-}
-.compact .uploadIcon {
-  width: 36px;
-  height: 36px;
-  flex-basis: 36px;
-  border-radius: 10px;
-}
-.compact .uploadIcon svg {
-  width: 19px;
-  height: 19px;
-}
-.compact .uploadCopy strong {
-  font-size: 12px;
-  line-height: 1.3;
-}
-.compact .uploadCopy small {
-  font-size: 10px;
-}
-.compact .uploadActions {
-  gap: 8px;
-}
-.compact .submit {
-  min-height: 38px;
-  padding-inline: 17px;
-  border-radius: 10px;
-  font-size: 12px;
-}
-.compact .uploadActions > span {
-  font-size: 10px;
-  line-height: 1.3;
-}
-.compact .empty {
-  gap: 6px;
-  padding: 20px 12px;
-}
-.compact .empty > span {
-  width: 34px;
-  height: 34px;
-}
-.compact .empty h3 {
-  font-size: 14px;
-}
-.compact .empty p {
-  font-size: 11px;
-}
-.compact .success,
-.compact .error {
-  padding: 8px 10px;
-  font-size: 11px;
-}
-@media (max-width: 760px) {
-  .compact {
-    height: auto;
-    padding: 16px;
-  }
-  .compact .uploadBox {
-    flex-direction: row;
-    text-align: start;
-  }
-  .compact .uploadActions {
-    align-items: stretch;
-    flex-direction: column;
-  }
-  .compact .submit {
-    width: 100%;
-  }
-}
-
-
-.compact {
-    gap: 12px;
-    min-height: 0;
-    padding: 0;
-    border: 0;
-    border-radius: 0;
-    background: transparent;
-    box-shadow: none;
-}
 .compact .header {
-    align-items: baseline;
-    padding: 0 0 10px;
-    border: 0;
-}
-.compact .header h2 { font-size: clamp(19px, 1.8vw, 24px); }
-.compact .header p { margin-top: 3px; font-size: 12px; line-height: 1.4; }
-.compact .list { gap: 10px; min-height: 0; overflow-y: auto; padding: 2px 4px 4px 0; }
-.compact .request {
-    gap: 10px;
-    padding: 14px 0;
-    border: 0;
-    border-top: 1px solid #e7e1d4;
-    border-radius: 0;
-    background: transparent;
-    box-shadow: none;
-}
-.compact .requestTop { align-items: center; gap: 10px; }
-.compact .requestIndex { width: 30px; height: 30px; flex-basis: 30px; border-radius: 8px; }
-.compact .requestTitle h3 { font-size: 16px; }
-.compact .requestTitle p { font-size: 11px; }
-.compact .status { padding: 4px 8px; font-size: 10px; }
-.compact .instructions { padding: 8px 12px; }
-.compact .instructions p { font-size: 12px; line-height: 1.4; }
-.compact .uploadBox { min-height: 76px; padding: 12px 16px; border-radius: 12px; }
-.compact .uploadIcon { width: 40px; height: 40px; flex-basis: 40px; border-radius: 10px; }
-.compact .uploadCopy strong { font-size: 14px; }
-.compact .uploadCopy small { font-size: 11px; }
-.compact .uploadActions { gap: 10px; }
-.compact .submit { min-height: 40px; padding-inline: 18px; font-size: 12px; }
-.compact .uploadActions > span { font-size: 11px; }
-.compact .empty { padding: 24px 14px; }
-@media (max-width: 760px) {
-    .compact .list { overflow: visible; }
-}
-
-
-.compact {
-    display: flex;
-    flex-direction: column;
-    gap: 20px;
-    height: 100%;
-    min-height: 0;
-    padding: 0;
-    border: 0;
-    border-radius: 0;
-    background: transparent;
-    box-shadow: none;
-}
-.compact .header {
-    display: block;
-    padding: 0 0 17px;
-    border: 0;
-    border-bottom: 1px solid #e5dfd1;
-    border-radius: 0;
-    background: transparent;
-}
-.compact .header h2 { color: #103b29; font-size: clamp(25px, 2vw, 30px); line-height: 1.2; letter-spacing: -.035em; }
-.compact .header p { max-width: 62ch; margin-top: 8px; color: #596d5f; font-size: 16px; line-height: 1.55; }
-.compact .list { display: grid; align-content: start; gap: 18px; min-height: 0; overflow-y: auto; padding: 2px 6px 8px 0; }
-.compact .request { gap: 15px; padding: 18px; border: 1px solid #e5e4d9; border-radius: 17px; background: #fff; box-shadow: 0 4px 14px rgb(26 53 34 / 4%); }
-.compact .requestTop { align-items: center; gap: 12px; }
-.compact .requestIndex { width: 42px; height: 42px; flex-basis: 42px; border-radius: 12px; font-size: 13px; }
-.compact .requestTitle h3 { color: #123d2b; font-size: 19px; line-height: 1.3; }
-.compact .requestTitle p { margin-top: 4px; color: #647469; font-size: 13px; }
-.compact .status { max-width: 48%; padding: 7px 11px; font-size: 12px; line-height: 1.35; }
-.compact .instructions { gap: 6px; padding: 13px 16px; border-inline-start-width: 3px; border-radius: 4px 12px 12px 4px; }
-.compact .instructions span { font-size: 11px; }
-.compact .instructions p { color: #314b39; font-size: 15px; line-height: 1.55; }
-.compact .due { font-size: 13px; }
-.compact .uploadControls { gap: 13px; }
-.compact .uploadBox { min-height: 100px; gap: 15px; padding: 17px 19px; border-radius: 15px; }
-.compact .uploadIcon { width: 48px; height: 48px; flex-basis: 48px; border-radius: 13px; }
-.compact .uploadCopy strong { font-size: 16px; line-height: 1.4; }
-.compact .uploadCopy small { font-size: 13px; }
-.compact .uploadActions { gap: 12px; }
-.compact .submit { min-height: 48px; padding-inline: 23px; border-radius: 12px; font-size: 15px; }
-.compact .uploadActions > span { font-size: 13px; }
-.compact .empty { gap: 12px; padding: 38px 20px; }
-.compact .empty > span { width: 48px; height: 48px; font-size: 22px; }
-.compact .empty h3 { font-size: 19px; }
-.compact .empty p { max-width: 42ch; font-size: 15px; line-height: 1.55; }
-.compact .success, .compact .error { padding: 12px 15px; font-size: 14px; }
-@media (max-width: 760px) {
-    .compact { height: auto; }
-    .compact .list { overflow: visible; }
-    .compact .requestTop { align-items: flex-start; flex-wrap: wrap; }
-    .compact .status { margin-inline-start: 54px; max-width: none; }
-    .compact .uploadBox { flex-direction: row; }
-    .compact .uploadActions { align-items: stretch; flex-direction: column; }
-    .compact .submit { width: 100%; }
-}
-
-
-.compact {
-    height: auto;
-    min-height: 0;
-    gap: 14px;
-}
-.compact .list {
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, 310px), 1fr));
-    align-content: start;
-    gap: 12px;
-    overflow: visible;
-    padding: 0;
-}
-.compact .request {
-    min-width: 0;
-    align-content: start;
-    gap: 12px;
-    padding: 15px;
-}
-.compact .requestTop {
-    align-items: flex-start;
-    flex-wrap: wrap;
-}
-.compact .requestTitle {
-    flex: 1 1 170px;
-}
-.compact .requestTitle h3 {
-    font-size: 16px;
-    line-height: 1.3;
-}
-.compact .status {
-    max-width: 100%;
-    font-size: 11px;
-}
-.compact .instructions {
-    padding: 11px 13px;
-}
-.compact .instructions p {
-    font-size: 13px;
-    line-height: 1.45;
-}
-.compact .uploadControls {
-    gap: 10px;
-}
-.compact .uploadBox {
-    min-height: 76px;
-    padding: 12px 14px;
-}
-.compact .uploadIcon {
-    width: 40px;
-    height: 40px;
-    flex-basis: 40px;
-}
-.compact .uploadCopy strong {
-    font-size: 14px;
-}
-.compact .uploadCopy small {
-    font-size: 12px;
-}
-.compact .submit {
-    min-height: 42px;
-    font-size: 13px;
-}
-.compact .uploadActions > span {
-    font-size: 12px;
-}
-@media (max-width: 760px) {
-    .compact {
-        height: auto;
-    }
-    .compact .list {
-        grid-template-columns: minmax(0, 1fr);
-        overflow: visible;
-    }
-}
-
-
-.compact .header h2 {
-    font-size: clamp(27px, 2.15vw, 33px);
-    line-height: 1.2;
-}
-.compact .header p {
-    font-size: 17px;
-    line-height: 1.55;
-}
-.compact .list {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 15px;
-    overflow: visible;
-    padding: 0;
-}
-.compact .request {
-    gap: 14px;
-    padding: 18px;
-}
-.compact .requestTitle h3 {
-    font-size: 19px;
-    line-height: 1.35;
-}
-.compact .requestTitle p {
-    font-size: 13px;
-}
-.compact .status {
-    font-size: 13px;
-}
-.compact .instructions {
-    padding: 14px 16px;
-}
-.compact .instructions span {
-    font-size: 12px;
-}
-.compact .instructions p {
-    font-size: 16px;
-    line-height: 1.55;
-}
-.compact .due {
-    font-size: 14px;
-}
-.compact .uploadBox {
-    min-height: 96px;
-    padding: 17px 18px;
-}
-.compact .uploadCopy strong {
-    font-size: 17px;
-}
-.compact .uploadCopy small {
-    font-size: 14px;
-}
-.compact .submit {
-    min-height: 50px;
-    font-size: 16px;
-}
-.compact .uploadActions > span {
-    font-size: 14px;
-}
-.compact .empty h3 {
-    font-size: 20px;
-}
-.compact .empty p {
-    font-size: 16px;
-}
-.compact .success,
-.compact .error {
-    font-size: 15px;
-}
-@media (max-width: 760px) {
-    .compact .header h2 {
-        font-size: 25px;
-    }
-    .compact .header p {
-        font-size: 15px;
-    }
-    .compact .requestTitle h3 {
-        font-size: 17px;
-    }
-    .compact .instructions p {
-        font-size: 14px;
-    }
-}
-
-
-.compact .request {
   display: block;
-  padding: 0;
-  overflow: hidden;
-  transition: border-color .2s ease, box-shadow .2s ease;
-}
-.compact .request:hover,
-.compact .requestExpanded {
-  border-color: #cbd9c9;
-  box-shadow: 0 6px 18px rgb(26 53 34 / 7%);
-}
-.compact .requestToggle {
-  display: block;
-  width: 100%;
-  padding: 18px;
+  padding: 0 0 17px;
   border: 0;
-  background: transparent;
-  color: inherit;
-  text-align: start;
-  cursor: pointer;
-}
-.compact .requestToggle:focus-visible {
-  outline: 3px solid #e6b94d;
-  outline-offset: -4px;
-  border-radius: 16px;
-}
-.compact .requestTop {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  min-width: 0;
-}
-.compact .requestTitle {
-  display: grid;
-  flex: 1 1 auto;
-  gap: 4px;
-  min-width: 0;
-}
-.compact .requestTitle strong {
-  color: #123d2b;
-  font-size: 19px;
-  font-weight: 850;
-  line-height: 1.35;
-  overflow-wrap: anywhere;
-}
-.compact .requestTitle > span {
-  color: #647469;
-  font-size: 13px;
-  font-weight: 600;
-}
-.compact .chevron {
-  display: grid;
-  flex: 0 0 34px;
-  width: 34px;
-  height: 34px;
-  place-items: center;
-  border-radius: 50%;
-  background: #f3f4ed;
-  color: #24543a;
-  transition: transform .24s ease, background .24s ease;
-}
-.compact .requestExpanded .chevron {
-  transform: rotate(180deg);
-  background: #eaf1e5;
-}
-.compact .expansion {
-  display: grid;
-  grid-template-rows: 0fr;
-  transition: grid-template-rows .28s ease;
-}
-.compact .requestExpanded .expansion {
-  grid-template-rows: 1fr;
-}
-.compact .expansionInner {
-  min-height: 0;
-  overflow: hidden;
-  padding-inline: 18px;
-  transition: padding .28s ease;
-}
-.compact .requestExpanded .expansionInner {
-  padding-bottom: 18px;
-}
-.compact .expansionInner > :first-child {
-  margin-top: 0;
-}
-.compact .expansionInner .instructions {
-  margin-top: 0;
-}
-.compact .expansionInner .uploadControls {
-  margin-top: 14px;
-}
-.compact .expansionInner .closedState {
-  padding: 12px 0 0;
-}
-@media (prefers-reduced-motion: reduce) {
-  .compact .request,
-  .compact .chevron,
-  .compact .expansion,
-  .compact .expansionInner {
-    transition: none;
-  }
-}
-@media (max-width: 760px) {
-  .compact .requestToggle {
-    padding: 15px;
-  }
-  .compact .requestTop {
-    align-items: flex-start;
-    flex-wrap: wrap;
-  }
-  .compact .requestTitle {
-    flex-basis: calc(100% - 110px);
-  }
-  .compact .status {
-    margin-inline-start: 54px;
-    max-width: calc(100% - 110px);
-  }
-  .compact .chevron {
-    margin-inline-start: auto;
-  }
-  .compact .expansionInner {
-    padding-inline: 15px;
-  }
-  .compact .requestExpanded .expansionInner {
-    padding-bottom: 15px;
-  }
-}
-
-
-.compact {
-  gap: 18px;
-}
-.compact .header {
-  display: block;
-  padding: 0;
-  border: 0;
+  border-bottom: 1px solid #e9e4d8;
+  border-radius: 0;
   background: transparent;
 }
 .compact .headerContent {
@@ -967,44 +219,46 @@
 }
 .compact .actionBadge {
   justify-self: start;
-  margin-bottom: 14px;
-  padding: 7px 14px;
+  margin-bottom: 12px;
+  padding: 6px 11px;
   border-radius: 999px;
-  background: #fff1cb;
-  color: #805b0b;
-  font-size: 14px;
-  font-weight: 850;
-  line-height: 1.25;
+  background: #fff2d2;
+  color: #805b10;
+  font-size: 12px;
+  font-weight: 950;
+  line-height: 1.3;
 }
 .compact .header h2 {
-  color: #0b3d2b;
-  font-size: clamp(29px, 2.25vw, 36px);
-  line-height: 1.15;
-  letter-spacing: -.035em;
+  color: #073324;
+  font-size: clamp(24px, 2vw, 29px);
+  font-weight: 1000;
+  letter-spacing: -.04em;
+  line-height: 1.18;
 }
 .compact .header p {
-  max-width: 64ch;
-  margin-top: 10px;
-  color: #647268;
-  font-size: 17px;
-  line-height: 1.55;
+  max-width: 58ch;
+  margin: 7px 0 0;
+  color: #647367;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.5;
 }
 .compact .progressBlock {
   display: grid;
-  gap: 13px;
-  margin-top: 18px;
+  gap: 10px;
+  margin-top: 16px;
 }
 .compact .progressLabel {
-  color: #68746b;
-  font-size: 16px;
-  line-height: 1.35;
+  color: #6b786e;
+  font-size: 13px;
+  line-height: 1.4;
 }
 .compact .progressLabel strong {
-  color: #4e5d52;
-  font-weight: 900;
+  color: #244b36;
+  font-weight: 950;
 }
 .compact .progressTrack {
-  height: 12px;
+  height: 9px;
   overflow: hidden;
   border-radius: 999px;
   background: #eeeade;
@@ -1017,78 +271,337 @@
   transition: width .3s ease;
 }
 .compact .list {
-  gap: 14px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: start;
+  gap: 10px;
+  min-width: 0;
+  overflow: visible;
+  padding: 0;
 }
 .compact .request {
-  border-color: #e7e4d8;
-  border-radius: 18px;
+  display: block;
+  min-width: 0;
+  padding: 0;
+  overflow: hidden;
+  border: 1px solid #e7e4d8;
+  border-radius: 15px;
+  background: #fff;
   box-shadow: none;
+  transition: border-color .2s ease, box-shadow .2s ease;
+}
+.compact .request:hover,
+.compact .requestExpanded {
+  border-color: #b9cbb9;
+  box-shadow: 0 5px 16px rgb(26 53 34 / 6%);
 }
 .compact .requestToggle {
-  padding: 16px 19px;
+  display: block;
+  width: 100%;
+  padding: 14px 15px;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+.compact .requestToggle:focus-visible {
+  outline: 3px solid #fdbe2e;
+  outline-offset: -3px;
+  border-radius: 14px;
+}
+.compact .requestTop {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
 }
 .compact .requestIndex {
-  width: 48px;
-  height: 48px;
-  flex-basis: 48px;
-  border-radius: 13px;
-  background: #f4f0e3;
-  color: #244b36;
-  font-size: 15px;
+  display: grid;
+  flex: 0 0 38px;
+  width: 38px;
+  height: 38px;
+  place-items: center;
+  border-radius: 11px;
+  background: #f2f1e8;
+  color: #315a40;
+  font-size: 12px;
+  font-weight: 950;
+}
+.compact .requestTitle {
+  display: grid;
+  flex: 1 1 auto;
+  gap: 3px;
+  min-width: 0;
 }
 .compact .requestTitle strong {
-  font-size: 20px;
+  color: #153d2c;
+  font-size: 16px;
+  font-weight: 900;
+  line-height: 1.3;
+  overflow-wrap: anywhere;
 }
 .compact .requestTitle > span {
-  font-size: 15px;
+  color: #788479;
+  font-size: 11px;
+  font-weight: 650;
 }
 .compact .status {
-  max-width: 210px;
-  padding: 7px 13px;
+  flex: 0 0 auto;
+  max-width: 180px;
+  padding: 5px 9px;
+  border: 1px solid #f0d69c;
   border-radius: 999px;
-  font-size: 13px;
+  background: #fff5df;
+  color: #80520b;
+  font-size: 10px;
+  font-weight: 900;
+  line-height: 1.3;
+  text-align: center;
 }
-.compact .status[data-status="SUBMITTED"] {
-  background: #e3f0e5;
-  color: #24643d;
-}
+.compact .status[data-status="SUBMITTED"],
 .compact .status[data-status="VERIFIED"] {
-  background: #e3f0e5;
-  color: #24643d;
+  border-color: #d0e2d2;
+  background: #eaf3e9;
+  color: #28623a;
 }
 .compact .status[data-status="REJECTED"] {
+  border-color: #efd0c9;
   background: #f7e9e5;
   color: #8b3a2d;
 }
+.compact .chevron {
+  display: grid;
+  flex: 0 0 30px;
+  width: 30px;
+  height: 30px;
+  place-items: center;
+  border-radius: 50%;
+  background: #f3f4ed;
+  color: #315a40;
+  transition: transform .22s ease, background .22s ease;
+}
+.compact .requestExpanded .chevron {
+  transform: rotate(180deg);
+  background: #eaf1e5;
+}
+.compact .expansion {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows .26s ease;
+}
+.compact .requestExpanded .expansion {
+  grid-template-rows: 1fr;
+}
+.compact .expansionInner {
+  min-height: 0;
+  overflow: hidden;
+  padding-inline: 15px;
+  transition: padding .26s ease;
+}
+.compact .requestExpanded .expansionInner {
+  padding-bottom: 15px;
+}
 .compact .instructions {
+  display: grid;
+  gap: 5px;
+  margin: 0;
+  padding: 12px 14px;
+  border: 0;
+  border-inline-start: 3px solid #e1bd52;
+  border-radius: 4px 11px 11px 4px;
   background: #f7f4e9;
-  border-inline-start-color: #e1bd52;
+}
+.compact .instructions span {
+  color: #687568;
+  font-size: 10px;
+  font-weight: 950;
+  letter-spacing: .06em;
+  text-transform: uppercase;
+}
+.compact .instructions p {
+  margin: 0;
+  color: #314b39;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.55;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.compact .due {
+  margin: 10px 0 0;
+  color: #7b6942;
+  font-size: 12px;
+  font-weight: 800;
+}
+.compact .uploadControls {
+  display: grid;
+  gap: 11px;
+  min-width: 0;
+  margin-top: 12px;
 }
 .compact .uploadBox {
-  min-height: 112px;
-  border-color: #9dbba5;
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  min-width: 0;
+  min-height: 84px;
+  padding: 13px 15px;
+  border: 1.5px dashed #9ab5a0;
+  border-radius: 13px;
   background: #fbfcf8;
 }
+.compact .uploadBox:hover,
+.compact .uploadBox[data-dragging="true"] {
+  border-color: #0b3d28;
+  background: #eef5e9;
+}
+.compact .uploadIcon {
+  display: grid;
+  flex: 0 0 42px;
+  width: 42px;
+  height: 42px;
+  place-items: center;
+  border-radius: 12px;
+  background: #0b3d28;
+  color: #fdbe2e;
+}
+.compact .uploadIcon svg {
+  width: 21px;
+  height: 21px;
+}
+.compact .uploadCopy {
+  display: grid;
+  gap: 3px;
+  min-width: 0;
+}
+.compact .uploadCopy strong {
+  color: #173d2c;
+  font-size: 14px;
+  font-weight: 850;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+.compact .uploadCopy small {
+  color: #718075;
+  font-size: 11px;
+}
+.compact .uploadActions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
 .compact .submit {
-  min-height: 56px;
-  border-radius: 13px;
+  min-height: 43px;
+  padding: 0 19px;
+  border: 0;
+  border-radius: 11px;
   background: #073a29;
-  font-size: 17px;
+  color: white;
+  font-size: 13px;
+  font-weight: 900;
 }
 .compact .submit:hover:not(:disabled) {
   background: #12553b;
 }
+.compact .submit:disabled {
+  background: #e9e6dc;
+  color: #73786e;
+}
+.compact .uploadActions > span {
+  color: #748176;
+  font-size: 11px;
+}
+.compact .remove {
+  min-height: 34px;
+  padding: 6px 11px;
+  border: 1px solid #e5d2cb;
+  border-radius: 9px;
+  background: #fff9f7;
+  color: #984538;
+  font-size: 11px;
+  font-weight: 800;
+}
+.compact .empty {
+  gap: 10px;
+  padding: 28px 16px;
+  border-color: #d9e2d5;
+  border-radius: 14px;
+  background: #f7f9f5;
+}
+.compact .empty > span {
+  width: 42px;
+  height: 42px;
+  font-size: 19px;
+}
+.compact .empty h3 {
+  color: #173d2e;
+  font-size: 17px;
+}
+.compact .empty p {
+  color: #69776d;
+  font-size: 13px;
+}
+.compact .success,
+.compact .error {
+  padding: 10px 12px;
+  font-size: 12px;
+}
+.compact .closedState {
+  margin: 0;
+  padding: 12px 0 0;
+  color: #647367;
+  font-size: 12px;
+  font-weight: 800;
+}
 @media (prefers-reduced-motion: reduce) {
+  .compact .request,
+  .compact .chevron,
+  .compact .expansion,
+  .compact .expansionInner,
   .compact .progressTrack > span {
     transition: none;
   }
 }
 @media (max-width: 760px) {
-  .compact .header h2 { font-size: 27px; }
-  .compact .header p { font-size: 15px; }
-  .compact .progressLabel { font-size: 14px; }
-  .compact .requestToggle { padding: 14px; }
-  .compact .requestTitle strong { font-size: 17px; }
-  .compact .requestTitle > span { font-size: 13px; }
-  .compact .status { margin-inline-start: 62px; }
+  .compact .header h2 {
+    font-size: 24px;
+  }
+  .compact .header p {
+    font-size: 13px;
+  }
+  .compact .requestToggle {
+    padding: 13px;
+  }
+  .compact .requestTop {
+    align-items: flex-start;
+    flex-wrap: wrap;
+  }
+  .compact .requestTitle {
+    flex-basis: calc(100% - 96px);
+  }
+  .compact .status {
+    max-width: calc(100% - 48px);
+    margin-inline-start: 48px;
+  }
+  .compact .chevron {
+    margin-inline-start: auto;
+  }
+  .compact .expansionInner {
+    padding-inline: 13px;
+  }
+  .compact .requestExpanded .expansionInner {
+    padding-bottom: 13px;
+  }
+  .compact .uploadBox {
+    align-items: flex-start;
+  }
+  .compact .uploadActions {
+    align-items: stretch;
+    flex-direction: column;
+  }
+  .compact .submit {
+    width: 100%;
+  }
 }
