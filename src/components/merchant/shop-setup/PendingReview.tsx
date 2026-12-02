@@ -126,18 +126,7 @@ export function PendingReview({ locale, merchant, t }: Props) {
                 <p>{suspended ? t.suspendedBody : t.pendingBody}</p>
             </header>
 
-            <div className={styles.layout}>
-                {suspended ? (
-                    <section className={styles.noticeCard} aria-label={t.suspendedTitle}>
-                        <span className={styles.noticePill}>{t.statuses.SUSPENDED}</span>
-                        {reason}
-                        <BackLink href={accountHref} label={t.workspaceBack} className={styles.back} />
-                    </section>
-                ) : (
-                    <>
-                        <div className={styles.pendingMain}>
-                            <section className={styles.statusCard} aria-labelledby="merchant-progress-title">
-                                    <aside className={styles.aside} aria-label={text(locale, "Business details", "Informations du commerce", "معلومات المتجر")}>
+                                    <aside className={`${styles.aside} ${styles.shopOverview}`} aria-label={text(locale, "Business details", "Informations du commerce", "معلومات المتجر")}>
                                         <section className={styles.summary} aria-labelledby="merchant-pending-title">
                                             <span className={styles.summaryEyebrow}>{text(locale, "YOUR SHOP", "VOTRE COMMERCE", "متجرك")}</span>
                                             <div className={styles.summaryHead}>
@@ -157,6 +146,19 @@ export function PendingReview({ locale, merchant, t }: Props) {
                                             </dl>
                                         </section>
                                     </aside>
+
+            <div className={styles.layout}>
+                {suspended ? (
+                    <section className={styles.noticeCard} aria-label={t.suspendedTitle}>
+                        <span className={styles.noticePill}>{t.statuses.SUSPENDED}</span>
+                        {reason}
+                        <BackLink href={accountHref} label={t.workspaceBack} className={styles.back} />
+                    </section>
+                ) : (
+                    <>
+                        <div className={styles.pendingMain}>
+                            <section className={styles.statusCard} aria-labelledby="merchant-progress-title">
+
                                     <div className={styles.statusHead}>
                                         <div>
                                             <span className={styles.statusEyebrow}>{text(locale, "YOUR APPLICATION JOURNEY", "VOTRE PARCOURS", "مراحل طلبك")}</span>
