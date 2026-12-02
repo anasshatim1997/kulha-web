@@ -241,7 +241,7 @@ export default function MerchantDocumentCenter({ locale, compact = false }: { lo
                     <span className={styles.chevron} aria-hidden="true"><svg viewBox="0 0 20 20" width="20" height="20" fill="none"><path d="m5 7.5 5 5 5-5" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/></svg></span>
                   </span>
                 </button>
-                <div className={styles.expansion} id={`document-request-${item.id}`} aria-hidden={expandedRequest !== item.id}>
+                <div className={styles.expansion} id={`document-request-${item.id}`} aria-hidden={expandedRequest !== item.id} inert={expandedRequest !== item.id}>
                   <div className={styles.expansionInner}>
                 <div className={styles.instructions}>
                   <span>{locale === "ar" ? "تعليمات الفريق" : locale === "en" ? "Team instruction" : "Consigne de l’équipe"}</span>
