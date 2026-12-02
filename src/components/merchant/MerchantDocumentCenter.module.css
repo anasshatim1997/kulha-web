@@ -950,3 +950,145 @@
     padding-bottom: 15px;
   }
 }
+
+
+.compact {
+  gap: 18px;
+}
+.compact .header {
+  display: block;
+  padding: 0;
+  border: 0;
+  background: transparent;
+}
+.compact .headerContent {
+  display: grid;
+  gap: 0;
+}
+.compact .actionBadge {
+  justify-self: start;
+  margin-bottom: 14px;
+  padding: 7px 14px;
+  border-radius: 999px;
+  background: #fff1cb;
+  color: #805b0b;
+  font-size: 14px;
+  font-weight: 850;
+  line-height: 1.25;
+}
+.compact .header h2 {
+  color: #0b3d2b;
+  font-size: clamp(29px, 2.25vw, 36px);
+  line-height: 1.15;
+  letter-spacing: -.035em;
+}
+.compact .header p {
+  max-width: 64ch;
+  margin-top: 10px;
+  color: #647268;
+  font-size: 17px;
+  line-height: 1.55;
+}
+.compact .progressBlock {
+  display: grid;
+  gap: 13px;
+  margin-top: 18px;
+}
+.compact .progressLabel {
+  color: #68746b;
+  font-size: 16px;
+  line-height: 1.35;
+}
+.compact .progressLabel strong {
+  color: #4e5d52;
+  font-weight: 900;
+}
+.compact .progressTrack {
+  height: 12px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: #eeeade;
+}
+.compact .progressTrack > span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: #286b4a;
+  transition: width .3s ease;
+}
+.compact .list {
+  gap: 14px;
+}
+.compact .request {
+  border-color: #e7e4d8;
+  border-radius: 18px;
+  box-shadow: none;
+}
+.compact .requestToggle {
+  padding: 16px 19px;
+}
+.compact .requestIndex {
+  width: 48px;
+  height: 48px;
+  flex-basis: 48px;
+  border-radius: 13px;
+  background: #f4f0e3;
+  color: #244b36;
+  font-size: 15px;
+}
+.compact .requestTitle strong {
+  font-size: 20px;
+}
+.compact .requestTitle > span {
+  font-size: 15px;
+}
+.compact .status {
+  max-width: 210px;
+  padding: 7px 13px;
+  border-radius: 999px;
+  font-size: 13px;
+}
+.compact .status[data-status="SUBMITTED"] {
+  background: #e3f0e5;
+  color: #24643d;
+}
+.compact .status[data-status="VERIFIED"] {
+  background: #e3f0e5;
+  color: #24643d;
+}
+.compact .status[data-status="REJECTED"] {
+  background: #f7e9e5;
+  color: #8b3a2d;
+}
+.compact .instructions {
+  background: #f7f4e9;
+  border-inline-start-color: #e1bd52;
+}
+.compact .uploadBox {
+  min-height: 112px;
+  border-color: #9dbba5;
+  background: #fbfcf8;
+}
+.compact .submit {
+  min-height: 56px;
+  border-radius: 13px;
+  background: #073a29;
+  font-size: 17px;
+}
+.compact .submit:hover:not(:disabled) {
+  background: #12553b;
+}
+@media (prefers-reduced-motion: reduce) {
+  .compact .progressTrack > span {
+    transition: none;
+  }
+}
+@media (max-width: 760px) {
+  .compact .header h2 { font-size: 27px; }
+  .compact .header p { font-size: 15px; }
+  .compact .progressLabel { font-size: 14px; }
+  .compact .requestToggle { padding: 14px; }
+  .compact .requestTitle strong { font-size: 17px; }
+  .compact .requestTitle > span { font-size: 13px; }
+  .compact .status { margin-inline-start: 62px; }
+}
