@@ -2267,3 +2267,151 @@
     margin-top: auto;
   }
 }
+
+
+@media (min-width: 761px) {
+  .pendingPage > .shopOverview {
+    display: block;
+    width: 100%;
+    margin: 20px 0 22px;
+  }
+  .pendingPage > .shopOverview .summary {
+    display: grid;
+    grid-template-columns: minmax(220px, .85fr) minmax(0, 2fr);
+    align-items: center;
+    gap: 24px;
+    width: 100%;
+    min-height: 116px;
+    padding: 20px 26px;
+    border: 1px solid #e8e1d2;
+    border-radius: 20px;
+    background: #fff;
+    box-shadow: 0 4px 18px rgb(39 55 41 / 4%);
+  }
+  .pendingPage > .shopOverview .summaryEyebrow {
+    display: block;
+    margin-bottom: 7px;
+    color: #718071;
+    font-size: 12px;
+    font-weight: 900;
+    letter-spacing: .13em;
+  }
+  .pendingPage > .shopOverview .summaryHead {
+    align-items: center;
+    gap: 14px;
+  }
+  .pendingPage > .shopOverview .avatar {
+    width: 58px;
+    height: 58px;
+    flex: 0 0 58px;
+    border-radius: 16px;
+    background: #f7c52f;
+    color: #073b29;
+    font-size: 26px;
+  }
+  .pendingPage > .shopOverview .summaryName {
+    color: #0b3d2b;
+    font-size: 22px;
+    font-weight: 900;
+    line-height: 1.2;
+  }
+  .pendingPage > .shopOverview .typeTag {
+    margin-top: 4px;
+    color: #6d796e;
+    font-size: 14px;
+  }
+  .pendingPage > .shopOverview .facts {
+    display: grid;
+    grid-template-columns: minmax(0, 1.2fr) minmax(150px, .75fr) minmax(230px, 1fr);
+    align-items: center;
+    gap: 20px;
+  }
+  .pendingPage > .shopOverview .fact {
+    display: grid;
+    gap: 4px;
+    min-width: 0;
+    padding: 0 0 0 18px;
+    border-left: 1px solid #ece9df;
+  }
+  .pendingPage[dir="rtl"] > .shopOverview .fact {
+    padding: 0 18px 0 0;
+    border-left: 0;
+    border-right: 1px solid #ece9df;
+  }
+  .pendingPage > .shopOverview .fact dt {
+    display: block;
+    color: #899286;
+    font-size: 11px;
+    font-weight: 900;
+    letter-spacing: .07em;
+    text-transform: uppercase;
+  }
+  .pendingPage > .shopOverview .fact dd {
+    color: #284a37;
+    font-size: 14px;
+    font-weight: 700;
+    line-height: 1.45;
+    overflow-wrap: anywhere;
+  }
+  .pendingPage > .shopOverview .factSub {
+    display: block;
+    color: #788478;
+    font-size: 13px;
+    font-weight: 550;
+  }
+  .pendingPage > .shopOverview .hoursList {
+    gap: 4px 7px;
+  }
+  .pendingPage > .shopOverview .hoursDays,
+  .pendingPage > .shopOverview .hoursTime,
+  .pendingPage > .shopOverview .hoursClosed {
+    color: #526858;
+    font-size: 11px;
+  }
+  .pendingPage > .shopOverview .hoursTrack {
+    background: #edf0e8;
+  }
+  .pendingPage > .shopOverview .hoursBar {
+    background: #3c8159;
+  }
+  .pendingPage .pendingMain {
+    margin-top: 0;
+  }
+  .pendingPage .statusCard {
+    padding-top: 32px;
+  }
+}
+@media (max-width: 760px) {
+  .pendingPage > .shopOverview {
+    display: block;
+    margin: 16px 0;
+  }
+  .pendingPage > .shopOverview .summary {
+    display: grid;
+    gap: 15px;
+    padding: 17px;
+    border: 1px solid #e8e1d2;
+    border-radius: 18px;
+    background: #fff;
+  }
+  .pendingPage > .shopOverview .summaryEyebrow {
+    display: block;
+    margin-bottom: 6px;
+    color: #718071;
+    font-size: 11px;
+    font-weight: 900;
+    letter-spacing: .12em;
+  }
+  .pendingPage > .shopOverview .summaryName { color: #0b3d2b; font-size: 19px; }
+  .pendingPage > .shopOverview .typeTag { color: #6d796e; }
+  .pendingPage > .shopOverview .fact dt {
+    display: block;
+    color: #899286;
+    font-size: 10px;
+    font-weight: 900;
+  }
+  .pendingPage > .shopOverview .fact dd {
+    color: #284a37;
+    font-size: 13px;
+  }
+}
