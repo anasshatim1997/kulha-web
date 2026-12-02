@@ -548,2101 +548,64 @@
 }
 
 /* This is a status screen, so it uses a tighter frame than the form and is built to fit a laptop window without scrolling. */
-.pendingPage { gap: 20px; padding-block: clamp(20px, 3vh, 28px) clamp(24px, 3.4vh, 36px); }
-.pendingMain {
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    align-items: stretch;
-    gap: 18px;
-    min-width: 0;
-}
-.pendingMain > * {
-    min-width: 0;
-    height: 100%;
-    box-sizing: border-box;
-}
-.pendingPage .layout {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr);
-    gap: 0;
-    align-items: stretch;
-}
-.pendingPage .aside {
-    position: static;
-    display: block;
-    min-width: 0;
-}
-.pendingPage .summary {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr);
-    align-content: start;
-    gap: 18px;
-    height: 100%;
-    padding: 22px;
-    border-radius: 22px;
-    box-shadow: 0 5px 20px rgb(7 51 36 / 4%);
-}
-.pendingPage .summaryHead {
-    min-width: 0;
-}
-.pendingPage .facts {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr);
-    align-items: start;
-}
-.pendingPage .fact {
-    min-width: 0;
-    padding: 4px 16px;
-    border-top: 0;
-    border-inline-start: 1px solid var(--soft-line);
-}
-.pendingPage .fact:first-child {
-    border-inline-start: 0;
-    padding-inline-start: 0;
-}
-.pendingPage .fact dt {
-    font-size: 12px;
-    letter-spacing: .025em;
-}
-.pendingPage .fact dd {
-    font-size: 14px;
-}
-.pendingPage .hoursList {
-    gap: 7px 9px;
-    grid-template-columns: auto minmax(20px, 1fr) auto;
-    font-size: 12px;
-}
-@media (max-width: 1040px) {
-    .pendingMain {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-    }
-    .pendingMain > :first-child {
-        grid-column: 1 / -1;
-    }
-}
-@media (max-width: 760px) {
-    .pendingMain {
-        grid-template-columns: minmax(0, 1fr);
-    }
-    .pendingMain > :first-child {
-        grid-column: auto;
-    }
-    .pendingPage .summary {
-        grid-template-columns: minmax(0, 1fr);
-        gap: 14px;
-        padding: 18px;
-    }
-    .pendingPage .facts {
-        grid-template-columns: minmax(0, 1fr);
-    }
-    .pendingPage .fact,
-    .pendingPage .fact:first-child {
-        padding: 10px 0 0;
-        border-top: 1px solid var(--soft-line);
-        border-inline-start: 0;
-    }
-}
-
-
-/* Status card: the one bold surface on the screen. It stretches to the height of the summary beside it. */
-.statusCard {
-    display: flex;
-    flex-direction: column;
-    align-self: stretch;
-    gap: 30px;
-    min-width: 0;
-    padding: clamp(28px, 3.5vw, 44px);
-    border-radius: 36px;
-    background: var(--green);
-    color: #fff;
-    box-shadow: 0 1px 2px rgb(7 51 36 / 0.1), 0 22px 48px rgb(7 51 36 / 0.22);
-}
-.statusHead { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 16px; }
-.statusHead h2 { margin: 0; font-size: clamp(1.5rem, 2.3vw, 1.875rem); font-weight: 900; letter-spacing: -0.02em; line-height: 1.2; }
-.statusPill {
-    display: inline-flex;
-    align-items: center;
-    gap: 8px;
-    padding: 6px 14px;
-    border-radius: 999px;
-    background: rgb(253 190 46 / 0.16);
-    color: var(--yellow);
-    font-size: 0.875rem;
-    font-weight: 800;
-    line-height: 1.4;
-}
-.statusPill::before { content: ""; flex: 0 0 8px; width: 8px; height: 8px; border-radius: 50%; background: var(--yellow); }
-.statusReason {
-    margin: 0;
-    padding: 14px 16px;
-    border-inline-start: 4px solid var(--yellow);
-    border-radius: 14px;
-    background: rgb(255 255 255 / 0.08);
-    color: rgb(255 255 255 / 0.9);
-    font-size: 0.9375rem;
-    font-weight: 600;
-    line-height: 1.6;
-    overflow-wrap: anywhere;
-}
-.statusReason strong { color: #fff; font-weight: 900; }
-
-/* Journey: what has happened, what is happening, what comes next. */
-.journey { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); margin: 0; padding: 0; list-style: none; }
-.journeyStep {
-    position: relative;
-    display: flex;
-    flex-direction: column;
-    align-items: flex-start;
-    min-width: 0;
-    padding-inline-end: 18px;
-}
-.journeyStep:not(:last-child)::before {
-    content: "";
-    position: absolute;
-    inset-inline-start: 54px;
-    inset-inline-end: 8px;
-    top: 21px;
-    height: 3px;
-    border-radius: 3px;
-    background: rgb(255 255 255 / 0.18);
-}
-.journeyDone:not(:last-child)::before {
-    background: #7ec34a;
-}
-.journeyCurrent:not(:last-child)::before {
-    background: linear-gradient(90deg, #f7c52f, rgb(255 255 255 / 0.18));
-}
-.journeyMarker {
-    position: relative;
-    display: grid;
-    place-items: center;
-    width: 44px;
-    height: 44px;
-    border: 2px solid rgb(255 255 255 / 0.28);
-    border-radius: 50%;
-}
-.journeyDone .journeyMarker { border-color: #7ec34a; background: #7ec34a; color: var(--green); }
-.journeyCurrent .journeyMarker { border-color: var(--yellow); background: var(--yellow); color: var(--green); }
-.journeyCurrent .journeyMarker::after {
-    content: "";
-    position: absolute;
-    inset: -6px;
-    border: 2px solid rgb(253 190 46 / 0.55);
-    border-radius: 50%;
-    animation: journeyPulse 2s ease-out infinite;
-}
-.journeyUpcoming .journeyMarker::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: rgb(255 255 255 / 0.34); }
-.journeyText { display: flex; flex-direction: column; gap: 4px; min-width: 0; padding-top: 12px; }
-.journeyText strong { color: #fff; font-size: 1.0625rem; font-weight: 900; line-height: 1.3; }
-.journeyText > span { color: rgb(255 255 255 / 0.76); font-size: 0.9375rem; font-weight: 600; line-height: 1.55; }
-.journeyCurrent .journeyText strong { color: var(--yellow); }
-.journeyUpcoming .journeyText strong { color: rgb(255 255 255 / 0.74); }
-.journeyUpcoming .journeyText > span { color: rgb(255 255 255 / 0.62); }
-@keyframes journeyDraw { from { transform: scaleY(0); } to { transform: scaleY(1); } }
-@keyframes journeyPulse {
-    0% { opacity: 0.9; transform: scale(0.86); }
-    100% { opacity: 0; transform: scale(1.4); }
-}
-
-.statusFoot {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: space-between;
-    gap: 16px 24px;
-    margin-top: auto;
-    padding-top: 22px;
-    border-top: 1px solid rgb(255 255 255 / 0.16);
-}
-.liveNote { flex: 1 1 260px; margin: 0; color: rgb(255 255 255 / 0.82); font-size: 0.9375rem; font-weight: 600; line-height: 1.6; }
-.ghostBack {
-    flex: 0 0 auto;
-    display: inline-flex;
-    align-items: center;
-    gap: 8px;
-    min-height: 48px;
-    padding-block: 0;
-    padding-inline: 16px 22px;
-    border: 1.5px solid rgb(255 255 255 / 0.32);
-    border-radius: 16px;
-    color: #fff;
-    font-size: 1rem;
-    font-weight: 800;
-    text-decoration: none;
-    transition: background 0.2s, border-color 0.2s;
-}
-.ghostBack:hover { border-color: rgb(255 255 255 / 0.55); background: rgb(255 255 255 / 0.08); }
-.ghostBack:focus-visible { outline: 3px solid var(--yellow); outline-offset: 3px; }
-
-/* Suspended: same layout, no journey. */
-.noticeCard {
-    display: flex;
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 20px;
-    min-width: 0;
-    padding: clamp(22px, 3vw, 32px);
-    border: 1px solid #f1cdc5;
-    border-radius: 28px;
-    background: #fff8f5;
-    box-shadow: 0 1px 2px rgb(7 51 36 / 0.04), 0 18px 44px rgb(7 51 36 / 0.07);
-}
-.noticeCard .back { text-decoration: none; }
-.noticePill { display: inline-flex; padding: 6px 14px; border-radius: 999px; background: #ffe2db; color: #a52a18; font-size: 0.875rem; font-weight: 800; line-height: 1.4; }
-.noticeReason { margin: 0; color: #7a2316; font-size: 1rem; font-weight: 600; line-height: 1.6; overflow-wrap: anywhere; }
-.noticeReason strong { font-weight: 900; }
-
-/* Summary: what was sent. Both cards share one height so their bottoms line up. */
-.pendingPage .aside { align-self: stretch; position: static; }
-.pendingPage .summary { flex: 1 1 auto; }
-.summary {
-    display: flex;
-    flex-direction: column;
-    gap: 16px;
-    min-width: 0;
-    padding: 22px 22px 6px;
-    border: 1px solid #eadfcc;
-    border-radius: 28px;
-    background: #fffdf8;
-    box-shadow: 0 1px 2px rgb(7 51 36 / 0.04), 0 18px 44px rgb(7 51 36 / 0.07);
-}
-.summaryHead { display: flex; align-items: center; gap: 14px; min-width: 0; }
-.summaryId { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; min-width: 0; }
-.summaryName { margin: 0; color: var(--green); font-size: 1.375rem; font-weight: 900; letter-spacing: -0.02em; line-height: 1.2; overflow-wrap: anywhere; }
-.typeTag { display: inline-flex; padding: 3px 12px; border-radius: 999px; background: #e3ecdd; color: var(--green); font-size: 0.8125rem; font-weight: 800; line-height: 1.5; }
-.facts { display: flex; flex-direction: column; margin: 0; }
-.fact { display: flex; flex-direction: column; gap: 4px; min-width: 0; padding-block: 12px; border-top: 1px solid var(--soft-line); }
-.fact dt { color: var(--muted); font-size: 0.875rem; font-weight: 700; }
-.factSub { display: block; margin-top: 2px; color: var(--muted); font-weight: 700; }
-.fact dd { margin: 0; color: var(--green); font-size: 1rem; font-weight: 800; line-height: 1.45; overflow-wrap: anywhere; }
-
-.hoursList {
-    display: grid;
-    grid-template-columns: auto minmax(36px, 1fr) auto;
-    gap: 10px 12px;
-    margin: 4px 0 0;
-    padding: 0;
-    list-style: none;
-    font-size: 0.9375rem;
-}
-.hoursItem { display: grid; grid-template-columns: subgrid; grid-column: 1 / -1; align-items: center; }
-@supports not (grid-template-columns: subgrid) {
-    .hoursItem { grid-template-columns: auto minmax(36px, 1fr) auto; column-gap: 12px; }
-}
-.hoursDays { color: var(--green); font-weight: 800; }
-.hoursTime { color: var(--green); font-weight: 800; font-variant-numeric: tabular-nums; white-space: nowrap; }
-.hoursClosed { color: var(--muted); font-weight: 700; }
-.hoursTrack { position: relative; height: 8px; border-radius: 999px; background: #ece4d2; direction: ltr; }
-.hoursBar { position: absolute; top: 0; bottom: 0; border-radius: 999px; background: var(--green); }
-.hoursRaw { margin: 4px 0 0; font-size: 0.9375rem; font-weight: 700; line-height: 1.6; white-space: pre-line; }
-
-@media (max-width: 920px) {
-    .journey { display: flex; flex-direction: column; gap: 0; }
-    .journeyStep {
-        display: grid;
-        grid-template-columns: 44px minmax(0, 1fr);
-        column-gap: 16px;
-        padding: 0 0 22px;
-    }
-    .journeyStep:last-child { padding-bottom: 0; }
-    .journeyStep:not(:last-child)::before {
-        inset-inline-start: 21px;
-        inset-inline-end: auto;
-        top: 48px;
-        bottom: 5px;
-        width: 2px;
-        height: auto;
-        background: rgb(255 255 255 / 0.18);
-    }
-    .journeyDone:not(:last-child)::before { background: #7ec34a; }
-    .journeyCurrent:not(:last-child)::before { background: linear-gradient(180deg, #f7c52f, rgb(255 255 255 / 0.18)); }
-    .journeyText { padding-top: 7px; }
-}
-@media (max-width: 640px) {
-    .statusCard, .noticeCard, .summary { border-radius: 22px; }
-    .summary { padding-inline: 20px; }
-}
-@media (min-width: 981px) and (max-height: 700px) {
-    .pendingPage { gap: 14px; padding-block: 14px 16px; }
-    .statusCard { gap: 20px; padding: 24px 30px; border-radius: 30px; }
-    .journeyStep { padding-bottom: 14px; }
-    .journeyText { padding-top: 6px; }
-    .statusFoot { padding-top: 16px; }
-    .summary { gap: 10px; padding: 16px 22px 2px; }
-    .fact { padding-block: 8px; }
-    .hoursList { gap: 8px 12px; }
-}
-
-.approvalState {
-    width: min(100%, 680px);
-    min-height: 380px;
-    margin: clamp(24px, 8vh, 88px) auto;
-    align-content: center;
-    justify-items: center;
-    text-align: center;
-}
-
-.approvalMark {
-    display: block;
-    width: 76px;
-    height: 76px;
-    margin: 0 auto 10px;
-    animation: approvalPop 420ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
-}
-
-.approvalMark svg {
-    width: 100%;
-    height: 100%;
-    overflow: visible;
-}
-
-.approvalMark circle {
-    fill: #7ec34a;
-    stroke: #073324;
-    stroke-width: 2;
-}
-
-.approvalMark path {
-    stroke: #073324;
-    stroke-width: 5;
-    stroke-linecap: round;
-    stroke-linejoin: round;
-    stroke-dasharray: 48;
-    stroke-dashoffset: 48;
-    animation: approvalDraw 520ms 180ms ease-out forwards;
-}
-
-@keyframes approvalPop {
-    from { opacity: 0; transform: scale(0.72); }
-    to { opacity: 1; transform: scale(1); }
-}
-
-@keyframes approvalDraw {
-    to { stroke-dashoffset: 0; }
-}
-
-@media (prefers-reduced-motion: reduce) {
-    .journeyDone:not(:last-child)::before, .journeyCurrent .journeyMarker::after, .approvalMark, .approvalMark path { animation: none; stroke-dashoffset: 0; }
-}
-
-.uploadHeading {
-    display: flex;
-    align-items: flex-start;
-    justify-content: space-between;
-    gap: 16px;
-}
-.uploadLead {
-    max-width: 620px;
-    margin: 7px 0 0;
-    color: #52685a;
-    font-size: 0.9375rem;
-    font-weight: 600;
-    line-height: 1.55;
-}
-.uploadRequired {
-    flex: 0 0 auto;
-    padding: 5px 10px;
-    border: 1px solid #e9d9b8;
-    border-radius: 999px;
-    background: #fff8e9;
-    color: #785514;
-    font-size: 0.75rem;
-    font-weight: 850;
-}
-.uploadZone {
-    display: grid;
-    justify-items: center;
-    gap: 10px;
-    min-width: 0;
-    padding: clamp(20px, 4vw, 34px);
-    border: 1.5px dashed #9daf9d;
-    border-radius: 18px;
-    background: linear-gradient(180deg, #fbfcf8 0%, #f5f8f1 100%);
-    text-align: center;
-}
-.uploadSymbol {
-    display: grid;
-    width: 54px;
-    height: 54px;
-    place-items: center;
-    border: 1px solid #dbe6d7;
-    border-radius: 15px;
-    background: #eaf1e5;
-    color: #24563b;
-}
-.uploadZone > strong {
-    max-width: 100%;
-    color: #123e2d;
-    font-size: 1rem;
-    font-weight: 850;
-    line-height: 1.35;
-    overflow-wrap: anywhere;
-}
-.uploadZone > p {
-    margin: 0;
-    color: #657568;
-    font-size: 0.875rem;
-    font-weight: 600;
-}
-.uploadInput {
-    display: block;
-    width: min(100%, 440px);
-    min-width: 0;
-    min-height: 48px;
-    padding: 6px;
-    border: 1px solid #d6dfd2;
-    border-radius: 10px;
-    background: #fff;
-    color: #234634;
-    font: inherit;
-    font-size: 0.875rem;
-    text-align: start;
-}
-.uploadInput::file-selector-button {
-    min-height: 36px;
-    margin-inline-end: 12px;
-    padding: 7px 13px;
-    border: 0;
-    border-radius: 7px;
-    background: #073b2c;
-    color: #fff;
-    font: inherit;
-    font-size: 0.8125rem;
-    font-weight: 800;
-    cursor: pointer;
-}
-.uploadInput:focus-visible {
-    outline: 3px solid #e5b84b;
-    outline-offset: 3px;
-}
-.uploadFileMeta {
-    display: flex;
-    align-items: center;
-    gap: 11px;
-    width: min(100%, 520px);
-    min-width: 0;
-    margin-top: 5px;
-    padding: 11px 12px;
-    border: 1px solid #dce5d7;
-    border-radius: 11px;
-    background: #fff;
-    text-align: start;
-}
-.uploadFileMeta > span {
-    display: grid;
-    flex: 0 0 38px;
-    height: 38px;
-    place-items: center;
-    border-radius: 8px;
-    background: #edf3e9;
-    color: #315b3d;
-    font-size: 0.6875rem;
-    font-weight: 950;
-}
-.uploadFileMeta > div {
-    display: grid;
-    flex: 1 1 auto;
-    min-width: 0;
-    gap: 2px;
-}
-.uploadFileMeta strong {
-    color: #183f2e;
-    font-size: 0.8125rem;
-    line-height: 1.35;
-    overflow-wrap: anywhere;
-}
-.uploadFileMeta small { color: #68796d; font-size: 0.75rem; font-weight: 700; }
-.uploadFileMeta button {
-    flex: 0 0 auto;
-    min-height: 36px;
-    padding: 6px 9px;
-    border: 1px solid #e5c9c2;
-    border-radius: 8px;
-    background: #fff8f6;
-    color: #9b3829;
-    font-size: 0.75rem;
-    font-weight: 800;
-    cursor: pointer;
-}
-.uploadFileMeta button:focus-visible { outline: 3px solid #e5b84b; outline-offset: 2px; }
-.uploadHint, .uploadPrivacy {
-    margin: 0;
-    color: #637467;
-    font-size: 0.8125rem;
-    font-weight: 600;
-    line-height: 1.55;
-}
-.uploadPrivacy {
-    padding: 10px 12px;
-    border-inline-start: 3px solid #78956f;
-    border-radius: 0 8px 8px 0;
-    background: #f2f6ef;
-    color: #3f6049;
-}
-@media (max-width: 640px) {
-    .uploadHeading { align-items: flex-start; }
-    .uploadZone { padding: 20px 14px; }
-    .uploadFileMeta { align-items: flex-start; flex-wrap: wrap; }
-    .uploadFileMeta > div { flex-basis: calc(100% - 54px); }
-    .uploadFileMeta button { margin-inline-start: 49px; }
-}
-
-
 
 .pendingPage {
-    box-sizing: border-box;
-    height: calc(100dvh - 88px);
-    max-height: calc(100dvh - 88px);
-    min-height: 0;
-    gap: 12px;
-    padding: 16px clamp(22px, 3vw, 42px) 18px;
-    overflow: hidden;
-}
-.pendingPage .head h1 {
-    font-size: clamp(22px, 1.8vw, 28px);
-    line-height: 1.12;
-}
-.pendingPage .head p {
-    margin-top: 5px;
-    font-size: 13px;
-    line-height: 1.35;
-}
-.pendingPage .layout {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr);
-    flex: 1 1 auto;
-    min-height: 0;
-    gap: 0;
-}
-.pendingMain {
-    display: grid;
-    grid-template-columns: minmax(0, 1.18fr) minmax(0, .91fr) minmax(0, .91fr);
-    gap: 14px;
-    min-width: 0;
-    min-height: 0;
-    height: 100%;
-    align-items: stretch;
-}
-.pendingMain > * {
-    min-width: 0;
-    min-height: 0;
-    height: 100%;
-    box-sizing: border-box;
-}
-.pendingPage .aside {
-    position: static;
-    display: block;
-    min-width: 0;
-    min-height: 0;
-}
-.pendingPage .summary {
-    display: flex;
-    flex-direction: column;
-    align-content: start;
-    gap: 12px;
-    height: 100%;
-    min-height: 0;
-    padding: 19px;
-    border: 1px solid #e4e8de;
-    border-radius: 20px;
-    background: #fffefa;
-    box-shadow: 0 5px 18px rgb(7 51 36 / 5%);
-}
-.pendingPage .summaryHead {
-    align-items: center;
-    gap: 11px;
-}
-.pendingPage .avatar {
-    width: 42px;
-    height: 42px;
-    flex-basis: 42px;
-}
-.pendingPage .summaryName {
-    font-size: 17px;
-    line-height: 1.2;
-}
-.pendingPage .typeTag {
-    padding: 2px 9px;
-    font-size: 11px;
-}
-.pendingPage .facts {
-    display: flex;
-    flex-direction: column;
-    gap: 0;
-    min-height: 0;
-}
-.pendingPage .fact,
-.pendingPage .fact:first-child {
-    padding: 9px 0;
-    border-top: 1px solid var(--soft-line);
-    border-inline-start: 0;
-}
-.pendingPage .fact dt {
-    font-size: 11px;
-}
-.pendingPage .fact dd {
-    font-size: 13px;
-    line-height: 1.35;
-}
-.pendingPage .factSub {
-    font-size: 12px;
-}
-.pendingPage .hoursList {
-    gap: 5px 8px;
-    grid-template-columns: auto minmax(12px, 1fr) auto;
-    font-size: 10px;
-}
-.pendingPage .hoursTrack {
-    height: 4px;
-}
-.pendingPage .statusCard {
-    gap: 18px;
-    min-height: 0;
-    padding: 20px;
-    border: 0;
-    border-radius: 20px;
-    background: #073324;
-    box-shadow: none;
-}
-.pendingPage .statusHead {
-    align-items: flex-start;
-    flex-direction: column;
-    gap: 8px;
-}
-.pendingPage .statusHead h2 {
-    font-size: 20px;
-    line-height: 1.15;
-}
-.pendingPage .statusPill {
-    padding: 5px 10px;
-    font-size: 11px;
-}
-.pendingPage .journey {
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 8px;
-    margin-top: 2px;
-}
-.pendingPage .journeyStep {
-    display: flex;
-    flex-direction: column;
-    align-items: flex-start;
-    padding: 0;
-    min-width: 0;
-}
-.pendingPage .journeyStep:not(:last-child)::before {
-    inset-inline-start: 35px;
-    inset-inline-end: 0;
-    top: 17px;
-    bottom: auto;
-    width: auto;
-    height: 2px;
-}
-.pendingPage .journeyMarker {
-    width: 34px;
-    height: 34px;
-    border-width: 1.5px;
-}
-.pendingPage .journeyMarker svg {
-    width: 16px;
-    height: 16px;
-}
-.pendingPage .journeyText {
-    gap: 4px;
-    padding-top: 10px;
-}
-.pendingPage .journeyText strong {
-    font-size: 12px;
-    line-height: 1.3;
-}
-.pendingPage .journeyText > span {
-    font-size: 11px;
-    line-height: 1.4;
-}
-.pendingPage .journeyCurrent .journeyText strong {
-    color: #ffcf4d;
-}
-.pendingPage .statusFoot {
-    align-items: flex-start;
-    flex-direction: column;
-    gap: 10px;
-    margin-top: auto;
-    padding-top: 14px;
-    border-top: 1px solid rgb(255 255 255 / 14%);
-}
-.pendingPage .liveNote {
-    flex: initial;
-    font-size: 11px;
-    line-height: 1.45;
-}
-.pendingPage .ghostBack {
-    min-height: 34px;
-    font-size: 12px;
-}
-@media (max-width: 1100px) and (min-width: 761px) {
-    .pendingPage {
-        height: auto;
-        max-height: none;
-        min-height: calc(100dvh - 88px);
-        overflow: visible;
-    }
-    .pendingMain {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-        height: auto;
-    }
-    .pendingMain > :first-child {
-        grid-column: 1 / -1;
-        height: auto;
-    }
-    .pendingMain > :nth-child(2),
-    .pendingMain > :nth-child(3) {
-        height: auto;
-    }
-}
-@media (max-width: 760px) {
-    .pendingPage {
-        height: auto;
-        max-height: none;
-        min-height: calc(100dvh - 72px);
-        padding: 16px 16px 24px;
-        overflow: visible;
-        gap: 14px;
-    }
-    .pendingMain {
-        grid-template-columns: minmax(0, 1fr);
-        height: auto;
-        gap: 12px;
-    }
-    .pendingMain > * {
-        height: auto;
-    }
-    .pendingPage .compact,
-    .pendingPage .statusCard,
-    .pendingPage .summary {
-        padding: 17px;
-        border-radius: 18px;
-    }
-    .pendingPage .journey {
-        grid-template-columns: repeat(3, minmax(0, 1fr));
-    }
-}
-@media (min-width: 1101px) and (max-height: 760px) {
-    .pendingPage {
-        padding-block: 10px 12px;
-        gap: 8px;
-    }
-    .pendingPage .statusCard,
-    .pendingPage .summary {
-        padding: 15px;
-    }
-    .pendingPage .journeyText > span {
-        font-size: 10px;
-    }
-    .pendingPage .fact,
-    .pendingPage .fact:first-child {
-        padding-block: 6px;
-    }
-}
-
-
-.pendingPage {
-    box-sizing: border-box;
-    height: calc(100dvh - 88px);
-    max-height: calc(100dvh - 88px);
-    min-height: 0;
-    padding-block: 18px 20px;
-    gap: 12px;
-    overflow: hidden;
-}
-.pendingPage .head h1 { font-size: clamp(24px, 2vw, 30px); }
-.pendingPage .head p { margin-top: 4px; font-size: 14px; }
-.pendingPage .layout { flex: 1 1 auto; min-height: 0; }
-.pendingMain {
-    display: flex;
-    flex-direction: column;
-    align-items: stretch;
-    gap: 0;
-    min-height: 0;
-    height: 100%;
-}
-.pendingMain > * { height: auto; }
-.pendingPage .aside { min-height: 0; }
-.pendingPage .summary {
-    display: flex;
-    flex-direction: row;
-    align-items: center;
-    gap: 22px;
-    height: auto;
-    padding: 12px 0 0;
-    border: 0;
-    border-top: 1px solid #e4dac7;
-    border-radius: 0;
-    background: transparent;
-    box-shadow: none;
-}
-.pendingPage .summaryHead { flex: 0 0 220px; gap: 10px; }
-.pendingPage .avatar { width: 34px; height: 34px; font-size: 15px; }
-.pendingPage .summaryName { font-size: 14px; }
-.pendingPage .typeTag { padding: 1px 8px; font-size: 10px; }
-.pendingPage .facts {
-    display: grid;
-    flex: 1 1 auto;
-    grid-template-columns: minmax(0, 1.2fr) minmax(130px, .8fr) minmax(0, 1.4fr);
-    gap: 12px;
-    min-width: 0;
-}
-.pendingPage .fact,
-.pendingPage .fact:first-child {
-    min-width: 0;
-    padding: 0 12px;
-    border: 0;
-    border-inline-start: 1px solid #e4dac7;
-}
-.pendingPage .fact dt { font-size: 10px; }
-.pendingPage .fact dd { font-size: 12px; line-height: 1.35; }
-.pendingPage .factSub { font-size: 11px; }
-.pendingPage .hoursList { gap: 4px 7px; font-size: 10px; }
-.statusCard {
-    flex: 0 0 auto;
-    gap: 12px;
-    padding: 14px 18px;
-    border-radius: 0;
-    box-shadow: none;
-}
-.statusHead h2 { font-size: 15px; }
-.statusPill { padding: 4px 10px; font-size: 11px; }
-.statusReason { padding: 8px 10px; font-size: 12px; }
-.journey { gap: 0; }
-.journeyStep { display: grid; grid-template-columns: 28px minmax(0, 1fr); align-items: center; column-gap: 9px; padding-inline-end: 12px; }
-.journeyStep:not(:last-child)::before { inset-inline-start: 34px; inset-inline-end: 8px; top: 13px; height: 2px; }
-.journeyMarker { width: 26px; height: 26px; border-width: 1.5px; }
-.journeyMarker svg { width: 14px; height: 14px; }
-.journeyCurrent .journeyMarker::after { inset: -4px; }
-.journeyText { gap: 1px; padding-top: 0; }
-.journeyText strong { font-size: 12px; }
-.journeyText > span { font-size: 10px; line-height: 1.35; }
-.statusFoot { gap: 10px; margin-top: 0; padding-top: 9px; }
-.liveNote { flex-basis: auto; font-size: 11px; }
-.ghostBack { min-height: 30px; padding-inline: 10px; font-size: 11px; }
-@media (min-width: 761px) {
-    .pendingMain > :first-child { flex: 1 1 auto; min-height: 0; }
-}
-@media (max-height: 760px) and (min-width: 761px) {
-    .pendingPage { padding-block: 10px 12px; gap: 8px; }
-    .pendingPage .summary { padding-top: 8px; }
-    .statusCard { gap: 8px; padding: 10px 14px; }
-    .statusFoot { padding-top: 6px; }
-}
-@media (max-width: 760px) {
-    .pendingPage { height: auto; max-height: none; min-height: 0; overflow: visible; padding-block: 20px; }
-    .pendingMain { height: auto; gap: 18px; }
-    .pendingPage .summary { align-items: flex-start; flex-direction: column; gap: 12px; padding-top: 14px; }
-    .pendingPage .summaryHead { flex: 0 0 auto; }
-    .pendingPage .facts { grid-template-columns: minmax(0, 1fr); gap: 10px; }
-    .pendingPage .fact,
-    .pendingPage .fact:first-child { padding: 8px 0 0; border-top: 1px solid #e4dac7; border-inline-start: 0; }
-    .statusCard { gap: 14px; padding: 16px; border-radius: 14px; }
-    .journey { display: flex; flex-direction: column; gap: 0; }
-    .journeyStep { display: grid; grid-template-columns: 28px minmax(0, 1fr); padding: 0 0 12px; }
-    .journeyStep:not(:last-child)::before { inset-inline-start: 12px; inset-inline-end: auto; top: 28px; bottom: 0; width: 2px; height: auto; }
-    .journeyText { padding-top: 0; }
-    .statusFoot { align-items: flex-start; flex-direction: column; }
-}
-
-
-.pendingPage {
-    height: calc(100dvh - 88px);
-    max-height: calc(100dvh - 88px);
-    min-height: 620px;
-    padding: 22px clamp(24px, 3vw, 44px) 24px;
-    gap: 18px;
-    overflow: hidden;
-}
-.pendingPage .head h1 {
-    font-size: clamp(30px, 2.5vw, 38px);
-    line-height: 1.12;
-    letter-spacing: -.04em;
-}
-.pendingPage .head p {
-    max-width: 76ch;
-    margin-top: 8px;
-    font-size: 17px;
-    line-height: 1.5;
-}
-.pendingPage .layout {
-    display: flex;
-    flex: 1 1 auto;
-    min-height: 0;
-    align-items: stretch;
-}
-.pendingMain {
-    display: grid;
-    grid-template-columns: minmax(0, 1.28fr) minmax(360px, .92fr);
-    align-items: stretch;
-    gap: clamp(22px, 2.4vw, 34px);
-    width: 100%;
-    height: 100%;
-    min-height: 0;
-}
-.pendingMain > * { min-width: 0; height: 100%; }
-.uploadPane {
-    min-height: 0;
-    overflow: hidden;
-    padding: clamp(22px, 2.4vw, 34px);
-    border: 1px solid #e5dfd1;
-    border-radius: 24px;
-    background: #fffefa;
-    box-shadow: 0 12px 34px rgb(22 49 31 / 6%);
-}
-.sideColumn {
-    display: grid;
-    grid-template-rows: minmax(0, 1fr) auto;
-    align-content: stretch;
-    gap: 18px;
-    min-height: 0;
-}
-.statusCard {
-    display: flex;
-    flex-direction: column;
-    justify-content: flex-start;
-    gap: 18px;
-    min-height: 0;
-    padding: 24px 26px;
-    border-radius: 24px;
-    background: var(--green);
-    box-shadow: 0 12px 28px rgb(7 51 36 / 14%);
-}
-.statusHead {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 14px;
-}
-.statusEyebrow {
-    display: block;
-    margin-bottom: 6px;
-    color: #c6d8c8;
-    font-size: 11px;
-    font-weight: 850;
-    letter-spacing: .13em;
-}
-.statusHead h2 { font-size: 24px; line-height: 1.2; }
-.statusPill { flex: 0 0 auto; padding: 7px 12px; font-size: 13px; }
-.statusReason { margin: 0; padding: 12px 14px; font-size: 14px; line-height: 1.5; }
-.journey {
-    display: flex;
-    flex-direction: column;
-    gap: 0;
-    margin: 0;
-    padding: 0;
-    list-style: none;
-}
-.journeyStep {
-    display: grid;
-    grid-template-columns: 38px minmax(0, 1fr);
-    align-items: start;
-    column-gap: 13px;
-    min-height: 72px;
-    padding: 0 0 15px;
-}
-.journeyStep:not(:last-child)::before {
-    inset-inline-start: 18px;
-    inset-inline-end: auto;
-    top: 39px;
-    bottom: 0;
-    width: 2px;
-    height: auto;
-    background: rgb(255 255 255 / 20%);
-}
-.journeyDone:not(:last-child)::before { background: #7ec34a; }
-.journeyCurrent:not(:last-child)::before { background: linear-gradient(180deg, #f7c52f, rgb(255 255 255 / 20%)); }
-.journeyMarker { width: 38px; height: 38px; border-width: 2px; }
-.journeyText { gap: 4px; padding: 1px 0 0; }
-.journeyText strong { font-size: 16px; line-height: 1.3; }
-.journeyText > span { font-size: 14px; line-height: 1.45; }
-.statusFoot {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 12px;
-    margin-top: auto;
-    padding-top: 14px;
-    border-top: 1px solid rgb(255 255 255 / 18%);
-}
-.liveNote { flex: 1 1 auto; font-size: 12px; line-height: 1.45; }
-.ghostBack { min-height: 40px; padding-inline: 13px 16px; border-radius: 12px; font-size: 13px; }
-.pendingPage .aside { display: block; min-height: 0; }
-.pendingPage .summary {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr);
-    gap: 18px;
-    height: auto;
-    padding: 20px 22px;
-    border: 1px solid #e5dfd1;
-    border-radius: 20px;
-    background: #fffefa;
-    box-shadow: 0 8px 22px rgb(22 49 31 / 5%);
-}
-.pendingPage .summaryHead { gap: 13px; }
-.pendingPage .avatar { width: 44px; height: 44px; font-size: 20px; }
-.pendingPage .summaryName { font-size: 19px; line-height: 1.25; }
-.pendingPage .typeTag { margin-top: 5px; font-size: 12px; }
-.pendingPage .facts {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr);
-    gap: 12px;
-    min-width: 0;
-}
-.pendingPage .fact,
-.pendingPage .fact:first-child {
-    min-width: 0;
-    padding: 0;
-    border: 0;
-}
-.pendingPage .fact dt { margin-bottom: 4px; font-size: 12px; font-weight: 800; }
-.pendingPage .fact dd { font-size: 14px; line-height: 1.45; overflow-wrap: anywhere; }
-.pendingPage .factSub { margin-top: 2px; font-size: 13px; }
-.pendingPage .hoursList { grid-template-columns: auto minmax(32px, 1fr) auto; gap: 6px 10px; margin-top: 6px; font-size: 12px; }
-.pendingPage .hoursItem { min-height: 18px; }
-.pendingPage .hoursTime, .pendingPage .hoursClosed { font-size: 12px; }
-@media (max-height: 820px) and (min-width: 761px) {
-    .pendingPage { padding-block: 14px 16px; gap: 12px; min-height: 0; }
-    .pendingPage .head h1 { font-size: 30px; }
-    .pendingPage .head p { margin-top: 5px; font-size: 15px; }
-    .pendingMain { gap: 18px; }
-    .uploadPane { padding: 20px; }
-    .sideColumn { gap: 12px; }
-    .statusCard { gap: 12px; padding: 18px 20px; }
-    .journeyStep { min-height: 62px; padding-bottom: 10px; }
-    .journeyText strong { font-size: 15px; }
-    .journeyText > span { font-size: 13px; }
-    .pendingPage .summary { gap: 12px; padding: 14px 18px; }
-    .pendingPage .facts { gap: 8px; }
-}
-@media (max-width: 1100px) and (min-width: 761px) {
-    .pendingPage { height: auto; max-height: none; min-height: 0; overflow: visible; }
-    .pendingMain { grid-template-columns: minmax(0, 1fr); height: auto; }
-    .uploadPane { min-height: 420px; }
-    .sideColumn { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-rows: auto; }
-}
-@media (max-width: 760px) {
-    .pendingPage { height: auto; max-height: none; min-height: 0; overflow: visible; padding: 20px 16px 28px; gap: 16px; }
-    .pendingPage .head h1 { font-size: 29px; }
-    .pendingPage .head p { font-size: 16px; }
-    .pendingMain { grid-template-columns: minmax(0, 1fr); height: auto; gap: 16px; }
-    .pendingMain > * { height: auto; }
-    .uploadPane { padding: 17px; }
-    .sideColumn { grid-template-rows: auto auto; gap: 14px; }
-    .statusCard { gap: 14px; padding: 19px; border-radius: 18px; }
-    .statusHead h2 { font-size: 21px; }
-    .journeyStep { min-height: 66px; }
-    .pendingPage .summary { padding: 18px; }
-}
-
-
-.pendingPage .pendingMain {
-    grid-template-columns: minmax(0, 1.18fr) minmax(360px, .92fr);
-}
-.pendingPage .statusCard {
-    justify-content: flex-start;
-    gap: 26px;
-    padding: clamp(26px, 3vw, 38px);
-}
-.pendingPage .statusHead {
-    align-items: center;
-    flex-direction: row;
-    justify-content: space-between;
-    gap: 14px;
-}
-.pendingPage .statusEyebrow {
-    margin-bottom: 8px;
-    font-size: 12px;
-}
-.pendingPage .statusHead h2 {
-    font-size: clamp(25px, 2.2vw, 32px);
-    line-height: 1.18;
-}
-.pendingPage .statusPill {
-    padding: 7px 12px;
-    font-size: 13px;
-}
-.pendingPage .journey {
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 18px;
-    margin-top: 12px;
-}
-.pendingPage .journeyStep {
-    display: flex;
-    flex-direction: column;
-    align-items: flex-start;
-    min-width: 0;
-    min-height: 0;
-    padding: 0;
-}
-.pendingPage .journeyStep:not(:last-child)::before {
-    inset-inline-start: 52px;
-    inset-inline-end: 10px;
-    top: 21px;
-    bottom: auto;
-    width: auto;
-    height: 3px;
-}
-.pendingPage .journeyMarker {
-    width: 46px;
-    height: 46px;
-    border-width: 2px;
-}
-.pendingPage .journeyMarker svg {
-    width: 20px;
-    height: 20px;
-}
-.pendingPage .journeyText {
-    gap: 8px;
-    padding-top: 18px;
-}
-.pendingPage .journeyText strong {
-    font-size: 18px;
-    line-height: 1.3;
-}
-.pendingPage .journeyText > span {
-    font-size: 15px;
-    line-height: 1.55;
-}
-.pendingPage .statusFoot {
-    align-items: center;
-    flex-direction: row;
-    gap: 16px;
-    margin-top: auto;
-    padding-top: 20px;
-}
-.pendingPage .liveNote {
-    flex: 1 1 auto;
-    font-size: 14px;
-}
-.pendingPage .ghostBack {
-    min-height: 42px;
-    font-size: 13px;
-}
-.pendingPage .sideColumn {
-    display: grid;
-    grid-template-rows: minmax(0, 1fr) auto;
-    gap: 16px;
-    min-height: 0;
-}
-.pendingPage .uploadPane {
-    min-height: 0;
-    overflow: auto;
-    padding: 0;
-    border: 0;
-    border-radius: 0;
-    background: transparent;
-    box-shadow: none;
-}
-.pendingPage .uploadPane > * {
-    min-height: 100%;
-}
-@media (max-width: 1100px) and (min-width: 761px) {
-    .pendingPage .pendingMain {
-        grid-template-columns: minmax(0, 1fr);
-        height: auto;
-    }
-    .pendingPage .statusCard {
-        min-height: 320px;
-    }
-    .pendingPage .sideColumn {
-        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-        grid-template-rows: minmax(360px, auto);
-        align-items: stretch;
-    }
-}
-@media (max-width: 760px) {
-    .pendingPage .pendingMain {
-        grid-template-columns: minmax(0, 1fr);
-        height: auto;
-        gap: 16px;
-    }
-    .pendingPage .statusCard {
-        min-height: 0;
-        gap: 20px;
-        padding: 22px;
-    }
-    .pendingPage .statusHead {
-        align-items: flex-start;
-        flex-direction: column;
-    }
-    .pendingPage .journey {
-        display: flex;
-        flex-direction: column;
-        gap: 0;
-        margin-top: 0;
-    }
-    .pendingPage .journeyStep {
-        display: grid;
-        grid-template-columns: 42px minmax(0, 1fr);
-        column-gap: 14px;
-        padding-bottom: 16px;
-    }
-    .pendingPage .journeyStep:not(:last-child)::before {
-        inset-inline-start: 20px;
-        inset-inline-end: auto;
-        top: 46px;
-        bottom: 0;
-        width: 2px;
-        height: auto;
-    }
-    .pendingPage .journeyMarker {
-        width: 42px;
-        height: 42px;
-    }
-    .pendingPage .journeyText {
-        gap: 4px;
-        padding-top: 3px;
-    }
-    .pendingPage .journeyText strong {
-        font-size: 16px;
-    }
-    .pendingPage .journeyText > span {
-        font-size: 14px;
-    }
-    .pendingPage .statusFoot {
-        align-items: flex-start;
-        flex-direction: column;
-    }
-    .pendingPage .sideColumn {
-        grid-template-columns: minmax(0, 1fr);
-        grid-template-rows: auto auto;
-    }
-    .pendingPage .uploadPane {
-        overflow: visible;
-    }
-}
-
-
-.pendingPage .pendingMain {
-    grid-template-columns: minmax(0, .82fr) minmax(0, 1.28fr);
-    gap: 22px;
-}
-.pendingPage .sideColumn {
-    grid-template-rows: minmax(0, 1fr) auto;
-    gap: 12px;
-}
-.pendingPage .uploadPane {
-    overflow: visible;
-    min-height: 0;
-}
-.pendingPage .uploadPane > * {
-    min-height: 0;
-}
-@media (max-width: 1100px) and (min-width: 761px) {
-    .pendingPage .pendingMain {
-        grid-template-columns: minmax(0, 1fr);
-    }
-}
-@media (max-width: 760px) {
-    .pendingPage .pendingMain {
-        grid-template-columns: minmax(0, 1fr);
-    }
-}
-
-
-.pendingPage .pendingMain {
-    grid-template-columns: minmax(0, 1.08fr) minmax(0, .92fr);
-    gap: clamp(24px, 3vw, 42px);
-}
-.pendingPage .statusCard {
-    padding: clamp(28px, 3vw, 42px);
-    gap: 24px;
-}
-.pendingPage .journey {
-    display: flex;
-    flex-direction: column;
-    gap: 0;
-    margin-top: 0;
-}
-.pendingPage .journeyStep {
-    display: grid;
-    grid-template-columns: 48px minmax(0, 1fr);
-    align-items: start;
-    column-gap: 17px;
-    min-height: 112px;
-    padding: 0 0 24px;
-}
-.pendingPage .journeyStep:last-child {
-    min-height: 0;
-    padding-bottom: 0;
-}
-.pendingPage .journeyStep:not(:last-child)::before {
-    inset-inline-start: 22px;
-    inset-inline-end: auto;
-    top: 49px;
-    bottom: 8px;
-    width: 3px;
-    height: auto;
-}
-.pendingPage .journeyMarker {
-    width: 48px;
-    height: 48px;
-}
-.pendingPage .journeyMarker svg {
-    width: 22px;
-    height: 22px;
-}
-.pendingPage .journeyText {
-    gap: 7px;
-    padding-top: 2px;
-}
-.pendingPage .journeyText strong {
-    font-size: clamp(18px, 1.35vw, 21px);
-    line-height: 1.3;
-}
-.pendingPage .journeyText > span {
-    font-size: clamp(15px, 1.08vw, 17px);
-    line-height: 1.55;
-}
-.pendingPage .statusFoot {
-    padding-top: 18px;
-}
-@media (max-width: 1100px) and (min-width: 761px) {
-    .pendingPage .pendingMain {
-        grid-template-columns: minmax(0, 1fr);
-    }
-    .pendingPage .journeyStep {
-        min-height: 92px;
-    }
-}
-@media (max-width: 760px) {
-    .pendingPage .pendingMain {
-        grid-template-columns: minmax(0, 1fr);
-    }
-    .pendingPage .journeyStep {
-        min-height: 0;
-        padding-bottom: 18px;
-    }
-    .pendingPage .journeyStep:last-child {
-        padding-bottom: 0;
-    }
-}
-
-
-@media (min-width: 1101px) {
-  .pendingPage {
-    height: auto;
-    max-height: none;
-    min-height: calc(100dvh - 88px);
-    overflow: visible;
-    padding: 24px clamp(28px, 3.45vw, 50px) 30px;
-    gap: 18px;
-  }
-  .pendingPage .head h1 {
-    font-size: clamp(32px, 2.65vw, 39px);
-    line-height: 1.12;
-  }
-  .pendingPage .head p {
-    max-width: 80ch;
-    margin-top: 7px;
-    font-size: 18px;
-    line-height: 1.45;
-  }
-  .pendingPage .layout {
-    display: flex;
-    flex: 1 1 auto;
-    min-height: 0;
-    align-items: stretch;
-  }
-  .pendingPage .pendingMain {
-    display: grid;
-    grid-template-columns: minmax(0, .96fr) minmax(0, 1.04fr);
-    align-items: stretch;
-    gap: clamp(24px, 2.4vw, 36px);
-    width: 100%;
-    height: auto;
-    min-height: 0;
-  }
-  .pendingPage .pendingMain > * {
-    min-width: 0;
-    height: auto;
-  }
-  .pendingPage .statusCard {
-    display: flex;
-    flex-direction: column;
-    justify-content: flex-start;
-    gap: 20px;
-    min-height: 100%;
-    padding: clamp(25px, 2.45vw, 36px);
-    border-radius: 27px;
-    background: #063b2a;
-    box-shadow: none;
-  }
-  .pendingPage .statusHead {
-    display: block;
-  }
-  .pendingPage .statusEyebrow {
-    margin-bottom: 15px;
-    color: #c2d9cb;
-    font-size: 14px;
-    letter-spacing: .13em;
-  }
-  .pendingPage .statusHead h2 {
-    max-width: 18ch;
-    color: #fff;
-    font-size: clamp(27px, 2.1vw, 34px);
-    line-height: 1.16;
-  }
-  .pendingPage .statusPill {
-    display: inline-flex;
-    margin-top: 18px;
-    padding: 9px 16px;
-    border-radius: 999px;
-    background: rgb(247 197 47 / 17%);
-    color: #ffcf42;
-    font-size: 15px;
-  }
-  .pendingPage .journey {
-    display: flex;
-    flex-direction: column;
-    gap: 0;
-    margin: 0;
-  }
-  .pendingPage .journeyStep {
-    display: grid;
-    grid-template-columns: 50px minmax(0, 1fr);
-    align-items: start;
-    column-gap: 17px;
-    min-height: 102px;
-    padding: 0 0 20px;
-  }
-  .pendingPage .journeyStep:last-child {
-    min-height: 0;
-    padding-bottom: 0;
-  }
-  .pendingPage .journeyStep:not(:last-child)::before {
-    inset-inline-start: 23px;
-    inset-inline-end: auto;
-    top: 50px;
-    bottom: 7px;
-    width: 3px;
-    height: auto;
-    background: rgb(255 255 255 / 20%);
-  }
-  .pendingPage .journeyDone:not(:last-child)::before { background: #7ec34a; }
-  .pendingPage .journeyCurrent:not(:last-child)::before { background: #d8a91f; }
-  .pendingPage .journeyMarker {
-    width: 50px;
-    height: 50px;
-    border-width: 2px;
-  }
-  .pendingPage .journeyDone .journeyMarker {
-    border-color: #7ac644;
-    background: #7ac644;
-    color: #073b29;
-  }
-  .pendingPage .journeyCurrent .journeyMarker {
-    border-color: #f7c52f;
-    background: #f7c52f;
-    color: #073b29;
-  }
-  .pendingPage .journeyUpcoming .journeyMarker {
-    border-color: rgb(255 255 255 / 27%);
-    background: transparent;
-  }
-  .pendingPage .journeyText {
-    gap: 5px;
-    padding-top: 2px;
-  }
-  .pendingPage .journeyText strong {
-    color: #fff;
-    font-size: clamp(18px, 1.35vw, 21px);
-    line-height: 1.3;
-  }
-  .pendingPage .journeyCurrent .journeyText strong { color: #ffca37; }
-  .pendingPage .journeyText > span {
-    color: #c7d8ce;
-    font-size: clamp(15px, 1.08vw, 17px);
-    line-height: 1.5;
-  }
-  .pendingPage .aside {
-    display: block;
-    margin-top: 0;
-  }
-  .pendingPage .statusCard .summary {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr);
-    gap: 15px;
-    height: auto;
-    padding: 20px 22px;
-    border: 0;
-    border-radius: 19px;
-    background: #0d4a36;
-    box-shadow: none;
-  }
-  .pendingPage .summaryHead { gap: 14px; }
-  .pendingPage .avatar {
-    width: 54px;
-    height: 54px;
-    border-radius: 15px;
-    background: #ffc329;
-    color: #063b2a;
-    font-size: 25px;
-  }
-  .pendingPage .summaryName {
-    color: #fff;
-    font-size: 21px;
-    line-height: 1.2;
-  }
-  .pendingPage .typeTag {
-    margin-top: 4px;
-    color: #c8ddd0;
-    font-size: 14px;
-  }
-  .pendingPage .facts {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr);
-    gap: 10px;
-  }
-  .pendingPage .fact,
-  .pendingPage .fact:first-child {
-    padding: 0;
-    border: 0;
-  }
-  .pendingPage .fact dt { display: none; }
-  .pendingPage .fact dd {
-    color: #d2e0d7;
-    font-size: 15px;
-    line-height: 1.45;
-  }
-  .pendingPage .factSub { color: #c3d8ca; font-size: 14px; }
-  .pendingPage .hoursList { gap: 5px 9px; font-size: 12px; }
-  .pendingPage .hoursDays,
-  .pendingPage .hoursTime,
-  .pendingPage .hoursClosed { color: #d2e0d7; font-size: 12px; }
-  .pendingPage .hoursTrack { background: rgb(255 255 255 / 15%); }
-  .pendingPage .hoursBar { background: #f7c52f; }
-  .pendingPage .statusFoot {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 14px;
-    margin-top: auto;
-    padding-top: 16px;
-    border-top: 1px solid rgb(255 255 255 / 15%);
-  }
-  .pendingPage .liveNote { color: #c7d8ce; font-size: 14px; }
-  .pendingPage .ghostBack {
-    min-height: 48px;
-    padding-inline: 17px;
-    border: 1px solid rgb(255 255 255 / 30%);
-    border-radius: 14px;
-    color: #fff;
-    font-size: 15px;
-  }
-  .pendingPage .uploadPane {
-    min-height: 0;
-    height: 100%;
-    overflow: visible;
-    padding: clamp(26px, 2.1vw, 34px);
-    border: 1px solid #e8e2d4;
-    border-radius: 25px;
-    background: #fff;
-    box-shadow: none;
-  }
-}
-@media (max-width: 1100px) {
-  .pendingPage .pendingMain {
-    grid-template-columns: minmax(0, 1fr);
-    height: auto;
-  }
-  .pendingPage .statusCard {
-    min-height: 0;
-  }
-  .pendingPage .statusCard .summary {
-    background: #0d4a36;
-    border: 0;
-  }
-  .pendingPage .uploadPane {
-    padding: 22px;
-    border: 1px solid #e8e2d4;
-    border-radius: 22px;
-    background: #fff;
-  }
-}
-@media (max-width: 760px) {
-  .pendingPage .statusCard {
-    gap: 20px;
-    padding: 22px;
-  }
-  .pendingPage .statusCard .summary {
-    padding: 17px;
-  }
-  .pendingPage .uploadPane {
-    padding: 18px;
-  }
-}
-
-
-@media (min-width: 1101px) {
-  .pendingPage .pendingMain {
-    grid-template-columns: minmax(0, 1.08fr) minmax(0, .92fr);
-    gap: clamp(22px, 2.1vw, 32px);
-  }
-  .pendingPage .statusCard {
-    gap: 22px;
-    padding: clamp(27px, 2.55vw, 38px);
-    min-height: 100%;
-  }
-  .pendingPage .statusCard .summary {
-    order: -1;
-    gap: 16px;
-    padding: 23px 25px;
-    border: 1px solid rgb(172 210 184 / 13%);
-    border-radius: 21px;
-    background: #104b37;
-  }
-  .pendingPage .summaryEyebrow {
-    display: block;
-    color: #b9d5c5;
-    font-size: 13px;
-    font-weight: 900;
-    letter-spacing: .14em;
-    line-height: 1.3;
-  }
-  .pendingPage .summaryHead {
-    align-items: center;
-    gap: 16px;
-  }
-  .pendingPage .avatar {
-    width: 62px;
-    height: 62px;
-    flex: 0 0 62px;
-    border-radius: 17px;
-    font-size: 29px;
-  }
-  .pendingPage .summaryName {
-    font-size: clamp(22px, 1.6vw, 26px);
-    font-weight: 900;
-  }
-  .pendingPage .typeTag {
-    color: #d1e2d7;
-    font-size: 15px;
-  }
-  .pendingPage .facts {
-    gap: 12px;
-  }
-  .pendingPage .fact {
-    display: grid;
-    grid-template-columns: 105px minmax(0, 1fr);
-    align-items: start;
-    gap: 9px;
-  }
-  .pendingPage .fact dt {
-    display: block;
-    padding-top: 2px;
-    color: #a9cbb8;
-    font-size: 12px;
-    font-weight: 850;
-    letter-spacing: .035em;
-    text-transform: uppercase;
-  }
-  .pendingPage .fact dd {
-    color: #f0f6f1;
-    font-size: 15px;
-    font-weight: 650;
-    overflow-wrap: anywhere;
-  }
-  .pendingPage .factSub {
-    display: block;
-    margin-top: 2px;
-    color: #c8ddd0;
-    font-size: 14px;
-  }
-  .pendingPage .statusHead h2 {
-    max-width: none;
-    font-size: clamp(26px, 1.95vw, 32px);
-  }
-  .pendingPage .journeyStep {
-    min-height: 94px;
-    padding-bottom: 17px;
-  }
-  .pendingPage .statusFoot {
-    margin-top: auto;
-  }
-}
-
-
-@media (min-width: 761px) {
-  .pendingPage > .shopOverview {
-    display: block;
-    width: 100%;
-    margin: 20px 0 22px;
-  }
-  .pendingPage > .shopOverview .summary {
-    display: grid;
-    grid-template-columns: minmax(220px, .85fr) minmax(0, 2fr);
-    align-items: center;
-    gap: 24px;
-    width: 100%;
-    min-height: 116px;
-    padding: 20px 26px;
-    border: 1px solid #e8e1d2;
-    border-radius: 20px;
-    background: #fff;
-    box-shadow: 0 4px 18px rgb(39 55 41 / 4%);
-  }
-  .pendingPage > .shopOverview .summaryEyebrow {
-    display: block;
-    margin-bottom: 7px;
-    color: #718071;
-    font-size: 12px;
-    font-weight: 900;
-    letter-spacing: .13em;
-  }
-  .pendingPage > .shopOverview .summaryHead {
-    align-items: center;
-    gap: 14px;
-  }
-  .pendingPage > .shopOverview .avatar {
-    width: 58px;
-    height: 58px;
-    flex: 0 0 58px;
-    border-radius: 16px;
-    background: #f7c52f;
-    color: #073b29;
-    font-size: 26px;
-  }
-  .pendingPage > .shopOverview .summaryName {
-    color: #0b3d2b;
-    font-size: 22px;
-    font-weight: 900;
-    line-height: 1.2;
-  }
-  .pendingPage > .shopOverview .typeTag {
-    margin-top: 4px;
-    color: #6d796e;
-    font-size: 14px;
-  }
-  .pendingPage > .shopOverview .facts {
-    display: grid;
-    grid-template-columns: minmax(0, 1.2fr) minmax(150px, .75fr) minmax(230px, 1fr);
-    align-items: center;
-    gap: 20px;
-  }
-  .pendingPage > .shopOverview .fact {
-    display: grid;
-    gap: 4px;
-    min-width: 0;
-    padding: 0 0 0 18px;
-    border-left: 1px solid #ece9df;
-  }
-  .pendingPage[dir="rtl"] > .shopOverview .fact {
-    padding: 0 18px 0 0;
-    border-left: 0;
-    border-right: 1px solid #ece9df;
-  }
-  .pendingPage > .shopOverview .fact dt {
-    display: block;
-    color: #899286;
-    font-size: 11px;
-    font-weight: 900;
-    letter-spacing: .07em;
-    text-transform: uppercase;
-  }
-  .pendingPage > .shopOverview .fact dd {
-    color: #284a37;
-    font-size: 14px;
-    font-weight: 700;
-    line-height: 1.45;
-    overflow-wrap: anywhere;
-  }
-  .pendingPage > .shopOverview .factSub {
-    display: block;
-    color: #788478;
-    font-size: 13px;
-    font-weight: 550;
-  }
-  .pendingPage > .shopOverview .hoursList {
-    gap: 4px 7px;
-  }
-  .pendingPage > .shopOverview .hoursDays,
-  .pendingPage > .shopOverview .hoursTime,
-  .pendingPage > .shopOverview .hoursClosed {
-    color: #526858;
-    font-size: 11px;
-  }
-  .pendingPage > .shopOverview .hoursTrack {
-    background: #edf0e8;
-  }
-  .pendingPage > .shopOverview .hoursBar {
-    background: #3c8159;
-  }
-  .pendingPage .pendingMain {
-    margin-top: 0;
-  }
-  .pendingPage .statusCard {
-    padding-top: 32px;
-  }
-}
-@media (max-width: 760px) {
-  .pendingPage > .shopOverview {
-    display: block;
-    margin: 16px 0;
-  }
-  .pendingPage > .shopOverview .summary {
-    display: grid;
-    gap: 15px;
-    padding: 17px;
-    border: 1px solid #e8e1d2;
-    border-radius: 18px;
-    background: #fff;
-  }
-  .pendingPage > .shopOverview .summaryEyebrow {
-    display: block;
-    margin-bottom: 6px;
-    color: #718071;
-    font-size: 11px;
-    font-weight: 900;
-    letter-spacing: .12em;
-  }
-  .pendingPage > .shopOverview .summaryName { color: #0b3d2b; font-size: 19px; }
-  .pendingPage > .shopOverview .typeTag { color: #6d796e; }
-  .pendingPage > .shopOverview .fact dt {
-    display: block;
-    color: #899286;
-    font-size: 10px;
-    font-weight: 900;
-  }
-  .pendingPage > .shopOverview .fact dd {
-    color: #284a37;
-    font-size: 13px;
-  }
-}
-
-
-@media (min-width: 761px) {
-  .pendingPage > .shopOverview {
-    position: static;
-    width: 100%;
-    min-width: 0;
-    margin: 12px 0 18px;
-  }
-  .pendingPage > .shopOverview .summary {
-    box-sizing: border-box;
-    display: grid;
-    grid-template-columns: minmax(230px, .8fr) minmax(0, 2fr);
-    align-items: center;
-    width: 100%;
-    height: auto;
-    min-height: 0;
-    gap: 24px;
-    padding: 20px 26px;
-    overflow: visible;
-  }
-  .pendingPage > .shopOverview .summaryHead {
-    display: flex;
-    align-items: center;
-    min-width: 0;
-    gap: 14px;
-  }
-  .pendingPage > .shopOverview .summaryId {
-    display: flex;
-    flex-direction: column;
-    align-items: flex-start;
-    min-width: 0;
-    gap: 5px;
-  }
-  .pendingPage > .shopOverview .facts {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(130px, .7fr) minmax(0, 1.4fr);
-    align-items: start;
-    min-width: 0;
-    gap: 16px;
-    margin: 0;
-  }
-  .pendingPage > .shopOverview .fact,
-  .pendingPage > .shopOverview .fact:first-child {
-    display: flex;
-    flex-direction: column;
-    min-width: 0;
-    gap: 5px;
-    padding: 0 0 0 16px;
-    border: 0;
-    border-left: 1px solid #e8e5db;
-  }
-  .pendingPage[dir="rtl"] > .shopOverview .fact,
-  .pendingPage[dir="rtl"] > .shopOverview .fact:first-child {
-    padding: 0 16px 0 0;
-    border-left: 0;
-    border-right: 1px solid #e8e5db;
-  }
-  .pendingPage > .shopOverview .fact dt {
-    display: block;
-    margin: 0;
-    color: #7c897d;
-    font-size: 11px;
-    font-weight: 900;
-    letter-spacing: .06em;
-    line-height: 1.3;
-    text-transform: uppercase;
-  }
-  .pendingPage > .shopOverview .fact dd {
-    min-width: 0;
-    margin: 0;
-    color: #254b36;
-    font-size: 14px;
-    line-height: 1.45;
-    overflow-wrap: anywhere;
-  }
-  .pendingPage > .shopOverview .hoursList {
-    display: flex;
-    flex-direction: column;
-    gap: 5px;
-    width: 100%;
-    margin: 0;
-    padding: 0;
-  }
-  .pendingPage > .shopOverview .hoursItem {
-    display: grid;
-    grid-template-columns: minmax(34px, auto) minmax(24px, 1fr) auto;
-    align-items: center;
-    gap: 7px;
-    width: 100%;
-    min-width: 0;
-  }
-  .pendingPage > .shopOverview .hoursDays,
-  .pendingPage > .shopOverview .hoursTime,
-  .pendingPage > .shopOverview .hoursClosed {
-    color: #526858;
-    font-size: 11px;
-    line-height: 1.3;
-    white-space: nowrap;
-  }
-  .pendingPage > .shopOverview .hoursTrack {
-    min-width: 24px;
-    height: 6px;
-    background: #edf0e8;
-  }
-  .pendingPage > .shopOverview .hoursBar {
-    background: #3c8159;
-  }
-  .pendingPage > .shopOverview .hoursRaw {
-    margin: 0;
-    color: #254b36;
-    font-size: 13px;
-    line-height: 1.45;
-  }
-}
-@media (max-width: 760px) {
-  .pendingPage > .shopOverview {
-    position: static;
-    width: 100%;
-    min-width: 0;
-    margin: 8px 0 14px;
-  }
-  .pendingPage > .shopOverview .summary {
-    box-sizing: border-box;
-    display: grid;
-    grid-template-columns: minmax(0, 1fr);
-    width: 100%;
-    height: auto;
-    min-height: 0;
-    gap: 16px;
-    padding: 17px;
-    overflow: visible;
-  }
-  .pendingPage > .shopOverview .summaryHead {
-    display: flex;
-    align-items: center;
-    min-width: 0;
-  }
-  .pendingPage > .shopOverview .facts {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr);
-    gap: 12px;
-    min-width: 0;
-  }
-  .pendingPage > .shopOverview .fact,
-  .pendingPage > .shopOverview .fact:first-child {
-    display: flex;
-    flex-direction: column;
-    gap: 4px;
-    min-width: 0;
-    padding: 10px 0 0;
-    border: 0;
-    border-top: 1px solid #ece9df;
-  }
-  .pendingPage > .shopOverview .fact dt {
-    display: block;
-    color: #7c897d;
-    font-size: 11px;
-    font-weight: 900;
-  }
-  .pendingPage > .shopOverview .fact dd {
-    margin: 0;
-    color: #254b36;
-    font-size: 13px;
-    overflow-wrap: anywhere;
-  }
-  .pendingPage > .shopOverview .hoursList {
-    display: flex;
-    flex-direction: column;
-    gap: 6px;
-    width: 100%;
-  }
-  .pendingPage > .shopOverview .hoursItem {
-    display: grid;
-    grid-template-columns: minmax(42px, auto) minmax(28px, 1fr) auto;
-    gap: 8px;
-    width: 100%;
-  }
-  .pendingPage > .shopOverview .hoursDays,
-  .pendingPage > .shopOverview .hoursTime,
-  .pendingPage > .shopOverview .hoursClosed {
-    font-size: 11px;
-    white-space: nowrap;
-  }
-}
-
-
-.pendingPage {
-  box-sizing: border-box;
-  width: 100%;
-  height: auto;
-  max-height: none;
-  min-height: calc(100dvh - 88px);
-  gap: 18px;
-  padding: 24px clamp(20px, 3.5vw, 48px) 36px;
+  --pending-green: #073324;
+  --pending-green-soft: #185a3d;
+  --pending-cream: #fcf4e7;
+  --pending-gold: #fdbe2e;
+  width: min(100%, 1380px);
+  min-height: calc(100dvh - 82px);
+  margin-inline: auto;
+  padding: clamp(24px, 3vw, 42px) clamp(20px, 4vw, 56px) 48px;
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+  color: var(--ink);
   overflow: visible;
 }
 .pendingPage .head h1 {
-  font-size: clamp(28px, 2.2vw, 36px);
-  line-height: 1.15;
+  margin: 0;
+  color: var(--pending-green);
+  font-size: clamp(29px, 2.3vw, 36px);
+  font-weight: 1000;
+  letter-spacing: -.045em;
+  line-height: 1.12;
 }
 .pendingPage .head p {
   max-width: 72ch;
-  margin-top: 8px;
+  margin: 9px 0 0;
+  color: #607367;
   font-size: 16px;
-  line-height: 1.5;
+  font-weight: 650;
+  line-height: 1.55;
 }
 .pendingPage > .shopOverview {
-  position: static;
   display: block;
   width: 100%;
   min-width: 0;
   margin: 0;
 }
 .pendingPage > .shopOverview .summary {
-  box-sizing: border-box;
   display: grid;
-  grid-template-columns: minmax(230px, .85fr) minmax(0, 2fr);
+  grid-template-columns: minmax(220px, .8fr) minmax(0, 2fr);
   align-items: center;
-  gap: 28px;
+  gap: 26px;
   width: 100%;
-  height: auto;
-  min-height: 0;
-  padding: 22px 26px;
-  border: 1px solid #e8e1d2;
+  min-height: 116px;
+  padding: 20px 25px;
+  border: 1px solid #e6dfd1;
   border-radius: 20px;
-  background: #fffefa;
-  box-shadow: 0 4px 18px rgb(39 55 41 / 4%);
+  background: #fffdf8;
+  box-shadow: 0 8px 24px rgb(7 51 36 / 4%);
+}
+.pendingPage > .shopOverview .summaryEyebrow {
+  display: block;
+  margin-bottom: 7px;
+  color: #9a7839;
+  font-size: 11px;
+  font-weight: 1000;
+  letter-spacing: .14em;
 }
 .pendingPage > .shopOverview .summaryHead {
   display: flex;
@@ -2651,77 +614,74 @@
   min-width: 0;
 }
 .pendingPage > .shopOverview .avatar {
-  flex: 0 0 56px;
-  width: 56px;
-  height: 56px;
+  display: grid;
+  flex: 0 0 54px;
+  width: 54px;
+  height: 54px;
+  place-items: center;
   border-radius: 16px;
-  background: #f7c52f;
-  color: #073b29;
+  background: var(--pending-gold);
+  color: var(--pending-green);
   font-size: 25px;
+  font-weight: 1000;
 }
 .pendingPage > .shopOverview .summaryId {
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  gap: 6px;
+  gap: 5px;
   min-width: 0;
 }
 .pendingPage > .shopOverview .summaryName {
-  color: #0b3d2b;
+  margin: 0;
+  color: var(--pending-green);
   font-size: 21px;
-  line-height: 1.25;
+  font-weight: 1000;
+  line-height: 1.2;
   overflow-wrap: anywhere;
 }
 .pendingPage > .shopOverview .typeTag {
-  margin: 0;
-  padding: 3px 10px;
-  color: #31583e;
-  font-size: 12px;
+  color: #5d7464;
+  font-size: 13px;
+  font-weight: 750;
 }
 .pendingPage > .shopOverview .facts {
   display: grid;
-  grid-template-columns: minmax(0, 1.1fr) minmax(130px, .75fr) minmax(0, 1.2fr);
-  align-items: start;
+  grid-template-columns: minmax(0, 1.2fr) minmax(130px, .7fr) minmax(0, 1.3fr);
   gap: 18px;
   min-width: 0;
   margin: 0;
 }
-.pendingPage > .shopOverview .fact,
-.pendingPage > .shopOverview .fact:first-child {
+.pendingPage > .shopOverview .fact {
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: 5px;
   min-width: 0;
-  padding: 0 0 0 18px;
-  border: 0;
-  border-left: 1px solid #e8e5db;
-}
-.pendingPage[dir="rtl"] > .shopOverview .fact,
-.pendingPage[dir="rtl"] > .shopOverview .fact:first-child {
-  padding: 0 18px 0 0;
-  border: 0;
-  border-right: 1px solid #e8e5db;
+  padding-inline-start: 17px;
+  border-inline-start: 1px solid #e8e2d7;
 }
 .pendingPage > .shopOverview .fact dt {
-  color: #7c897d;
-  font-size: 11px;
-  font-weight: 900;
-  letter-spacing: .06em;
-  line-height: 1.3;
+  color: #879084;
+  font-size: 10px;
+  font-weight: 950;
+  letter-spacing: .07em;
   text-transform: uppercase;
 }
 .pendingPage > .shopOverview .fact dd {
   min-width: 0;
   margin: 0;
-  color: #254b36;
-  font-size: 14px;
-  line-height: 1.5;
+  color: #294b37;
+  font-size: 13px;
+  font-weight: 750;
+  line-height: 1.45;
   overflow-wrap: anywhere;
 }
 .pendingPage > .shopOverview .factSub {
   display: block;
-  color: #788478;
-  font-size: 13px;
+  margin-top: 2px;
+  color: #718075;
+  font-size: 12px;
+  font-weight: 600;
 }
 .pendingPage > .shopOverview .hoursList {
   display: flex;
@@ -2733,129 +693,242 @@
 }
 .pendingPage > .shopOverview .hoursItem {
   display: grid;
-  grid-template-columns: minmax(36px, auto) minmax(24px, 1fr) auto;
+  grid-template-columns: minmax(34px, auto) minmax(22px, 1fr) auto;
   align-items: center;
   gap: 7px;
-  width: 100%;
   min-width: 0;
 }
 .pendingPage > .shopOverview .hoursDays,
 .pendingPage > .shopOverview .hoursTime,
 .pendingPage > .shopOverview .hoursClosed {
   color: #526858;
-  font-size: 11px;
+  font-size: 10px;
   line-height: 1.3;
   white-space: nowrap;
 }
 .pendingPage > .shopOverview .hoursTrack {
-  min-width: 24px;
-  height: 6px;
+  position: relative;
+  min-width: 22px;
+  height: 5px;
+  overflow: hidden;
+  border-radius: 99px;
   background: #edf0e8;
 }
-.pendingPage > .shopOverview .hoursBar { background: #3c8159; }
+.pendingPage > .shopOverview .hoursBar {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  border-radius: inherit;
+  background: #3c8159;
+}
 .pendingPage > .shopOverview .hoursRaw {
   margin: 0;
-  color: #254b36;
+  color: #294b37;
   font-size: 13px;
-  line-height: 1.5;
+  line-height: 1.45;
 }
 .pendingPage .layout {
   display: block;
-  flex: initial;
   min-height: 0;
 }
 .pendingPage .pendingMain {
   display: grid;
-  grid-template-columns: minmax(280px, .82fr) minmax(0, 1.18fr);
+  grid-template-columns: minmax(280px, .78fr) minmax(0, 1.22fr);
   align-items: stretch;
-  gap: 20px;
+  gap: 22px;
   width: 100%;
-  height: auto;
   min-width: 0;
-  min-height: 0;
-}
-.pendingPage .pendingMain > * {
-  box-sizing: border-box;
-  width: 100%;
-  height: auto;
-  min-width: 0;
-  min-height: 0;
 }
 .pendingPage .statusCard {
   display: flex;
   flex-direction: column;
-  gap: 26px;
+  gap: 25px;
+  min-width: 0;
   min-height: 100%;
-  padding: 30px;
-  border: 0;
+  padding: clamp(25px, 2.5vw, 34px);
+  border: 1px solid rgb(255 255 255 / 9%);
   border-radius: 22px;
-  background: #073324;
-  box-shadow: none;
+  background: var(--pending-green);
+  color: #fffdf5;
+  box-shadow: 0 12px 30px rgb(7 51 36 / 12%);
 }
 .pendingPage .statusHead {
-  display: flex;
-  align-items: flex-start;
-  flex-direction: column;
-  gap: 10px;
+  display: grid;
+  gap: 9px;
+}
+.pendingPage .statusEyebrow {
+  display: block;
+  margin-bottom: 7px;
+  color: #c1d6c7;
+  font-size: 10px;
+  font-weight: 950;
+  letter-spacing: .14em;
 }
 .pendingPage .statusHead h2 {
-  font-size: clamp(22px, 1.8vw, 28px);
-  line-height: 1.2;
+  margin: 0;
+  color: #fffdf5;
+  font-size: clamp(23px, 1.9vw, 29px);
+  font-weight: 950;
+  letter-spacing: -.035em;
+  line-height: 1.18;
+}
+.pendingPage .statusPill {
+  justify-self: start;
+  padding: 7px 12px;
+  border: 1px solid rgb(255 255 255 / 18%);
+  border-radius: 999px;
+  background: rgb(255 255 255 / 8%);
+  color: #f8d77c;
+  font-size: 12px;
+  font-weight: 850;
 }
 .pendingPage .journey {
   display: flex;
   flex-direction: column;
   gap: 0;
   margin: 0;
+  padding: 0;
+  list-style: none;
 }
 .pendingPage .journeyStep {
+  position: relative;
   display: grid;
-  grid-template-columns: 44px minmax(0, 1fr);
+  grid-template-columns: 42px minmax(0, 1fr);
   align-items: start;
-  column-gap: 16px;
+  gap: 15px;
   min-width: 0;
-  padding: 0 0 24px;
+  padding: 0 0 25px;
 }
-.pendingPage .journeyStep:last-child { padding-bottom: 0; }
+.pendingPage .journeyStep:last-child {
+  padding-bottom: 0;
+}
 .pendingPage .journeyStep:not(:last-child)::before {
-  inset-inline-start: 21px;
-  inset-inline-end: auto;
-  top: 48px;
-  bottom: 5px;
+  position: absolute;
+  top: 46px;
+  bottom: 4px;
+  inset-inline-start: 20px;
   width: 2px;
-  height: auto;
+  background: rgb(218 235 221 / 25%);
+  content: "";
 }
 .pendingPage .journeyMarker {
-  width: 44px;
-  height: 44px;
+  z-index: 1;
+  display: grid;
+  width: 42px;
+  height: 42px;
+  place-items: center;
+  border: 1px solid rgb(255 255 255 / 24%);
+  border-radius: 50%;
+  background: #164b36;
+  color: #f8d77c;
+}
+.pendingPage .journeyDone .journeyMarker {
+  border-color: var(--pending-gold);
+  background: var(--pending-gold);
+  color: var(--pending-green);
+}
+.pendingPage .journeyCurrent .journeyMarker {
+  border: 2px solid var(--pending-gold);
+  background: #fff8e8;
+  color: var(--pending-green);
+  box-shadow: 0 0 0 5px rgb(253 190 46 / 13%);
 }
 .pendingPage .journeyText {
+  display: grid;
   gap: 5px;
-  padding-top: 4px;
+  min-width: 0;
+  padding-top: 3px;
 }
-.pendingPage .journeyText strong { font-size: 16px; }
-.pendingPage .journeyText > span { font-size: 14px; line-height: 1.5; }
+.pendingPage .journeyText strong {
+  color: #fffdf5;
+  font-size: 16px;
+  font-weight: 900;
+  line-height: 1.3;
+}
+.pendingPage .journeyText > span {
+  color: #c7d8cd;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.55;
+}
+.pendingPage .journeyUpcoming .journeyText strong {
+  color: #d3dfd6;
+}
 .pendingPage .statusFoot {
-  align-items: flex-start;
-  flex-direction: column;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
   gap: 12px;
   margin-top: auto;
-  padding-top: 20px;
+  padding-top: 19px;
+  border-top: 1px solid rgb(255 255 255 / 14%);
 }
-.pendingPage .liveNote { font-size: 13px; }
-.pendingPage .ghostBack { min-height: 42px; font-size: 14px; }
+.pendingPage .liveNote {
+  margin: 0;
+  color: #c2d4c8;
+  font-size: 12px;
+  line-height: 1.5;
+}
+.pendingPage .ghostBack {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 40px;
+  padding: 0 15px;
+  border: 1px solid rgb(255 255 255 / 28%);
+  border-radius: 999px;
+  color: #fffdf5;
+  font-size: 13px;
+  font-weight: 800;
+}
+.pendingPage .ghostBack:hover {
+  border-color: var(--pending-gold);
+  color: var(--pending-gold);
+}
+.pendingPage .backIcon {
+  margin-inline-end: 7px;
+}
 .pendingPage .uploadPane {
   min-width: 0;
-  padding: 26px;
-  border: 1px solid #e8e4d9;
+  padding: clamp(23px, 2.4vw, 32px);
+  border: 1px solid #e6dfd1;
   border-radius: 22px;
-  background: #fffefa;
-  box-shadow: 0 5px 20px rgb(7 51 36 / 5%);
+  background: #fffdf8;
+  box-shadow: 0 8px 24px rgb(7 51 36 / 5%);
 }
-@media (max-width: 1100px) {
+.pendingPage .noticeCard {
+  padding: 28px;
+  border: 1px solid #eadfcc;
+  border-radius: 22px;
+  background: #fffdf8;
+}
+.pendingPage .noticePill {
+  display: inline-flex;
+  padding: 7px 12px;
+  border-radius: 999px;
+  background: #fff0ec;
+  color: #b63d2d;
+  font-size: 13px;
+  font-weight: 900;
+}
+.pendingPage .noticeReason,
+.pendingPage .statusReason {
+  color: #a9cbb8;
+  font-size: 14px;
+  line-height: 1.6;
+}
+.pendingPage .noticeReason { color: #8f382d; }
+.pendingPage .statusReason { margin: 0; }
+.pendingPage .ghostBack:focus-visible,
+.pendingPage .noticeCard a:focus-visible {
+  outline: 3px solid var(--pending-gold);
+  outline-offset: 3px;
+}
+@media (max-width: 1080px) {
   .pendingPage > .shopOverview .summary {
     grid-template-columns: minmax(0, 1fr);
-    gap: 18px;
+    gap: 17px;
   }
   .pendingPage > .shopOverview .facts {
     grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -2863,34 +936,56 @@
   .pendingPage .pendingMain {
     grid-template-columns: minmax(0, 1fr);
   }
-  .pendingPage .statusCard { min-height: 0; }
+  .pendingPage .statusCard {
+    min-height: 0;
+  }
 }
-@media (max-width: 760px) {
+@media (max-width: 680px) {
   .pendingPage {
     min-height: 0;
-    gap: 16px;
-    padding: 22px 16px 32px;
+    padding: 22px 16px 34px;
+    gap: 17px;
   }
-  .pendingPage .head h1 { font-size: 27px; }
-  .pendingPage .head p { font-size: 15px; }
+  .pendingPage .head h1 {
+    font-size: 27px;
+  }
+  .pendingPage .head p {
+    font-size: 14px;
+  }
   .pendingPage > .shopOverview .summary {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 16px;
-    padding: 18px;
-    border-radius: 18px;
+    gap: 15px;
+    padding: 17px;
+    border-radius: 17px;
   }
   .pendingPage > .shopOverview .facts {
     grid-template-columns: minmax(0, 1fr);
-    gap: 12px;
+    gap: 11px;
   }
-  .pendingPage > .shopOverview .fact,
-  .pendingPage > .shopOverview .fact:first-child {
-    padding: 11px 0 0;
+  .pendingPage > .shopOverview .fact {
+    padding: 10px 0 0;
     border: 0;
-    border-top: 1px solid #ece9df;
+    border-top: 1px solid #e8e2d7;
   }
-  .pendingPage > .shopOverview .hoursList { gap: 7px; }
-  .pendingPage .pendingMain { gap: 16px; }
-  .pendingPage .statusCard { padding: 22px; border-radius: 18px; }
-  .pendingPage .uploadPane { padding: 19px; border-radius: 18px; }
+  .pendingPage .statusCard {
+    gap: 21px;
+    padding: 22px;
+    border-radius: 19px;
+  }
+  .pendingPage .journeyStep {
+    grid-template-columns: 38px minmax(0, 1fr);
+    gap: 12px;
+    padding-bottom: 21px;
+  }
+  .pendingPage .journeyMarker {
+    width: 38px;
+    height: 38px;
+  }
+  .pendingPage .journeyStep:not(:last-child)::before {
+    top: 42px;
+    inset-inline-start: 18px;
+  }
+  .pendingPage .uploadPane {
+    padding: 19px;
+    border-radius: 19px;
+  }
 }
