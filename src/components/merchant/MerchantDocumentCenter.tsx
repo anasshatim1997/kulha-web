@@ -35,7 +35,10 @@ const labels = {
     requestDate: "Demandé le",
     fileReady: "Prêt à être envoyé",
     expand: "Afficher les détails et envoyer",
-    collapse: "Masquer les détails"
+    collapse: "Masquer les détails",
+    actionRequired: "Action requise",
+    documents: "documents",
+    progress: "pièces obligatoires reçues"
   },
   en: {
     eyebrow: "MERCHANT WORKSPACE",
@@ -65,7 +68,10 @@ const labels = {
     requestDate: "Request received",
     fileReady: "Ready to submit",
     expand: "Show details and upload",
-    collapse: "Hide details"
+    collapse: "Hide details",
+    actionRequired: "Action required",
+    documents: "documents",
+    progress: "required documents received"
   },
   ar: {
     eyebrow: "مساحة التاجر",
@@ -95,7 +101,10 @@ const labels = {
     requestDate: "تاريخ استلام الطلب",
     fileReady: "جاهز للإرسال",
     expand: "عرض التفاصيل والإرسال",
-    collapse: "إخفاء التفاصيل"
+    collapse: "إخفاء التفاصيل",
+    actionRequired: "إجراء مطلوب",
+    documents: "وثائق",
+    progress: "من الوثائق الإلزامية تم استلامها"
   }
 } as const;
 
@@ -139,6 +148,10 @@ export default function MerchantDocumentCenter({ locale, compact = false }: { lo
   const [error, setError] = useState("");
   const [success, setSuccess] = useState("");
   const [expandedRequest, setExpandedRequest] = useState<string | null>(null);
+  const requiredRequests = requests.filter(item => item.documentType !== "PATENT");
+  const receivedRequests = requiredRequests.filter(item => ["SUBMITTED", "VERIFIED"].includes(item.status));
+  const pendingRequests = requiredRequests.filter(item => ["REQUESTED", "REUPLOAD_REQUIRED"].includes(item.status));
+  const progress = requiredRequests.length ? Math.round(receivedRequests.length / requiredRequests.length * 100) : 0;
 
   const load = useCallback(async () => {
     const response = await fetch("/api/bff/merchants/me/document-requests", { cache: "no-store" });
@@ -196,16 +209,23 @@ export default function MerchantDocumentCenter({ locale, compact = false }: { lo
   return (
     <section className={`${styles.page} ${compact ? styles.compact : ""}`} dir={locale === "ar" ? "rtl" : "ltr"} aria-labelledby="merchant-documents-title">
       <header className={styles.header}>
-        <div className={styles.headerIcon} aria-hidden="true">
+        {!compact && <div className={styles.headerIcon} aria-hidden="true">
           <svg viewBox="0 0 32 32" width="27" height="27" fill="none">
             <path d="M9 4.5h9l6 6V27H9z" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round"/>
             <path d="M18 4.5v6h6M13 17h7M13 21h7" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round"/>
           </svg>
-        </div>
-        <div>
+        </div>}
+        <div className={styles.headerContent}>
           {!compact && <span className={styles.eyebrow}>{t.eyebrow}</span>}
+          {compact && requests.length > 0 && <span className={styles.actionBadge}>{t.actionRequired} · {pendingRequests.length} {t.documents}</span>}
           <h2 id="merchant-documents-title">{t.title}</h2>
           <p>{t.lead}</p>
+          {compact && requiredRequests.length > 0 && <div className={styles.progressBlock}>
+            <div className={styles.progressLabel}><strong>{receivedRequests.length} {locale === "ar" ? "من" : locale === "en" ? "of" : "sur"} {requiredRequests.length}</strong> {t.progress}</div>
+            <div className={styles.progressTrack} role="progressbar" aria-label={t.progress} aria-valuemin={0} aria-valuemax={requiredRequests.length} aria-valuenow={receivedRequests.length}>
+              <span style={{ width: progress + "%" }} />
+            </div>
+          </div>}
         </div>
       </header>
       {error && <p role="alert" className={styles.error}>{error}</p>}
