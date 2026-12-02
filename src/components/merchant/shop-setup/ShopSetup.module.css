@@ -2178,3 +2178,92 @@
     padding: 18px;
   }
 }
+
+
+@media (min-width: 1101px) {
+  .pendingPage .pendingMain {
+    grid-template-columns: minmax(0, 1.08fr) minmax(0, .92fr);
+    gap: clamp(22px, 2.1vw, 32px);
+  }
+  .pendingPage .statusCard {
+    gap: 22px;
+    padding: clamp(27px, 2.55vw, 38px);
+    min-height: 100%;
+  }
+  .pendingPage .statusCard .summary {
+    order: -1;
+    gap: 16px;
+    padding: 23px 25px;
+    border: 1px solid rgb(172 210 184 / 13%);
+    border-radius: 21px;
+    background: #104b37;
+  }
+  .pendingPage .summaryEyebrow {
+    display: block;
+    color: #b9d5c5;
+    font-size: 13px;
+    font-weight: 900;
+    letter-spacing: .14em;
+    line-height: 1.3;
+  }
+  .pendingPage .summaryHead {
+    align-items: center;
+    gap: 16px;
+  }
+  .pendingPage .avatar {
+    width: 62px;
+    height: 62px;
+    flex: 0 0 62px;
+    border-radius: 17px;
+    font-size: 29px;
+  }
+  .pendingPage .summaryName {
+    font-size: clamp(22px, 1.6vw, 26px);
+    font-weight: 900;
+  }
+  .pendingPage .typeTag {
+    color: #d1e2d7;
+    font-size: 15px;
+  }
+  .pendingPage .facts {
+    gap: 12px;
+  }
+  .pendingPage .fact {
+    display: grid;
+    grid-template-columns: 105px minmax(0, 1fr);
+    align-items: start;
+    gap: 9px;
+  }
+  .pendingPage .fact dt {
+    display: block;
+    padding-top: 2px;
+    color: #a9cbb8;
+    font-size: 12px;
+    font-weight: 850;
+    letter-spacing: .035em;
+    text-transform: uppercase;
+  }
+  .pendingPage .fact dd {
+    color: #f0f6f1;
+    font-size: 15px;
+    font-weight: 650;
+    overflow-wrap: anywhere;
+  }
+  .pendingPage .factSub {
+    display: block;
+    margin-top: 2px;
+    color: #c8ddd0;
+    font-size: 14px;
+  }
+  .pendingPage .statusHead h2 {
+    max-width: none;
+    font-size: clamp(26px, 1.95vw, 32px);
+  }
+  .pendingPage .journeyStep {
+    min-height: 94px;
+    padding-bottom: 17px;
+  }
+  .pendingPage .statusFoot {
+    margin-top: auto;
+  }
+}
