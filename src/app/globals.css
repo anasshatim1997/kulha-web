@@ -16067,3 +16067,17 @@ body:has(.admin-login-shell) #contenu {
   }
   body:has(.kulhaAdminShell) > footer { display: none; }
 }
+
+
+/* The merchant application review is a focused, full-width flow without workspace navigation. */
+@media (min-width: 900px) {
+  .ws-topbar-application {
+    inset-inline-start: 0 !important;
+  }
+  body:has(.ws-topbar-application) > #contenu {
+    box-sizing: border-box;
+    width: 100%;
+    margin-inline-start: 0;
+    padding-top: var(--ws-top);
+  }
+}
