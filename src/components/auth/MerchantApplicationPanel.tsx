@@ -164,9 +164,9 @@ function ShopSummary({ merchant, t, locale, onEdit }: { merchant: MerchantRecord
             <h2 className={documentStyles.shopName}>{merchant.name}</h2>
             <p className={documentStyles.shopMeta}>{meta}</p>
             <dl className={documentStyles.shopDetails}>
-                <div><dt><MapPin size={17} aria-hidden="true" /></dt><dd>{[merchant.address, merchant.district, merchant.city].filter(Boolean).join(", ")}</dd></div>
-                <div><dt><Phone size={17} aria-hidden="true" /></dt><dd>{merchant.phone}</dd></div>
-                <div><dt><Clock3 size={17} aria-hidden="true" /></dt><dd>{describeStoredHours(merchant.openingHours, t.daysShort, t.hoursClosed)}</dd></div>
+                <div><dt><MapPin size={17} aria-hidden="true" /><span className={documentStyles.visuallyHidden}>{t.address}</span></dt><dd>{[merchant.address, merchant.district, merchant.city].filter(Boolean).join(", ")}</dd></div>
+                <div><dt><Phone size={17} aria-hidden="true" /><span className={documentStyles.visuallyHidden}>{t.phone}</span></dt><dd>{merchant.phone}</dd></div>
+                <div><dt><Clock3 size={17} aria-hidden="true" /><span className={documentStyles.visuallyHidden}>{t.openingHours}</span></dt><dd>{describeStoredHours(merchant.openingHours, t.daysShort, t.hoursClosed)}</dd></div>
             </dl>
             {onEdit && <button type="button" className={documentStyles.shopEdit} onClick={onEdit}>{pick(locale, "Edit my details", "Modifier mes informations", "تعديل معلوماتي")}</button>}
         </section>
