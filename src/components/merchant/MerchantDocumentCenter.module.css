@@ -209,5 +209,5 @@
   .reviewHeader { flex-direction: column !important; align-items: stretch; }
   .progressToggle { align-self: flex-start; }
   .reviewLayoutWithSidebar { grid-template-columns: minmax(0, 1fr); }
-  :global(.mw-shell:has(.reviewLayout)) { height: auto; min-height: calc(100dvh - 84px); }
+  :global(.mw-shell):has(.reviewLayout) { height: auto; min-height: calc(100dvh - 84px); }
 }
