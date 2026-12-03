@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState, type ChangeEvent } from "react";
-import { AlertCircle, Camera, CheckCircle2, Clock3, FileCheck2, FileText, RefreshCw, ShieldCheck, UploadCloud } from "lucide-react";
+import { AlertCircle, Camera, CheckCircle2, Clock3, FileCheck2, FileText, ShieldCheck, UploadCloud } from "lucide-react";
 import { api } from "@/lib/api/client";
 import { describeError } from "@/lib/api/errors";
 import type { SiteLocale } from "@/lib/i18n/site-copy";
