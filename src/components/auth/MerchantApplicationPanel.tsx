@@ -448,14 +448,16 @@ export function MerchantApplicationPanel() {
                     </button>
                 </header>
                 <div className={`${documentStyles.reviewLayout}${showProgressPanel ? " " + documentStyles.reviewLayoutWithSidebar : ""}`}>
-                    {showProgressPanel && (
-                        <div id="merchant-review-progress" className={`mw-aside-slot mw-slide-in ${documentStyles.reviewAsideSlot}`}>
-                            <Aside title={t.trackerLabel}>
-                                <Tracker t={t} current={2} alert={suspended || needsInfo} />
-                                <ShopSummary merchant={merchant} t={t} locale={locale} onEdit={needsInfo ? () => setEditingShopInfo(true) : undefined} />
-                            </Aside>
-                        </div>
-                    )}
+                    <div
+                        id="merchant-review-progress"
+                        hidden={!showProgressPanel}
+                        className={`mw-aside-slot mw-slide-in ${documentStyles.reviewAsideSlot}`}
+                    >
+                        <Aside title={t.trackerLabel}>
+                            <Tracker t={t} current={2} alert={suspended || needsInfo} />
+                            <ShopSummary merchant={merchant} t={t} locale={locale} onEdit={needsInfo ? () => setEditingShopInfo(true) : undefined} />
+                        </Aside>
+                    </div>
                     <section className={`mw-card mw-rise ${documentStyles.reviewCard}`} style={{ animationDelay: "120ms" }}>
                         {merchant.decisionReason && (
                             <p className="mw-reason"><strong>{pick(locale, "Message from the KULHA! team:", "Message de l’équipe KULHA! :", "رسالة من فريق KULHA!:")}</strong> {merchant.decisionReason}</p>
