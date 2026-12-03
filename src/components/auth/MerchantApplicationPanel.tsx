@@ -449,7 +449,7 @@ export function MerchantApplicationPanel() {
                         <div className={documentStyles.reviewTracker}>
                             <Tracker t={t} current={actionRequired ? 1 : 2} alert={actionRequired || suspended || needsInfo} locale={locale} />
                         </div>
-                        <ShopSummary merchant={merchant} t={t} locale={locale} onEdit={needsInfo ? () => setEditingShopInfo(true) : undefined} />
+                        <ShopSummary merchant={merchant} t={t} locale={locale} onEdit={() => setEditingShopInfo(true)} />
                     </section>
                     <section className={`mw-card mw-rise ${documentStyles.reviewCard}`} style={{ animationDelay: "80ms" }}>
                         {merchant.decisionReason && (
