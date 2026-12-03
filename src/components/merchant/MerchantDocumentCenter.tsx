@@ -479,7 +479,7 @@ export function MerchantDocumentCenter({ locale, embedded = false, onWorkflowSta
             {!loading && !loadError && activeDocument?.code === "CNIE" && activeDocument.status === "SUBMITTED" && (
                 <div className={styles.receivedScreen}>
                     <CheckCircle2 size={28} />
-                    <div><h2>{t.receivedTitle}</h2><p>{t.receivedBody}</p><strong>{t.response}</strong></div>
+                    <div><p>{t.receivedBody}</p><strong>{t.response}</strong></div>
                 </div>
             )}
 
