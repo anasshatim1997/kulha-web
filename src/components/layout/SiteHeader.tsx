@@ -70,6 +70,7 @@ export function SiteHeader() {
     : localePath(locale, "/account");
   const isAuthPage = /\/(?:login|admin\/login|register(?:\/merchant)?|forgot-password|reset-password|verify-email)\/?$/.test(pathname);
   const isWorkspace = isMerchantWorkspacePath(pathname);
+  const isMerchantApplicationReview = isWorkspace && /\\/merchant\\/apply\\/?$/.test(pathname);
   const isAdminWorkspace = isAdminWorkspacePath(pathname);
   const isMerchant = state.status === "authenticated" && state.user.roles.some(role => ["MERCHANT", "MERCHANT_OWNER", "MERCHANT_STAFF"].includes(role));
   const isMerchantOwner = state.status === "authenticated" && state.user.roles.some(role => ["MERCHANT", "MERCHANT_OWNER"].includes(role));
@@ -211,7 +212,7 @@ export function SiteHeader() {
     const notificationsHref = localePath(locale, "/notifications");
     return (
       <>
-        <aside className={`ws-sidebar ${isAdminWorkspace ? "ws-sidebar-admin" : "ws-sidebar-merchant"}`} dir={copy.dir}>
+        {!isMerchantApplicationReview && <aside className={`ws-sidebar ${isAdminWorkspace ? "ws-sidebar-admin" : "ws-sidebar-merchant"}`} dir={copy.dir}>
           <Link href={isAdminWorkspace ? localePath(locale, "/admin/merchant-review") : localePath(locale, "/merchant/dashboard")} aria-label="Kulha!" className="ws-brand">
             <span className="ws-brand-word">KULHA<span>!</span></span>
             <small>{isAdminWorkspace ? "ADMIN" : "SHOP SPACE"}</small>
@@ -238,9 +239,9 @@ export function SiteHeader() {
               <p className="ws-note"><strong>{l("متجر معتمد", "Approved shop", "Commerce approuvé")}</strong>{l("يمكنك نشر العروض واستقبال الحجوزات.", "You can publish offers and receive reservations.", "Vous pouvez publier des offres et recevoir des réservations.")}</p>
             )}
           </div>
-        </aside>
+        </aside>}
         {(isAdminWorkspace || isWorkspace) && (
-          <div className="ws-topbar" dir={copy.dir}>
+          <div className={`ws-topbar${isMerchantApplicationReview ? " ws-topbar-application" : ""}`} dir={copy.dir}>
             {!isAdminWorkspace && <Link href={notificationsHref} className="ws-bell" aria-label={l("الإشعارات", "Notifications", "Notifications")} title={l("الإشعارات", "Notifications", "Notifications")}>
               <Bell size={18} strokeWidth={2} />
               {unreadNotifications > 0 && <span className="ws-bell-count">{unreadNotifications > 9 ? "9+" : unreadNotifications}</span>}
