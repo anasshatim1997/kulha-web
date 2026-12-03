@@ -246,9 +246,9 @@ export function SiteHeader() {
               <Bell size={18} strokeWidth={2} />
               {unreadNotifications > 0 && <span className="ws-bell-count">{unreadNotifications > 9 ? "9+" : unreadNotifications}</span>}
             </Link>}
-            <div className="ws-top-user"><span className="ws-avatar" aria-hidden="true">{initial}</span><span className="ws-top-identity"><strong>{displayName}</strong><small>{isAdminWorkspace ? roleLabel : shellInfo.shopName || l("مساحة المتجر", "Merchant", "Espace commerçant")}</small></span></div>
+            <div className="ws-top-user"><span className="ws-avatar" aria-hidden="true">{initial}</span><span className="ws-top-identity"><strong className="ws-top-display-name">{displayName}</strong><small>{isAdminWorkspace ? roleLabel : shellInfo.shopName || l("مساحة المتجر", "Merchant", "Espace commerçant")}</small></span></div>
             <label className="ws-top-lang"><span className="sr-only">{copy.nav.language}</span><select aria-label={copy.nav.language} value={locale} onChange={(event) => switchLanguage(event.target.value as SiteLocale)}>{localeOptions.map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}</select></label>
-            {authenticated && <button type="button" className="ws-top-signout" onClick={() => void signOut()}><LogOut size={16} strokeWidth={1.9} aria-hidden="true" />{copy.nav.signOut}</button>}
+            {authenticated && !isMerchantApplicationReview && <button type="button" className="ws-top-signout" onClick={() => void signOut()}><LogOut size={16} strokeWidth={1.9} aria-hidden="true" />{copy.nav.signOut}</button>}
           </div>
         )}
       </>
