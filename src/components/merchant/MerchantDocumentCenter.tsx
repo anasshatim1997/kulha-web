@@ -506,7 +506,7 @@ export function MerchantDocumentCenter({ locale, embedded = false, onWorkflowSta
                                     {activeDocument.code === "CNIE" && (
                                         <>
                                             <button type="button" className={styles.primaryButton} onClick={() => cameraInput.current?.click()} disabled={uploadingId === activeDocument.id}><Camera size={16} />{firstCnieSide ? (locale === "fr" ? "Photographier le verso" : locale === "en" ? "Photograph back" : "صوّر الوجه الخلفي") : t.camera}</button>
-                                            <input ref={cameraInput} className={styles.fileInput} type="file" accept="image/*" capture="environment" onChange={(event) => onInputChange(activeDocument, event)} disabled={uploadingId === activeDocument.id} />
+                                            <input ref={cameraInput} className={styles.fileInput} type="file" accept="image/*" capture="environment" onChange={(event) => void onCameraChange(activeDocument, event)} disabled={uploadingId === activeDocument.id} />
                                         </>
                                     )}
                                 </div>
