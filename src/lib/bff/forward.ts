@@ -10,6 +10,7 @@ import { resolveBackendPath } from "./policy";
 import { copyResponse, problemResponse } from "./responses";
 
 const MAX_BODY_BYTES = 100_000;
+const MAX_DOCUMENT_BODY_BYTES = 14_500_000;
 const METHODS = new Set(["GET", "POST", "PUT", "PATCH", "DELETE"]);
 
 /** Browser calls stay on this origin; access and refresh tokens remain in HttpOnly cookies. */
@@ -28,7 +29,14 @@ export async function forwardToBackend(request: NextRequest, segments: string[])
   let body: string | undefined;
   if (mutating) {
     body = await request.text();
-    if (body.length > MAX_BODY_BYTES) return problemResponse(413, "Request too large");
+    const isDocumentUpload = request.method === "POST"
+      && segments.length === 5
+      && segments[0] === "merchants"
+      && segments[1] === "me"
+      && segments[2] === "documents"
+      && segments[4] === "upload";
+    const maxBodyBytes = isDocumentUpload ? MAX_DOCUMENT_BODY_BYTES : MAX_BODY_BYTES;
+    if (new TextEncoder().encode(body).byteLength > maxBodyBytes) return problemResponse(413, "Request too large");
   }
 
   let accessToken = request.cookies.get(ACCESS_COOKIE)?.value;

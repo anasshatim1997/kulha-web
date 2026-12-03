@@ -1,0 +1,58 @@
+.panel { display: flex; flex-direction: column; gap: 14px; margin: 18px 0 20px; padding: 16px; border: 1px solid #e2e5da; border-radius: 14px; background: #fcfdf9; }
+.header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; }
+.heading { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.icon { display: grid; width: 38px; height: 38px; flex: 0 0 auto; place-items: center; border-radius: 11px; background: #e9f2e8; color: #175338; }
+.heading h3 { margin: 0; color: #173d2e; font-size: 15px; font-weight: 900; }
+.heading p { margin: 3px 0 0; color: #748176; font-size: 12px; line-height: 1.45; }
+.ready,.notReady { padding: 6px 9px; border-radius: 999px; font-size: 11px; font-weight: 900; }
+.ready { background: #e5f2e5; color: #21623d; }
+.notReady { background: #fbf0d9; color: #7f5e16; }
+.loading { margin: 4px 0; color: #68796d; font-size: 12px; }
+.error { display: flex; align-items: center; gap: 7px; padding: 9px 11px; border-radius: 9px; background: #fff0ed; color: #9e3a2e; font-size: 12px; font-weight: 800; }
+.list { display: flex; flex-direction: column; gap: 9px; }
+.document { padding: 12px; border: 1px solid #e8e9e1; border-radius: 11px; background: white; }
+.top { display: flex; align-items: center; gap: 9px; min-width: 0; }
+.documentIcon { display: grid; width: 34px; height: 34px; flex: 0 0 auto; place-items: center; border-radius: 9px; background: #eef3ec; color: #174c35; }
+.documentName { flex: 1 1 auto; min-width: 0; }
+.nameLine { display: flex; flex-wrap: wrap; align-items: center; gap: 7px; }
+.nameLine strong { color: #214633; font-size: 13px; font-weight: 900; }
+.documentName small { display: block; margin-top: 2px; color: #859087; font-size: 10px; }
+.required,.optional { padding: 2px 6px; border-radius: 999px; font-size: 9px; font-weight: 900; }
+.required { background: #fcf0d4; color: #805d18; }
+.optional { background: #eff1ec; color: #69756c; }
+.status { display: inline-flex; flex: 0 0 auto; align-items: center; gap: 4px; padding: 5px 8px; border-radius: 999px; font-size: 10px; font-weight: 900; white-space: nowrap; }
+.requested { background: #fbf1d9; color: #805f19; }
+.submitted { background: #eaf1f8; color: #315b80; }
+.accepted { background: #e8f2e8; color: #23633d; }
+.instructions { margin: 8px 0 0 43px; color: #647268; font-size: 12px; line-height: 1.5; }
+.requestMessage { margin: 8px 0 0 43px; padding: 9px 11px; border-radius: 9px; background: #fff4ed; color: #70513f; }
+.requestMessage strong { font-size: 10px; }
+.requestMessage p { margin: 3px 0 0; font-size: 12px; line-height: 1.45; }
+.due { display: flex; align-items: center; gap: 6px; margin: 8px 0 0 43px; color: #805f19; font-size: 11px; font-weight: 800; }
+.file { display: flex; align-items: center; gap: 9px; margin: 9px 0 0 43px; padding: 8px; border: 1px solid #e0e9dc; border-radius: 9px; background: #f7faf4; color: #275238; }
+.file > span { display: flex; flex: 1 1 auto; flex-direction: column; min-width: 0; }
+.file strong { overflow: hidden; font-size: 11px; text-overflow: ellipsis; white-space: nowrap; }
+.file small { color: #849087; font-size: 10px; }
+.file a { color: #16563a; font-size: 11px; font-weight: 900; white-space: nowrap; }
+.actions { display: flex; flex-wrap: wrap; gap: 7px; margin: 10px 0 0 43px; }
+.acceptButton,.requestButton,.cancel,.addToggle { display: inline-flex; min-height: 34px; align-items: center; justify-content: center; gap: 6px; padding: 0 10px; border: 1px solid #174c35; border-radius: 8px; background: #174c35; color: white; cursor: pointer; font: inherit; font-size: 11px; font-weight: 900; }
+.requestButton { border-color: #c7d2c7; background: white; color: #234b36; }
+.cancel { border-color: #d4d8cf; background: white; color: #59665d; }
+.acceptButton:disabled,.requestButton:disabled { opacity: .6; cursor: wait; }
+.requestForm,.createForm { display: flex; flex-direction: column; gap: 10px; margin: 10px 0 0 43px; padding: 11px; border: 1px solid #e8e8df; border-radius: 10px; background: #fafbf7; }
+.requestForm label,.createForm label { display: flex; flex-direction: column; gap: 5px; color: #506455; font-size: 11px; font-weight: 800; }
+.requestForm textarea,.requestForm input,.createForm input:not([type=checkbox]),.createForm textarea { width: 100%; min-width: 0; padding: 9px 10px; border: 1px solid #d8ddd3; border-radius: 7px; background: white; color: #173d2e; font: inherit; font-size: 12px; }
+.requestForm textarea,.createForm textarea { resize: vertical; }
+.addBlock { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; border-top: 1px solid #ebede6; padding-top: 12px; }
+.addToggle { border-color: #d1ddcf; background: #f3f7f0; color: #1c5438; }
+.createForm { width: 100%; margin: 0; }
+.createBottom { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 12px; }
+.createBottom > label:last-child { flex: 1 1 180px; }
+.createForm .requiredToggle { display: inline-flex; flex: 0 0 auto; flex-direction: row; align-items: center; gap: 7px; padding: 7px 0; }
+.requiredToggle input { accent-color: #174c35; }
+.createActions { display: flex; justify-content: flex-end; gap: 8px; }
+@media (max-width: 560px) {
+  .top { flex-wrap: wrap; }
+  .status { margin-inline-start: 43px; }
+  .instructions,.requestMessage,.due,.file,.actions,.requestForm { margin-inline-start: 0; }
+}

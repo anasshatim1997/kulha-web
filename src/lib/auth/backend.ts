@@ -35,7 +35,7 @@ export async function backendRequest(path: string, init: BackendRequestInit): Pr
       headers,
       body: init.body,
       cache: "no-store",
-      signal: AbortSignal.timeout(10_000),
+      signal: AbortSignal.timeout(path.includes("/merchants/me/documents/") && path.endsWith("/upload") ? 45_000 : 10_000),
     });
   } catch {
     throw new BackendUnavailableError();

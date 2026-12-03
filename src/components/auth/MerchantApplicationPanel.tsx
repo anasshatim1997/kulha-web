@@ -10,6 +10,7 @@ import { Button, LinkButton } from "@/components/ui/Button";
 import { ApiError, api } from "@/lib/api/client";
 import { describeError } from "@/lib/api/errors";
 import { CustomerPreview, formatPreviewHours } from "@/components/merchant/shop-setup/CustomerPreview";
+import { MerchantDocumentCenter } from "@/components/merchant/MerchantDocumentCenter";
 import { MerchantConsole } from "@/components/merchant/MerchantConsole";
 import { SetupStepper } from "@/components/merchant/shop-setup/SetupStepper";
 import { WeekHoursEditor } from "@/components/merchant/shop-setup/WeekHoursEditor";
@@ -433,6 +434,7 @@ export function MerchantApplicationPanel() {
                         </div>
                         {merchant.decisionReason && <p className="mw-reason"><strong>{t.reason}:</strong> {merchant.decisionReason}</p>}
                         <Details merchant={merchant} t={t} />
+                        <MerchantDocumentCenter locale={locale} />
                         <Link href={localePath(locale, "/account")} className="mw-back-link">{t.workspaceBack}</Link>
                     </section>
                 </div>
@@ -466,6 +468,7 @@ export function MerchantApplicationPanel() {
                             {merchant.status === "INFO_REQUIRED" ? t.infoRequiredBody : t.rejectedBody}{merchant.decisionReason ? ` ${t.reason}: ${merchant.decisionReason}` : ""}
                         </Alert>
                     )}
+                    {merchant && <MerchantDocumentCenter locale={locale} />}
                     {fieldError && <Alert tone="error">{fieldError}</Alert>}
 
                     <form onSubmit={onSubmit} noValidate className={styles.form}>
