@@ -335,8 +335,6 @@ export function MerchantDocumentCenter({ locale, embedded = false, onWorkflowSta
     const [cniePdf, setCniePdf] = useState<File | null>(null);
     const [frontPreview, setFrontPreview] = useState<string | null>(null);
     const [backPreview, setBackPreview] = useState<string | null>(null);
-    useEffect(() => { if (!cnieFront) { setFrontPreview(null); return; } const url = URL.createObjectURL(cnieFront); setFrontPreview(url); return () => URL.revokeObjectURL(url); }, [cnieFront]);
-    useEffect(() => { if (!cnieBack) { setBackPreview(null); return; } const url = URL.createObjectURL(cnieBack); setBackPreview(url); return () => URL.revokeObjectURL(url); }, [cnieBack]);
 
     const refresh = useCallback(async () => {
         setLoadError(null);
@@ -401,8 +399,8 @@ export function MerchantDocumentCenter({ locale, embedded = false, onWorkflowSta
             return;
         }
         setUploadError(null);
-        if (side === "front") setCnieFront(file);
-        else setCnieBack(file);
+        if (side === "front") { if (frontPreview) URL.revokeObjectURL(frontPreview); setFrontPreview(URL.createObjectURL(file)); setCnieFront(file); }
+        else { if (backPreview) URL.revokeObjectURL(backPreview); setBackPreview(URL.createObjectURL(file)); setCnieBack(file); }
     }
 
     async function submitCnie(requirement: Requirement) {
@@ -436,6 +434,9 @@ export function MerchantDocumentCenter({ locale, embedded = false, onWorkflowSta
             await api.post("/merchants/me/documents/" + requirement.id + "/upload", {
                 fileName: combined.name, contentType: "image/jpeg", contentBase64: encodeBase64(bytes),
             }, { timeoutMs: 60_000 });
+            if (frontPreview) URL.revokeObjectURL(frontPreview);
+            if (backPreview) URL.revokeObjectURL(backPreview);
+            setFrontPreview(null); setBackPreview(null);
             setCnieFront(null); setCnieBack(null); setCniePdf(null);
             await refresh();
         } catch (error) {
@@ -564,7 +565,7 @@ export function MerchantDocumentCenter({ locale, embedded = false, onWorkflowSta
                                 </div>
                                 <p className={styles.qualityChecks}><CheckCircle2 size={16}/>{t.quality}</p>
                                 <label className={styles.tertiaryButton} htmlFor="cnie-pdf-input">{t.pdfLink}</label>
-                                <input id="cnie-pdf-input" className={styles.fileInput} type="file" accept="application/pdf,.pdf" onChange={event => { const file = event.target.files?.[0]; if(file && file.type === "application/pdf" && file.size <= 10*1024*1024){setCniePdf(file);setCnieFront(null);setCnieBack(null);setUploadError(null);} else if(file){setUploadError({id:activeDocument.id,message:file.size > 10*1024*1024 ? t.tooLarge : t.invalid});} event.target.value=""; }} />
+                                <input id="cnie-pdf-input" className={styles.fileInput} type="file" accept="application/pdf,.pdf" onChange={event => { const file = event.target.files?.[0]; if(file && file.type === "application/pdf" && file.size <= 10*1024*1024){setCniePdf(file);if(frontPreview)URL.revokeObjectURL(frontPreview);if(backPreview)URL.revokeObjectURL(backPreview);setFrontPreview(null);setBackPreview(null);setCnieFront(null);setCnieBack(null);setUploadError(null);} else if(file){setUploadError({id:activeDocument.id,message:file.size > 10*1024*1024 ? t.tooLarge : t.invalid});} event.target.value=""; }} />
                                 {uploadError?.id === activeDocument.id && <p className={styles.uploadError} role="alert"><AlertCircle size={15}/>{uploadError.message}</p>}
                                 <div className={styles.submitCnie}>
                                     <button type="button" className={styles.primaryButton} disabled={uploadingId === activeDocument.id || (!cniePdf && (!cnieFront || !cnieBack))} onClick={() => void submitCnie(activeDocument)}>{uploadingId === activeDocument.id ? t.uploading : t.send}</button>
