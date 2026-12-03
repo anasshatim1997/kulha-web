@@ -16084,3 +16084,9 @@ body:has(.admin-login-shell) #contenu {
 
 .ws-top-identity .ws-top-display-name { font-size: 14px; text-transform: capitalize; }
 .ws-top-identity small { font-size: 12px; color: #52685a; }
+
+@media (min-width:900px) {
+  .ws-topbar-application {
+    padding-inline: max(24px, calc((100vw - 1120px) / 2));
+  }
+}
