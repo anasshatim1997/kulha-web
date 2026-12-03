@@ -39,8 +39,8 @@ const copy = {
         choose: "Choisir un fichier",
         camera: "Prendre une photo",
         replace: "Remplacer le fichier",
-        drag: "Ajoutez les deux faces de votre CNIE",
-        formats: "Recto et verso réunis dans un seul PDF · 10 Mo maximum",
+        drag: "Photographiez le recto puis le verso",
+        formats: "Photo guidée des deux faces ou PDF · 10 Mo maximum",
         size: "Mo",
         saved: "Votre progression est enregistrée.",
         waiting: "L’équipe KULHA! vous prévient par e-mail dès que le statut change.",
@@ -75,8 +75,8 @@ const copy = {
         choose: "Choose a file",
         camera: "Take a photo",
         replace: "Replace file",
-        drag: "Add both sides of your CNIE",
-        formats: "Combine front and back in one PDF · 10 MB maximum",
+        drag: "Photograph the front, then the back",
+        formats: "Guided two-side camera capture or PDF · 10 MB maximum",
         size: "MB",
         saved: "Your progress is saved.",
         waiting: "The KULHA! team will email you when a status changes.",
@@ -111,8 +111,8 @@ const copy = {
         choose: "اختر ملفاً",
         camera: "التقط صورة",
         replace: "استبدال الملف",
-        drag: "أضف وجهي البطاقة الوطنية",
-        formats: "اجمع الوجهين في ملف PDF واحد · 10 ميغابايت كحد أقصى",
+        drag: "صوّر الوجه الأمامي ثم الخلفي",
+        formats: "تصوير موجّه للوجهين أو ملف PDF · 10 ميغابايت كحد أقصى",
         size: "ميغابايت",
         saved: "يتم حفظ تقدمك.",
         waiting: "سنرسل إليك بريداً إلكترونياً عند تغيير حالة الوثيقة.",
@@ -283,6 +283,7 @@ export function MerchantDocumentCenter({ locale, embedded = false, onWorkflowSta
     const [draggingId, setDraggingId] = useState<string | null>(null);
     const [activeId, setActiveId] = useState<string | null>(null);
     const cameraInput = useRef<HTMLInputElement | null>(null);
+    const [firstCnieSide, setFirstCnieSide] = useState<File | null>(null);
 
     const refresh = useCallback(async () => {
         setLoadError(null);
@@ -332,6 +333,39 @@ export function MerchantDocumentCenter({ locale, embedded = false, onWorkflowSta
         const file = event.target.files?.[0];
         void upload(document, file);
         event.target.value = "";
+    }
+
+    async function onCameraChange(document: Requirement, event: ChangeEvent<HTMLInputElement>) {
+        const file = event.target.files?.[0];
+        event.target.value = "";
+        if (!file) return;
+        if (!firstCnieSide) {
+            setFirstCnieSide(file);
+            return;
+        }
+        try {
+            const [front, back] = await Promise.all([createImageBitmap(firstCnieSide), createImageBitmap(file)]);
+            const width = Math.max(front.width, back.width);
+            const scale = Math.min(1, 1800 / width);
+            const canvas = document.createElement("canvas");
+            canvas.width = Math.round(width * scale);
+            canvas.height = Math.round((front.height + back.height) * scale);
+            const context = canvas.getContext("2d");
+            if (!context) throw new Error("Canvas unavailable");
+            context.fillStyle = "#ffffff";
+            context.fillRect(0, 0, canvas.width, canvas.height);
+            context.drawImage(front, 0, 0, canvas.width, Math.round(front.height * scale));
+            context.drawImage(back, 0, Math.round(front.height * scale), canvas.width, Math.round(back.height * scale));
+            const blob = await new Promise<Blob>((resolve, reject) => canvas.toBlob((value) => value ? resolve(value) : reject(new Error("Image conversion failed")), "image/jpeg", 0.88));
+            const combined = new File([blob], "cnie-recto-verso.jpg", { type: "image/jpeg" });
+            setFirstCnieSide(null);
+            void upload(document, combined);
+            front.close();
+            back.close();
+        } catch {
+            setUploadError({ id: document.id, message: t.uploadError });
+            setFirstCnieSide(null);
+        }
     }
 
     const required = documents.filter((item) => item.required);
@@ -471,7 +505,7 @@ export function MerchantDocumentCenter({ locale, embedded = false, onWorkflowSta
                                     <input id={inputId} className={styles.fileInput} type="file" accept=".pdf,.png,.jpg,.jpeg,application/pdf,image/png,image/jpeg" onChange={(event) => onInputChange(activeDocument, event)} disabled={uploadingId === activeDocument.id} />
                                     {activeDocument.code === "CNIE" && (
                                         <>
-                                            <button type="button" className={styles.primaryButton} onClick={() => cameraInput.current?.click()} disabled={uploadingId === activeDocument.id}><Camera size={16} />{t.camera}</button>
+                                            <button type="button" className={styles.primaryButton} onClick={() => cameraInput.current?.click()} disabled={uploadingId === activeDocument.id}><Camera size={16} />{firstCnieSide ? (locale === "fr" ? "Photographier le verso" : locale === "en" ? "Photograph back" : "صوّر الوجه الخلفي") : t.camera}</button>
                                             <input ref={cameraInput} className={styles.fileInput} type="file" accept="image/*" capture="environment" onChange={(event) => onInputChange(activeDocument, event)} disabled={uploadingId === activeDocument.id} />
                                         </>
                                     )}
