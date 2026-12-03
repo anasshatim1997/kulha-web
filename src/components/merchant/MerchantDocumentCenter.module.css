@@ -362,3 +362,43 @@
 .reviewProgressGrid :global(.shopSummaryTop .shopEdit) { min-height:40px; padding:4px 0; border:0; background:transparent; color:#075c3c; font-size:14px; text-decoration:underline; }
 .slotError { border-color:#b42318; background:#fff7f6; }
 .slotPreview small { color:#b42318; font-size:13px; font-weight:800; }
+
+/* Compact desktop upload composition: keep the submit action in the first viewport. */
+@media (min-width: 900px) {
+  .reviewHeader { margin-bottom:0; }
+  :global(.mw-shell):has(.reviewLayout) { padding-top:24px; padding-bottom:20px; gap:20px; }
+  .reviewLayout { gap:24px; }
+  .reviewProgressGrid { gap:24px; padding:24px; }
+  .reviewTracker :global(.mw-tracker) { gap:16px; }
+  .reviewProgressGrid :global(.mw-step) { min-height:0; }
+  .reviewProgressGrid :global(.shopSummary) { padding:20px; }
+  :global(.mw-card).reviewCard { padding:24px; }
+  .reviewCard :global(.panel) { gap:12px; }
+  .reviewCard :global(.header) { margin-bottom:0; }
+  .reviewCard :global(.activeDocument) { gap:12px; }
+  .cnieFlow { gap:12px; }
+  .cnieInstruction { font-size:15px; line-height:1.35; }
+  .cnieSlots { gap:16px; }
+  .cnieSlot { padding:12px; gap:8px; }
+  .slotPreview { aspect-ratio:1.9 / 1; }
+  .slotPreview strong { font-size:15px; }
+  .cnieSlot .primaryButton { min-height:42px; }
+  .tertiaryButton { min-height:36px; padding-block:4px; }
+  .qualityChecks { font-size:13px; }
+  .submitCnie { padding-top:0; gap:8px 12px; }
+  .submitCnie .primaryButton { min-height:48px; }
+  .cnieFooter { padding-top:10px; }
+  .reviewBackLink { min-height:40px; margin-top:4px; }
+}
+@media (min-width: 900px) and (max-height: 950px) {
+  .reviewTracker :global(.mw-tracker) { gap:12px; }
+  .reviewProgressGrid { gap:18px; }
+  .reviewCard :global(.panel) { gap:10px; }
+  .cnieFlow { gap:10px; }
+  .cnieSlots { gap:12px; }
+  .cnieSlot { padding:10px; gap:6px; }
+  .slotPreview { aspect-ratio:2.05 / 1; }
+  .cnieSlot .primaryButton { min-height:40px; }
+  .tertiaryButton { min-height:32px; }
+  .cnieFooter { padding-top:8px; }
+}
