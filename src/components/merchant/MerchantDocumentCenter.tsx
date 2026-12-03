@@ -550,8 +550,8 @@ export function MerchantDocumentCenter({ locale, embedded = false, onWorkflowSta
                                         const file = side === "front" ? cnieFront : cnieBack;
                                         const label = side === "front" ? t.recto : t.verso;
                                         const input = "cnie-" + side + "-" + activeDocument.id;
-                                        return <div className={styles.cnieSlot} key={side}>
-                                            <div className={styles.slotPreview}>{(side === "front" ? frontPreview : backPreview) ? <img src={(side === "front" ? frontPreview : backPreview) ?? undefined} alt={label} /> : <FileText size={28} />}<strong>{label}</strong>{file && <span>{file.name}</span>}</div>
+                                        return <div className={styles.cnieSlot + (uploadError?.id === activeDocument.id ? " " + styles.slotError : "")} key={side}>
+                                            <div className={styles.slotPreview}>{(side === "front" ? frontPreview : backPreview) ? <img src={(side === "front" ? frontPreview : backPreview) ?? undefined} alt={label} /> : <FileText size={28} />}<strong>{label}</strong>{file && <span>{file.name}</span>}{uploadError?.id === activeDocument.id && <small>{uploadError.message}</small>}</div>
                                             <label className={styles.primaryButton} htmlFor={input}><Camera size={17}/>{file ? t.replace : t.camera}</label>
                                             <input id={input} className={styles.fileInput} type="file" accept="image/*" capture="environment" onChange={event => { setCnieSide(side, event.target.files?.[0]); event.target.value = ""; }} />
                                             <label className={styles.tertiaryButton} htmlFor={input + "-file"}>{t.choose}</label>
