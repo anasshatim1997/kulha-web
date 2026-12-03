@@ -526,3 +526,8 @@
   .reviewProgressGrid { border-radius:16px; }
   :global(.mw-card).reviewCard { border-radius:16px; }
 }
+
+@media (min-width: 900px) {
+  .reviewLayout { width:100%; max-width:1280px; margin-inline:auto; }
+  .reviewHeader { width:100%; max-width:1280px; margin-inline:auto; }
+}
