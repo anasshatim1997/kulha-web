@@ -1,7 +1,7 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState, type ChangeEvent } from "react";
-import { AlertCircle, Camera, CheckCircle2, Clock3, FileCheck2, FileText, ShieldCheck, UploadCloud } from "lucide-react";
+import { useCallback, useEffect, useState, type ChangeEvent } from "react";
+import { AlertCircle, Camera, CheckCircle2, Clock3, FileText, ShieldCheck, UploadCloud } from "lucide-react";
 import { api } from "@/lib/api/client";
 import { describeError } from "@/lib/api/errors";
 import type { SiteLocale } from "@/lib/i18n/site-copy";
@@ -453,9 +453,6 @@ export function MerchantDocumentCenter({ locale, embedded = false, onWorkflowSta
     const showOverview = allRequiredReceived && activeId === null && activeDocument?.code !== "CNIE";
     const inputId = activeDocument ? "merchant-document-" + activeDocument.id : "merchant-document-empty";
     const activeGuide = activeDocument ? guideFor(activeDocument.code, locale) : null;
-    const statusClass = activeDocument
-        ? activeDocument.status === "ACCEPTED" ? styles.accepted : activeDocument.status === "SUBMITTED" ? styles.submitted : styles.requested
-        : "";
 
     return (
         <section className={styles.panel + (embedded ? " " + styles.embedded : "")} aria-label={t.eyebrow} dir={locale === "ar" ? "rtl" : "ltr"}>
@@ -507,10 +504,7 @@ export function MerchantDocumentCenter({ locale, embedded = false, onWorkflowSta
                                 </div>
                                 
                             </div>
-                            <span className={styles.status + " " + statusClass}>
-                                {activeDocument.status === "ACCEPTED" && <CheckCircle2 size={14} />}
-                                {activeDocument.status === "ACCEPTED" ? t.accepted : activeDocument.status === "SUBMITTED" ? t.submitted : t.requested}
-                            </span>
+
                         </header>
 
                         {activeDocument.code !== "CNIE" && (activeDocument.requestMessage || activeDocument.instructions) && (
