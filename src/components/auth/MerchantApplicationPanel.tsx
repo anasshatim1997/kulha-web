@@ -434,6 +434,16 @@ export function MerchantApplicationPanel() {
         const reviewBody = actionRequired ? t.reviewActionBody : received ? t.reviewReceivedBody : needsInfo ? t.infoRequiredBody : suspended ? t.suspendedBody : t.pendingBody;
         return (
             <Shell key={needsInfo ? "info-required" : "pending"} locale={locale}>
+                <nav className={documentStyles.merchantTopbar} aria-label={pick(locale, "Merchant navigation", "Navigation commerçant", "تنقل التاجر")}>
+                    <Link href={localePath(locale, "/merchant/dashboard")} className={documentStyles.brandMark} aria-label="KULHA! Shop Space">
+                        <span>KULHA<span>!</span></span><small>SHOP SPACE</small>
+                    </Link>
+                    <div className={documentStyles.topbarAccount}>
+                        <span className={documentStyles.accountInitial}>{(user?.name?.trim()?.[0] || merchant.name.trim()[0] || "M").toLocaleUpperCase()}</span>
+                        <span className={documentStyles.accountIdentity}><strong>{user?.name?.trim() || merchant.name}</strong><small>{pick(locale, "Merchant space", "Espace commerçant", "فضاء التاجر")}</small></span>
+                        <span className={documentStyles.languageTag}>{locale.toUpperCase()}</span>
+                    </div>
+                </nav>
                 <header className={`mw-head mw-rise ${documentStyles.reviewHeader}`}>
                     <div className={documentStyles.reviewHeading}>
                         <h1 className="mw-title">{reviewTitle}</h1>
