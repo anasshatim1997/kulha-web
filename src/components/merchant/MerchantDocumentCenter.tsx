@@ -387,8 +387,9 @@ export function MerchantDocumentCenter({ locale, embedded = false }: { locale: S
             {!loading && !loadError && !showOverview && activeDocument && activeGuide && (
                 <>
                     {allRequiredReceived && <button type="button" className={styles.backToList} onClick={() => setActiveId(null)}>← {t.backToList}</button>}
-                    <nav className={styles.documentNav} aria-label={t.eyebrow}>
-                        {documents.map((document, index) => (
+                    {documents.length > 1 && (
+                        <nav className={styles.documentNav} aria-label={t.eyebrow}>
+                            {documents.map((document, index) => (
                             <button
                                 type="button"
                                 key={document.id}
@@ -399,8 +400,9 @@ export function MerchantDocumentCenter({ locale, embedded = false }: { locale: S
                                 <span className={styles.tabNumber}>{document.status === "ACCEPTED" ? "✓" : String(index + 1).padStart(2, "0")}</span>
                                 <span>{shortLabel(document)}</span>
                             </button>
-                        ))}
-                    </nav>
+                            ))}
+                        </nav>
+                    )}
 
                     <article className={styles.activeDocument}>
                         <header className={styles.documentHeader}>
