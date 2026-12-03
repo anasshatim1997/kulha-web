@@ -164,7 +164,7 @@ function ShopSummary({ merchant, t, locale, onEdit }: { merchant: MerchantRecord
             <h2 className={documentStyles.shopName}>{merchant.name}</h2>
             <p className={documentStyles.shopMeta}>{meta}</p>
             <dl className={documentStyles.shopDetails}>
-                <div><dt><MapPin size={17} aria-hidden="true" /><span className={documentStyles.visuallyHidden}>{t.address}</span></dt><dd>{[merchant.address, merchant.district, merchant.city].filter((value, index, all) => Boolean(value) && all.findIndex((candidate) => candidate?.trim().toLocaleLowerCase() === value?.trim().toLocaleLowerCase()) === index).join(", ")}</dd></div>
+                <div><dt><MapPin size={17} aria-hidden="true" /><span className={documentStyles.visuallyHidden}>{t.address}</span></dt><dd>{[merchant.address, merchant.district, merchant.city].filter(Boolean).flatMap((value) => value!.split(",").map((part) => part.trim())).filter((part, index, all) => Boolean(part) && all.findIndex((candidate) => candidate.toLocaleLowerCase() === part.toLocaleLowerCase()) === index).join(", ")}</dd></div>
                 <div><dt><Phone size={17} aria-hidden="true" /><span className={documentStyles.visuallyHidden}>{t.phone}</span></dt><dd>{/^0[5-7]\d{8}$/.test(merchant.phone.replace(/[\s-]/g, "")) ? merchant.phone.replace(/[\s-]/g, "").replace(/^(\d{2})(\d{2})(\d{2})(\d{2})(\d{2})$/, "$1 $2 $3 $4 $5") : merchant.phone}</dd></div>
                 <div><dt><Clock3 size={17} aria-hidden="true" /><span className={documentStyles.visuallyHidden}>{t.openingHours}</span></dt><dd>{describeStoredHours(merchant.openingHours, t.daysShort, t.hoursClosed)}</dd></div>
             </dl>
