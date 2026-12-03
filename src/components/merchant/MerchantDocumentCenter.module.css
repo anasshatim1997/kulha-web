@@ -193,3 +193,38 @@
   .reviewTracker :global(.mw-tracker) { flex-direction: column; align-items: stretch; }
   :global(.mw-shell):has(.reviewLayout) { height: auto; min-height: calc(100dvh - 84px); }
 }
+
+
+/* Merchant review: two purposeful columns, not a full-width banner above the form. */
+@media (min-width: 900px) {
+  .reviewLayout {
+    grid-template-columns: minmax(320px, .78fr) minmax(0, 1.42fr);
+    align-items: stretch;
+    gap: 18px;
+  }
+  .reviewProgressGrid {
+    grid-template-columns: minmax(0, 1fr);
+    align-content: start;
+    align-items: start;
+    gap: 14px;
+    padding: 20px;
+    min-width: 0;
+  }
+  .reviewTracker { align-items: flex-start; }
+  .reviewTracker :global(.mw-tracker) { flex-direction: column; align-items: stretch; gap: 10px; }
+  .reviewProgressGrid :global(.shopSummary) { margin: 0; padding: 15px; }
+  :global(.mw-card).reviewCard { padding: 18px 22px; }
+  .reviewCard :global(.panel) { gap: 8px; }
+  .reviewCard :global(.documentHeader) { gap: 8px; }
+  .reviewCard :global(.titleLine h2) { font-size: clamp(19px, 1.55vw, 24px); }
+  .reviewCard :global(.sourceGuide) { padding: 8px 11px; }
+  .reviewCard :global(.sourceGuide p) { font-size: 11px; line-height: 1.35; }
+  .reviewCard :global(.sourceLinks) { margin-top: 4px; }
+  .reviewCard :global(.dropzone) { padding: 9px 12px; gap: 3px; }
+  .reviewCard :global(.primaryButton),
+  .reviewCard :global(.secondaryButton) { min-height: 34px; }
+}
+@media (max-width: 899px) {
+  .reviewLayout { grid-template-columns: minmax(0, 1fr); }
+  .reviewProgressGrid { grid-template-columns: minmax(0, 1fr); }
+}
