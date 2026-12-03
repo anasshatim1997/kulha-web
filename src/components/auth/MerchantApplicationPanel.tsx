@@ -10,6 +10,8 @@ import { Button, LinkButton } from "@/components/ui/Button";
 import { ApiError, api } from "@/lib/api/client";
 import { describeError } from "@/lib/api/errors";
 import { CustomerPreview, formatPreviewHours } from "@/components/merchant/shop-setup/CustomerPreview";
+import { Clock3, MapPin, Phone } from "lucide-react";
+import documentStyles from "@/components/merchant/MerchantDocumentCenter.module.css";
 import { MerchantDocumentCenter } from "@/components/merchant/MerchantDocumentCenter";
 import { MerchantConsole } from "@/components/merchant/MerchantConsole";
 import { SetupStepper } from "@/components/merchant/shop-setup/SetupStepper";
@@ -151,16 +153,23 @@ function describedBy(id: string, hint?: string, error?: string) {
     return [error ? `${id}-error` : hint ? `${id}-hint` : null].filter(Boolean).join(" ") || undefined;
 }
 
-function Details({ merchant, t, wide = false }: { merchant: MerchantRecord; t: Copy; wide?: boolean }) {
+function ShopSummary({ merchant, t, locale, onEdit }: { merchant: MerchantRecord; t: Copy; locale: SiteLocale; onEdit?: () => void }) {
+    const created = new Intl.DateTimeFormat(locale === "ar" ? "ar-MA" : locale === "en" ? "en-MA" : "fr-MA", {
+        timeZone: "Africa/Casablanca", day: "numeric", month: "short", year: "numeric",
+    }).format(new Date(merchant.createdAt));
+    const meta = [t.types[merchant.businessType], pick(locale, "submitted", "envoyé le", "تاريخ الإرسال") + " " + created].join(" · ");
     return (
-        <dl className={`mw-details${wide ? " mw-details-row" : ""}`}>
-            <div><dt>{t.type}</dt><dd>{t.types[merchant.businessType]}</dd></div>
-            <div><dt>{t.city}</dt><dd>{merchant.city}</dd></div>
-            {merchant.district && <div><dt>{t.district}</dt><dd>{merchant.district}</dd></div>}
-            <div className="mw-details-wide"><dt>{t.address}</dt><dd>{merchant.address}</dd></div>
-            <div><dt>{t.phone}</dt><dd>{merchant.phone}</dd></div>
-            <div className="mw-details-hours"><dt>{t.openingHours}</dt><dd>{describeStoredHours(merchant.openingHours, t.daysShort, t.hoursClosed)}</dd></div>
-        </dl>
+        <section className={documentStyles.shopSummary} aria-label={pick(locale, "Your shop", "Votre commerce", "متجرك")}>
+            <p className={documentStyles.shopEyebrow}>{pick(locale, "YOUR SHOP", "VOTRE COMMERCE", "متجرك")}</p>
+            <h2 className={documentStyles.shopName}>{merchant.name}</h2>
+            <p className={documentStyles.shopMeta}>{meta}</p>
+            <dl className={documentStyles.shopDetails}>
+                <div><dt><MapPin size={17} aria-hidden="true" /></dt><dd>{[merchant.address, merchant.district, merchant.city].filter(Boolean).join(", ")}</dd></div>
+                <div><dt><Phone size={17} aria-hidden="true" /></dt><dd>{merchant.phone}</dd></div>
+                <div><dt><Clock3 size={17} aria-hidden="true" /></dt><dd>{describeStoredHours(merchant.openingHours, t.daysShort, t.hoursClosed)}</dd></div>
+            </dl>
+            {onEdit && <button type="button" className={documentStyles.shopEdit} onClick={onEdit}>{pick(locale, "Edit my details", "Modifier mes informations", "تعديل معلوماتي")}</button>}
+        </section>
     );
 }
 
@@ -172,6 +181,7 @@ export function MerchantApplicationPanel() {
     const toast = useToast();
     const user = state.status === "authenticated" ? state.user : null;
     const [merchant, setMerchant] = useState<MerchantRecord | null>(null);
+    const [editingShopInfo, setEditingShopInfo] = useState(false);
     const [values, setValues] = useState<MerchantFormValues>(emptyValues);
     const [step, setStep] = useState(0);
     const [direction, setDirection] = useState<"forward" | "back">("forward");
@@ -350,6 +360,7 @@ export function MerchantApplicationPanel() {
                 ? await api.put<MerchantRecord>("/merchants/me", payload)
                 : await api.post<MerchantRecord>("/merchants/apply", payload);
             setMerchant(saved);
+            if (merchant) setEditingShopInfo(false);
             setFieldError(null);
             toast.success({ title: t.sentTitle, description: t.sentBody });
         } catch (error) {
@@ -413,28 +424,27 @@ export function MerchantApplicationPanel() {
         return <MerchantConsole locale={locale} page="dashboard" shop={{ name: merchant.name, city: merchant.city }} />;
     }
 
-    if (merchant && merchant.status !== "REJECTED" && merchant.status !== "INFO_REQUIRED") {
+    if (merchant && merchant.status !== "REJECTED" && (merchant.status !== "INFO_REQUIRED" || !editingShopInfo)) {
         const suspended = merchant.status === "SUSPENDED";
+        const needsInfo = merchant.status === "INFO_REQUIRED";
         return (
-            <Shell key="pending" locale={locale}>
-                <header className={`mw-head mw-rise`}>
-                    <h1 className="mw-title">{suspended ? t.suspendedTitle : t.pendingTitle}</h1>
-                    <p className="mw-lead">{suspended ? t.suspendedBody : t.pendingBody}</p>
+            <Shell key={needsInfo ? "info-required" : "pending"} locale={locale}>
+                <header className="mw-head mw-rise">
+                    <h1 className="mw-title">{needsInfo ? t.infoRequiredTitle : suspended ? t.suspendedTitle : t.pendingTitle}</h1>
+                    <p className="mw-lead">{needsInfo ? t.infoRequiredBody : suspended ? t.suspendedBody : t.pendingBody}</p>
                 </header>
                 <div className="mw-grid">
-                    <div className={`mw-aside-slot mw-slide-in`}>
+                    <div className="mw-aside-slot mw-slide-in">
                         <Aside title={t.trackerLabel}>
-                            <Tracker t={t} current={2} alert={suspended} />
+                            <Tracker t={t} current={2} alert={suspended || needsInfo} />
+                            <ShopSummary merchant={merchant} t={t} locale={locale} onEdit={needsInfo ? () => setEditingShopInfo(true) : undefined} />
                         </Aside>
                     </div>
-                    <section className={`mw-card mw-rise`} style={{ animationDelay: "120ms" }}>
-                        <div className="mw-card-head-row">
-                            <h2 className="mw-card-title">{merchant.name}</h2>
-                            <span className="mw-pill">{t.statuses[merchant.status]}</span>
-                        </div>
-                        {merchant.decisionReason && <p className="mw-reason"><strong>{t.reason}:</strong> {merchant.decisionReason}</p>}
-                        <Details merchant={merchant} t={t} />
-                        <MerchantDocumentCenter locale={locale} />
+                    <section className="mw-card mw-rise" style={{ animationDelay: "120ms" }}>
+                        {merchant.decisionReason && (
+                            <p className="mw-reason"><strong>{pick(locale, "Message from the KULHA! team:", "Message de l’équipe KULHA! :", "رسالة من فريق KULHA!:")}</strong> {merchant.decisionReason}</p>
+                        )}
+                        <MerchantDocumentCenter locale={locale} embedded />
                         <Link href={localePath(locale, "/account")} className="mw-back-link">{t.workspaceBack}</Link>
                     </section>
                 </div>
@@ -468,7 +478,7 @@ export function MerchantApplicationPanel() {
                             {merchant.status === "INFO_REQUIRED" ? t.infoRequiredBody : t.rejectedBody}{merchant.decisionReason ? ` ${t.reason}: ${merchant.decisionReason}` : ""}
                         </Alert>
                     )}
-                    {merchant && <MerchantDocumentCenter locale={locale} />}
+                    {merchant && <MerchantDocumentCenter locale={locale} embedded />}
                     {fieldError && <Alert tone="error">{fieldError}</Alert>}
 
                     <form onSubmit={onSubmit} noValidate className={styles.form}>
