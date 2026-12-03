@@ -335,7 +335,7 @@ export function MerchantDocumentCenter({ locale, embedded = false, onWorkflowSta
         event.target.value = "";
     }
 
-    async function onCameraChange(document: Requirement, event: ChangeEvent<HTMLInputElement>) {
+    async function onCameraChange(requirement: Requirement, event: ChangeEvent<HTMLInputElement>) {
         const file = event.target.files?.[0];
         event.target.value = "";
         if (!file) return;
@@ -347,7 +347,7 @@ export function MerchantDocumentCenter({ locale, embedded = false, onWorkflowSta
             const [front, back] = await Promise.all([createImageBitmap(firstCnieSide), createImageBitmap(file)]);
             const width = Math.max(front.width, back.width);
             const scale = Math.min(1, 1800 / width);
-            const canvas = document.createElement("canvas");
+            const canvas = window.document.createElement("canvas");
             canvas.width = Math.round(width * scale);
             canvas.height = Math.round((front.height + back.height) * scale);
             const context = canvas.getContext("2d");
@@ -359,7 +359,7 @@ export function MerchantDocumentCenter({ locale, embedded = false, onWorkflowSta
             const blob = await new Promise<Blob>((resolve, reject) => canvas.toBlob((value) => value ? resolve(value) : reject(new Error("Image conversion failed")), "image/jpeg", 0.88));
             const combined = new File([blob], "cnie-recto-verso.jpg", { type: "image/jpeg" });
             setFirstCnieSide(null);
-            void upload(document, combined);
+            void upload(requirement, combined);
             front.close();
             back.close();
         } catch {
