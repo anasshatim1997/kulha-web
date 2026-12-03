@@ -479,7 +479,7 @@ export function MerchantDocumentCenter({ locale, embedded = false, onWorkflowSta
                 </div>
             )}
 
-            {!loading && !loadError && !showOverview && activeDocument && activeGuide && (
+            {!loading && !loadError && !showOverview && activeDocument && activeGuide && activeDocument.status !== "SUBMITTED" && (
                 <>
                     {allRequiredReceived && <button type="button" className={styles.backToList} onClick={() => setActiveId(null)}>← {t.backToList}</button>}
                     {documents.length > 1 && (
@@ -551,7 +551,7 @@ export function MerchantDocumentCenter({ locale, embedded = false, onWorkflowSta
                                         const label = side === "front" ? t.recto : t.verso;
                                         const input = "cnie-" + side + "-" + activeDocument.id;
                                         return <div className={styles.cnieSlot} key={side}>
-                                            <div className={styles.slotPreview}><FileText size={28} /><strong>{label}</strong>{file && <span>{file.name}</span>}</div>
+                                            <div className={styles.slotPreview}>{(side === "front" ? frontPreview : backPreview) ? <img src={(side === "front" ? frontPreview : backPreview) ?? undefined} alt={label} /> : <FileText size={28} />}<strong>{label}</strong>{file && <span>{file.name}</span>}</div>
                                             <label className={styles.primaryButton} htmlFor={input}><Camera size={17}/>{file ? t.replace : t.camera}</label>
                                             <input id={input} className={styles.fileInput} type="file" accept="image/*" capture="environment" onChange={event => { setCnieSide(side, event.target.files?.[0]); event.target.value = ""; }} />
                                             <label className={styles.tertiaryButton} htmlFor={input + "-file"}>{t.choose}</label>
