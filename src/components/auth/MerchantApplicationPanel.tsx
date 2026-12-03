@@ -182,6 +182,7 @@ export function MerchantApplicationPanel() {
     const user = state.status === "authenticated" ? state.user : null;
     const [merchant, setMerchant] = useState<MerchantRecord | null>(null);
     const [editingShopInfo, setEditingShopInfo] = useState(false);
+    const [documentWorkflowStatus, setDocumentWorkflowStatus] = useState<"ACTION_REQUIRED" | "RECEIVED" | "ACCEPTED">("ACTION_REQUIRED");
     const [values, setValues] = useState<MerchantFormValues>(emptyValues);
     const [step, setStep] = useState(0);
     const [direction, setDirection] = useState<"forward" | "back">("forward");
@@ -427,18 +428,25 @@ export function MerchantApplicationPanel() {
     if (merchant && merchant.status !== "REJECTED" && (merchant.status !== "INFO_REQUIRED" || !editingShopInfo)) {
         const suspended = merchant.status === "SUSPENDED";
         const needsInfo = merchant.status === "INFO_REQUIRED";
+        const actionRequired = documentWorkflowStatus === "ACTION_REQUIRED" && !needsInfo && !suspended;
+        const reviewTitle = actionRequired
+            ? pick(locale, "Action requise : envoyez votre CNIE", "Action required: upload your CNIE", "الإجراء مطلوب: أرسل بطاقتك الوطنية")
+            : needsInfo ? t.infoRequiredTitle : suspended ? t.suspendedTitle : t.pendingTitle;
+        const reviewBody = actionRequired
+            ? pick(locale, "Nous n’avons pas encore reçu votre carte d’identité. Envoyez le recto et le verso pour lancer la vérification.", "We have not received your identity card yet. Send both sides to start verification.", "لم نتوصل ببطاقتك الوطنية بعد. أرسل الوجهين لبدء التحقق.")
+            : needsInfo ? t.infoRequiredBody : suspended ? t.suspendedBody : t.pendingBody;
         return (
             <Shell key={needsInfo ? "info-required" : "pending"} locale={locale}>
                 <header className={`mw-head mw-rise ${documentStyles.reviewHeader}`}>
                     <div className={documentStyles.reviewHeading}>
-                        <h1 className="mw-title">{needsInfo ? t.infoRequiredTitle : suspended ? t.suspendedTitle : t.pendingTitle}</h1>
-                        <p className="mw-lead">{needsInfo ? t.infoRequiredBody : suspended ? t.suspendedBody : t.pendingBody}</p>
+                        <h1 className="mw-title">{reviewTitle}</h1>
+                        <p className="mw-lead">{reviewBody}</p>
                     </div>
                 </header>
                 <div className={documentStyles.reviewLayout}>
                     <section className={documentStyles.reviewProgressGrid} aria-label={t.trackerLabel}>
                         <div className={documentStyles.reviewTracker}>
-                            <Tracker t={t} current={2} alert={suspended || needsInfo} />
+                            <Tracker t={t} current={actionRequired ? 1 : 2} alert={actionRequired || suspended || needsInfo} />
                         </div>
                         <ShopSummary merchant={merchant} t={t} locale={locale} onEdit={needsInfo ? () => setEditingShopInfo(true) : undefined} />
                     </section>
@@ -446,7 +454,7 @@ export function MerchantApplicationPanel() {
                         {merchant.decisionReason && (
                             <p className="mw-reason"><strong>{pick(locale, "Message from the KULHA! team:", "Message de l’équipe KULHA! :", "رسالة من فريق KULHA!:")}</strong> {merchant.decisionReason}</p>
                         )}
-                        <MerchantDocumentCenter locale={locale} embedded />
+                        <MerchantDocumentCenter locale={locale} embedded onWorkflowStatusChange={setDocumentWorkflowStatus} />
                         <Link href={localePath(locale, "/account")} className="mw-back-link">{t.workspaceBack}</Link>
                     </section>
                 </div>
