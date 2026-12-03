@@ -349,3 +349,9 @@
 @media(max-width:600px) {
  .slotPreview img { object-fit:cover; }
 }
+
+.reviewProgressGrid :global(.mw-step-upcoming)::after { background:#d7e5db !important; opacity:1; }
+.reviewProgressGrid :global(.mw-step:not(:last-child)::after) { width:2px; }
+.slotPreview img { display:block; width:100%; height:100%; object-fit:contain; background:#eef1e9; }
+.tertiaryButton { min-height:48px; }
+.cnieSlot .primaryButton { min-height:48px; }
