@@ -333,3 +333,6 @@
  .reviewProgressGrid :global(.shopSummary) { gap:8px; }
  :global(.mw-card).reviewCard { padding:20px 16px; }
 }
+
+.slotPreview img { display:block; width:100%; height:100%; object-fit:contain; background:#eef1e9; }
+.reviewProgressGrid :global(.shopDetails dd) { white-space:pre-line; }
