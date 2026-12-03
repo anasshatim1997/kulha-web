@@ -113,11 +113,12 @@ function CheckIcon() {
     );
 }
 
-function Tracker({ t, current, alert = false, detail, locale }: { t: Copy; current: 1 | 2 | 3; alert?: boolean; detail?: ReactNode; locale: SiteLocale }) {
+function Tracker({ t, current }: { t: Copy; current: 2 | 3 | 4 }) {
     const steps = [
-        [t.trackSend, t.trackSendBody],
-        [t.trackReview, t.trackReviewBody],
-        [t.trackPublish, t.trackPublishBody],
+        [t.reviewStep1, t.reviewStep1Body],
+        [t.reviewStep2, ""],
+        [t.reviewStep3, ""],
+        [t.reviewStep4, ""],
     ] as const;
     return (
         <ol className="mw-tracker" aria-label={t.trackerLabel}>
@@ -125,12 +126,10 @@ function Tracker({ t, current, alert = false, detail, locale }: { t: Copy; curre
                 const number = index + 1;
                 const done = number < current;
                 const active = number === current;
-                const stateClass = done ? "mw-step-done" : active ? (alert ? "mw-step-alert" : "mw-step-current") : "";
-                const displayTitle = number === 1 && active && alert ? pick(locale, "Action requise : envoyez votre CNIE", "Action required: upload your CNIE", "الإجراء مطلوب: أرسل بطاقتك الوطنية") : title;
                 return (
-                    <li key={title} className={`mw-step ${stateClass}`} aria-current={active ? "step" : undefined}>
-                        <span className="mw-step-mark" aria-hidden="true">{done ? <CheckIcon /> : active && alert ? "!" : number}</span>
-                        <div className="mw-step-text"><strong>{displayTitle}</strong>{active && detail ? detail : <span>{body}</span>}</div>
+                    <li key={title} className={`mw-step ${done ? "mw-step-done" : active ? "mw-step-current" : "mw-step-upcoming"}`} aria-current={active ? "step" : undefined}>
+                        <span className="mw-step-mark" aria-hidden="true">{done ? <CheckIcon /> : number}</span>
+                        <div className="mw-step-text"><strong>{title}</strong>{body && <span>{body}</span>}</div>
                     </li>
                 );
             })}
@@ -155,10 +154,7 @@ function describedBy(id: string, hint?: string, error?: string) {
 }
 
 function ShopSummary({ merchant, t, locale, onEdit }: { merchant: MerchantRecord; t: Copy; locale: SiteLocale; onEdit?: () => void }) {
-    const created = new Intl.DateTimeFormat(locale === "ar" ? "ar-MA" : locale === "en" ? "en-MA" : "fr-MA", {
-        timeZone: "Africa/Casablanca", day: "numeric", month: "short", year: "numeric",
-    }).format(new Date(merchant.createdAt));
-    const meta = [t.types[merchant.businessType], pick(locale, "submitted", "envoyé le", "تاريخ الإرسال") + " " + created].join(" · ");
+    const meta = t.types[merchant.businessType];
     return (
         <section className={documentStyles.shopSummary} aria-label={pick(locale, "Your shop", "Votre commerce", "متجرك")}>
             <p className={documentStyles.shopEyebrow}>{pick(locale, "YOUR SHOP", "VOTRE COMMERCE", "متجرك")}</p>
@@ -169,7 +165,7 @@ function ShopSummary({ merchant, t, locale, onEdit }: { merchant: MerchantRecord
                 <div><dt><Phone size={17} aria-hidden="true" /><span className={documentStyles.visuallyHidden}>{t.phone}</span></dt><dd>{/^0[5-7]\d{8}$/.test(merchant.phone.replace(/[\s-]/g, "")) ? merchant.phone.replace(/[\s-]/g, "").replace(/^(\d{2})(\d{2})(\d{2})(\d{2})(\d{2})$/, "$1 $2 $3 $4 $5") : merchant.phone}</dd></div>
                 <div><dt><Clock3 size={17} aria-hidden="true" /><span className={documentStyles.visuallyHidden}>{t.openingHours}</span></dt><dd>{describeStoredHours(merchant.openingHours, t.daysShort, t.hoursClosed)}</dd></div>
             </dl>
-            {onEdit && <button type="button" className={documentStyles.shopEdit} onClick={onEdit}>{pick(locale, "Edit my details", "Modifier mes informations", "تعديل معلوماتي")}</button>}
+            {onEdit && <button type="button" className={documentStyles.shopEdit} onClick={onEdit}><span aria-hidden="true">✎</span>{pick(locale, "Edit my details", "Modifier mes informations", "تعديل معلوماتي")}</button>}
         </section>
     );
 }
@@ -430,12 +426,9 @@ export function MerchantApplicationPanel() {
         const suspended = merchant.status === "SUSPENDED";
         const needsInfo = merchant.status === "INFO_REQUIRED";
         const actionRequired = documentWorkflowStatus === "ACTION_REQUIRED" && !needsInfo && !suspended;
-        const reviewTitle = actionRequired
-            ? pick(locale, "Action requise : envoyez votre CNIE", "Action required: upload your CNIE", "الإجراء مطلوب: أرسل بطاقتك الوطنية")
-            : needsInfo ? t.infoRequiredTitle : suspended ? t.suspendedTitle : t.pendingTitle;
-        const reviewBody = actionRequired
-            ? pick(locale, "Nous n’avons pas encore reçu votre carte d’identité. Envoyez le recto et le verso pour lancer la vérification.", "We have not received your identity card yet. Send both sides to start verification.", "لم نتوصل ببطاقتك الوطنية بعد. أرسل الوجهين لبدء التحقق.")
-            : needsInfo ? t.infoRequiredBody : suspended ? t.suspendedBody : t.pendingBody;
+        const received = documentWorkflowStatus === "RECEIVED";
+        const reviewTitle = actionRequired ? t.reviewActionTitle : received ? t.reviewReceivedTitle : needsInfo ? t.infoRequiredTitle : suspended ? t.suspendedTitle : t.pendingTitle;
+        const reviewBody = actionRequired ? t.reviewActionBody : received ? t.reviewReceivedBody : needsInfo ? t.infoRequiredBody : suspended ? t.suspendedBody : t.pendingBody;
         return (
             <Shell key={needsInfo ? "info-required" : "pending"} locale={locale}>
                 <header className={`mw-head mw-rise ${documentStyles.reviewHeader}`}>
@@ -447,7 +440,7 @@ export function MerchantApplicationPanel() {
                 <div className={documentStyles.reviewLayout}>
                     <section className={documentStyles.reviewProgressGrid} aria-label={t.trackerLabel}>
                         <div className={documentStyles.reviewTracker}>
-                            <Tracker t={t} current={actionRequired ? 1 : 2} alert={actionRequired || suspended || needsInfo} locale={locale} />
+                            <Tracker t={t} current={actionRequired || needsInfo ? 2 : received ? 3 : 4} />
                         </div>
                         <ShopSummary merchant={merchant} t={t} locale={locale} onEdit={() => setEditingShopInfo(true)} />
                     </section>
@@ -456,7 +449,7 @@ export function MerchantApplicationPanel() {
                             <p className="mw-reason"><strong>{pick(locale, "Message from the KULHA! team:", "Message de l’équipe KULHA! :", "رسالة من فريق KULHA!:")}</strong> {merchant.decisionReason}</p>
                         )}
                         <MerchantDocumentCenter locale={locale} embedded onWorkflowStatusChange={setDocumentWorkflowStatus} />
-                        <Link href={localePath(locale, "/account")} className="mw-back-link">{t.workspaceBack}</Link>
+                        <Link href={localePath(locale, "/account")} className={documentStyles.reviewBackLink}>← {t.reviewBack}</Link>
                     </section>
                 </div>
             </Shell>
