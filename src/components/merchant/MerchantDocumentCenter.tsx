@@ -45,6 +45,7 @@ const copy = {
         receivedTitle: "Dossier reçu",
         receivedBody: "Votre CNIE a bien été transmise. L’équipe KULHA! vérifie votre dossier.",
         eyebrow: "VOTRE DOCUMENT",
+        sideCount: "{sent} sur 2",
         count: "{sent} sur {total} reçus",
         required: "Obligatoire",
         optional: "Facultatif",
@@ -96,6 +97,7 @@ const copy = {
         receivedTitle: "Application received",
         receivedBody: "Your CNIE has been submitted. The KULHA! team is reviewing your application.",
         eyebrow: "YOUR DOCUMENT",
+        sideCount: "{sent} of 2",
         count: "{sent} of {total} received",
         required: "Required",
         optional: "Optional",
@@ -146,6 +148,7 @@ const copy = {
         receivedTitle: "تم استلام الملف",
         receivedBody: "تم إرسال بطاقتك الوطنية. يعمل فريق KULHA! على مراجعة ملفك.",
         eyebrow: "وثيقتك",
+        sideCount: "{sent} من أصل 2",
         count: "تم استلام {sent} من أصل {total}",
         required: "إلزامي",
         optional: "اختياري",
@@ -463,7 +466,7 @@ export function MerchantDocumentCenter({ locale, embedded = false, onWorkflowSta
             <div className={styles.header}>
                 <div>
                     <span className={styles.eyebrow}>{t.eyebrow}</span>
-                    <span className={styles.count}>{activeDocument?.code === "CNIE" ? (cniePdf || (cnieFront && cnieBack) ? "2 sur 2" : cnieFront || cnieBack ? "1 sur 2" : "0 sur 2") : t.count.replace("{sent}", String(received)).replace("{total}", String(required.length))}</span>
+                    <span className={styles.count}>{activeDocument?.code === "CNIE" ? t.sideCount.replace("{sent}", String(cniePdf || (cnieFront && cnieBack) ? 2 : cnieFront || cnieBack ? 1 : 0)) : t.count.replace("{sent}", String(received)).replace("{total}", String(required.length))}</span>
                 </div>
             </div>
 
@@ -561,7 +564,7 @@ export function MerchantDocumentCenter({ locale, embedded = false, onWorkflowSta
                                 </div>
                                 <p className={styles.qualityChecks}><CheckCircle2 size={16}/>{t.quality}</p>
                                 <label className={styles.tertiaryButton} htmlFor="cnie-pdf-input">{t.pdfLink}</label>
-                                <input id="cnie-pdf-input" className={styles.fileInput} type="file" accept="application/pdf,.pdf" onChange={event => { const file = event.target.files?.[0]; if(file && file.size <= 10*1024*1024){setCniePdf(file);setCnieFront(null);setCnieBack(null);setUploadError(null);} else if(file){setUploadError({id:activeDocument.id,message:t.tooLarge});} event.target.value=""; }} />
+                                <input id="cnie-pdf-input" className={styles.fileInput} type="file" accept="application/pdf,.pdf" onChange={event => { const file = event.target.files?.[0]; if(file && file.type === "application/pdf" && file.size <= 10*1024*1024){setCniePdf(file);setCnieFront(null);setCnieBack(null);setUploadError(null);} else if(file){setUploadError({id:activeDocument.id,message:file.size > 10*1024*1024 ? t.tooLarge : t.invalid});} event.target.value=""; }} />
                                 {uploadError?.id === activeDocument.id && <p className={styles.uploadError} role="alert"><AlertCircle size={15}/>{uploadError.message}</p>}
                                 <div className={styles.submitCnie}>
                                     <button type="button" className={styles.primaryButton} disabled={uploadingId === activeDocument.id || (!cniePdf && (!cnieFront || !cnieBack))} onClick={() => void submitCnie(activeDocument)}>{uploadingId === activeDocument.id ? t.uploading : t.send}</button>
