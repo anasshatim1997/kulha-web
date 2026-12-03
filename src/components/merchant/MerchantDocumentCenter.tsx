@@ -326,7 +326,7 @@ export function MerchantDocumentCenter({ locale, embedded = false, onWorkflowSta
     const [uploadError, setUploadError] = useState<{ id: string; message: string } | null>(null);
     const [draggingId, setDraggingId] = useState<string | null>(null);
     const [activeId, setActiveId] = useState<string | null>(null);
-    const cameraInput = useRef<HTMLInputElement | null>(null);
+
     const [cnieFront, setCnieFront] = useState<File | null>(null);
     const [cnieBack, setCnieBack] = useState<File | null>(null);
     const [cniePdf, setCniePdf] = useState<File | null>(null);
@@ -450,7 +450,7 @@ export function MerchantDocumentCenter({ locale, embedded = false, onWorkflowSta
             ? "ACCEPTED" as const
             : "RECEIVED" as const;
     useEffect(() => { onWorkflowStatusChange?.(workflowStatus); }, [onWorkflowStatusChange, workflowStatus]);
-    const showOverview = allRequiredReceived && activeId === null;
+    const showOverview = allRequiredReceived && activeId === null && activeDocument?.code !== "CNIE";
     const inputId = activeDocument ? "merchant-document-" + activeDocument.id : "merchant-document-empty";
     const activeGuide = activeDocument ? guideFor(activeDocument.code, locale) : null;
     const statusClass = activeDocument
@@ -462,7 +462,7 @@ export function MerchantDocumentCenter({ locale, embedded = false, onWorkflowSta
             <div className={styles.header}>
                 <div>
                     <span className={styles.eyebrow}>{t.eyebrow}</span>
-                    <span className={styles.count}>{t.count.replace("{sent}", String(received)).replace("{total}", String(required.length))}</span>
+                    <span className={styles.count}>{activeDocument?.code === "CNIE" && activeDocument.status === "REQUESTED" ? "0 sur 2" : activeDocument?.code === "CNIE" ? "2 sur 2" : t.count.replace("{sent}", String(received)).replace("{total}", String(required.length))}</span>
                 </div>
             </div>
 
@@ -513,13 +513,13 @@ export function MerchantDocumentCenter({ locale, embedded = false, onWorkflowSta
                             </span>
                         </header>
 
-                        {(activeDocument.requestMessage || activeDocument.instructions) && (
+                        {activeDocument.code !== "CNIE" && (activeDocument.requestMessage || activeDocument.instructions) && (
                             <div className={activeDocument.requestMessage ? styles.requestMessage : styles.instructions}>
                                 {activeDocument.requestMessage && <strong>{t.request}</strong>}
                                 <p>{activeDocument.requestMessage || activeDocument.instructions}</p>
                             </div>
                         )}
-                        {activeDocument.dueAt && <p className={styles.due}><Clock3 size={14} />{t.due} {formatDate(activeDocument.dueAt, locale)}</p>}
+                        {activeDocument.code !== "CNIE" && activeDocument.dueAt && <p className={styles.due}><Clock3 size={14} />{t.due} {formatDate(activeDocument.dueAt, locale)}</p>}
 
                         {activeDocument.code !== "CNIE" && <section className={styles.sourceGuide} aria-labelledby="document-source-title">
                             <strong id="document-source-title">{t.whereGet}</strong>
