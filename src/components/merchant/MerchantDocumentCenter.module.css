@@ -679,3 +679,144 @@
   .reviewCard .submitCnie .primaryButton { min-height:50px; }
   .cnieFooter { padding-top:10px; }
 }
+
+
+/* Branded, aligned merchant document workspace — final composition layer. */
+.merchantTopbar {
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  width:100%;
+  max-width:1480px;
+  min-height:64px;
+  margin:0 auto;
+  padding:8px 0 16px;
+  border-bottom:1px solid #e9e2d4;
+}
+.brandMark {
+  display:flex;
+  flex-direction:column;
+  align-items:flex-start;
+  color:#073b2c;
+  text-decoration:none;
+  line-height:1;
+}
+.brandMark > span { font-size:25px; font-weight:1000; letter-spacing:-1.5px; }
+.brandMark > span > span { color:#f0bd32; }
+.brandMark small { margin-top:4px; color:#52685b; font-size:9px; font-weight:900; letter-spacing:2px; }
+.topbarAccount { display:flex; align-items:center; gap:10px; }
+.accountInitial { display:grid; width:34px; height:34px; place-items:center; border-radius:50%; background:#f5c33d; color:#173d2e; font-size:15px; font-weight:950; }
+.accountIdentity { display:flex; flex-direction:column; gap:3px; color:#173d2e; }
+.accountIdentity strong { font-size:13px; font-weight:900; }
+.accountIdentity small { color:#657568; font-size:11px; }
+.languageTag { display:grid; min-width:44px; height:34px; place-items:center; margin-inline-start:12px; padding-inline:10px; border:1px solid #e3ddcf; border-radius:999px; background:#fffdf8; color:#173d2e; font-size:12px; font-weight:900; }
+@media (min-width:900px) {
+  :global(.mw-shell):has(.reviewLayout) {
+    width:calc(100% - 80px);
+    max-width:1480px;
+    margin-left:max(40px, calc((100vw - 1480px)/2 - 52px));
+    margin-right:auto;
+    padding:18px 0 24px;
+    gap:22px;
+  }
+  .merchantTopbar,.reviewHeader,.reviewLayout {
+    width:100%;
+    max-width:1480px;
+    margin-left:0;
+    margin-right:0;
+  }
+  .reviewHeader { align-items:flex-start; }
+  .reviewHeading { max-width:100%; }
+  .reviewHeading :global(.mw-title) {
+    max-width:100%;
+    margin:0;
+    font-size:clamp(27px,2vw,32px);
+    line-height:1.12;
+    letter-spacing:-.035em;
+    color:#073b2c;
+  }
+  .reviewHeading :global(.mw-lead) { margin:0; font-size:15px; line-height:1.4; color:#53685b; }
+  .reviewLayout {
+    grid-template-columns:minmax(360px,.78fr) minmax(0,1.52fr);
+    gap:22px;
+    align-items:start;
+  }
+  .reviewProgressGrid {
+    padding:24px;
+    gap:20px;
+    border-radius:20px;
+    box-shadow:0 14px 34px rgb(7 59 44 / 12%);
+  }
+  .reviewTracker :global(.mw-tracker) { gap:16px; }
+  .reviewTracker :global(.mw-step) { min-height:44px; }
+  .reviewProgressGrid :global(.shopSummary) { padding:20px; }
+  :global(.mw-card).reviewCard {
+    padding:22px 26px;
+    border-radius:20px;
+    background:#fffefa;
+    box-shadow:0 14px 36px rgb(40 50 35 / 8%);
+  }
+  .reviewCard .panel { gap:14px; }
+  .reviewCard .header { padding-bottom:12px; border-bottom:1px solid #e9e5da; }
+  .reviewCard .eyebrow { font-size:11px; letter-spacing:.16em; }
+  .reviewCard .count { font-size:12px; }
+  .reviewCard .activeDocument { gap:12px; }
+  .reviewCard .documentHeader { margin:0; }
+  .reviewCard .titleLine h2 { font-size:clamp(21px,1.65vw,25px); line-height:1.18; letter-spacing:-.025em; }
+  .reviewCard .cnieFlow { gap:12px; }
+  .reviewCard .cnieInstruction { font-size:15px; line-height:1.4; }
+  .reviewCard .cnieSlots { gap:16px; }
+  .reviewCard .cnieSlot {
+    display:grid;
+    grid-template-columns:minmax(0,1fr);
+    padding:12px;
+    gap:8px;
+    border:1.5px solid #d8e3d8;
+    border-radius:14px;
+    background:#f9fbf7;
+    box-shadow:0 3px 12px rgb(26 64 42 / 4%);
+  }
+  .reviewCard .cnieSlot:hover { border-color:#6f967a; background:#f4f8f1; }
+  .reviewCard .slotPreview {
+    aspect-ratio:2.05 / 1;
+    border:1px solid #e3e9df;
+    border-radius:10px;
+    background:#edf3eb;
+  }
+  .reviewCard .slotPreview strong { font-size:15px; font-weight:850; }
+  .reviewCard .slotPreview span { font-size:12px; }
+  .reviewCard .cnieSlot .primaryButton { min-height:44px; border-radius:10px; font-size:14px; }
+  .reviewCard .tertiaryButton { min-height:32px; font-size:13px; }
+  .reviewCard .qualityChecks { gap:7px; padding:9px 12px; border-radius:9px; background:#f1f6ef; font-size:13px; }
+  .reviewCard .submitCnie { display:grid; gap:6px; padding:0; }
+  .reviewCard .submitCnie .primaryButton { min-height:48px; border-radius:10px; font-size:15px; }
+  .reviewCard .submitCnie small { font-size:12px; }
+  .reviewCard .cnieFooter { padding-top:9px; font-size:13px; }
+  .reviewBackLink { min-height:36px; margin-top:0; font-size:13px; }
+}
+@media (min-width:900px) and (max-height:950px) {
+  :global(.mw-shell):has(.reviewLayout) { padding-top:12px; gap:16px; }
+  .merchantTopbar { min-height:52px; padding-bottom:10px; }
+  .reviewHeading :global(.mw-title) { font-size:28px; }
+  .reviewLayout { gap:18px; }
+  .reviewProgressGrid { padding:18px; gap:14px; }
+  .reviewTracker :global(.mw-tracker) { gap:11px; }
+  .reviewProgressGrid :global(.shopSummary) { padding:15px; }
+  :global(.mw-card).reviewCard { padding:17px 20px; }
+  .reviewCard .panel { gap:10px; }
+  .reviewCard .cnieFlow { gap:9px; }
+  .reviewCard .cnieSlots { gap:12px; }
+  .reviewCard .cnieSlot { padding:9px; gap:6px; }
+  .reviewCard .slotPreview { aspect-ratio:2.25 / 1; }
+  .reviewCard .cnieSlot .primaryButton { min-height:40px; }
+  .reviewCard .qualityChecks { padding:7px 10px; }
+  .reviewCard .submitCnie .primaryButton { min-height:44px; }
+  .reviewCard .cnieFooter { padding-top:7px; }
+}
+@media (max-width:899px) {
+  .merchantTopbar { min-height:56px; padding:6px 0 12px; }
+  .brandMark > span { font-size:22px; }
+  .accountIdentity small { display:none; }
+  :global(.mw-shell):has(.reviewLayout) { padding:16px; gap:18px; }
+  .reviewLayout { gap:14px; }
+}
