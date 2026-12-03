@@ -280,7 +280,18 @@ export function AdminConsole({locale,page}:{locale:SiteLocale;page:PageKey}){
         if(action==="approve"&&merchantChecks.some(value=>!value)){setMessage(t.approveUnlocks);return;}
         if(!todayReason.trim()){setMessage(t.saveReason);return;}
         setWorking(true);setMessage("");
-        try{await api.post("/admin/merchants/"+merchant.id+"/"+action,{reason:todayReason.trim(),internalNote:""});setMessage(t.save);setTodayReason("");setTodayChecks([false,false,false]);setTodayChecksMerchantId(null);setTodayVerifyMerchantId(null);setTodayDecisionAction(null);setTodayDecisionMerchantId(null);setReload(v=>v+1);}
+        try{
+            if(action==="approve"){
+                const docs=await api.get<Array<{required:boolean;status:string}>>("/admin/merchants/"+merchant.id+"/documents");
+                const required=docs.filter(item=>item.required);
+                if(!required.length||required.some(item=>item.status!=="ACCEPTED")){
+                    setMessage(locale==="fr"?"Vérifiez d’abord toutes les pièces obligatoires du dossier.":locale==="ar"?"يرجى مراجعة جميع الوثائق الإلزامية أولاً.":"Review and accept every required document before approval.");
+                    router.push(localePath(locale,"/admin/merchant-review")+"?selected="+encodeURIComponent(merchant.id));
+                    return;
+                }
+            }
+            await api.post("/admin/merchants/"+merchant.id+"/"+action,{reason:todayReason.trim(),internalNote:""});setMessage(t.save);setTodayReason("");setTodayChecks([false,false,false]);setTodayChecksMerchantId(null);setTodayVerifyMerchantId(null);setTodayDecisionAction(null);setTodayDecisionMerchantId(null);setReload(v=>v+1);
+        }
         catch{setMessage(t.error);}finally{setWorking(false);}
     }
     async function submitOffer(){

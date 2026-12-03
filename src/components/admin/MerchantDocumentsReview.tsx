@@ -170,7 +170,8 @@ export function MerchantDocumentsReview({
     }
 
     async function review(item: Requirement, action: "ACCEPT" | "REQUEST_REUPLOAD") {
-        if (action === "REQUEST_REUPLOAD" && !draftNotes[item.id]?.trim()) {
+        const note = draftNotes[item.id]?.trim() ?? "";
+        if (action === "REQUEST_REUPLOAD" && !note) {
             setError(t.note);
             setExpandedId(item.id);
             return;
@@ -180,7 +181,7 @@ export function MerchantDocumentsReview({
         try {
             await api.post(`/admin/merchants/${merchantId}/documents/${item.id}/review`, {
                 action,
-                note: action === "REQUEST_REUPLOAD" ? draftNotes[item.id].trim() : null,
+                note: action === "REQUEST_REUPLOAD" ? note : null,
                 dueAt: action === "REQUEST_REUPLOAD" ? toIsoDate(dueDates[item.id] ?? "") : null,
             });
             setExpandedId(null);
