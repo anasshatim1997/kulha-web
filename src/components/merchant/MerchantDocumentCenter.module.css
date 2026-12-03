@@ -127,7 +127,9 @@
 .shopAddress dt::before { content: "⌖"; }
 .shopPhone dt::before { content: "☎"; }
 .shopHours dt::before { content: "◷"; }
+.shopDetails dt { display: flex; align-items: flex-start; color: #256645; }
 .shopDetails dd { margin: 0; color: #173d2e; font-size: 12px; font-weight: 750; line-height: 1.5; overflow-wrap: anywhere; }
+.visuallyHidden { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border: 0; }
 .shopEdit { min-height: 38px; padding: 0 13px; border: 1px solid #174832; border-radius: 9px; background: #fffdf7; color: #174832; font: inherit; font-size: 12px; font-weight: 900; cursor: pointer; }
 .shopEdit:hover { background: #edf4e9; }
 @keyframes shimmer { to { background-position: -200% 0; } }
@@ -137,7 +139,11 @@
   .documentNav { display: flex; overflow-x: auto; padding-bottom: 3px; }
   .documentTab { flex: 0 0 auto; min-width: 112px; }
   .documentHeader { flex-direction: column; }
-  .shopSummary { margin-top: 16px; }
+  .shopSummary { margin-top: 0; padding: 12px 14px; gap: 7px; }
+  .shopEyebrow,.shopDetails { display: none; }
+  .shopName { margin: 0; font-size: 16px; }
+  .shopMeta { margin: 0; padding: 0; border: 0; }
+  .shopEdit { min-height: 32px; }
   .overviewRow { flex-wrap: wrap; }
   .overviewStatus { margin-inline-start: auto; }
 }
