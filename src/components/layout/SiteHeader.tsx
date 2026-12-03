@@ -70,7 +70,7 @@ export function SiteHeader() {
     : localePath(locale, "/account");
   const isAuthPage = /\/(?:login|admin\/login|register(?:\/merchant)?|forgot-password|reset-password|verify-email)\/?$/.test(pathname);
   const isWorkspace = isMerchantWorkspacePath(pathname);
-  const isMerchantApplicationReview = isWorkspace && /\\/merchant\\/apply\\/?$/.test(pathname);
+  const isMerchantApplicationReview = isWorkspace && /\/merchant\/apply\/?$/.test(pathname);
   const isAdminWorkspace = isAdminWorkspacePath(pathname);
   const isMerchant = state.status === "authenticated" && state.user.roles.some(role => ["MERCHANT", "MERCHANT_OWNER", "MERCHANT_STAFF"].includes(role));
   const isMerchantOwner = state.status === "authenticated" && state.user.roles.some(role => ["MERCHANT", "MERCHANT_OWNER"].includes(role));
