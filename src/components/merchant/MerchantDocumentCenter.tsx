@@ -330,6 +330,10 @@ export function MerchantDocumentCenter({ locale, embedded = false, onWorkflowSta
     const [cnieFront, setCnieFront] = useState<File | null>(null);
     const [cnieBack, setCnieBack] = useState<File | null>(null);
     const [cniePdf, setCniePdf] = useState<File | null>(null);
+    const [frontPreview, setFrontPreview] = useState<string | null>(null);
+    const [backPreview, setBackPreview] = useState<string | null>(null);
+    useEffect(() => { if (!cnieFront) { setFrontPreview(null); return; } const url = URL.createObjectURL(cnieFront); setFrontPreview(url); return () => URL.revokeObjectURL(url); }, [cnieFront]);
+    useEffect(() => { if (!cnieBack) { setBackPreview(null); return; } const url = URL.createObjectURL(cnieBack); setBackPreview(url); return () => URL.revokeObjectURL(url); }, [cnieBack]);
 
     const refresh = useCallback(async () => {
         setLoadError(null);
@@ -459,7 +463,7 @@ export function MerchantDocumentCenter({ locale, embedded = false, onWorkflowSta
             <div className={styles.header}>
                 <div>
                     <span className={styles.eyebrow}>{t.eyebrow}</span>
-                    <span className={styles.count}>{activeDocument?.code === "CNIE" && activeDocument.status === "REQUESTED" ? "0 sur 2" : activeDocument?.code === "CNIE" ? "2 sur 2" : t.count.replace("{sent}", String(received)).replace("{total}", String(required.length))}</span>
+                    <span className={styles.count}>{activeDocument?.code === "CNIE" ? (cniePdf || (cnieFront && cnieBack) ? "2 sur 2" : cnieFront || cnieBack ? "1 sur 2" : "0 sur 2") : t.count.replace("{sent}", String(received)).replace("{total}", String(required.length))}</span>
                 </div>
             </div>
 
