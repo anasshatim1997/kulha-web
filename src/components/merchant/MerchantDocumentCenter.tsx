@@ -390,16 +390,16 @@ export function MerchantDocumentCenter({ locale, embedded = false }: { locale: S
                     {documents.length > 1 && (
                         <nav className={styles.documentNav} aria-label={t.eyebrow}>
                             {documents.map((document, index) => (
-                            <button
-                                type="button"
-                                key={document.id}
-                                className={styles.documentTab + (activeDocument.id === document.id ? " " + styles.activeTab : "")}
-                                aria-pressed={activeDocument.id === document.id}
-                                onClick={() => setActiveId(document.id)}
-                            >
-                                <span className={styles.tabNumber}>{document.status === "ACCEPTED" ? "✓" : String(index + 1).padStart(2, "0")}</span>
-                                <span>{shortLabel(document)}</span>
-                            </button>
+                                <button
+                                    type="button"
+                                    key={document.id}
+                                    className={styles.documentTab + (activeDocument.id === document.id ? " " + styles.activeTab : "")}
+                                    aria-pressed={activeDocument.id === document.id}
+                                    onClick={() => setActiveId(document.id)}
+                                >
+                                    <span className={styles.tabNumber}>{document.status === "ACCEPTED" ? "✓" : String(index + 1).padStart(2, "0")}</span>
+                                    <span>{shortLabel(document)}</span>
+                                </button>
                             ))}
                         </nav>
                     )}
