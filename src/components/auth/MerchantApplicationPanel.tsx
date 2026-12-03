@@ -113,7 +113,7 @@ function CheckIcon() {
     );
 }
 
-function Tracker({ t, current, alert = false, detail }: { t: Copy; current: 1 | 2 | 3; alert?: boolean; detail?: ReactNode }) {
+function Tracker({ t, current, alert = false, detail, locale }: { t: Copy; current: 1 | 2 | 3; alert?: boolean; detail?: ReactNode; locale: SiteLocale }) {
     const steps = [
         [t.trackSend, t.trackSendBody],
         [t.trackReview, t.trackReviewBody],
@@ -126,10 +126,11 @@ function Tracker({ t, current, alert = false, detail }: { t: Copy; current: 1 | 
                 const done = number < current;
                 const active = number === current;
                 const stateClass = done ? "mw-step-done" : active ? (alert ? "mw-step-alert" : "mw-step-current") : "";
+                const displayTitle = number === 1 && active && alert ? pick(locale, "Action requise : envoyez votre CNIE", "Action required: upload your CNIE", "الإجراء مطلوب: أرسل بطاقتك الوطنية") : title;
                 return (
                     <li key={title} className={`mw-step ${stateClass}`} aria-current={active ? "step" : undefined}>
                         <span className="mw-step-mark" aria-hidden="true">{done ? <CheckIcon /> : active && alert ? "!" : number}</span>
-                        <div className="mw-step-text"><strong>{title}</strong>{active && detail ? detail : <span>{body}</span>}</div>
+                        <div className="mw-step-text"><strong>{displayTitle}</strong>{active && detail ? detail : <span>{body}</span>}</div>
                     </li>
                 );
             })}
@@ -446,7 +447,7 @@ export function MerchantApplicationPanel() {
                 <div className={documentStyles.reviewLayout}>
                     <section className={documentStyles.reviewProgressGrid} aria-label={t.trackerLabel}>
                         <div className={documentStyles.reviewTracker}>
-                            <Tracker t={t} current={actionRequired ? 1 : 2} alert={actionRequired || suspended || needsInfo} />
+                            <Tracker t={t} current={actionRequired ? 1 : 2} alert={actionRequired || suspended || needsInfo} locale={locale} />
                         </div>
                         <ShopSummary merchant={merchant} t={t} locale={locale} onEdit={needsInfo ? () => setEditingShopInfo(true) : undefined} />
                     </section>
