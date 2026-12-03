@@ -228,3 +228,29 @@
   .reviewLayout { grid-template-columns: minmax(0, 1fr); }
   .reviewProgressGrid { grid-template-columns: minmax(0, 1fr); }
 }
+
+
+/* Readability and action hierarchy for the merchant review flow. */
+.reviewProgressGrid :global(.mw-step-text strong) { color: #fff !important; font-size: 14px; }
+.reviewProgressGrid :global(.mw-step-text span) { color: #e5f1e9 !important; font-size: 13px; line-height: 1.45; }
+.reviewProgressGrid :global(.mw-step:not(.mw-step-done):not(.mw-step-current):not(.mw-step-alert)) { opacity: 1; }
+.reviewProgressGrid :global(.mw-step:not(.mw-step-done):not(.mw-step-current):not(.mw-step-alert) .mw-step-text) { opacity: 1; }
+.reviewProgressGrid :global(.mw-step:not(.mw-step-done):not(.mw-step-current):not(.mw-step-alert) .mw-step-mark) { color: #fff; border-color: #b5d2c1; background: #18543f; }
+.reviewProgressGrid :global(.mw-step-text) { color: #fff; }
+.reviewProgressGrid :global(.shopSummary) { height: 100%; }
+.reviewProgressGrid :global(.shopName) { overflow-wrap: anywhere; }
+.reviewCard :global(.mw-back-link) { display: inline-flex; margin-top: 12px; color: #075c3c; font-size: 14px; font-weight: 850; text-decoration: underline; text-underline-offset: 3px; }
+.panel { color: #173d2e; }
+.eyebrow { font-size: 12px; }
+.count { font-size: 13px; }
+.documentHeader .status { font-size: 12px; }
+.sourceGuide p, .instructions p, .requestMessage p { font-size: 14px; line-height: 1.55; }
+.dropzone { min-height: 130px; padding: 16px; }
+.dropzone strong { font-size: 15px; }
+.dropzone span { font-size: 13px; color: #53665a; }
+.uploadActions .primaryButton { order: -1; min-height: 44px; }
+.uploadActions .secondaryButton { min-height: 44px; }
+@media (max-width: 760px) {
+  .uploadActions { width: 100%; }
+  .uploadActions .primaryButton, .uploadActions .secondaryButton { flex: 1 1 100%; }
+}
