@@ -286,3 +286,50 @@
  .submitCnie { position:sticky; bottom:74px; z-index:4; padding:12px; margin-inline:-12px; background:#fffdf8; }
  .submitCnie .primaryButton { width:100%; min-height:52px; }
 }
+
+/* Application review layout: centered 1120px canvas and 5/12 + 7/12 columns. */
+:global(.mw-shell):has(.reviewLayout) { width:100%; max-width:1120px; margin-inline:auto; padding:40px 24px 32px; gap:32px; }
+.reviewHeader { max-width:1120px; margin:0 auto; }
+.reviewHeading { gap:8px; }
+.reviewHeading :global(.mw-title) { max-width:850px; font-size:32px; line-height:1.15; }
+.reviewHeading :global(.mw-lead) { font-size:16px; line-height:1.5; }
+.reviewLayout { grid-template-columns:minmax(0,5fr) minmax(0,7fr); align-items:start; gap:32px; max-width:1120px; margin-inline:auto; }
+.reviewProgressGrid { grid-template-columns:minmax(0,1fr); align-items:start; gap:32px; padding:32px; }
+.reviewTracker :global(.mw-tracker) { gap:24px; }
+.reviewProgressGrid :global(.mw-step-text strong) { color:#fff; font-size:16px; }
+.reviewProgressGrid :global(.mw-step-text span) { color:#f0f6f1; font-size:14px; }
+.reviewProgressGrid :global(.mw-step-upcoming .mw-step-text) { opacity:1; }
+.reviewProgressGrid :global(.mw-step-upcoming .mw-step-text strong) { color:#f0f6f1; }
+.reviewProgressGrid :global(.mw-step-upcoming .mw-step-mark) { border:2px solid #d7e5db; background:transparent; color:#fff; }
+.reviewProgressGrid :global(.mw-step-current .mw-step-mark) { border:2px solid #f5c34d; background:#f5c34d; color:#173d2e; }
+.reviewProgressGrid :global(.mw-step-done .mw-step-mark) { border:2px solid #4b9d70; background:#4b9d70; color:#fff; }
+.reviewProgressGrid :global(.shopSummary) { margin:0; padding:32px; }
+.reviewProgressGrid :global(.shopName) { font-size:20px; }
+.reviewProgressGrid :global(.shopDetails) { gap:16px; }
+.reviewProgressGrid :global(.shopDetails dd) { font-size:14px; }
+.reviewProgressGrid :global(.shopEdit) { align-self:flex-start; min-height:40px; padding:0; border:0; background:transparent; color:#075c3c; text-decoration:underline; }
+:global(.mw-card).reviewCard { align-self:start; padding:32px; }
+.reviewCard :global(.panel) { gap:24px; }
+.reviewCard :global(.titleLine h2) { max-width:100%; font-size:24px; }
+.reviewCard :global(.eyebrow) { font-size:14px; }
+.reviewCard :global(.count) { font-size:14px; }
+.reviewBackLink { margin-top:16px; }
+@media(max-width:899px) {
+ :global(.mw-shell):has(.reviewLayout) { padding:32px 24px; gap:24px; }
+ .reviewLayout { grid-template-columns:minmax(0,1fr); gap:24px; }
+ .reviewCard { order:1; }
+ .reviewProgressGrid { order:2; }
+ .reviewTracker :global(.mw-tracker) { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:8px; }
+ .reviewTracker :global(.mw-step) { display:flex; flex-direction:column; align-items:center; text-align:center; gap:8px; }
+ .reviewTracker :global(.mw-step-text span) { display:none; }
+ .reviewTracker :global(.mw-step-text strong) { font-size:12px; }
+}
+@media(max-width:600px) {
+ :global(.mw-shell):has(.reviewLayout) { padding:24px 16px 120px; gap:24px; }
+ .reviewHeading :global(.mw-title) { font-size:28px; }
+ .reviewProgressGrid { padding:20px; gap:24px; }
+ .reviewProgressGrid :global(.shopSummary) { padding:16px; }
+ .reviewProgressGrid :global(.shopDetails) { display:none; }
+ .reviewProgressGrid :global(.shopSummary) { gap:8px; }
+ :global(.mw-card).reviewCard { padding:20px 16px; }
+}
