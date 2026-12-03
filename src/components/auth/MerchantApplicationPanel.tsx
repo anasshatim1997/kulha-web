@@ -157,7 +157,10 @@ function ShopSummary({ merchant, t, locale, onEdit }: { merchant: MerchantRecord
     const meta = t.types[merchant.businessType];
     return (
         <section className={documentStyles.shopSummary} aria-label={pick(locale, "Your shop", "Votre commerce", "متجرك")}>
-            <p className={documentStyles.shopEyebrow}>{pick(locale, "YOUR SHOP", "VOTRE COMMERCE", "متجرك")}</p>
+            <div className={documentStyles.shopSummaryTop}>
+                <p className={documentStyles.shopEyebrow}>{pick(locale, "YOUR SHOP", "VOTRE COMMERCE", "متجرك")}</p>
+                {onEdit && <button type="button" className={documentStyles.shopEdit} onClick={onEdit}>✎ {pick(locale, "Edit my details", "Modifier mes informations", "تعديل معلوماتي")}</button>}
+            </div>
             <h2 className={documentStyles.shopName}>{merchant.name}</h2>
             <p className={documentStyles.shopMeta}>{meta}</p>
             <dl className={documentStyles.shopDetails}>
@@ -165,7 +168,7 @@ function ShopSummary({ merchant, t, locale, onEdit }: { merchant: MerchantRecord
                 <div><dt><Phone size={17} aria-hidden="true" /><span className={documentStyles.visuallyHidden}>{t.phone}</span></dt><dd>{/^0[5-7]\d{8}$/.test(merchant.phone.replace(/[\s-]/g, "")) ? merchant.phone.replace(/[\s-]/g, "").replace(/^(\d{2})(\d{2})(\d{2})(\d{2})(\d{2})$/, "$1 $2 $3 $4 $5") : merchant.phone}</dd></div>
                 <div><dt><Clock3 size={17} aria-hidden="true" /><span className={documentStyles.visuallyHidden}>{t.openingHours}</span></dt><dd>{describeStoredHours(merchant.openingHours, t.daysShort, t.hoursClosed)}</dd></div>
             </dl>
-            {onEdit && <button type="button" className={documentStyles.shopEdit} onClick={onEdit}><span aria-hidden="true">✎</span>{pick(locale, "Edit my details", "Modifier mes informations", "تعديل معلوماتي")}</button>}
+
         </section>
     );
 }
