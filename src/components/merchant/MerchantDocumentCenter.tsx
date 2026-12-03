@@ -420,7 +420,7 @@ export function MerchantDocumentCenter({ locale, embedded = false, onWorkflowSta
                             );
                         })}
                     </div>
-                    <footer className={styles.footer}><span><RefreshCw size={15} />{t.saved}</span><p>{t.waiting}</p></footer>
+                    
                 </div>
             )}
 
@@ -515,7 +515,7 @@ export function MerchantDocumentCenter({ locale, embedded = false, onWorkflowSta
                         {uploadError?.id === activeDocument.id && <p className={styles.uploadError} role="alert"><AlertCircle size={15} />{uploadError.message}</p>}
                     </article>
 
-                    <footer className={styles.footer}><span><RefreshCw size={15} />{t.saved}</span><p>{t.waiting}</p></footer>
+                    
                 </>
             )}
         </section>
