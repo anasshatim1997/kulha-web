@@ -355,3 +355,10 @@
 .slotPreview img { display:block; width:100%; height:100%; object-fit:contain; background:#eef1e9; }
 .tertiaryButton { min-height:48px; }
 .cnieSlot .primaryButton { min-height:48px; }
+
+.shopSummaryTop { display:flex; align-items:center; justify-content:space-between; gap:12px; }
+.reviewProgressGrid :global(.shopSummaryTop) { margin-bottom:0; }
+.reviewProgressGrid :global(.shopSummaryTop .shopEyebrow) { margin:0; }
+.reviewProgressGrid :global(.shopSummaryTop .shopEdit) { min-height:40px; padding:4px 0; border:0; background:transparent; color:#075c3c; font-size:14px; text-decoration:underline; }
+.slotError { border-color:#b42318; background:#fff7f6; }
+.slotPreview small { color:#b42318; font-size:13px; font-weight:800; }
