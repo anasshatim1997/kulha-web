@@ -348,7 +348,7 @@ export function MerchantDocumentCenter({ locale, embedded = false }: { locale: S
         : "";
 
     return (
-        <section className={styles.panel + (embedded ? " " + styles.embedded : "")} aria-labelledby="merchant-documents-title" dir={locale === "ar" ? "rtl" : "ltr"}>
+        <section className={styles.panel + (embedded ? " " + styles.embedded : "")} aria-label={t.eyebrow} dir={locale === "ar" ? "rtl" : "ltr"}>
             <div className={styles.header}>
                 <div>
                     <span className={styles.eyebrow}>{t.eyebrow}</span>
