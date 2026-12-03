@@ -29,7 +29,7 @@ type DocumentGuide = { body: string; links: GuideLink[] };
 
 const copy = {
     fr: {
-        eyebrow: "DOCUMENTS À TRANSMETTRE",
+        eyebrow: "VOTRE DOCUMENT",
         count: "{sent} sur {total} reçus",
         required: "Obligatoire",
         optional: "Facultatif",
@@ -39,8 +39,8 @@ const copy = {
         choose: "Choisir un fichier",
         camera: "Prendre une photo",
         replace: "Remplacer le fichier",
-        drag: "Glissez votre fichier ici",
-        formats: "JPG, PNG ou PDF · 10 Mo maximum",
+        drag: "Ajoutez les deux faces de votre CNIE",
+        formats: "Recto et verso réunis dans un seul PDF · 10 Mo maximum",
         size: "Mo",
         saved: "Votre progression est enregistrée.",
         waiting: "L’équipe KULHA! vous prévient par e-mail dès que le statut change.",
@@ -56,7 +56,7 @@ const copy = {
         complete: "Merci, tout est envoyé",
         completeLead: "L’équipe KULHA! vérifie vos pièces. Vous recevrez un e-mail dès que leur statut change.",
         acceptedNote: "Document vérifié par l’équipe KULHA!",
-        whereGet: "Où obtenir ce document ?",
+        whereGet: "À propos du document",
         backToList: "Retour à la liste des documents",
         addOptional: "Ajouter",
         underReview: "Reçu · en vérification",
@@ -65,7 +65,7 @@ const copy = {
         empty: "Aucun document n’est actuellement demandé.",
     },
     en: {
-        eyebrow: "DOCUMENTS TO SUBMIT",
+        eyebrow: "YOUR DOCUMENT",
         count: "{sent} of {total} received",
         required: "Required",
         optional: "Optional",
@@ -75,8 +75,8 @@ const copy = {
         choose: "Choose a file",
         camera: "Take a photo",
         replace: "Replace file",
-        drag: "Drop your file here",
-        formats: "JPG, PNG or PDF · 10 MB maximum",
+        drag: "Add both sides of your CNIE",
+        formats: "Combine front and back in one PDF · 10 MB maximum",
         size: "MB",
         saved: "Your progress is saved.",
         waiting: "The KULHA! team will email you when a status changes.",
@@ -101,7 +101,7 @@ const copy = {
         empty: "No documents are currently requested.",
     },
     ar: {
-        eyebrow: "الوثائق المطلوب إرسالها",
+        eyebrow: "وثيقتك",
         count: "تم استلام {sent} من أصل {total}",
         required: "إلزامي",
         optional: "اختياري",
@@ -111,8 +111,8 @@ const copy = {
         choose: "اختر ملفاً",
         camera: "التقط صورة",
         replace: "استبدال الملف",
-        drag: "أفلت الملف هنا",
-        formats: "JPG أو PNG أو PDF · 10 ميغابايت كحد أقصى",
+        drag: "أضف وجهي البطاقة الوطنية",
+        formats: "اجمع الوجهين في ملف PDF واحد · 10 ميغابايت كحد أقصى",
         size: "ميغابايت",
         saved: "يتم حفظ تقدمك.",
         waiting: "سنرسل إليك بريداً إلكترونياً عند تغيير حالة الوثيقة.",
@@ -273,7 +273,7 @@ function fileType(file: File) {
     return "";
 }
 
-export function MerchantDocumentCenter({ locale, embedded = false }: { locale: SiteLocale; embedded?: boolean }) {
+export function MerchantDocumentCenter({ locale, embedded = false, onWorkflowStatusChange }: { locale: SiteLocale; embedded?: boolean; onWorkflowStatusChange?: (status: "ACTION_REQUIRED" | "RECEIVED" | "ACCEPTED") => void }) {
     const t = copy[locale];
     const [documents, setDocuments] = useState<Requirement[]>([]);
     const [loading, setLoading] = useState(true);
@@ -340,6 +340,12 @@ export function MerchantDocumentCenter({ locale, embedded = false }: { locale: S
     const activeDocument = documents.find((item) => item.id === activeId)
         ?? documents.find((item) => item.status === "REQUESTED" && item.required)
         ?? documents[0];
+    const workflowStatus = required.some((item) => item.status === "REQUESTED")
+        ? "ACTION_REQUIRED" as const
+        : required.length > 0 && required.every((item) => item.status === "ACCEPTED")
+            ? "ACCEPTED" as const
+            : "RECEIVED" as const;
+    useEffect(() => { onWorkflowStatusChange?.(workflowStatus); }, [onWorkflowStatusChange, workflowStatus]);
     const showOverview = allRequiredReceived && activeId === null;
     const inputId = activeDocument ? "merchant-document-" + activeDocument.id : "merchant-document-empty";
     const activeGuide = activeDocument ? guideFor(activeDocument.code, locale) : null;
@@ -409,9 +415,9 @@ export function MerchantDocumentCenter({ locale, embedded = false }: { locale: S
                             <div>
                                 <div className={styles.titleLine}>
                                     <h2 id="merchant-documents-title">{activeDocument.title}</h2>
-                                    <span className={activeDocument.required ? styles.required : styles.optional}>{activeDocument.required ? t.required : t.optional}</span>
+                                    {documents.length > 1 && <span className={activeDocument.required ? styles.required : styles.optional}>{activeDocument.required ? t.required : t.optional}</span>}
                                 </div>
-                                <span className={styles.code}>{activeDocument.code}</span>
+                                
                             </div>
                             <span className={styles.status + " " + statusClass}>
                                 {activeDocument.status === "ACCEPTED" && <CheckCircle2 size={14} />}
@@ -427,7 +433,7 @@ export function MerchantDocumentCenter({ locale, embedded = false }: { locale: S
                         )}
                         {activeDocument.dueAt && <p className={styles.due}><Clock3 size={14} />{t.due} {formatDate(activeDocument.dueAt, locale)}</p>}
 
-                        <section className={styles.sourceGuide} aria-labelledby="document-source-title">
+                        {activeDocument.code !== "CNIE" && <section className={styles.sourceGuide} aria-labelledby="document-source-title">
                             <strong id="document-source-title">{t.whereGet}</strong>
                             <p>{activeGuide.body}</p>
                             {activeGuide.links.length > 0 && (
@@ -435,7 +441,7 @@ export function MerchantDocumentCenter({ locale, embedded = false }: { locale: S
                                     {activeGuide.links.map((link) => <a key={link.href} href={link.href} target="_blank" rel="noopener noreferrer">{link.label} ↗</a>)}
                                 </div>
                             )}
-                        </section>
+                        </section>}
 
                         {activeDocument.fileName && (
                             <div className={styles.fileRow}>
@@ -461,11 +467,11 @@ export function MerchantDocumentCenter({ locale, embedded = false }: { locale: S
                                 <strong>{uploadingId === activeDocument.id ? t.uploading : t.drag}</strong>
                                 <span>{t.formats}</span>
                                 <div className={styles.uploadActions}>
-                                    <label className={styles.primaryButton} htmlFor={inputId}>{activeDocument.fileName ? t.replace : t.choose}</label>
+                                    <label className={styles.secondaryButton} htmlFor={inputId}>{activeDocument.fileName ? t.replace : t.choose}</label>
                                     <input id={inputId} className={styles.fileInput} type="file" accept=".pdf,.png,.jpg,.jpeg,application/pdf,image/png,image/jpeg" onChange={(event) => onInputChange(activeDocument, event)} disabled={uploadingId === activeDocument.id} />
                                     {activeDocument.code === "CNIE" && (
                                         <>
-                                            <button type="button" className={styles.secondaryButton} onClick={() => cameraInput.current?.click()} disabled={uploadingId === activeDocument.id}><Camera size={16} />{t.camera}</button>
+                                            <button type="button" className={styles.primaryButton} onClick={() => cameraInput.current?.click()} disabled={uploadingId === activeDocument.id}><Camera size={16} />{t.camera}</button>
                                             <input ref={cameraInput} className={styles.fileInput} type="file" accept="image/*" capture="environment" onChange={(event) => onInputChange(activeDocument, event)} disabled={uploadingId === activeDocument.id} />
                                         </>
                                     )}
