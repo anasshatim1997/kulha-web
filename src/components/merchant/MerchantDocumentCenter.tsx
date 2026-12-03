@@ -24,11 +24,12 @@ type Requirement = {
     fileSize: number | null;
 };
 
+type GuideLink = { label: string; href: string };
+type DocumentGuide = { body: string; links: GuideLink[] };
+
 const copy = {
     fr: {
-        eyebrow: "VOTRE DOSSIER",
-        title: "Documents à transmettre",
-        lead: "Ajoutez les justificatifs demandés. L’équipe KULHA! les vérifiera avant de valider votre commerce.",
+        eyebrow: "DOCUMENTS À TRANSMETTRE",
         count: "{sent} sur {total} reçus",
         required: "Obligatoire",
         optional: "Facultatif",
@@ -38,12 +39,11 @@ const copy = {
         choose: "Choisir un fichier",
         camera: "Prendre une photo",
         replace: "Remplacer le fichier",
-        remove: "Retirer",
-        drag: "Déposez votre fichier ici",
+        drag: "Glissez votre fichier ici",
         formats: "JPG, PNG ou PDF · 10 Mo maximum",
         size: "Mo",
-        saved: "Votre progression est enregistrée automatiquement.",
-        waiting: "L’équipe KULHA! vérifie vos pièces et vous prévient par e-mail dès que le statut change.",
+        saved: "Votre progression est enregistrée.",
+        waiting: "L’équipe KULHA! vous prévient par e-mail dès que le statut change.",
         request: "Message de l’équipe KULHA!",
         due: "À transmettre avant le",
         sent: "Envoyé le",
@@ -53,16 +53,19 @@ const copy = {
         invalid: "Choisissez un fichier PDF, JPG ou PNG.",
         uploading: "Envoi du document…",
         retry: "Réessayer",
-        progress: "Documents obligatoires validés",
         complete: "Merci, tout est envoyé",
         completeLead: "L’équipe KULHA! vérifie vos pièces. Vous recevrez un e-mail dès que leur statut change.",
-        acceptedNote: "Ce document a été vérifié par l’équipe.",
-        requestedAgain: "Une nouvelle version est demandée.",
+        acceptedNote: "Document vérifié par l’équipe KULHA!",
+        whereGet: "Où obtenir ce document ?",
+        backToList: "Retour à la liste des documents",
+        addOptional: "Ajouter",
+        underReview: "Reçu · en vérification",
+        notSent: "À transmettre",
+        openGuide: "Ouvrir le service officiel",
+        empty: "Aucun document n’est actuellement demandé.",
     },
     en: {
-        eyebrow: "YOUR APPLICATION",
-        title: "Documents to submit",
-        lead: "Add the requested supporting documents. The KULHA! team will review them before approving your shop.",
+        eyebrow: "DOCUMENTS TO SUBMIT",
         count: "{sent} of {total} received",
         required: "Required",
         optional: "Optional",
@@ -72,12 +75,11 @@ const copy = {
         choose: "Choose a file",
         camera: "Take a photo",
         replace: "Replace file",
-        remove: "Remove",
         drag: "Drop your file here",
         formats: "JPG, PNG or PDF · 10 MB maximum",
         size: "MB",
-        saved: "Your progress is saved automatically.",
-        waiting: "The KULHA! team is reviewing your documents. We will email you when a status changes.",
+        saved: "Your progress is saved.",
+        waiting: "The KULHA! team will email you when a status changes.",
         request: "Message from the KULHA! team",
         due: "Please submit by",
         sent: "Submitted",
@@ -87,16 +89,19 @@ const copy = {
         invalid: "Choose a PDF, JPG or PNG file.",
         uploading: "Uploading document…",
         retry: "Try again",
-        progress: "Required documents accepted",
         complete: "Thank you, everything has been submitted",
-        completeLead: "The KULHA! team is reviewing your documents. We will email you when their status changes.",
-        acceptedNote: "This document has been reviewed by the team.",
-        requestedAgain: "A replacement has been requested.",
+        completeLead: "The KULHA! team is reviewing your documents. We will email you when a status changes.",
+        acceptedNote: "Reviewed by the KULHA! team",
+        whereGet: "Where to get this document",
+        backToList: "Back to document list",
+        addOptional: "Add",
+        underReview: "Received · under review",
+        notSent: "To submit",
+        openGuide: "Open official service",
+        empty: "No documents are currently requested.",
     },
     ar: {
-        eyebrow: "ملف طلبك",
-        title: "الوثائق المطلوب إرسالها",
-        lead: "أضف الوثائق المطلوبة. سيراجعها فريق KULHA! قبل اعتماد متجرك.",
+        eyebrow: "الوثائق المطلوب إرسالها",
         count: "تم استلام {sent} من أصل {total}",
         required: "إلزامي",
         optional: "اختياري",
@@ -106,12 +111,11 @@ const copy = {
         choose: "اختر ملفاً",
         camera: "التقط صورة",
         replace: "استبدال الملف",
-        remove: "إزالة",
         drag: "أفلت الملف هنا",
         formats: "JPG أو PNG أو PDF · 10 ميغابايت كحد أقصى",
         size: "ميغابايت",
-        saved: "يتم حفظ تقدمك تلقائياً.",
-        waiting: "يراجع فريق KULHA! وثائقك وسنرسل إليك بريداً إلكترونياً عند تغيير الحالة.",
+        saved: "يتم حفظ تقدمك.",
+        waiting: "سنرسل إليك بريداً إلكترونياً عند تغيير حالة الوثيقة.",
         request: "رسالة من فريق KULHA!",
         due: "يرجى الإرسال قبل",
         sent: "تاريخ الإرسال",
@@ -121,13 +125,123 @@ const copy = {
         invalid: "اختر ملف PDF أو JPG أو PNG.",
         uploading: "جارٍ رفع الوثيقة…",
         retry: "إعادة المحاولة",
-        progress: "الوثائق الإلزامية المقبولة",
         complete: "شكراً، تم إرسال جميع الوثائق",
         completeLead: "يراجع فريق KULHA! وثائقك وسنرسل إليك بريداً إلكترونياً عند تغيير حالتها.",
-        acceptedNote: "تم التحقق من هذه الوثيقة من قبل الفريق.",
-        requestedAgain: "طُلب إرسال نسخة جديدة.",
+        acceptedNote: "تم التحقق من الوثيقة من قبل فريق KULHA!",
+        whereGet: "من أين تحصل على هذه الوثيقة؟",
+        backToList: "العودة إلى قائمة الوثائق",
+        addOptional: "إضافة",
+        underReview: "تم الاستلام · قيد المراجعة",
+        notSent: "بانتظار الإرسال",
+        openGuide: "فتح الخدمة الرسمية",
+        empty: "لا توجد وثائق مطلوبة حالياً.",
     },
 } as const;
+
+const guides: Record<SiteLocale, Record<string, DocumentGuide>> = {
+    fr: {
+        CNIE: {
+            body: "La CNIE ne se télécharge pas depuis un portail public. Photographiez ou scannez les deux faces de votre carte en cours de validité. Les quatre coins, la photo, le nom et le numéro doivent être lisibles. Avec l’identité numérique activée, l’application officielle permet aussi de créer un justificatif PDF signé.",
+            links: [{ label: "Mon Identité Numérique (DGSN)", href: "https://www.identitenumerique.ma/" }],
+        },
+        RC: {
+            body: "Demandez le certificat d’immatriculation au Registre du Commerce (formulaire C1) ou une copie des inscriptions (C4). DirectInfo permet de consulter les informations légales et d’accéder aux services documentaires de l’OMPIC.",
+            links: [
+                { label: "DirectInfo – OMPIC", href: "https://www.directinfo.ma/lien" },
+                { label: "Formulaires du Registre du Commerce (C1 / C4)", href: "https://www.ompic.ma/fr/rcc/formulaires-rcc" },
+            ],
+        },
+        ICE: {
+            body: "Pour une entreprise déjà immatriculée, l’OMPIC indique que l’ICE peut être obtenu via la plateforme ice.gov.ma. Pour une nouvelle société, il figure sur le certificat négatif ; pour une personne physique nouvellement inscrite, il figure sur le bulletin IF/TP.",
+            links: [
+                { label: "Plateforme ICE", href: "https://www.ice.gov.ma/" },
+                { label: "Explications officielles de l’OMPIC", href: "https://www.ompic.ma/fr/identifiant-commun-de-lentreprise" },
+            ],
+        },
+        PATENTE: {
+            body: "L’attestation d’inscription à la Taxe Professionnelle peut être consultée et téléchargée dans l’application officielle DARIBATI pour les adhérents aux téléservices SIMPL de la DGI.",
+            links: [
+                { label: "DARIBATI – informations de la DGI", href: "https://www.finances.gov.ma/fr/Pages/detail-actualite.aspx?fiche=4733" },
+                { label: "Téléservices SIMPL – DGI", href: "https://www.tax.gov.ma/wps/portal/DGI/Teleservices/" },
+            ],
+        },
+        DEFAULT: {
+            body: "Consultez le message de l’équipe KULHA! ci-dessus. Si le document concerne une autorisation ou une attestation administrative, demandez-le auprès de l’organisme qui l’a délivré.",
+            links: [],
+        },
+    },
+    en: {
+        CNIE: {
+            body: "A CNIE is not downloaded from a public portal. Photograph or scan both sides of your valid card. Keep all four corners, your photo, full name and card number readable. If you have activated digital identity, the official app can also create a signed identity PDF.",
+            links: [{ label: "Mon Identité Numérique (DGSN)", href: "https://www.identitenumerique.ma/" }],
+        },
+        RC: {
+            body: "Request a Commercial Register certificate (form C1) or a copy of register entries (C4). DirectInfo provides access to company legal information and OMPIC document services.",
+            links: [
+                { label: "DirectInfo – OMPIC", href: "https://www.directinfo.ma/lien" },
+                { label: "Commercial Register forms (C1 / C4)", href: "https://www.ompic.ma/fr/rcc/formulaires-rcc" },
+            ],
+        },
+        ICE: {
+            body: "For an existing registered business, OMPIC says the ICE can be obtained through ice.gov.ma. For a new company, it appears on the negative certificate; for a newly registered individual business, it appears on the IF/TP bulletin.",
+            links: [
+                { label: "ICE platform", href: "https://www.ice.gov.ma/" },
+                { label: "Official OMPIC guidance", href: "https://www.ompic.ma/fr/identifiant-commun-de-lentreprise" },
+            ],
+        },
+        PATENTE: {
+            body: "DGI says SIMPL subscribers can consult and download the Professional Tax registration certificate in the official DARIBATI app.",
+            links: [
+                { label: "DARIBATI – DGI information", href: "https://www.finances.gov.ma/fr/Pages/detail-actualite.aspx?fiche=4733" },
+                { label: "DGI SIMPL e-services", href: "https://www.tax.gov.ma/wps/portal/DGI/Teleservices/" },
+            ],
+        },
+        DEFAULT: {
+            body: "Check the KULHA! team message above. For an administrative certificate or permit, request it from the authority that issued it.",
+            links: [],
+        },
+    },
+    ar: {
+        CNIE: {
+            body: "لا يتم تنزيل البطاقة الوطنية من بوابة عامة. التقط صورة واضحة لوجهي بطاقة صالحة، مع ظهور الزوايا الأربع والصورة والاسم الكامل ورقم البطاقة. ويمكن لتطبيق الهوية الرقمية الرسمي إنشاء وثيقة هوية بصيغة PDF موقعة.",
+            links: [{ label: "هويتي الرقمية – المديرية العامة للأمن الوطني", href: "https://www.identitenumerique.ma/" }],
+        },
+        RC: {
+            body: "اطلب شهادة التسجيل في السجل التجاري (النموذج C1) أو نسخة من بيانات السجل (C4). تتيح منصة DirectInfo الاطلاع على المعلومات القانونية للشركات وخدمات الوثائق التابعة لـ OMPIC.",
+            links: [
+                { label: "DirectInfo – OMPIC", href: "https://www.directinfo.ma/lien" },
+                { label: "نماذج السجل التجاري C1 / C4", href: "https://www.ompic.ma/fr/rcc/formulaires-rcc" },
+            ],
+        },
+        ICE: {
+            body: "بالنسبة للمقاولات المسجلة، توضح OMPIC أنه يمكن الحصول على ICE عبر منصة ice.gov.ma. ويظهر رقم الشركات الجديدة في الشهادة السلبية، وللأشخاص الذاتيين الجدد في نشرة IF/TP.",
+            links: [
+                { label: "منصة ICE", href: "https://www.ice.gov.ma/" },
+                { label: "توضيحات OMPIC الرسمية", href: "https://www.ompic.ma/fr/identifiant-commun-de-lentreprise" },
+            ],
+        },
+        PATENTE: {
+            body: "توضح إدارة الضرائب أن المنخرطين في خدمات SIMPL يمكنهم الاطلاع على شهادة التسجيل في الضريبة المهنية وتنزيلها عبر تطبيق DARIBATI الرسمي.",
+            links: [
+                { label: "DARIBATI – معلومات إدارة الضرائب", href: "https://www.finances.gov.ma/fr/Pages/detail-actualite.aspx?fiche=4733" },
+                { label: "خدمات SIMPL – إدارة الضرائب", href: "https://www.tax.gov.ma/wps/portal/DGI/Teleservices/" },
+            ],
+        },
+        DEFAULT: {
+            body: "راجع رسالة فريق KULHA! أعلاه. بالنسبة إلى أي شهادة أو ترخيص إداري، اطلبه من الجهة التي أصدرته.",
+            links: [],
+        },
+    },
+};
+
+function guideFor(code: string, locale: SiteLocale): DocumentGuide {
+    return guides[locale][code] ?? guides[locale].DEFAULT;
+}
+
+function shortLabel(document: Requirement) {
+    const known: Record<string, string> = { CNIE: "CNIE", RC: "RC", ICE: "ICE", PATENTE: "Patente" };
+    return known[document.code] ?? document.title;
+}
 
 function formatDate(value: string | null, locale: SiteLocale) {
     if (!value) return "";
@@ -138,7 +252,7 @@ function formatDate(value: string | null, locale: SiteLocale) {
 
 function formatSize(bytes: number | null, unit: string) {
     if (!bytes) return "";
-    return `${(bytes / (1024 * 1024)).toFixed(1)} ${unit}`;
+    return (bytes / (1024 * 1024)).toFixed(1) + " " + unit;
 }
 
 function encodeBase64(bytes: Uint8Array) {
@@ -159,7 +273,7 @@ function fileType(file: File) {
     return "";
 }
 
-export function MerchantDocumentCenter({ locale }: { locale: SiteLocale }) {
+export function MerchantDocumentCenter({ locale, embedded = false }: { locale: SiteLocale; embedded?: boolean }) {
     const t = copy[locale];
     const [documents, setDocuments] = useState<Requirement[]>([]);
     const [loading, setLoading] = useState(true);
@@ -167,6 +281,7 @@ export function MerchantDocumentCenter({ locale }: { locale: SiteLocale }) {
     const [uploadingId, setUploadingId] = useState<string | null>(null);
     const [uploadError, setUploadError] = useState<{ id: string; message: string } | null>(null);
     const [draggingId, setDraggingId] = useState<string | null>(null);
+    const [activeId, setActiveId] = useState<string | null>(null);
     const cameraInput = useRef<HTMLInputElement | null>(null);
 
     const refresh = useCallback(async () => {
@@ -204,6 +319,7 @@ export function MerchantDocumentCenter({ locale }: { locale: SiteLocale }) {
                 contentType,
                 contentBase64: encodeBase64(bytes),
             }, { timeoutMs: 60_000 });
+            setActiveId(null);
             await refresh();
         } catch (error) {
             setUploadError({ id: document.id, message: describeError(error) || t.uploadError });
@@ -220,112 +336,146 @@ export function MerchantDocumentCenter({ locale }: { locale: SiteLocale }) {
 
     const required = documents.filter((item) => item.required);
     const received = required.filter((item) => item.status !== "REQUESTED").length;
-    const accepted = required.filter((item) => item.status === "ACCEPTED").length;
-    const percent = required.length ? Math.round((accepted / required.length) * 100) : 0;
+    const allRequiredReceived = required.length > 0 && received === required.length;
+    const activeDocument = documents.find((item) => item.id === activeId)
+        ?? documents.find((item) => item.status === "REQUESTED" && item.required)
+        ?? documents[0];
+    const showOverview = allRequiredReceived && activeId === null;
+    const inputId = activeDocument ? "merchant-document-" + activeDocument.id : "merchant-document-empty";
+    const activeGuide = activeDocument ? guideFor(activeDocument.code, locale) : null;
+    const statusClass = activeDocument
+        ? activeDocument.status === "ACCEPTED" ? styles.accepted : activeDocument.status === "SUBMITTED" ? styles.submitted : styles.requested
+        : "";
 
     return (
-        <section className={styles.panel} aria-labelledby="merchant-documents-title" dir={locale === "ar" ? "rtl" : "ltr"}>
+        <section className={styles.panel + (embedded ? " " + styles.embedded : "")} aria-labelledby="merchant-documents-title" dir={locale === "ar" ? "rtl" : "ltr"}>
             <div className={styles.header}>
                 <div>
                     <span className={styles.eyebrow}>{t.eyebrow}</span>
-                    <h2 id="merchant-documents-title">{t.title}</h2>
-                    <p>{t.lead}</p>
+                    <span className={styles.count}>{t.count.replace("{sent}", String(received)).replace("{total}", String(required.length))}</span>
                 </div>
-                {!loading && !loadError && <span className={styles.count}>{t.count.replace("{sent}", String(received)).replace("{total}", String(required.length))}</span>}
             </div>
 
-            {!loading && !loadError && required.length > 0 && (
-                <div className={styles.progressBlock}>
-                    <div className={styles.progressLabels}><span>{t.progress}</span><strong>{accepted}/{required.length}</strong></div>
-                    <div className={styles.progressTrack}><span style={{ width: `${percent}%` }} /></div>
-                </div>
-            )}
-
-            {!loading && !loadError && required.length > 0 && received === required.length && (
-                <div className={styles.completeNotice}>
-                    <CheckCircle2 size={19} />
-                    <div><strong>{t.complete}</strong><p>{t.completeLead}</p></div>
-                </div>
-            )}
-
-            {loading && <div className={styles.loading} aria-busy="true"><span /><span /><span /></div>}
+            {loading && <div className={styles.loading} aria-busy="true"><span /><span /></div>}
             {loadError && <div className={styles.errorState} role="alert"><AlertCircle size={18} />{loadError}<button type="button" onClick={() => { setLoading(true); void refresh(); }}>{t.retry}</button></div>}
 
-            {!loading && !loadError && (
-                <div className={styles.list}>
-                    {documents.map((document) => {
-                        const isUploading = uploadingId === document.id;
-                        const statusClass = document.status === "ACCEPTED" ? styles.accepted : document.status === "SUBMITTED" ? styles.submitted : styles.requested;
-                        const statusText = document.status === "ACCEPTED" ? t.accepted : document.status === "SUBMITTED" ? t.submitted : t.requested;
-                        const inputId = `merchant-document-${document.id}`;
-                        return (
-                            <article key={document.id} className={styles.document}>
-                                <div className={styles.documentTop}>
-                                    <span className={styles.documentIcon}>{document.status === "ACCEPTED" ? <FileCheck2 size={20} /> : <FileText size={20} />}</span>
-                                    <div className={styles.documentTitle}>
-                                        <div className={styles.titleLine}>
-                                            <h3>{document.title}</h3>
-                                            <span className={document.required ? styles.required : styles.optional}>{document.required ? t.required : t.optional}</span>
-                                        </div>
-                                        <span className={styles.code}>{document.code}</span>
-                                    </div>
-                                    <span className={`${styles.status} ${statusClass}`}>{document.status === "ACCEPTED" && <CheckCircle2 size={14} />}{statusText}</span>
-                                </div>
+            {!loading && !loadError && documents.length === 0 && <p className={styles.empty}>{t.empty}</p>}
 
-                                {(document.requestMessage || document.instructions) && (
-                                    <div className={document.requestMessage ? styles.requestMessage : styles.instructions}>
-                                        {document.requestMessage && <strong>{t.request}</strong>}
-                                        <p>{document.requestMessage || document.instructions}</p>
-                                    </div>
-                                )}
-                                {document.dueAt && <p className={styles.due}><Clock3 size={14} />{t.due} {formatDate(document.dueAt, locale)}</p>}
-
-                                {document.fileName && (
-                                    <div className={styles.fileRow}>
-                                        <span className={styles.fileBadge}>{document.contentType === "image/png" ? "PNG" : document.contentType === "image/jpeg" ? "JPG" : "PDF"}</span>
-                                        <div className={styles.fileInfo}>
-                                            <strong>{document.fileName}</strong>
-                                            <small>{formatSize(document.fileSize, t.size)}{document.uploadedAt ? ` · ${t.sent} ${formatDate(document.uploadedAt, locale)}` : ""}</small>
-                                        </div>
-                                        {document.status === "ACCEPTED" && <ShieldCheck size={18} className={styles.fileAccepted} />}
-                                    </div>
-                                )}
-
-                                {document.status === "ACCEPTED" ? (
-                                    <p className={styles.acceptedNote}><CheckCircle2 size={15} />{t.acceptedNote}</p>
-                                ) : (
-                                    <div
-                                        className={`${styles.dropzone} ${draggingId === document.id ? styles.dragging : ""}`}
-                                        onDragOver={(event) => { event.preventDefault(); setDraggingId(document.id); }}
-                                        onDragLeave={() => setDraggingId(null)}
-                                        onDrop={(event) => { event.preventDefault(); setDraggingId(null); void upload(document, event.dataTransfer.files[0]); }}
-                                    >
-                                        <UploadCloud size={22} />
-                                        <strong>{isUploading ? t.uploading : t.drag}</strong>
-                                        <span>{t.formats}</span>
-                                        <div className={styles.uploadActions}>
-                                            <label className={styles.primaryButton} htmlFor={inputId}>{document.fileName ? t.replace : t.choose}</label>
-                                            <input id={inputId} className={styles.fileInput} type="file" accept=".pdf,.png,.jpg,.jpeg,application/pdf,image/png,image/jpeg" onChange={(event) => onInputChange(document, event)} disabled={isUploading} />
-                                            {document.code === "CNIE" && (
-                                                <>
-                                                    <button type="button" className={styles.secondaryButton} onClick={() => cameraInput.current?.click()} disabled={isUploading}><Camera size={16} />{t.camera}</button>
-                                                    <input ref={cameraInput} className={styles.fileInput} type="file" accept="image/*" capture="environment" onChange={(event) => onInputChange(document, event)} disabled={isUploading} />
-                                                </>
-                                            )}
-                                        </div>
-                                    </div>
-                                )}
-                                {uploadError?.id === document.id && <p className={styles.uploadError} role="alert"><AlertCircle size={15} />{uploadError.message}</p>}
-                            </article>
-                        );
-                    })}
+            {!loading && !loadError && showOverview && (
+                <div className={styles.overview}>
+                    <div className={styles.completeNotice}>
+                        <CheckCircle2 size={22} />
+                        <div><strong>{t.complete}</strong><p>{t.completeLead}</p></div>
+                    </div>
+                    <div className={styles.overviewList}>
+                        {documents.map((document, index) => {
+                            const status = document.status === "ACCEPTED" ? t.accepted : document.status === "SUBMITTED" ? t.underReview : t.notSent;
+                            return (
+                                <button type="button" key={document.id} className={styles.overviewRow} onClick={() => setActiveId(document.id)}>
+                                    <span className={styles.overviewNumber}>{String(index + 1).padStart(2, "0")}</span>
+                                    <span className={styles.overviewText}><strong>{document.title}</strong><small>{document.required ? t.required : t.optional}</small></span>
+                                    <span className={styles.overviewStatus}>{status}</span>
+                                    {document.status === "REQUESTED" && !document.required && <span className={styles.addOptional}>{t.addOptional}</span>}
+                                </button>
+                            );
+                        })}
+                    </div>
+                    <footer className={styles.footer}><span><RefreshCw size={15} />{t.saved}</span><p>{t.waiting}</p></footer>
                 </div>
             )}
 
-            {!loading && !loadError && <footer className={styles.footer}>
-                <span><RefreshCw size={15} />{t.saved}</span>
-                <p>{t.waiting}</p>
-            </footer>}
+            {!loading && !loadError && !showOverview && activeDocument && activeGuide && (
+                <>
+                    {allRequiredReceived && <button type="button" className={styles.backToList} onClick={() => setActiveId(null)}>← {t.backToList}</button>}
+                    <nav className={styles.documentNav} aria-label={t.eyebrow}>
+                        {documents.map((document, index) => (
+                            <button
+                                type="button"
+                                key={document.id}
+                                className={styles.documentTab + (activeDocument.id === document.id ? " " + styles.activeTab : "")}
+                                aria-pressed={activeDocument.id === document.id}
+                                onClick={() => setActiveId(document.id)}
+                            >
+                                <span className={styles.tabNumber}>{document.status === "ACCEPTED" ? "✓" : String(index + 1).padStart(2, "0")}</span>
+                                <span>{shortLabel(document)}</span>
+                            </button>
+                        ))}
+                    </nav>
+
+                    <article className={styles.activeDocument}>
+                        <header className={styles.documentHeader}>
+                            <div>
+                                <div className={styles.titleLine}>
+                                    <h2 id="merchant-documents-title">{activeDocument.title}</h2>
+                                    <span className={activeDocument.required ? styles.required : styles.optional}>{activeDocument.required ? t.required : t.optional}</span>
+                                </div>
+                                <span className={styles.code}>{activeDocument.code}</span>
+                            </div>
+                            <span className={styles.status + " " + statusClass}>
+                                {activeDocument.status === "ACCEPTED" && <CheckCircle2 size={14} />}
+                                {activeDocument.status === "ACCEPTED" ? t.accepted : activeDocument.status === "SUBMITTED" ? t.submitted : t.requested}
+                            </span>
+                        </header>
+
+                        {(activeDocument.requestMessage || activeDocument.instructions) && (
+                            <div className={activeDocument.requestMessage ? styles.requestMessage : styles.instructions}>
+                                {activeDocument.requestMessage && <strong>{t.request}</strong>}
+                                <p>{activeDocument.requestMessage || activeDocument.instructions}</p>
+                            </div>
+                        )}
+                        {activeDocument.dueAt && <p className={styles.due}><Clock3 size={14} />{t.due} {formatDate(activeDocument.dueAt, locale)}</p>}
+
+                        <section className={styles.sourceGuide} aria-labelledby="document-source-title">
+                            <strong id="document-source-title">{t.whereGet}</strong>
+                            <p>{activeGuide.body}</p>
+                            {activeGuide.links.length > 0 && (
+                                <div className={styles.sourceLinks}>
+                                    {activeGuide.links.map((link) => <a key={link.href} href={link.href} target="_blank" rel="noopener noreferrer">{link.label} ↗</a>)}
+                                </div>
+                            )}
+                        </section>
+
+                        {activeDocument.fileName && (
+                            <div className={styles.fileRow}>
+                                <span className={styles.fileBadge}>{activeDocument.contentType === "image/png" ? "PNG" : activeDocument.contentType === "image/jpeg" ? "JPG" : "PDF"}</span>
+                                <div className={styles.fileInfo}>
+                                    <strong>{activeDocument.fileName}</strong>
+                                    <small>{formatSize(activeDocument.fileSize, t.size)}{activeDocument.uploadedAt ? " · " + t.sent + " " + formatDate(activeDocument.uploadedAt, locale) : ""}</small>
+                                </div>
+                                {activeDocument.status === "ACCEPTED" && <ShieldCheck size={18} className={styles.fileAccepted} />}
+                            </div>
+                        )}
+
+                        {activeDocument.status === "ACCEPTED" ? (
+                            <p className={styles.acceptedNote}><CheckCircle2 size={15} />{t.acceptedNote}</p>
+                        ) : (
+                            <div
+                                className={styles.dropzone + (draggingId === activeDocument.id ? " " + styles.dragging : "")}
+                                onDragOver={(event) => { event.preventDefault(); setDraggingId(activeDocument.id); }}
+                                onDragLeave={() => setDraggingId(null)}
+                                onDrop={(event) => { event.preventDefault(); setDraggingId(null); void upload(activeDocument, event.dataTransfer.files[0]); }}
+                            >
+                                <UploadCloud size={24} />
+                                <strong>{uploadingId === activeDocument.id ? t.uploading : t.drag}</strong>
+                                <span>{t.formats}</span>
+                                <div className={styles.uploadActions}>
+                                    <label className={styles.primaryButton} htmlFor={inputId}>{activeDocument.fileName ? t.replace : t.choose}</label>
+                                    <input id={inputId} className={styles.fileInput} type="file" accept=".pdf,.png,.jpg,.jpeg,application/pdf,image/png,image/jpeg" onChange={(event) => onInputChange(activeDocument, event)} disabled={uploadingId === activeDocument.id} />
+                                    {activeDocument.code === "CNIE" && (
+                                        <>
+                                            <button type="button" className={styles.secondaryButton} onClick={() => cameraInput.current?.click()} disabled={uploadingId === activeDocument.id}><Camera size={16} />{t.camera}</button>
+                                            <input ref={cameraInput} className={styles.fileInput} type="file" accept="image/*" capture="environment" onChange={(event) => onInputChange(activeDocument, event)} disabled={uploadingId === activeDocument.id} />
+                                        </>
+                                    )}
+                                </div>
+                            </div>
+                        )}
+                        {uploadError?.id === activeDocument.id && <p className={styles.uploadError} role="alert"><AlertCircle size={15} />{uploadError.message}</p>}
+                    </article>
+
+                    <footer className={styles.footer}><span><RefreshCw size={15} />{t.saved}</span><p>{t.waiting}</p></footer>
+                </>
+            )}
         </section>
     );
 }
