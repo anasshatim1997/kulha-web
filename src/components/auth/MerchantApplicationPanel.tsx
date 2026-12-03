@@ -435,6 +435,7 @@ export function MerchantApplicationPanel() {
                     <div className={documentStyles.reviewHeading}>
                         <h1 className="mw-title">{reviewTitle}</h1>
                         <p className="mw-lead">{reviewBody}</p>
+                        {actionRequired && <p className={documentStyles.mobileStep}>{pick(locale, "Step 2 of 4", "Étape 2 sur 4", "المرحلة 2 من 4")}</p>}
                     </div>
                 </header>
                 <div className={documentStyles.reviewLayout}>
