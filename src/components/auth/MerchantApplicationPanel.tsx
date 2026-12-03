@@ -182,7 +182,6 @@ export function MerchantApplicationPanel() {
     const user = state.status === "authenticated" ? state.user : null;
     const [merchant, setMerchant] = useState<MerchantRecord | null>(null);
     const [editingShopInfo, setEditingShopInfo] = useState(false);
-    const [showProgressPanel, setShowProgressPanel] = useState(false);
     const [values, setValues] = useState<MerchantFormValues>(emptyValues);
     const [step, setStep] = useState(0);
     const [direction, setDirection] = useState<"forward" | "back">("forward");
@@ -435,30 +434,15 @@ export function MerchantApplicationPanel() {
                         <h1 className="mw-title">{needsInfo ? t.infoRequiredTitle : suspended ? t.suspendedTitle : t.pendingTitle}</h1>
                         <p className="mw-lead">{needsInfo ? t.infoRequiredBody : suspended ? t.suspendedBody : t.pendingBody}</p>
                     </div>
-                    <button
-                        type="button"
-                        className={documentStyles.progressToggle}
-                        aria-expanded={showProgressPanel}
-                        aria-controls="merchant-review-progress"
-                        onClick={() => setShowProgressPanel((visible) => !visible)}
-                    >
-                        {showProgressPanel
-                            ? pick(locale, "Hide progress", "Masquer le suivi", "إخفاء التقدم")
-                            : pick(locale, "Show progress", "Afficher le suivi", "عرض التقدم")}
-                    </button>
                 </header>
-                <div className={`${documentStyles.reviewLayout}${showProgressPanel ? " " + documentStyles.reviewLayoutWithSidebar : ""}`}>
-                    <div
-                        id="merchant-review-progress"
-                        hidden={!showProgressPanel}
-                        className={`mw-aside-slot mw-slide-in ${documentStyles.reviewAsideSlot}`}
-                    >
-                        <Aside title={t.trackerLabel}>
+                <div className={documentStyles.reviewLayout}>
+                    <section className={documentStyles.reviewProgressGrid} aria-label={t.trackerLabel}>
+                        <div className={documentStyles.reviewTracker}>
                             <Tracker t={t} current={2} alert={suspended || needsInfo} />
-                            <ShopSummary merchant={merchant} t={t} locale={locale} onEdit={needsInfo ? () => setEditingShopInfo(true) : undefined} />
-                        </Aside>
-                    </div>
-                    <section className={`mw-card mw-rise ${documentStyles.reviewCard}`} style={{ animationDelay: "120ms" }}>
+                        </div>
+                        <ShopSummary merchant={merchant} t={t} locale={locale} onEdit={needsInfo ? () => setEditingShopInfo(true) : undefined} />
+                    </section>
+                    <section className={`mw-card mw-rise ${documentStyles.reviewCard}`} style={{ animationDelay: "80ms" }}>
                         {merchant.decisionReason && (
                             <p className="mw-reason"><strong>{pick(locale, "Message from the KULHA! team:", "Message de l’équipe KULHA! :", "رسالة من فريق KULHA!:")}</strong> {merchant.decisionReason}</p>
                         )}
