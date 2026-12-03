@@ -29,6 +29,21 @@ type DocumentGuide = { body: string; links: GuideLink[] };
 
 const copy = {
     fr: {
+        intro: "Photographiez les deux faces de votre carte, bien à plat et lisibles.",
+        recto: "Recto",
+        verso: "Verso",
+        quality: "Bonne lumière · Pas de reflet · 4 coins visibles",
+        pdfLink: "Un seul fichier PDF avec les deux faces ?",
+        send: "Envoyer pour vérification",
+        missingFront: "Il manque le recto",
+        missingBack: "Il manque le verso",
+        response: "Réponse sous 48 h ouvrables",
+        whatsapp: "Une question ? Écrivez-nous",
+        blurry: "Photo floue, reprenez-la",
+        replace: "Remplacer",
+        choose: "ou choisir un fichier",
+        receivedTitle: "Dossier reçu",
+        receivedBody: "Votre CNIE a bien été transmise. L’équipe KULHA! vérifie votre dossier.",
         eyebrow: "VOTRE DOCUMENT",
         count: "{sent} sur {total} reçus",
         required: "Obligatoire",
@@ -65,6 +80,21 @@ const copy = {
         empty: "Aucun document n’est actuellement demandé.",
     },
     en: {
+        intro: "Photograph both sides of your card, flat and clearly visible.",
+        recto: "Front",
+        verso: "Back",
+        quality: "Good light · No glare · All 4 corners visible",
+        pdfLink: "One PDF file containing both sides?",
+        send: "Submit for verification",
+        missingFront: "Front side is missing",
+        missingBack: "Back side is missing",
+        response: "Reply within 48 business hours",
+        whatsapp: "Questions? Message us",
+        blurry: "Photo is blurry. Please retake it.",
+        replace: "Replace",
+        choose: "or choose a file",
+        receivedTitle: "Application received",
+        receivedBody: "Your CNIE has been submitted. The KULHA! team is reviewing your application.",
         eyebrow: "YOUR DOCUMENT",
         count: "{sent} of {total} received",
         required: "Required",
@@ -101,6 +131,20 @@ const copy = {
         empty: "No documents are currently requested.",
     },
     ar: {
+        intro: "التقط صورة واضحة لوجهي بطاقتك وهي مستوية.",
+        recto: "الوجه الأمامي",
+        verso: "الوجه الخلفي",
+        quality: "إضاءة جيدة · دون انعكاس · ظهور الزوايا الأربع",
+        pdfLink: "لديك ملف PDF واحد يحتوي على الوجهين؟",
+        send: "إرسال للتحقق",
+        missingFront: "الوجه الأمامي غير مرفق",
+        missingBack: "الوجه الخلفي غير مرفق",
+        response: "الرد خلال 48 ساعة عمل",
+        whatsapp: "لديك سؤال؟ راسلنا",
+        replace: "استبدال",
+        choose: "أو اختر ملفاً",
+        receivedTitle: "تم استلام الملف",
+        receivedBody: "تم إرسال بطاقتك الوطنية. يعمل فريق KULHA! على مراجعة ملفك.",
         eyebrow: "وثيقتك",
         count: "تم استلام {sent} من أصل {total}",
         required: "إلزامي",
@@ -283,7 +327,9 @@ export function MerchantDocumentCenter({ locale, embedded = false, onWorkflowSta
     const [draggingId, setDraggingId] = useState<string | null>(null);
     const [activeId, setActiveId] = useState<string | null>(null);
     const cameraInput = useRef<HTMLInputElement | null>(null);
-    const [firstCnieSide, setFirstCnieSide] = useState<File | null>(null);
+    const [cnieFront, setCnieFront] = useState<File | null>(null);
+    const [cnieBack, setCnieBack] = useState<File | null>(null);
+    const [cniePdf, setCniePdf] = useState<File | null>(null);
 
     const refresh = useCallback(async () => {
         setLoadError(null);
@@ -335,36 +381,60 @@ export function MerchantDocumentCenter({ locale, embedded = false, onWorkflowSta
         event.target.value = "";
     }
 
-    async function onCameraChange(requirement: Requirement, event: ChangeEvent<HTMLInputElement>) {
-        const file = event.target.files?.[0];
-        event.target.value = "";
+
+    function setCnieSide(side: "front" | "back", file?: File) {
         if (!file) return;
-        if (!firstCnieSide) {
-            setFirstCnieSide(file);
+        setCniePdf(null);
+        if (file.size > 10 * 1024 * 1024) {
+            setUploadError({ id: activeDocument?.id ?? "", message: t.tooLarge });
             return;
         }
+        if (!file.type.startsWith("image/")) {
+            setUploadError({ id: activeDocument?.id ?? "", message: t.invalid });
+            return;
+        }
+        setUploadError(null);
+        if (side === "front") setCnieFront(file);
+        else setCnieBack(file);
+    }
+
+    async function submitCnie(requirement: Requirement) {
+        if (cniePdf) {
+            await upload(requirement, cniePdf);
+            return;
+        }
+        if (!cnieFront || !cnieBack) return;
+        setUploadingId(requirement.id);
+        setUploadError(null);
         try {
-            const [front, back] = await Promise.all([createImageBitmap(firstCnieSide), createImageBitmap(file)]);
-            const width = Math.max(front.width, back.width);
-            const scale = Math.min(1, 1800 / width);
+            const [front, back] = await Promise.all([createImageBitmap(cnieFront), createImageBitmap(cnieBack)]);
+            const targetWidth = 1800;
+            const scale = Math.min(1, targetWidth / Math.max(front.width, back.width));
+            const width = Math.round(Math.max(front.width, back.width) * scale);
+            const frontHeight = Math.round(front.height * scale);
+            const backHeight = Math.round(back.height * scale);
             const canvas = window.document.createElement("canvas");
-            canvas.width = Math.round(width * scale);
-            canvas.height = Math.round((front.height + back.height) * scale);
+            canvas.width = width;
+            canvas.height = frontHeight + backHeight + 24;
             const context = canvas.getContext("2d");
             if (!context) throw new Error("Canvas unavailable");
             context.fillStyle = "#ffffff";
             context.fillRect(0, 0, canvas.width, canvas.height);
-            context.drawImage(front, 0, 0, canvas.width, Math.round(front.height * scale));
-            context.drawImage(back, 0, Math.round(front.height * scale), canvas.width, Math.round(back.height * scale));
-            const blob = await new Promise<Blob>((resolve, reject) => canvas.toBlob((value) => value ? resolve(value) : reject(new Error("Image conversion failed")), "image/jpeg", 0.88));
+            context.drawImage(front, 0, 0, width, frontHeight);
+            context.drawImage(back, 0, frontHeight + 24, width, backHeight);
+            const blob = await new Promise<Blob>((resolve, reject) => canvas.toBlob(value => value ? resolve(value) : reject(new Error("Image conversion failed")), "image/jpeg", 0.9));
+            front.close(); back.close();
             const combined = new File([blob], "cnie-recto-verso.jpg", { type: "image/jpeg" });
-            setFirstCnieSide(null);
-            void upload(requirement, combined);
-            front.close();
-            back.close();
-        } catch {
-            setUploadError({ id: document.id, message: t.uploadError });
-            setFirstCnieSide(null);
+            const bytes = new Uint8Array(await combined.arrayBuffer());
+            await api.post("/merchants/me/documents/" + requirement.id + "/upload", {
+                fileName: combined.name, contentType: "image/jpeg", contentBase64: encodeBase64(bytes),
+            }, { timeoutMs: 60_000 });
+            setCnieFront(null); setCnieBack(null); setCniePdf(null);
+            await refresh();
+        } catch (error) {
+            setUploadError({ id: requirement.id, message: describeError(error) || t.uploadError });
+        } finally {
+            setUploadingId(null);
         }
     }
 
@@ -401,26 +471,10 @@ export function MerchantDocumentCenter({ locale, embedded = false, onWorkflowSta
 
             {!loading && !loadError && documents.length === 0 && <p className={styles.empty}>{t.empty}</p>}
 
-            {!loading && !loadError && showOverview && (
-                <div className={styles.overview}>
-                    <div className={styles.completeNotice}>
-                        <CheckCircle2 size={22} />
-                        <div><strong>{t.complete}</strong><p>{t.completeLead}</p></div>
-                    </div>
-                    <div className={styles.overviewList}>
-                        {documents.map((document, index) => {
-                            const status = document.status === "ACCEPTED" ? t.accepted : document.status === "SUBMITTED" ? t.underReview : t.notSent;
-                            return (
-                                <button type="button" key={document.id} className={styles.overviewRow} onClick={() => setActiveId(document.id)}>
-                                    <span className={styles.overviewNumber}>{String(index + 1).padStart(2, "0")}</span>
-                                    <span className={styles.overviewText}><strong>{document.title}</strong><small>{document.required ? t.required : t.optional}</small></span>
-                                    <span className={styles.overviewStatus}>{status}</span>
-                                    {document.status === "REQUESTED" && !document.required && <span className={styles.addOptional}>{t.addOptional}</span>}
-                                </button>
-                            );
-                        })}
-                    </div>
-                    
+            {!loading && !loadError && activeDocument?.code === "CNIE" && activeDocument.status === "SUBMITTED" && (
+                <div className={styles.receivedScreen}>
+                    <CheckCircle2 size={28} />
+                    <div><h2>{t.receivedTitle}</h2><p>{t.receivedBody}</p><strong>{t.response}</strong></div>
                 </div>
             )}
 
@@ -490,25 +544,43 @@ export function MerchantDocumentCenter({ locale, embedded = false, onWorkflowSta
 
                         {activeDocument.status === "ACCEPTED" ? (
                             <p className={styles.acceptedNote}><CheckCircle2 size={15} />{t.acceptedNote}</p>
+                        ) : activeDocument.code === "CNIE" ? (
+                            <div className={styles.cnieFlow}>
+                                <p className={styles.cnieInstruction}>{t.intro}</p>
+                                <div className={styles.cnieSlots}>
+                                    {(["front", "back"] as const).map(side => {
+                                        const file = side === "front" ? cnieFront : cnieBack;
+                                        const label = side === "front" ? t.recto : t.verso;
+                                        const input = "cnie-" + side + "-" + activeDocument.id;
+                                        return <div className={styles.cnieSlot} key={side}>
+                                            <div className={styles.slotPreview}><FileText size={28} /><strong>{label}</strong>{file && <span>{file.name}</span>}</div>
+                                            <label className={styles.primaryButton} htmlFor={input}><Camera size={17}/>{file ? t.replace : t.camera}</label>
+                                            <input id={input} className={styles.fileInput} type="file" accept="image/*" capture="environment" onChange={event => { setCnieSide(side, event.target.files?.[0]); event.target.value = ""; }} />
+                                            <label className={styles.tertiaryButton} htmlFor={input + "-file"}>{t.choose}</label>
+                                            <input id={input + "-file"} className={styles.fileInput} type="file" accept="image/*" onChange={event => { setCnieSide(side, event.target.files?.[0]); event.target.value = ""; }} />
+                                        </div>;
+                                    })}
+                                </div>
+                                <p className={styles.qualityChecks}><CheckCircle2 size={16}/>{t.quality}</p>
+                                <label className={styles.tertiaryButton} htmlFor="cnie-pdf-input">{t.pdfLink}</label>
+                                <input id="cnie-pdf-input" className={styles.fileInput} type="file" accept="application/pdf,.pdf" onChange={event => { const file = event.target.files?.[0]; if(file && file.size <= 10*1024*1024){setCniePdf(file);setCnieFront(null);setCnieBack(null);setUploadError(null);} else if(file){setUploadError({id:activeDocument.id,message:t.tooLarge});} event.target.value=""; }} />
+                                {uploadError?.id === activeDocument.id && <p className={styles.uploadError} role="alert"><AlertCircle size={15}/>{uploadError.message}</p>}
+                                <div className={styles.submitCnie}>
+                                    <button type="button" className={styles.primaryButton} disabled={uploadingId === activeDocument.id || (!cniePdf && (!cnieFront || !cnieBack))} onClick={() => void submitCnie(activeDocument)}>{uploadingId === activeDocument.id ? t.uploading : t.send}</button>
+                                    {!cniePdf && (!cnieFront || !cnieBack) && <small>{!cnieFront ? t.missingFront : t.missingBack}</small>}
+                                    {uploadingId === activeDocument.id && <div className={styles.progressTrack}><span/></div>}
+                                </div>
+                                <footer className={styles.cnieFooter}><strong>{t.response}</strong><span>{t.whatsapp}</span></footer>
+                            </div>
                         ) : (
-                            <div
-                                className={styles.dropzone + (draggingId === activeDocument.id ? " " + styles.dragging : "")}
+                            <div className={styles.dropzone + (draggingId === activeDocument.id ? " " + styles.dragging : "")}
                                 onDragOver={(event) => { event.preventDefault(); setDraggingId(activeDocument.id); }}
                                 onDragLeave={() => setDraggingId(null)}
-                                onDrop={(event) => { event.preventDefault(); setDraggingId(null); void upload(activeDocument, event.dataTransfer.files[0]); }}
-                            >
-                                <UploadCloud size={24} />
-                                <strong>{uploadingId === activeDocument.id ? t.uploading : t.drag}</strong>
-                                <span>{t.formats}</span>
+                                onDrop={(event) => { event.preventDefault(); setDraggingId(null); void upload(activeDocument, event.dataTransfer.files[0]); }}>
+                                <UploadCloud size={24}/><strong>{uploadingId === activeDocument.id ? t.uploading : t.drag}</strong><span>{t.formats}</span>
                                 <div className={styles.uploadActions}>
                                     <label className={styles.secondaryButton} htmlFor={inputId}>{activeDocument.fileName ? t.replace : t.choose}</label>
-                                    <input id={inputId} className={styles.fileInput} type="file" accept=".pdf,.png,.jpg,.jpeg,application/pdf,image/png,image/jpeg" onChange={(event) => onInputChange(activeDocument, event)} disabled={uploadingId === activeDocument.id} />
-                                    {activeDocument.code === "CNIE" && (
-                                        <>
-                                            <button type="button" className={styles.primaryButton} onClick={() => cameraInput.current?.click()} disabled={uploadingId === activeDocument.id}><Camera size={16} />{firstCnieSide ? (locale === "fr" ? "Photographier le verso" : locale === "en" ? "Photograph back" : "صوّر الوجه الخلفي") : t.camera}</button>
-                                            <input ref={cameraInput} className={styles.fileInput} type="file" accept="image/*" capture="environment" onChange={(event) => void onCameraChange(activeDocument, event)} disabled={uploadingId === activeDocument.id} />
-                                        </>
-                                    )}
+                                    <input id={inputId} className={styles.fileInput} type="file" accept=".pdf,.png,.jpg,.jpeg,application/pdf,image/png,image/jpeg" onChange={(event) => onInputChange(activeDocument, event)} disabled={uploadingId === activeDocument.id}/>
                                 </div>
                             </div>
                         )}
