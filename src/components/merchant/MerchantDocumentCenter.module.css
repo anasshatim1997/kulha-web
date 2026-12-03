@@ -83,7 +83,7 @@
 .dropzone strong { font-size: 14px; font-weight: 950; }
 .dropzone span { color: #748276; font-size: 12px; }
 .dragging { border-color: #27774a; background: #eff8eb; }
-.uploadActions { display: flex; flex-wrap: wrap; justify-content: center; .uploadActions { gap: 8px; margin-top: 6px; }
+.uploadActions { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-top: 6px; }
 .primaryButton,.secondaryButton { display: inline-flex; min-height: 39px; align-items: center; justify-content: center; gap: 8px; padding: 0 16px; border: 1px solid #073b2c; border-radius: 10px; cursor: pointer; font: inherit; font-size: 13px; font-weight: 900; text-decoration: none; }
 .primaryButton { background: #073b2c; color: #fff; }
 .secondaryButton { background: #fff; color: #174732; }
@@ -196,7 +196,7 @@
   border-radius: 22px;
 }
 .reviewCard :global(.mw-reason) { margin-bottom: 10px; }
-:global(.mw-shell:has(.reviewLayout)) {
+:global(.mw-shell):has(.reviewLayout) {
   gap: clamp(8px, 1.25vh, 13px);
   padding-block: clamp(8px, 1.3vh, 14px);
 }
