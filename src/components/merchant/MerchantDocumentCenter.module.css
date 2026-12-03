@@ -206,8 +206,46 @@
   .reviewAsideSlot { height: auto; }
 }
 @media (max-width: 720px) {
-  .reviewHeader { flex-direction: column !important; align-items: stretch; }
-  .progressToggle { align-self: flex-start; }
-  .reviewLayoutWithSidebar { grid-template-columns: minmax(0, 1fr); }
+  .reviewHeader {
+  display: flex;
+  align-items: flex-start;
+  justify-content: flex-start;
+  width: 100%;
+  max-width: none;
+}
+.reviewHeading { min-width: 0; display: flex; flex-direction: column; gap: 4px; }
+.reviewHeading :global(.mw-title) { font-size: clamp(1.55rem, 2.4vw, 2rem); line-height: 1.08; }
+.reviewHeading :global(.mw-lead) { font-size: .92rem; line-height: 1.4; }
+.reviewLayout { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; width: 100%; min-width: 0; }
+.reviewProgressGrid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.2fr) minmax(280px, .8fr);
+  align-items: stretch;
+  gap: 18px;
+  width: 100%;
+  padding: 16px 20px;
+  border-radius: 16px;
+  background: #073b2c;
+  color: #fff;
+}
+.reviewTracker { min-width: 0; display: flex; align-items: center; }
+.reviewTracker :global(.mw-tracker) { width: 100%; gap: 14px; }
+.reviewTracker :global(.mw-step) { min-width: 0; }
+.reviewTracker :global(.mw-step-text strong) { color: #fff; }
+.reviewTracker :global(.mw-step-text span) { color: rgb(255 255 255 / 72%); }
+.reviewTracker :global(.mw-step-mark) { border-color: rgb(255 255 255 / 35%); }
+.reviewProgressGrid :global(.shopSummary) { margin: 0; padding: 12px 16px; border-radius: 12px; background: #f7f3e8; }
+:global(.mw-card).reviewCard {
+  min-width: 0;
+  width: 100%;
+  align-self: stretch;
+  padding: 16px clamp(18px, 2vw, 28px);
+  border-radius: 16px;
+}
+.reviewCard :global(.mw-reason) { margin-bottom: 8px; }
+:global(.mw-shell):has(.reviewLayout) { width: 100%; max-width: none; gap: 10px; padding-block: 10px; }
+@media (max-width: 760px) {
+  .reviewProgressGrid { grid-template-columns: minmax(0, 1fr); gap: 10px; padding: 12px; }
+  .reviewTracker :global(.mw-tracker) { flex-direction: column; align-items: stretch; }
   :global(.mw-shell):has(.reviewLayout) { height: auto; min-height: calc(100dvh - 84px); }
 }
