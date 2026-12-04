@@ -309,7 +309,13 @@ export function AdminConsole({locale,page}:{locale:SiteLocale;page:PageKey}){
     const collapseLabel=sidebarCollapsed?(locale==="fr"?"Développer le menu":locale==="ar"?"توسيع القائمة":"Expand navigation"):(locale==="fr"?"Réduire le menu":locale==="ar"?"طي القائمة":"Collapse navigation");
     const currentNavLabel=navItems.find(item=>item.key===page)?.label??title;
     const countForNav=(key:PageKey):number|null=>key==="overview"?(overview?overview.merchants.total+overview.offers.total+overview.cases.total:null):key==="merchant-review"?(tabCounts.pending??(page==="overview"?overview?.merchants.total??null:null)):key==="offer-moderation"?(offers?.total??(page==="overview"?overview?.offers.total??null:null)):key==="support-cases"?(caseCounts.open??(page==="overview"?overview?.cases.total??null:null)):null;
-    const queueSearch=<label className={`${styles.search} ${styles.workspaceSearch}`} data-testid="admin-queue-search"><Search size={16} aria-hidden="true"/><span className="sr-only">{searchPlaceholder}</span><input ref={searchInputRef} type="search" value={query} onChange={event=>{setQuery(event.target.value);if(page==="audit-log")setAuditPage(0);}} placeholder={searchPlaceholder}/></label>;
+    const queueSearch=<label className={styles.search+" "+styles.workspaceSearch} data-testid="admin-queue-search"><Search size={16} aria-hidden="true"/><span className="sr-only">{searchPlaceholder}</span><input ref={searchInputRef} type="search" value={query} onChange={event=>{
+        setQuery(event.target.value);
+        if(page==="merchant-review"){setMerchantPage(0);setSelectedMerchant(null);}
+        if(page==="offer-moderation"){setOfferPage(0);setSelectedOffer(null);}
+        if(page==="support-cases"){setCasePage(0);setSelectedCase(null);}
+        if(page==="audit-log"){setAuditPage(0);setSelectedAuditId(null);}
+    }} placeholder={searchPlaceholder}/></label>;
     const topbar=<header className={styles.adminTopbar} data-testid="admin-console-topbar">
         <div className={styles.adminBreadcrumb} aria-label={locale==="fr"?"Fil d’Ariane":locale==="ar"?"مسار التنقل":"Breadcrumb"}>
             <span>KULHA</span><ChevronRight size={14} aria-hidden="true"/><span>ADMIN</span><ChevronRight size={14} aria-hidden="true"/><strong>{currentNavLabel}</strong>
