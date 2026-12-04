@@ -12,7 +12,7 @@ import { describeError } from "@/lib/api/errors";
 import { CustomerPreview, formatPreviewHours } from "@/components/merchant/shop-setup/CustomerPreview";
 import { Clock3, MapPin, Phone } from "lucide-react";
 import documentStyles from "@/components/merchant/MerchantDocumentCenter.module.css";
-import { MerchantDocumentCenter } from "@/components/merchant/MerchantDocumentCenter";
+import { MerchantDocumentCenter, MerchantTeamMessageCard, type MerchantTeamMessage } from "@/components/merchant/MerchantDocumentCenter";
 import { MerchantConsole } from "@/components/merchant/MerchantConsole";
 import { SetupStepper } from "@/components/merchant/shop-setup/SetupStepper";
 import { WeekHoursEditor } from "@/components/merchant/shop-setup/WeekHoursEditor";
@@ -181,6 +181,7 @@ export function MerchantApplicationPanel() {
     const [merchant, setMerchant] = useState<MerchantRecord | null>(null);
     const [editingShopInfo, setEditingShopInfo] = useState(false);
     const [documentWorkflowStatus, setDocumentWorkflowStatus] = useState<"LOADING" | "ERROR" | "ACTION_REQUIRED" | "RECEIVED" | "ACCEPTED">("LOADING");
+    const [teamMessage, setTeamMessage] = useState<MerchantTeamMessage | null>(null);
     const [values, setValues] = useState<MerchantFormValues>(emptyValues);
     const [step, setStep] = useState(0);
     const [direction, setDirection] = useState<"forward" | "back">("forward");
@@ -444,9 +445,10 @@ export function MerchantApplicationPanel() {
                 <div className={documentStyles.reviewLayout + " " + (actionRequired ? documentStyles.requestedScreen : documentStyles.clearScreen)}>
                     {actionRequired ? <>
                         <section className={`mw-card mw-rise ${documentStyles.reviewCard}`} aria-label={t.trackerLabel}>
-                            <MerchantDocumentCenter locale={locale} embedded onWorkflowStatusChange={setDocumentWorkflowStatus} />
+                            <MerchantDocumentCenter locale={locale} embedded onWorkflowStatusChange={setDocumentWorkflowStatus} onTeamMessageChange={setTeamMessage} />
                         </section>
                         <aside className={documentStyles.reviewProgressGrid}>
+                            {actionRequired && teamMessage && <MerchantTeamMessageCard message={teamMessage} locale={locale} />}
                             <ShopSummary merchant={merchant} t={t} locale={locale} onEdit={() => setEditingShopInfo(true)} />
                         </aside>
                     </> : <>
