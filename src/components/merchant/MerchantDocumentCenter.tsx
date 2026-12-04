@@ -59,7 +59,7 @@ export function MerchantDocumentCenter({ locale, embedded = false, onWorkflowSta
   const status=documents.length===0?"RECEIVED":actionable.length>0?"ACTION_REQUIRED":documents.every(d=>d.status==="ACCEPTED"||d.code==="PATENT")?"ACCEPTED":"RECEIVED";
   useEffect(()=>{onWorkflowStatusChange?.(status);},[onWorkflowStatusChange,status]);
   function choose(id:string, key:"file"|"front"|"back", file?:File) {
-    if(!file)return; const issue=valid(file,t);
+    if(!file)return; const issue=key!=="file" && !["image/jpeg","image/png"].includes(mime(file)) ? t.type : valid(file,t);
     setSelection(prev=>({...prev,[id]:{...prev[id],[key]:issue?undefined:file,error:issue}}));
   }
   function remove(id:string,key:"file"|"front"|"back") {setSelection(prev=>({...prev,[id]:{...prev[id],[key]:undefined,error:""}}));}
@@ -101,7 +101,7 @@ export function MerchantDocumentCenter({ locale, embedded = false, onWorkflowSta
           <p className={styles.fileFormats}>{t.formats}</p>
         </article>;
       })}</div>
-      <footer className={styles.sendFooter}><div><strong>{received+completeIds.length} / {total} {t.count}</strong>{notice&&<p role="status">{notice}</p>}</div><button type="button" className={styles.sendAll} disabled={sending||completeIds.length===0} onClick={()=>void submit()}>{sending?t.sending:t.send}</button></footer>
+      <footer className={styles.sendFooter}><div><strong>{received} / {total} {t.count}</strong>{notice&&<p role="status">{notice}</p>}</div><button type="button" className={styles.sendAll} disabled={sending||completeIds.length===0} onClick={()=>void submit()}>{sending?t.sending:t.send}</button></footer>
     </>}
   </section>;
 }
