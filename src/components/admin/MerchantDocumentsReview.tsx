@@ -144,6 +144,12 @@ function date(value: string | null, locale: SiteLocale) {
     }).format(new Date(value));
 }
 
+function dateTime(value: string, locale: SiteLocale) {
+    return new Intl.DateTimeFormat(locale === "ar" ? "ar-MA" : locale === "en" ? "en-MA" : "fr-MA", {
+        timeZone: "Africa/Casablanca", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit",
+    }).format(new Date(value));
+}
+
 export function MerchantDocumentsReview({
     merchantId,
     locale,
@@ -274,6 +280,18 @@ export function MerchantDocumentsReview({
             </header>
 
             {error && <div className={styles.error} role="alert"><AlertCircle size={16} />{error}</div>}
+            <section className={styles.teamMessageEditor} aria-label={t.teamMessageTitle}>
+                <div className={styles.teamMessageEditorHead}><strong>{t.teamMessageTitle}</strong><p>{t.teamMessageHint}</p></div>
+                {teamMessage && <div className={styles.currentTeamMessage}>
+                    <div><strong>{t.teamMessageCurrent}</strong><time dateTime={teamMessage.createdAt}>{dateTime(teamMessage.createdAt, locale)}</time></div>
+                    <p>{teamMessage.authorFirstName} · {locale === "ar" ? "فريق KULHA!" : locale === "en" ? "KULHA! team" : "équipe KULHA!"}</p>
+                    <blockquote>{teamMessage.message}</blockquote>
+                </div>}
+                <form className={styles.teamMessageForm} onSubmit={(event) => void publishTeamMessage(event)}>
+                    <textarea rows={3} maxLength={2000} value={messageDraft} onChange={(event) => setMessageDraft(event.target.value)} placeholder={t.teamMessagePlaceholder} />
+                    <button type="submit" disabled={messageSending || !messageDraft.trim()}>{messageSending ? t.teamMessageSending : t.teamMessageSend}</button>
+                </form>
+            </section>
             {loading && <p className={styles.loading}>{t.loading}</p>}
 
             {!loading && (
