@@ -224,7 +224,6 @@ export function AdminConsole({locale,page}:{locale:SiteLocale;page:PageKey}){
         recordDecision:t.offerRecordDecision,imageMissing:t.offerImageMissing,reportedFlag:t.offerReportedFlag,checkAllergens:t.offerCheckAllergens
     };const {state,signOut}=useSession();const actorId=state.status==="authenticated"?state.user.id:"";const roles=state.status==="authenticated"?state.user.roles:[];const isSupportOnly=roles.includes("SUPPORT")&&!roles.includes("ADMIN")&&!roles.includes("SUPER_ADMIN");
     const [loading,setLoading]=useState(true);const [failed,setFailed]=useState(false);const [overview,setOverview]=useState<OverviewData|null>(null);const [reload,setReload]=useState(0);const [message,setMessage]=useState("");const [query,setQuery]=useState("");const [sidebarCollapsed,setSidebarCollapsed]=useState(false);
-    const [todayChecks,setTodayChecks]=useState([false,false,false]);const [todayChecksMerchantId,setTodayChecksMerchantId]=useState<string|null>(null);const [todayVerifyMerchantId,setTodayVerifyMerchantId]=useState<string|null>(null);const [todayReason,setTodayReason]=useState("");const [todayDecisionAction,setTodayDecisionAction]=useState<MerchantAction|null>(null);const [todayDecisionMerchantId,setTodayDecisionMerchantId]=useState<string|null>(null);
     const [merchants,setMerchants]=useState<Page<Merchant>|null>(null);const [merchantStatus,setMerchantStatus]=useState("PENDING");const [merchantPage,setMerchantPage]=useState(()=>Math.max(0,Number(searchParams.get("page"))||0));const requestedMerchantId=useRef(page==="merchant-review"?searchParams.get("selected"):null);const [selectedMerchant,setSelectedMerchant]=useState<Merchant|null>(null);const [merchantViewMode,setMerchantViewMode]=useState<"read"|"verify">("read");const [merchantAction,setMerchantAction]=useState<MerchantAction|null>(null);const [checks,setChecks]=useState([false,false,false]);const [merchantDocumentsReady,setMerchantDocumentsReady]=useState(false);const [tabCounts,setTabCounts]=useState<{pending:number|null;info:number|null;approved:number|null;rejected:number|null}>({pending:null,info:null,approved:null,rejected:null});
     const [offers,setOffers]=useState<Page<Offer>|null>(null);const [offerStatus,setOfferStatus]=useState("");const [offerPage,setOfferPage]=useState(()=>Math.max(0,Number(searchParams.get("page"))||0));const requestedOfferId=useRef(page==="offer-moderation"?searchParams.get("selected"):null);const [selectedOffer,setSelectedOffer]=useState<Offer|null>(null);const [offerViewMode,setOfferViewMode]=useState<"read"|"write">("read");const [offerAction,setOfferAction]=useState<OfferAction>("suspend");
     const [cases,setCases]=useState<Page<CaseItem>|null>(null);const [caseStatus,setCaseStatus]=useState("OPEN");const [casePage,setCasePage]=useState(()=>Math.max(0,Number(searchParams.get("page"))||0));const requestedCaseReference=useRef(page==="support-cases"?searchParams.get("selected"):null);const [selectedCase,setSelectedCase]=useState<{summary:CaseItem;timeline:Timeline[]}|null>(null);const [caseCounts,setCaseCounts]=useState<{open:number|null;escalated:number|null;waiting:number|null;resolved:number|null}>({open:null,escalated:null,waiting:null,resolved:null});
@@ -274,24 +273,6 @@ export function AdminConsole({locale,page}:{locale:SiteLocale;page:PageKey}){
     async function submitMerchant(){
         if(!selectedMerchant)return;if(!merchantAction||!reason.trim()){setMessage(t.needsReason);return;}if(merchantAction==="approve"&&!merchantDocumentsReady){setMessage(locale==="fr"?"Toutes les pièces obligatoires doivent être validées.":locale==="ar"?"يجب قبول جميع الوثائق الإلزامية أولاً.":"All required documents must be accepted first.");return;}if(merchantAction==="approve"&&checks.some(value=>!value)){setMessage(t.approveUnlocks);return;}setWorking(true);setMessage("");
         try{await api.post("/admin/merchants/"+selectedMerchant.id+"/"+merchantAction,{reason:reason.trim(),internalNote:internalNote.trim()});setMessage(t.save);setReload(v=>v+1);setSelectedMerchant(null);setReason("");setInternalNote("");setMerchantAction(null);}
-        catch{setMessage(t.error);}finally{setWorking(false);}
-    }
-    async function decideTodayMerchant(merchant:Merchant,action:MerchantAction,merchantChecks:boolean[]){
-        if(action==="approve"&&merchantChecks.some(value=>!value)){setMessage(t.approveUnlocks);return;}
-        if(!todayReason.trim()){setMessage(t.saveReason);return;}
-        setWorking(true);setMessage("");
-        try{
-            if(action==="approve"){
-                const docs=await api.get<Array<{required:boolean;status:string}>>("/admin/merchants/"+merchant.id+"/documents");
-                const required=docs.filter(item=>item.required);
-                if(!required.length||required.some(item=>item.status!=="ACCEPTED")){
-                    setMessage(locale==="fr"?"Vérifiez d’abord toutes les pièces obligatoires du dossier.":locale==="ar"?"يرجى مراجعة جميع الوثائق الإلزامية أولاً.":"Review and accept every required document before approval.");
-                    router.push(localePath(locale,"/admin/merchant-review")+"?selected="+encodeURIComponent(merchant.id));
-                    return;
-                }
-            }
-            await api.post("/admin/merchants/"+merchant.id+"/"+action,{reason:todayReason.trim(),internalNote:""});setMessage(t.save);setTodayReason("");setTodayChecks([false,false,false]);setTodayChecksMerchantId(null);setTodayVerifyMerchantId(null);setTodayDecisionAction(null);setTodayDecisionMerchantId(null);setReload(v=>v+1);
-        }
         catch{setMessage(t.error);}finally{setWorking(false);}
     }
     async function submitOffer(){
@@ -436,6 +417,7 @@ export function AdminConsole({locale,page}:{locale:SiteLocale;page:PageKey}){
                         <Link href={localePath(locale,"/admin/merchant-review")} className={styles.todayInlineMetric}><span className={styles.todayInlineMetricIcon}><Store size={21} strokeWidth={2.1} aria-hidden="true"/></span><strong>{overview.merchants.total.toLocaleString(locale)}</strong><span>{locale==="fr"?"Commerces en attente":locale==="ar"?"متاجر بانتظار المراجعة":"Pending merchants"}</span></Link>
                         <Link href={localePath(locale,"/admin/offer-moderation")} className={styles.todayInlineMetric}><span className={styles.todayInlineMetricIcon}><PackageCheck size={21} strokeWidth={2.1} aria-hidden="true"/></span><strong>{overview.offers.total.toLocaleString(locale)}</strong><span>{locale==="fr"?"Offres enregistrées":locale==="ar"?"العروض المسجلة":"Offers recorded"}</span></Link>
                         <Link href={localePath(locale,"/admin/support-cases")} className={styles.todayInlineMetric}><span className={styles.todayInlineMetricIcon}><LifeBuoy size={21} strokeWidth={2.1} aria-hidden="true"/></span><strong>{overview.cases.total.toLocaleString(locale)}</strong><span>{locale==="fr"?"Dossiers ouverts":locale==="ar"?"ملفات مفتوحة":"Open cases"}</span></Link>
+                        <Link href={localePath(locale,"/admin/audit-log")} className={styles.todayInlineMetric}><span className={styles.todayInlineMetricIcon}><ShieldCheck size={21} strokeWidth={2.1} aria-hidden="true"/></span><strong>{overview.audit.total.toLocaleString(locale)}</strong><span>{locale==="fr"?"Entrées du journal":locale==="ar"?"إدخالات السجل":"Audit entries"}</span></Link>
                     </nav>
                 </div>:page==="merchant-review"?<div className={styles.merchantHeaderSubline}>
                     <nav className={styles.merchantStatusMetrics} role="tablist" aria-label={t.merchantTitle}>
@@ -464,14 +446,6 @@ export function AdminConsole({locale,page}:{locale:SiteLocale;page:PageKey}){
                 ...visibleOffers.map(item=>({kind:"offer" as const,item,createdAt:item.createdAt})),
                 ...visibleCases.map(item=>({kind:"case" as const,item,createdAt:item.createdAt}))
             ].sort((a,b)=>{const left=a.createdAt?Date.parse(a.createdAt):Number.NaN;const right=b.createdAt?Date.parse(b.createdAt):Number.NaN;if(!Number.isFinite(left)&&!Number.isFinite(right))return 0;if(!Number.isFinite(left))return 1;if(!Number.isFinite(right))return -1;return left-right;});
-            const nextTask=queueItems[0]??null;
-            const nextMerchant=nextTask?.kind==="merchant"?nextTask.item:null;
-            const nextOffer=nextTask?.kind==="offer"?nextTask.item:null;
-            const nextCase=nextTask?.kind==="case"?nextTask.item:null;
-            const currentTodayChecks=nextMerchant&&todayChecksMerchantId===nextMerchant.id?todayChecks:[false,false,false];
-            const checksDone=currentTodayChecks.filter(Boolean).length;
-            const isTodayVerifyMode=Boolean(nextMerchant&&todayVerifyMerchantId===nextMerchant.id);
-            const activeTodayDecisionAction=isTodayVerifyMode&&todayDecisionAction&&todayDecisionMerchantId===nextMerchant?.id?todayDecisionAction:null;
             const labels=locale==="fr"?{
                 pending:"Commerces en attente",offers:"Offres enregistrées",cases:"Dossiers ouverts",
                 pendingCaption:"Décisions à prendre",offersCaption:"Dans le catalogue",casesCaption:"À traiter par l’équipe",
@@ -518,24 +492,6 @@ export function AdminConsole({locale,page}:{locale:SiteLocale;page:PageKey}){
                 checked:"of 3 checked",reasonPlaceholder:"Explain the reason for your decision and what you verified…",reasonForApprove:"Reason for approval",reasonForRequest:"Reason for requesting information",reasonForReject:"Reason for rejection",confirmDecision:"Confirm decision",confirmAction:"Confirm",cancelDecision:"Cancel",
                 reviewCount:"Needs review",catalogueCount:"Registered",supportCount:"Open",verifyRequest:"Verify application",viewInformation:"View submitted details",readSummaryTitle:"Submitted information",readSummarySubtitle:"A quick overview of the fields supplied with this application, before review.",readSummaryIdentity:"Business identity",readSummaryIdentityFields:"Name · activity · city",readSummaryContact:"Owner contact",readSummaryContactFields:"Email · phone",readSummaryEstablishment:"Business details",readSummaryEstablishmentFields:"Address · opening hours",readSummaryProvided:"fields supplied",readSummaryDisclosure:"These indicators show that information was supplied; they do not mean it has been verified."
             };
-            const readSummaryGroups=nextMerchant?[
-                {key:"identity",title:labels.readSummaryIdentity,description:labels.readSummaryIdentityFields,icon:<Store size={19} aria-hidden="true"/>,fields:[nextMerchant.name,nextMerchant.businessType,nextMerchant.city]},
-                {key:"contact",title:labels.readSummaryContact,description:labels.readSummaryContactFields,icon:<Mail size={19} aria-hidden="true"/>,fields:[nextMerchant.ownerEmail,nextMerchant.phone]},
-                {key:"establishment",title:labels.readSummaryEstablishment,description:labels.readSummaryEstablishmentFields,icon:<MapPin size={19} aria-hidden="true"/>,fields:[nextMerchant.address,nextMerchant.openingHours]}
-            ]:[];
-            const readSummaryProvided=readSummaryGroups.reduce((sum,group)=>sum+group.fields.filter(value=>Boolean(value?.trim())).length,0);
-            const readSummaryTotal=readSummaryGroups.reduce((sum,group)=>sum+group.fields.length,0);
-            const handleTodayDecisionChoice=(action:MerchantAction)=>{
-                if(!nextMerchant||!isTodayVerifyMode)return;
-                if(activeTodayDecisionAction===action){
-                    void decideTodayMerchant(nextMerchant,action,currentTodayChecks);
-                    return;
-                }
-                setTodayDecisionMerchantId(nextMerchant.id);
-                setTodayDecisionAction(action);
-                setTodayReason("");
-                setMessage("");
-            };
             return <section className={styles.overview} data-testid="admin-today-workspace">
                 <div className={styles.overviewGrid}>
                     <section className={styles.overviewPanel+" "+styles.todayQueue}>
@@ -581,119 +537,43 @@ export function AdminConsole({locale,page}:{locale:SiteLocale;page:PageKey}){
                             <Link href={localePath(locale,"/admin/audit-log")} aria-label={labels.audit}><ArrowUpRight size={16}/></Link>
                         </div>
                     </section>
-                    <section className={styles.overviewPanel+" "+styles.todayNext}>
-                        <header className={styles.todayNextHeader}>
-                            <div><span className={styles.overviewEyebrow}>{labels.next}</span><h3>{nextMerchant?labels.merchant:nextOffer?labels.offer:nextCase?labels.support:labels.next}</h3></div>
-                            {nextMerchant&&<button type="button" className={styles.todayModeToggle} aria-pressed={isTodayVerifyMode} onClick={()=>{
-                                if(isTodayVerifyMode){setTodayVerifyMerchantId(null);setTodayDecisionAction(null);setTodayDecisionMerchantId(null);setTodayReason("");}
-                                else{setTodayVerifyMerchantId(nextMerchant.id);setTodayDecisionAction(null);setTodayDecisionMerchantId(null);setTodayReason("");}
-                            }}>
-                                {isTodayVerifyMode?<Eye size={16}/>:<ShieldCheck size={16}/>}
-                                <span>{isTodayVerifyMode?labels.viewInformation:labels.verifyRequest}</span>
-                            </button>}
-                            <span className={styles.pill+" "+(nextMerchant?merchantTone(nextMerchant.status):nextOffer?styles.toneWarn:nextCase?priorityTone(nextCase.priority):styles.toneOk)}>{nextMerchant?merchantLabel(nextMerchant.status):nextOffer?labels.offer:nextCase?priorityLabel(nextCase.priority):(locale==="fr"?"À jour":locale==="ar"?"مكتمل":"Clear")}</span>
-                        </header>
-                        <div className={styles.todayNextBody+(nextMerchant?" "+styles.todayNextMerchantBody:"")}>
-                            {nextMerchant? <>
-                                <div className={`${styles.todayDecisionWorkspace} ${isTodayVerifyMode?styles.todayVerificationMode:styles.todayReadMode}`}>
-                                    {!isTodayVerifyMode? <><section className={styles.todayMerchantOverview} aria-label={labels.businessInfo}>
-                                        <div className={styles.todayMerchantIdentity}>
-                                            <span className={styles.todayNextAvatar}><Store size={27}/></span>
-                                            <div className={styles.todayNextTitle}>
-                                                <div className={styles.todayNextReference}><span>{labels.merchant}</span><code>KLH-M-{nextMerchant.id.slice(0,4).toUpperCase()}</code></div>
-                                                <h2>{nextMerchant.name}</h2>
-                                                <p><span>{nextMerchant.businessType}</span><i>·</i><span>{nextMerchant.city}</span></p>
-                                            </div>
-                                        </div>
-                                        <dl className={styles.todayMerchantFacts}>
-                                            <div><dt><Mail size={15}/>{labels.owner}</dt><dd>{nextMerchant.ownerEmail||"—"}</dd></div>
-                                            <div><dt><Phone size={15}/>{labels.phone}</dt><dd>{nextMerchant.phone||"—"}</dd></div>
-                                            <div><dt><Clock3 size={15}/>{labels.hours}</dt><dd>{nextMerchant.openingHours||"—"}</dd></div>
-                                            <div className={styles.todayMerchantFactAddress}><dt><MapPin size={15}/>{labels.address}</dt><dd>{nextMerchant.address||nextMerchant.city||"—"}</dd></div>
-                                            <div><dt><CalendarDays size={15}/>{labels.submitted}</dt><dd>{shortDateTime(nextMerchant.createdAt,locale)}</dd></div>
-                                        </dl>
-                                    </section>
-                                    <section className={styles.todayReadSummary} aria-label={labels.readSummaryTitle}>
-                                        <div className={styles.todayReadSummaryHeader}>
-                                            <div><strong>{labels.readSummaryTitle}</strong><small>{labels.readSummarySubtitle}</small></div>
-                                            <span className={styles.todayReadSummaryTotal}><strong>{readSummaryProvided}/{readSummaryTotal}</strong><small>{labels.readSummaryProvided}</small></span>
-                                        </div>
-                                        <div className={styles.todayReadSummaryGrid}>
-                                            {readSummaryGroups.map(group=>{
-                                                const provided=group.fields.filter(value=>Boolean(value?.trim())).length;
-                                                const complete=provided===group.fields.length;
-                                                return <article className={styles.todayReadSummaryCard} key={group.key}>
-                                                    <div className={styles.todayReadSummaryCardIcon}>{group.icon}</div>
-                                                    <div className={styles.todayReadSummaryCardCopy}>
-                                                        <div className={styles.todayReadSummaryCardTitle}><strong>{group.title}</strong><span className={complete?styles.todayReadSummaryComplete:styles.todayReadSummaryPartial}>{provided}/{group.fields.length}</span></div>
-                                                        <small>{group.description}</small>
-                                                        <span className={styles.todayReadSummaryTrack}><i style={{width:`${provided/group.fields.length*100}%`}}/></span>
-                                                    </div>
-                                                </article>;
-                                            })}
-                                        </div>
-                                        <p className={styles.todayReadSummaryDisclosure}><ShieldCheck size={14} aria-hidden="true"/>{labels.readSummaryDisclosure}</p>
-                                    </section></>:<>
-                                        <div className={styles.todayVerifySummary}>
-                                            <span className={styles.todayNextAvatar}><Store size={24}/></span>
-                                            <div className={styles.todayNextTitle}>
-                                                <div className={styles.todayNextReference}><span>{labels.merchant}</span><code>KLH-M-{nextMerchant.id.slice(0,4).toUpperCase()}</code></div>
-                                                <h2>{nextMerchant.name}</h2>
-                                                <p><span>{nextMerchant.businessType}</span><i>·</i><span>{nextMerchant.city}</span></p>
-                                            </div>
-                                        </div>
-                                        <section className={styles.todayVerificationSection} aria-label={labels.checksTitle}>
-                                            <div className={styles.todayVerificationStages} aria-label={t.application}>
-                                                <div className={styles.todayStageDone}><span>✓</span><strong>{t.stageApplication}</strong></div>
-                                                <div className={styles.todayStageCurrent}><span>2</span><strong>{t.stageChecks}</strong></div>
-                                                <div className={styles.todayStagePending}><span>3</span><strong>{t.stageDecision}</strong></div>
-                                            </div>
-                                            <div className={styles.todayVerificationHeading}>
-                                                <div><strong>{labels.checksTitle}</strong><small>{labels.checksHelp}</small></div>
-                                                <span>{checksDone}/3 <small>{labels.checked}</small></span>
-                                            </div>
-                                            <div className={styles.todayVerificationProgress} aria-label={`${checksDone} ${labels.checked}`}><span style={{width:`${checksDone/3*100}%`}}/></div>
-                                            <div className={styles.todayVerificationChecks}>
-                                                {[
-                                                    [labels.identity,labels.identityHelp],
-                                                    [labels.contact,labels.contactHelp],
-                                                    [labels.location,labels.locationHelp]
-                                                ].map(([label,description],index)=><label key={label} className={currentTodayChecks[index]?styles.todayVerificationComplete:""}>
-                                                    <input type="checkbox" checked={currentTodayChecks[index]} onChange={event=>{setTodayChecks(values=>(todayChecksMerchantId===nextMerchant.id?values:[false,false,false]).map((value,current)=>current===index?event.target.checked:value));setTodayChecksMerchantId(nextMerchant.id);}}/>
-                                                    <span className={styles.todayVerificationNumber}>{currentTodayChecks[index]?<CheckCircle2 size={19}/>: `0${index+1}`}</span>
-                                                    <span className={styles.todayVerificationCopy}><strong>{label}</strong><small>{description}</small></span>
-                                                    <span className={styles.todayVerificationState}>{currentTodayChecks[index]?(locale==="fr"?"Vérifié":locale==="ar"?"تم التحقق":"Verified"):(locale==="fr"?"À vérifier":locale==="ar"?"بانتظار التحقق":"Pending")}</span>
-                                                </label>)}
-                                            </div>
-                                        </section>
-                                        {isTodayVerifyMode&&<div className={styles.todayVerificationDecisionArea}>
-                                            {activeTodayDecisionAction&&<div className={styles.todayReasonComposer}>
-                                                <div className={styles.todayReasonComposerHeader}>
-                                                    <div><strong>{activeTodayDecisionAction==="approve"?labels.reasonForApprove:activeTodayDecisionAction==="request-information"?labels.reasonForRequest:labels.reasonForReject}</strong></div>
-                                                    <button type="button" className={styles.todayReasonCancel} disabled={working} onClick={()=>{setTodayDecisionAction(null);setTodayDecisionMerchantId(null);setTodayReason("");}}><X size={15}/>{labels.cancelDecision}</button>
-                                                </div>
-                                                <textarea autoFocus rows={3} value={todayReason} onChange={event=>setTodayReason(event.target.value)} placeholder={labels.reasonPlaceholder} aria-label={activeTodayDecisionAction==="approve"?labels.reasonForApprove:activeTodayDecisionAction==="request-information"?labels.reasonForRequest:labels.reasonForReject}/>
-                                            </div>}
-                                            <div className={styles.todayVerificationActions} aria-label={locale==="fr"?"Décision sur la demande":locale==="ar"?"القرار بشأن الطلب":"Application decision"}>
-                                                <button type="button" data-testid="today-decision-approve" className={`${styles.todayVerificationActionButton} ${styles.todayVerifyApprove} ${activeTodayDecisionAction==="approve"?styles.todayVerificationActionSelected:""}`} aria-pressed={activeTodayDecisionAction==="approve"} disabled={working||checksDone!==3} onClick={()=>handleTodayDecisionChoice("approve")}><CheckCircle2 size={18}/><span>{activeTodayDecisionAction==="approve"?labels.confirmAction:t.approve}</span></button>
-                                                <button type="button" data-testid="today-decision-request-info" className={`${styles.todayVerificationActionButton} ${styles.todayVerifyInfo} ${activeTodayDecisionAction==="request-information"?styles.todayVerificationActionSelected:""}`} aria-pressed={activeTodayDecisionAction==="request-information"} disabled={working} onClick={()=>handleTodayDecisionChoice("request-information")}><FileText size={18}/><span>{activeTodayDecisionAction==="request-information"?labels.confirmAction:t.requestInfo}</span></button>
-                                                <button type="button" data-testid="today-decision-reject" className={`${styles.todayVerificationActionButton} ${styles.todayVerifyReject} ${activeTodayDecisionAction==="reject"?styles.todayVerificationActionSelected:""}`} aria-pressed={activeTodayDecisionAction==="reject"} disabled={working} onClick={()=>handleTodayDecisionChoice("reject")}><X size={18}/><span>{activeTodayDecisionAction==="reject"?labels.confirmAction:t.reject}</span></button>
-                                            </div>
-                                        </div>}
-                                    </>}
-                                </div>
-                            </>:nextOffer? <>
-                                <div className={styles.todayNextIdentity}><span className={styles.todayNextAvatar}><Tag size={25}/></span><div className={styles.todayNextTitle}><div className={styles.todayNextReference}><span>{labels.offer}</span><code>{nextOffer.id.slice(0,8).toUpperCase()}</code></div><h2>{nextOffer.title}</h2><p>{nextOffer.shopName} · {nextOffer.city}</p></div></div>
-                                <dl className={styles.todayNextFacts}><div><dt>{t.price}</dt><dd>{amount(nextOffer.priceMinor,locale)} MAD</dd></div><div><dt>{t.reports}</dt><dd>{nextOffer.reportedCount}</dd></div><div className={styles.todayFactAddress}><dt>{t.foodInfo}</dt><dd>{nextOffer.allergens||t.hiddenAllergens}</dd></div></dl>
-                                <Link className={styles.todayPrimaryLink} href={`${localePath(locale,"/admin/offer-moderation")}?page=${Math.floor(Math.max(0,overview.offers.items.findIndex(item=>item.id===nextOffer.id))/OFFER_PAGE_SIZE)}&selected=${encodeURIComponent(nextOffer.id)}`}>{labels.openOffer}<ArrowUpRight size={16}/></Link>
-                            </>:nextCase? <>
-                                <div className={styles.todayNextIdentity}><span className={styles.todayNextAvatar}><LifeBuoy size={25}/></span><div className={styles.todayNextTitle}><div className={styles.todayNextReference}><span>{labels.support}</span><code>{nextCase.reference}</code></div><h2>{nextCase.subject}</h2><p>{nextCase.category} · {priorityLabel(nextCase.priority)}</p></div></div>
-                                <dl className={styles.todayNextFacts}><div><dt>{t.record}</dt><dd>{nextCase.reference}</dd></div><div><dt>{t.customer}</dt><dd>{nextCase.customerLabel}</dd></div><div><dt>{t.shop}</dt><dd>{nextCase.merchantName||"—"}</dd></div><div><dt>{t.status}</dt><dd>{priorityLabel(nextCase.priority)}</dd></div></dl>
-                                <Link className={styles.todayPrimaryLink} href={`${localePath(locale,"/admin/support-cases")}?page=${Math.floor(Math.max(0,overview.cases.items.findIndex(item=>item.reference===nextCase.reference))/CASE_PAGE_SIZE)}&selected=${encodeURIComponent(nextCase.reference)}`}>{labels.openCase}<ArrowUpRight size={16}/></Link>
-                            </>:<div className={styles.todayNextEmpty}><ShieldCheck size={30}/><strong>{labels.noMerchant}</strong><span>{labels.noOffer}</span></div>}
-                        </div>
+                    <aside className={styles.todayRightColumn}>
+                        <section className={styles.todayReadyPanel}>
+                            <header className={styles.todaySideHeading}>
+                                <div><span className={styles.overviewEyebrow}>{locale==="fr"?"COMMERÇANTS":locale==="ar"?"أصحاب المتاجر":"MERCHANTS"}</span><h3>{locale==="fr"?"Commerces à examiner":locale==="ar"?"متاجر بانتظار المراجعة":"Merchants to review"}</h3></div>
+                                <Link href={localePath(locale,"/admin/merchant-review")}>{labels.view}</Link>
+                            </header>
+                            <div className={styles.todayReadyList}>
+                                {overview.merchants.items.slice(0,3).map((item)=>{
+                                    const itemIndex=overview.merchants.items.findIndex(candidate=>candidate.id===item.id);
+                                    return <Link key={item.id} href={localePath(locale,"/admin/merchant-review")+"?page="+Math.floor(Math.max(0,itemIndex)/MERCHANT_PAGE_SIZE)+"&selected="+encodeURIComponent(item.id)} className={styles.todayReadyItem}>
+                                        <span className={styles.todayReadyAvatar}><Store size={16}/></span>
+                                        <span><strong>{item.name}</strong><small>{item.businessType} · {item.city}</small></span>
+                                        <em className={styles.pill+" "+merchantTone(item.status)}>{merchantLabel(item.status)}</em>
+                                    </Link>;
+                                })}
+                                {!overview.merchants.items.length&&<p className={styles.todaySideEmpty}>{labels.noMerchant}</p>}
+                            </div>
+                            <footer className={styles.todaySideFooter}><strong>{overview.merchants.total.toLocaleString(locale)}</strong><span>{labels.pending}</span></footer>
+                        </section>
+                        <section className={styles.todayTeamPanel}>
+                            <header className={styles.todaySideHeading}>
+                                <div><span className={styles.overviewEyebrow}>{locale==="fr"?"ÉQUIPE":"TEAM"}</span><h3>{locale==="fr"?"Activité de l’équipe":locale==="ar"?"نشاط الفريق":"Team activity"}</h3></div>
+                                <Link href={localePath(locale,"/admin/audit-log")}>{locale==="fr"?"Journal":locale==="ar"?"السجل":"Audit log"}</Link>
+                            </header>
+                            <div className={styles.todayTeamActivityList}>
+                                {overview.audit.items.map(item=>{
+                                    const Icon=item.action.startsWith("merchant")?Store:item.action.startsWith("offer")?Tag:item.action.startsWith("support")?LifeBuoy:ShieldCheck;
+                                    return <article key={item.id} className={styles.todayTeamActivityItem}>
+                                        <span className={styles.todayTeamActivityIcon}><Icon size={15}/></span>
+                                        <span><strong>{item.actorName} · {auditActionLabel(item.action,locale)}</strong><small>{item.reason||item.targetType+" · "+item.targetId}</small><time dateTime={item.createdAt}>{shortDateTime(item.createdAt,locale)}</time></span>
+                                    </article>;
+                                })}
+                                {!overview.audit.items.length&&<p className={styles.todaySideEmpty}>{locale==="fr"?"Aucune activité récente.":locale==="ar"?"لا توجد أنشطة حديثة.":"No recent activity."}</p>}
+                            </div>
+                        </section>
+                    </aside>
 
-                    </section>
                 </div>
             </section>;
         })()}
