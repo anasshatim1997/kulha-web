@@ -328,6 +328,7 @@ export function AdminConsole({locale,page}:{locale:SiteLocale;page:PageKey}){
     const collapseLabel=sidebarCollapsed?(locale==="fr"?"Développer le menu":locale==="ar"?"توسيع القائمة":"Expand navigation"):(locale==="fr"?"Réduire le menu":locale==="ar"?"طي القائمة":"Collapse navigation");
     const currentNavLabel=navItems.find(item=>item.key===page)?.label??title;
     const countForNav=(key:PageKey):number|null=>key==="overview"?(overview?overview.merchants.total+overview.offers.total+overview.cases.total:null):key==="merchant-review"?(tabCounts.pending??(page==="overview"?overview?.merchants.total??null:null)):key==="offer-moderation"?(offers?.total??(page==="overview"?overview?.offers.total??null:null)):key==="support-cases"?(caseCounts.open??(page==="overview"?overview?.cases.total??null:null)):null;
+    const queueSearch=<label className={`${styles.search} ${styles.workspaceSearch}`} data-testid="admin-queue-search"><Search size={16} aria-hidden="true"/><span className="sr-only">{searchPlaceholder}</span><input ref={searchInputRef} type="search" value={query} onChange={event=>{setQuery(event.target.value);if(page==="audit-log")setAuditPage(0);}} placeholder={searchPlaceholder}/></label>;
     const topbar=<header className={styles.adminTopbar} data-testid="admin-console-topbar">
         <div className={styles.adminBreadcrumb} aria-label={locale==="fr"?"Fil d’Ariane":locale==="ar"?"مسار التنقل":"Breadcrumb"}>
             <span>KULHA</span><ChevronRight size={14} aria-hidden="true"/><span>ADMIN</span><ChevronRight size={14} aria-hidden="true"/><strong>{currentNavLabel}</strong>
@@ -388,7 +389,7 @@ export function AdminConsole({locale,page}:{locale:SiteLocale;page:PageKey}){
             </div>
         </aside>
         <div className={styles.adminMainColumn}>
-            {topbar}
+            {(page==="overview"||page==="audit-log")&&topbar}
             <main className={styles.page}>{content}</main>
         </div>
     </div>;
@@ -700,8 +701,12 @@ export function AdminConsole({locale,page}:{locale:SiteLocale;page:PageKey}){
             <div className={styles.merchantReviewWorkspace} data-testid="merchant-review-workspace">
                 <section className={styles.merchantPicker} aria-label={t.merchantTitle}>
                     <header className={styles.merchantPickerHeader}>
-                        <div><span>{locale==="fr"?"ESPACE COMMERCES":locale==="ar"?"مساحة المتاجر":"MERCHANT WORKSPACE"}</span><h2>{t.merchantListTitle}</h2><p>{merchants.total.toLocaleString(locale)} {t.merchantRecords}</p></div>
+                        <div><span>{locale==="fr"?"COMMERCES":locale==="ar"?"المتاجر":"MERCHANTS"}</span><h2>{t.merchantListTitle}</h2><p>{merchants.total.toLocaleString(locale)} {t.merchantRecords}</p></div>
                         <strong>{merchants.total.toLocaleString(locale)}</strong>
+                        {queueSearch}
+                        <nav className={styles.merchantStatusMetrics} role="tablist" aria-label={t.merchantTitle}>
+                            {merchantStatuses.map(value=>{const Icon=value==="PENDING"?Clock3:value==="INFO_REQUIRED"?AlertTriangle:value==="APPROVED"?CheckCircle2:X;const count=tabCount(value);return <button key={value} type="button" role="tab" aria-selected={merchantStatus===value} className={styles.merchantStatusMetric+(merchantStatus===value?" "+styles.merchantStatusMetricActive:"")} onClick={()=>{if(merchantStatus===value)return;switchTab(()=>{setMerchantStatus(value);setMerchantPage(0);setSelectedMerchant(null);setMerchantViewMode("read");setReason("");setInternalNote("");setMerchantAction(null);setChecks([false,false,false]);});}}><span className={styles.merchantStatusMetricIcon}><Icon size={15} aria-hidden="true"/></span><span className={styles.merchantStatusMetricLabel}>{merchantLabel(value)}</span><strong>{typeof count==="number"?count.toLocaleString(locale):"—"}</strong></button>;})}
+                        </nav>
                     </header>
                     <div className={styles.list} data-testid="merchant-review-list">
                         {merchantItems.map(item=><button key={item.id} type="button" className={`${styles.merchantListItem} ${selectedMerchant?.id===item.id?styles.merchantSelected:""}`} aria-pressed={selectedMerchant?.id===item.id} onClick={()=>void loadMerchant(item.id)}>
@@ -809,6 +814,7 @@ export function AdminConsole({locale,page}:{locale:SiteLocale;page:PageKey}){
                         </div>
                         <strong aria-label={`${offerItems.length} ${t.all.toLocaleLowerCase(locale)}`}>{offerItems.length.toLocaleString(locale)}</strong>
                     </header>
+                    {queueSearch}
                     <div className={styles.offerFilters} role="tablist" aria-label={t.filter}>
                         {[
                             {value:"",label:t.all,count:offers.total},
@@ -923,14 +929,15 @@ export function AdminConsole({locale,page}:{locale:SiteLocale;page:PageKey}){
         </>}
 
         {page==="support-cases"&&cases&&<>
-            <div className={styles.supportStatusBar} role="tablist" aria-label={t.casesTitle}>
-                {([ ["OPEN",t.open,caseCounts.open,<Inbox key="case-status-open-icon" size={16}/>], ["ESCALATED",t.escalated,caseCounts.escalated,<ShieldAlert key="case-status-escalated-icon" size={16}/>], ["WAITING_REPLY",t.waiting,caseCounts.waiting,<MessageSquare key="case-status-waiting-icon" size={16}/>], ["RESOLVED",t.resolved,caseCounts.resolved,<CheckCircle2 key="case-status-resolved-icon" size={16}/>] ] as const).map(([value,label,count,icon])=><button key={value} type="button" role="tab" aria-selected={caseStatus===value} className={caseStatus===value?styles.supportStatusActive:styles.supportStatusTab} onClick={()=>switchTab(()=>{setCaseStatus(value);setCasePage(0);setSelectedCase(null);setReason("");setDraftMessage("");})}><span className={styles.supportStatusIcon}>{icon}</span><span>{label}</span><strong>{typeof count==="number"?count:"—"}</strong></button>)}
-            </div>
             <div className={styles.supportWorkspace} data-testid="support-workspace">
                 <section className={styles.casePicker} aria-label={t.casesTitle} data-testid="support-case-queue">
                     <header className={styles.caseQueueHeader}>
                         <div><span className={styles.caseQueueEyebrow}>{supportText.inbox}</span><h2>{supportText.queue}</h2><p>{supportText.queueHint}</p></div>
                         <span className={styles.caseQueueCount}>{cases.total.toLocaleString(locale)} <small>{supportText.caseCount}</small></span>
+                        {queueSearch}
+                        <div className={styles.supportStatusBar} role="tablist" aria-label={t.casesTitle}>
+                            {([ ["OPEN",t.open,caseCounts.open,<Inbox key="case-status-open-icon" size={15}/>], ["ESCALATED",t.escalated,caseCounts.escalated,<ShieldAlert key="case-status-escalated-icon" size={15}/>], ["WAITING_REPLY",t.waiting,caseCounts.waiting,<MessageSquare key="case-status-waiting-icon" size={15}/>], ["RESOLVED",t.resolved,caseCounts.resolved,<CheckCircle2 key="case-status-resolved-icon" size={15}/>] ] as const).map(([value,label,count,icon])=><button key={value} type="button" role="tab" aria-selected={caseStatus===value} className={caseStatus===value?styles.supportStatusActive:styles.supportStatusTab} onClick={()=>switchTab(()=>{setCaseStatus(value);setCasePage(0);setSelectedCase(null);setReason("");setDraftMessage("");})}><span className={styles.supportStatusIcon}>{icon}</span><span>{label}</span><strong>{typeof count==="number"?count:"—"}</strong></button>)}
+                        </div>
                     </header>
                     <div className={styles.caseList} data-testid="support-case-list">
                         {caseItems.map(item=>{
