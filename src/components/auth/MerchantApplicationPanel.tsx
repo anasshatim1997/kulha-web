@@ -430,8 +430,8 @@ export function MerchantApplicationPanel() {
         const needsInfo = merchant.status === "INFO_REQUIRED";
         const actionRequired = documentWorkflowStatus === "ACTION_REQUIRED" && !needsInfo && !suspended;
         const received = documentWorkflowStatus === "RECEIVED";
-        const reviewTitle = actionRequired ? t.reviewActionTitle : received ? t.reviewReceivedTitle : needsInfo ? t.infoRequiredTitle : suspended ? t.suspendedTitle : t.pendingTitle;
-        const reviewBody = actionRequired ? t.reviewActionBody : received ? t.reviewReceivedBody : needsInfo ? t.infoRequiredBody : suspended ? t.suspendedBody : t.pendingBody;
+        const reviewTitle = actionRequired ? pick(locale, "Documents à transmettre", "Documents à transmettre", "الوثائق المطلوب إرسالها") : received ? pick(locale, "Dossier en cours d’examen", "Dossier en cours d’examen", "الملف قيد المراجعة") : needsInfo ? t.infoRequiredTitle : suspended ? t.suspendedTitle : t.pendingTitle;
+        const reviewBody = actionRequired ? pick(locale, "L’équipe KULHA! vous a demandé des documents pour poursuivre l’examen de votre dossier.", "The KULHA! team has requested documents to continue reviewing your application.", "طلب فريق KULHA! وثائق إضافية لمواصلة مراجعة ملفك.") : received ? pick(locale, "Les informations de votre commerce ont été transmises. L’équipe KULHA! examine votre dossier.", "Your shop details have been submitted. The KULHA! team is reviewing your application.", "تم إرسال معلومات متجرك. يقوم فريق KULHA! بمراجعة ملفك.") : needsInfo ? t.infoRequiredBody : suspended ? t.suspendedBody : t.pendingBody;
         return (
             <Shell key={needsInfo ? "info-required" : "pending"} locale={locale}>
                 <nav className={documentStyles.merchantTopbar} aria-label="KULHA! Shop Space">
@@ -454,11 +454,7 @@ export function MerchantApplicationPanel() {
                         <ShopSummary merchant={merchant} t={t} locale={locale} onEdit={() => setEditingShopInfo(true)} />
                     </section>
                     <section className={`mw-card mw-rise ${documentStyles.reviewCard}`} style={{ animationDelay: "80ms" }}>
-                        {merchant.decisionReason && (
-                            <p className="mw-reason"><strong>{pick(locale, "Message from the KULHA! team:", "Message de l’équipe KULHA! :", "رسالة من فريق KULHA!:")}</strong> {merchant.decisionReason}</p>
-                        )}
                         <MerchantDocumentCenter locale={locale} embedded onWorkflowStatusChange={setDocumentWorkflowStatus} />
-                        <Link href={localePath(locale, "/account")} className={documentStyles.reviewBackLink}>← {t.reviewBack}</Link>
                     </section>
                 </div>
             </Shell>
