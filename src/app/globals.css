@@ -16090,3 +16090,14 @@ body:has(.admin-login-shell) #contenu {
     padding-inline: max(24px, calc((100vw - 1120px) / 2));
   }
 }
+
+
+/* Account menu used on the merchant application review header. */
+.ws-account-menu-wrap{position:relative;display:inline-flex}
+.ws-account-trigger{height:40px;display:inline-flex;align-items:center;gap:10px;padding:0 14px;border:1px solid #e3dac8;border-radius:12px;background:#fff;color:#173c2c;font:inherit;font-size:12px;font-weight:900;cursor:pointer}
+.ws-account-trigger:hover,.ws-account-trigger[aria-expanded="true"]{border-color:#b9cbb9;background:#f7f9f4}
+.ws-account-menu{position:absolute;z-index:140;inset-block-start:calc(100% + 8px);inset-inline-end:0;display:grid;min-width:184px;padding:6px;border:1px solid #e7dfd0;border-radius:13px;background:#fffefa;box-shadow:0 14px 36px rgb(20 44 31 / 14%)}
+.ws-account-menu a,.ws-account-menu button{min-height:42px;display:flex;align-items:center;gap:9px;padding:0 11px;border:0;border-radius:8px;background:transparent;color:#173c2c;text-align:start;text-decoration:none;font:inherit;font-size:12px;font-weight:800;cursor:pointer}
+.ws-account-menu a:hover,.ws-account-menu button:hover{background:#f1f5ec}
+.ws-account-trigger:focus-visible,.ws-account-menu a:focus-visible,.ws-account-menu button:focus-visible{outline:3px solid #fdbe2e;outline-offset:2px}
+@media(max-width:899px){.ws-account-menu{inset-inline-end:0}}
