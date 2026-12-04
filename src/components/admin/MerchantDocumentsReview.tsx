@@ -7,6 +7,8 @@ import { describeError } from "@/lib/api/errors";
 import type { SiteLocale } from "@/lib/i18n/site-copy";
 import styles from "./MerchantDocumentsReview.module.css";
 
+type TeamMessage = { message: string; authorFirstName: string; createdAt: string };
+
 type Requirement = {
     id: string;
     code: string;
@@ -54,6 +56,12 @@ const copy = {
         progress: "{accepted} / {required} pièces obligatoires validées",
         requestMessage: "Dernière demande de l’équipe",
         file: "Fichier transmis",
+        teamMessageTitle: "Message partagé au commerçant",
+        teamMessageHint: "Ce message apparaîtra dans son espace, au-dessus des informations du commerce.",
+        teamMessagePlaceholder: "Écrivez un message pour le commerçant…",
+        teamMessageSend: "Publier le message",
+        teamMessageSending: "Publication…",
+        teamMessageCurrent: "Message actuellement visible",
     },
     en: {
         title: "Supporting documents",
@@ -84,6 +92,12 @@ const copy = {
         progress: "{accepted} / {required} required documents accepted",
         requestMessage: "Latest team request",
         file: "Submitted file",
+        teamMessageTitle: "Shared message to the merchant",
+        teamMessageHint: "This message appears in the merchant space above the shop details.",
+        teamMessagePlaceholder: "Write a message to the merchant…",
+        teamMessageSend: "Publish message",
+        teamMessageSending: "Publishing…",
+        teamMessageCurrent: "Currently visible message",
     },
     ar: {
         title: "الوثائق الداعمة",
@@ -114,6 +128,12 @@ const copy = {
         progress: "تم قبول {accepted} من {required} وثائق إلزامية",
         requestMessage: "آخر طلب من الفريق",
         file: "الملف المرسل",
+        teamMessageTitle: "رسالة مشتركة لصاحب المتجر",
+        teamMessageHint: "ستظهر هذه الرسالة في مساحة صاحب المتجر فوق معلومات المتجر.",
+        teamMessagePlaceholder: "اكتب رسالة لصاحب المتجر…",
+        teamMessageSend: "نشر الرسالة",
+        teamMessageSending: "جارٍ النشر…",
+        teamMessageCurrent: "الرسالة المعروضة حالياً",
     },
 } as const;
 
@@ -146,12 +166,16 @@ export function MerchantDocumentsReview({
     const [newInstructions, setNewInstructions] = useState("");
     const [newRequired, setNewRequired] = useState(true);
     const [newDueDate, setNewDueDate] = useState("");
+    const [teamMessage, setTeamMessage] = useState<TeamMessage | null>(null);
+    const [messageDraft, setMessageDraft] = useState("");
+    const [messageSending, setMessageSending] = useState(false);
 
     const refresh = useCallback(async () => {
         setError(null);
         try {
-            const result = await api.get<Requirement[]>(`/admin/merchants/${merchantId}/documents`);
+            const [result, currentMessage] = await Promise.all([api.get<Requirement[]>(`/admin/merchants/${merchantId}/documents`), api.get<TeamMessage | undefined>(`/admin/merchants/${merchantId}/document-message`).catch(() => undefined)]);
             setItems(result);
+            setTeamMessage(currentMessage ?? null);
             onRequiredDocumentsReady?.(result.filter((item) => item.required).every((item) => item.status === "ACCEPTED"));
         } catch (cause) {
             setError(describeError(cause) || t.load);
@@ -215,6 +239,23 @@ export function MerchantDocumentsReview({
             setError(t.error);
         } finally {
             setWorkingId(null);
+        }
+    }
+
+    async function publishTeamMessage(event: FormEvent<HTMLFormElement>) {
+        event.preventDefault();
+        const message = messageDraft.trim();
+        if (!message) return;
+        setMessageSending(true);
+        setError(null);
+        try {
+            const saved = await api.post<TeamMessage>(`/admin/merchants/${merchantId}/document-message`, { message });
+            setTeamMessage(saved);
+            setMessageDraft("");
+        } catch {
+            setError(t.error);
+        } finally {
+            setMessageSending(false);
         }
     }
 
