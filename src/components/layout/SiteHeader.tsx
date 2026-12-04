@@ -19,6 +19,7 @@ export function SiteHeader() {
   const pathname = usePathname();
   const router = useRouter();
   const [open, setOpen] = useState(false);
+  const [accountMenuOpen, setAccountMenuOpen] = useState(false);
   const { state, signOut } = useSession();
   const [unreadNotifications, setUnreadNotifications] = useState(0);
   const locale = localeFromPath(pathname) as SiteLocale;
@@ -248,6 +249,15 @@ export function SiteHeader() {
             </Link>}
             <div className="ws-top-user"><span className="ws-avatar" aria-hidden="true">{initial}</span><span className="ws-top-identity"><strong className="ws-top-display-name">{displayName}</strong><small>{isAdminWorkspace ? roleLabel : shellInfo.shopName || l("مساحة المتجر", "Merchant", "Espace commerçant")}</small></span></div>
             <label className="ws-top-lang"><span className="sr-only">{copy.nav.language}</span><select aria-label={copy.nav.language} value={locale} onChange={(event) => switchLanguage(event.target.value as SiteLocale)}>{localeOptions.map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}</select></label>
+            {authenticated && isMerchantApplicationReview && <div className="ws-account-menu-wrap">
+              <button type="button" className="ws-account-trigger" aria-haspopup="menu" aria-expanded={accountMenuOpen} onClick={() => setAccountMenuOpen(value => !value)}>
+                <span>{l("حسابي", "My account", "Mon compte")}</span><span aria-hidden="true">⌄</span>
+              </button>
+              {accountMenuOpen && <div className="ws-account-menu" role="menu">
+                <Link href={accountHref} role="menuitem" onClick={() => setAccountMenuOpen(false)}>{l("حسابي", "My account", "Mon compte")}</Link>
+                <button type="button" role="menuitem" onClick={() => { setAccountMenuOpen(false); void signOut(); }}><LogOut size={15} aria-hidden="true" />{copy.nav.signOut}</button>
+              </div>}
+            </div>}
             {authenticated && !isMerchantApplicationReview && <button type="button" className="ws-top-signout" onClick={() => void signOut()}><LogOut size={16} strokeWidth={1.9} aria-hidden="true" />{copy.nav.signOut}</button>}
           </div>
         )}
