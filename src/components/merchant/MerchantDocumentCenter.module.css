@@ -1128,3 +1128,6 @@
 .rebuiltCenter .emptyStats span{color:#65766a;font-size:11px;font-weight:800}
 .rebuiltCenter .emptyStats strong{color:#173d2e;font-size:15px;font-weight:900;overflow-wrap:anywhere}
 @media(max-width:899px){.rebuiltCenter .emptyStats>div{padding:10px 12px}.rebuiltCenter .emptyStats strong{font-size:13px}}
+
+.rebuiltCenter .emptyStateWrap{display:grid;gap:16px;width:100%;min-width:0}
+.rebuiltCenter .noRequests{display:flex;flex-direction:row;align-items:center;gap:18px}
