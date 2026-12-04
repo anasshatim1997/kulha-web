@@ -411,7 +411,7 @@ export function AdminConsole({locale,page}:{locale:SiteLocale;page:PageKey}){
     const caseItems=cases?.items.filter(c=>match(c.subject,c.reference,c.merchantName,c.reservationReference,c.offerTitle))??[];
     const auditItems=audit?.items.filter(a=>match(a.actorName,a.actorUserId,a.action,a.targetType,a.targetId,a.reason,a.correlationId))??[];
     const selectedAudit=auditItems.find(item=>item.id===selectedAuditId)??null;
-    const hasAuditFilters=Boolean(auditSearch||auditFrom||auditTo||auditAction||auditResult);
+    const hasAuditFilters=Boolean(query||auditSearch||auditFrom||auditTo||auditAction||auditResult);
     const activeAuditAdvancedCount=[Boolean(auditFrom||auditTo),Boolean(auditAction),Boolean(auditResult)].filter(Boolean).length;
     const auditUi=auditText[locale];
     const resultLabel=(r:string)=>r==="SUCCESS"?t.success:r==="DENIED"?t.denied:r==="FAILED"?auditUi.failed:r;
@@ -981,7 +981,7 @@ export function AdminConsole({locale,page}:{locale:SiteLocale;page:PageKey}){
                             </tbody>
                         </table>
                     </div>
-                    {!auditItems.length&&<p className={styles.empty}>{auditSearch?auditUi.noMatches:t.empty}</p>}
+                    {!auditItems.length&&<p className={styles.empty}>{auditSearch||query?auditUi.noMatches:t.empty}</p>}
                     <div className={styles.auditPaginationBar}>
                         <AuditSelect label={auditUi.pageSize} value={String(auditPageSize)} className={styles.auditPageSizeCustom} menuPlacement="top" options={[{value:"10",label:"10"},{value:"20",label:"20"},{value:"50",label:"50"}]} onChange={value=>{setAuditPageSize(Number(value));setAuditPage(0);}}/>
                         <AdminPagination page={auditPage} pageCount={auditPageCount} total={audit.total} size={audit.size||auditPageSize} labels={pagerLabels} loading={loading} onChange={next=>{setLoading(true);setAuditPage(next);setSelectedAuditId(null);}} />
