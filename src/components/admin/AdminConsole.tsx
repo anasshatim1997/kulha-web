@@ -729,7 +729,7 @@ export function AdminConsole({locale,page}:{locale:SiteLocale;page:PageKey}){
                     <div className={styles.offerPagination} data-testid="offer-pagination"><AdminPagination page={offerPage} pageCount={offerPageCount} total={offers.total} size={offers.size||OFFER_PAGE_SIZE} labels={pagerLabels} loading={loading} onChange={next=>{setLoading(true);setOfferPage(next);setSelectedOffer(null);setOfferViewMode("read");setReason("");}} /></div>
                 </section>
                 <section className={styles.offerPreviewCard} aria-label={t.selectedOffer} data-testid="offer-detail-panel">
-                    {!selectedOffer?<div className={styles.offerEmpty}><Tag size={32} aria-hidden="true"/><strong>{t.selectedOffer}</strong><span>{t.empty}</span></div>:<>
+                    {!selectedOffer ? <div className={styles.offerEmpty}><Tag size={32} aria-hidden="true"/><strong>{t.selectedOffer}</strong><span>{t.empty}</span></div> : <>
                         <header className={styles.offerPreviewHeading}>
                             <div className={styles.offerPreviewTitle}>
                                 <small>{t.selectedOffer} · #{selectedOffer.id.slice(0,8).toUpperCase()}</small>
@@ -738,7 +738,50 @@ export function AdminConsole({locale,page}:{locale:SiteLocale;page:PageKey}){
                             </div>
                             <div className={styles.offerPreviewHeaderActions}>
                                 <span className={styles.pill+" "+offerTone(selectedOffer.status)}>{offerLabel(selectedOffer.status)}</span>
-                                
+                            </div>
+                        </header>
+                        <div className={styles.offerDecisionLayout}>
+                            <div className={styles.offerPreviewScroll} data-testid="offer-preview-scroll">
+                                <section className={styles.offerReviewHero} aria-label={offerUi.factsTitle}>
+                                    <div className={styles.offerPreviewImage} data-testid="offer-preview-image">
+                                        {selectedOffer.imageUrl ? <OfferImage src={selectedOffer.imageUrl} alt={selectedOffer.title}/> : <div className={styles.offerImageFallback}><ImageIcon size={30} aria-hidden="true"/><span>{offerUi.imageMissing}</span></div>}
+                                    </div>
+                                    <div className={styles.offerReviewFactsPanel}>
+                                        <div className={styles.offerReviewFactsHeading}><span>{offerUi.factsTitle}</span>{discount(selectedOffer)!==null&&<em>−{discount(selectedOffer)}%</em>}</div>
+                                        <dl className={styles.offerPreviewFacts}>
+                                            <div><dt>{t.price}</dt><dd>{amount(selectedOffer.priceMinor,locale)} MAD</dd></div>
+                                            <div><dt>{t.originalPrice}</dt><dd>{selectedOffer.originalPriceMinor?amount(selectedOffer.originalPriceMinor,locale)+" MAD":"—"}</dd></div>
+                                            <div><dt>{t.stock}</dt><dd>{selectedOffer.quantityTotal.toLocaleString(locale)}</dd></div>
+                                            <div><dt>{t.reserved}</dt><dd>{selectedOffer.quantityReserved.toLocaleString(locale)} / {selectedOffer.quantityTotal.toLocaleString(locale)}</dd></div>
+                                            <div><dt>{t.reportsTitle}</dt><dd>{selectedOffer.reportedCount.toLocaleString(locale)}</dd></div>
+                                            <div><dt>{t.pickup}</dt><dd>{selectedOffer.pickupStart&&selectedOffer.pickupEnd?shortDateTime(selectedOffer.pickupStart,locale)+" – "+shortDateTime(selectedOffer.pickupEnd,locale):t.pickupUnavailable}</dd></div>
+                                        </dl>
+                                    </div>
+                                </section>
+                                <section className={styles.offerFoodGrid} aria-label={offerUi.foodTitle}>
+                                    <article className={selectedOffer.allergensStatus==="UNKNOWN"?styles.offerFoodCardWarning:styles.offerFoodCard}>
+                                        <header><span><AlertTriangle size={17} aria-hidden="true"/></span><div><small>{offerUi.allergensLabel}</small><strong>{selectedOffer.allergensStatus==="UNKNOWN"?t.hiddenAllergens:(selectedOffer.allergens||t.hiddenAllergens)}</strong></div></header>
+                                        <em>{selectedOffer.allergensStatus==="UNKNOWN"?offerUi.checkAllergens:t.notVerified}</em>
+                                    </article>
+                                    <article className={styles.offerFoodCard}>
+                                        <header><span><FileText size={17} aria-hidden="true"/></span><div><small>{offerUi.notesLabel}</small><strong>{selectedOffer.foodNotes||"—"}</strong></div></header>
+                                    </article>
+                                </section>
+                                {selectedOffer.allergensStatus==="UNKNOWN"&&<div className={styles.offerPreviewAlert} data-testid="offer-food-safety-alert"><AlertTriangle size={18} aria-hidden="true"/><span><strong>{t.foodSafetyTitle}</strong><small>{t.foodSafetyBody}</small></span></div>}
+                                <section className={styles.offerEvidence} data-testid="offer-evidence">
+                                    <header><div><span><Flag size={17} aria-hidden="true"/></span><h3>{t.reportsTitle}</h3></div><strong>{selectedOffer.reportedCount.toLocaleString(locale)}</strong></header>
+                                    {selectedOffer.reportedCount>0?<div className={styles.offerModalReport}><strong>{selectedOffer.reportedCount} {t.reportReceived}</strong><span>{t.status}: {offerLabel(selectedOffer.status)}</span></div>:<p className={styles.offerModalNoReports}>{t.noReports}</p>}
+                                </section>
+                            </div>
+                            <div className={styles.offerWritePane} data-testid="offer-write-pane">
+                                <div className={styles.offerWriteIntro}>
+                                    <span className={styles.offerWriteIntroIcon}><ShieldCheck size={20} aria-hidden="true"/></span>
+                                    <div><h3>{offerUi.decisionTitle}</h3><p>{offerUi.decisionLead}</p></div>
+                                </div>
+                                <section className={styles.offerWriteActions} aria-label={t.decision}>
+                                    <div className={styles.offerDecisionSectionHeading}><div><h3>{t.decision}</h3><p>{t.reinstateOnlyHidden}</p></div></div>
+                                    <div className={styles.offerActionRow}>
+                                        <button type="button" data-action="suspend" aria-pressed={offerAction==="suspend"} className={offerAction==="suspend"?styles.offerActionActive:styles.offerAction} onClick={()=>setOfferAction("suspend")}><EyeOff size={18}/>{selectedOffer.status==="SUSPENDED"?t.keepHidden:t.hide}</button>
                                         <button type="button" data-action="request-edit" aria-pressed={offerAction==="request-edit"} className={offerAction==="request-edit"?styles.offerActionActive:styles.offerAction} onClick={()=>setOfferAction("request-edit")}><FileText size={18}/>{t.askEdit}</button>
                                         <button type="button" data-action="reinstate" aria-pressed={offerAction==="reinstate"} className={offerAction==="reinstate"?styles.offerActionActive:styles.offerAction} disabled={selectedOffer.status!=="SUSPENDED"} onClick={()=>setOfferAction("reinstate")}><CheckCircle2 size={18}/>{t.putLive}</button>
                                     </div>
@@ -749,12 +792,11 @@ export function AdminConsole({locale,page}:{locale:SiteLocale;page:PageKey}){
                                     <label className={styles.field+" "+styles.offerReasonField}><span>{t.reason}</span><textarea rows={4} value={reason} onChange={event=>setReason(event.target.value)} placeholder={offerUi.reasonPlaceholder} maxLength={500}/></label>
                                 </section>
                                 <footer className={styles.offerWriteFooter} data-testid="offer-moderation-footer">
-                                    <p><ShieldCheck size={16}/>{t.auditRecorded}</p>
+                                    <p><ShieldCheck size={16} aria-hidden="true"/>{t.auditRecorded}</p>
                                     <button className={styles.primary} disabled={working||!reason.trim()||(offerAction==="reinstate"&&selectedOffer.status!=="SUSPENDED")} onClick={()=>void submitOffer()}><ShieldCheck size={16}/>{working?t.loading:offerUi.recordDecision}</button>
                                 </footer>
                             </div>
                         </div>
-
                     </>}
                 </section>
             </div>
