@@ -1072,3 +1072,26 @@
   .rebuiltCenter .faceTile { min-height:108px; }
   .rebuiltCenter .sendFooter { position:sticky; bottom:0; z-index:20; }
 }
+
+
+/* A/B mockup composition: state A is progress + empty state beside shop;
+   state B puts requested documents first and the shop summary in the side rail. */
+@media (min-width:900px) {
+  .reviewLayout.requestedScreen { grid-template-columns:minmax(0,1.2fr) minmax(320px,.82fr); gap:24px; align-items:start; }
+  .reviewLayout.clearScreen { grid-template-columns:minmax(0,1.2fr) minmax(320px,.82fr); gap:24px; align-items:start; }
+  .requestedScreen > .reviewCard { padding:0; overflow:hidden; }
+  .requestedScreen > aside.reviewProgressGrid,
+  .clearScreen > aside.reviewProgressGrid { display:block; padding:0; background:transparent; box-shadow:none; }
+  .requestedScreen > aside :global(.shopSummary),
+  .clearScreen > aside :global(.shopSummary) { padding:24px; border:1px solid #e8e2d7; border-radius:16px; background:#fffefa; box-shadow:0 8px 24px rgb(30 48 34 / 5%); }
+  .clearScreen > section.reviewProgressGrid { display:flex; flex-direction:column; gap:22px; padding:24px; }
+  .clearScreen .reviewTracker { width:100%; }
+  .clearScreen .rebuiltCenter .noRequests { width:100%; min-height:126px; }
+}
+@media (max-width:899px) {
+  .reviewLayout.requestedScreen,.reviewLayout.clearScreen { display:flex; flex-direction:column; }
+  .requestedScreen > .reviewCard,.requestedScreen > aside,
+  .clearScreen > section,.clearScreen > aside { width:100%; }
+  .requestedScreen > aside.reviewProgressGrid,
+  .clearScreen > aside.reviewProgressGrid { padding:0; background:transparent; box-shadow:none; }
+}
