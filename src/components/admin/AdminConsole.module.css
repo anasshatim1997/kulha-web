@@ -5543,10 +5543,12 @@
 .kulhaAdminShell .sidebarSectionLabel,
 .kulhaAdminShell .sidebarNavText,
 .kulhaAdminShell .sidebarProfileCopy {
-  display: none;
+  display: initial;
+  visibility: hidden;
   opacity: 0;
   white-space: nowrap;
-  transition: opacity 140ms ease;
+  transform: translateX(-5px);
+  transition: opacity 180ms ease, transform 180ms ease, visibility 180ms ease;
 }
 .kulhaAdminShell .sidebarNav {
   gap: 18px;
@@ -5629,8 +5631,9 @@
 .kulhaAdminShell .adminSidebar:focus-within .sidebarNavText,
 .kulhaAdminShell .adminSidebar:hover .sidebarProfileCopy,
 .kulhaAdminShell .adminSidebar:focus-within .sidebarProfileCopy {
-  display: initial;
+  visibility: visible;
   opacity: 1;
+  transform: translateX(0);
 }
 .kulhaAdminShell .adminSidebar:hover .sidebarNav,
 .kulhaAdminShell .adminSidebar:focus-within .sidebarNav { padding-inline: 10px; }
@@ -5724,9 +5727,14 @@
   border-color: #c7d9c9;
   background: #eaf2eb;
 }
-.kulhaAdminShell .merchantDetail,
-.kulhaAdminShell .offerDetail,
+.kulhaAdminShell .merchantDetails,
 .kulhaAdminShell .caseDetailV20 {
+  border: 0;
+  border-radius: 0;
+  background: #fff;
+  box-shadow: none;
+}
+.kulhaAdminShell .offerWorkspace > section:nth-child(2) {
   border: 0;
   border-radius: 0;
   background: #fff;
@@ -5734,6 +5742,10 @@
 }
 .kulhaAdminShell .caseDetailGridV20 {
   grid-template-columns: minmax(0, 1fr) minmax(190px, 25%);
+}
+.kulhaAdminShell .caseContextPanelV20 {
+  border-inline-start: 1px solid #ece8df;
+  background: #fbfaf6;
 }
 .kulhaAdminShell .auditExplorer {
   grid-template-columns: minmax(0, 1.8fr) minmax(260px, .8fr);
