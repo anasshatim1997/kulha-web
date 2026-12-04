@@ -228,7 +228,7 @@ export function AdminConsole({locale,page}:{locale:SiteLocale;page:PageKey}){
     const [merchants,setMerchants]=useState<Page<Merchant>|null>(null);const [merchantStatus,setMerchantStatus]=useState("PENDING");const [merchantPage,setMerchantPage]=useState(()=>Math.max(0,Number(searchParams.get("page"))||0));const requestedMerchantId=useRef(page==="merchant-review"?searchParams.get("selected"):null);const [selectedMerchant,setSelectedMerchant]=useState<Merchant|null>(null);const [merchantViewMode,setMerchantViewMode]=useState<"read"|"verify">("read");const [merchantAction,setMerchantAction]=useState<MerchantAction|null>(null);const [checks,setChecks]=useState([false,false,false]);const [merchantDocumentsReady,setMerchantDocumentsReady]=useState(false);const [tabCounts,setTabCounts]=useState<{pending:number|null;info:number|null;approved:number|null;rejected:number|null}>({pending:null,info:null,approved:null,rejected:null});
     const [offers,setOffers]=useState<Page<Offer>|null>(null);const [offerStatus,setOfferStatus]=useState("");const [offerPage,setOfferPage]=useState(()=>Math.max(0,Number(searchParams.get("page"))||0));const requestedOfferId=useRef(page==="offer-moderation"?searchParams.get("selected"):null);const [selectedOffer,setSelectedOffer]=useState<Offer|null>(null);const [offerViewMode,setOfferViewMode]=useState<"read"|"write">("read");const [offerAction,setOfferAction]=useState<OfferAction>("suspend");
     const [cases,setCases]=useState<Page<CaseItem>|null>(null);const [caseStatus,setCaseStatus]=useState("OPEN");const [casePage,setCasePage]=useState(()=>Math.max(0,Number(searchParams.get("page"))||0));const requestedCaseReference=useRef(page==="support-cases"?searchParams.get("selected"):null);const [selectedCase,setSelectedCase]=useState<{summary:CaseItem;timeline:Timeline[]}|null>(null);const [caseCounts,setCaseCounts]=useState<{open:number|null;escalated:number|null;waiting:number|null;resolved:number|null}>({open:null,escalated:null,waiting:null,resolved:null});
-    const [audit,setAudit]=useState<AuditPage|null>(null);const [auditPage,setAuditPage]=useState(0);const [auditPageSize,setAuditPageSize]=useState(AUDIT_PAGE_SIZE);const [selectedAuditId,setSelectedAuditId]=useState<string|null>(null);const [auditSearch,setAuditSearch]=useState("");const [auditFrom,setAuditFrom]=useState("");const [auditTo,setAuditTo]=useState("");const [auditAction,setAuditAction]=useState("");const [auditResult,setAuditResult]=useState("");const [auditQuickRange,setAuditQuickRange]=useState<"today"|"7"|"30"|null>(null);const [auditFiltersExpanded,setAuditFiltersExpanded]=useState(false);
+    const [audit,setAudit]=useState<AuditPage|null>(null);const [auditPage,setAuditPage]=useState(0);const [auditPageSize,setAuditPageSize]=useState(AUDIT_PAGE_SIZE);const [selectedAuditId,setSelectedAuditId]=useState<string|null>(null);const [auditSearch,setAuditSearch]=useState("");const [auditFrom,setAuditFrom]=useState("");const [auditTo,setAuditTo]=useState("");const [auditAction,setAuditAction]=useState("");const [auditResult,setAuditResult]=useState("");const [auditQuickRange,setAuditQuickRange]=useState<"today"|"7"|"30"|null>(null);const [auditFiltersExpanded,setAuditFiltersExpanded]=useState(true);
     const [reason,setReason]=useState("");const [disclosureReason,setDisclosureReason]=useState("");const [internalNote,setInternalNote]=useState("");const [draftMessage,setDraftMessage]=useState("");const [sendToCustomer,setSendToCustomer]=useState(true);const [revealed,setRevealed]=useState<{fullName:string;email:string;phone:string|null}|null>(null);const [working,setWorking]=useState(false);
 
     useEffect(()=>{if(page!=="audit-log")return;const timeout=window.setTimeout(()=>setAuditSearch(query.trim()),280);return()=>window.clearTimeout(timeout);},[page,query]);
@@ -1027,27 +1027,25 @@ export function AdminConsole({locale,page}:{locale:SiteLocale;page:PageKey}){
                         <div><h2>{auditUi.history}</h2><p>{auditUi.latest}</p></div>
                         <span>{audit.total.toLocaleString(loc(locale))} · {t.audit}</span>
                     </div>
-                    <div className={styles.auditEventList} role="list" aria-label={auditUi.history}>
-                        {auditItems.map((item,index)=>{
-                            const day=auditDateGroup(item.createdAt);const previous=index>0?auditDateGroup(auditItems[index-1].createdAt):null;
-                            const ActionIcon=item.action.startsWith("merchant")?Store:item.action.startsWith("offer")?Tag:item.action.startsWith("support")?LifeBuoy:ShieldCheck;
-                            const eventTone=item.action.startsWith("merchant")?styles.auditEventIconMerchant:item.action.startsWith("offer")?styles.auditEventIconOffer:item.action.startsWith("support")?styles.auditEventIconSupport:styles.auditEventIconSecurity;
-                            return <div key={item.id} role="listitem" className={styles.auditEventGroup}>
-                                {day.key!==previous?.key&&<div className={styles.auditDayDivider}><span>{day.label}</span><i/></div>}
-                                <button type="button" data-testid="audit-record-row" aria-label={`${auditActionLabel(item.action,locale)} · ${item.actorName}`} aria-pressed={selectedAuditId===item.id} className={selectedAuditId===item.id?styles.auditEventSelected:styles.auditEvent} onClick={()=>{setSelectedAuditId(item.id);}}>
-                                    <span className={`${styles.auditEventAvatar} ${eventTone}`} aria-hidden="true"><ActionIcon size={17} strokeWidth={2}/></span>
-                                    <span className={styles.auditEventCopy}>
-                                        <strong>{auditActionLabel(item.action,locale)}</strong>
-                                        <span>{item.actorName} · {auditCategoryLabel(item.action,locale)}</span>
-                                        <small>{item.targetType} · {item.targetId}{item.reason?" · "+item.reason:""}</small>
-                                    </span>
-                                    <span className={styles.auditEventMeta}>
-                                        <time dateTime={item.createdAt}>{shortDateTime(item.createdAt,locale)}</time>
-                                        {resultPill(item.result)}
-                                    </span>
-                                </button>
-                            </div>;
-                        })}
+                    <div className={styles.auditTableScroll}>
+                        <table className={styles.auditTable} aria-label={auditUi.history}>
+                            <thead><tr>
+                                <th>{locale==="fr"?"DATE ET HEURE":locale==="ar"?"التاريخ والوقت":"DATE & TIME"}</th>
+                                <th>{t.person}</th>
+                                <th>{t.action}</th>
+                                <th>{t.record}</th>
+                                <th>{t.result}</th>
+                            </tr></thead>
+                            <tbody>
+                                {auditItems.map(item=><tr key={item.id} data-testid="audit-record-row" aria-selected={selectedAuditId===item.id} className={selectedAuditId===item.id?styles.auditTableRowSelected:styles.auditTableRow} onClick={()=>setSelectedAuditId(item.id)}>
+                                    <td><time dateTime={item.createdAt}>{shortDateTime(item.createdAt,locale)}</time></td>
+                                    <td><strong>{item.actorName}</strong></td>
+                                    <td>{auditActionLabel(item.action,locale)}</td>
+                                    <td><strong>{item.targetType}</strong><small>{item.targetId}</small></td>
+                                    <td>{resultPill(item.result)}</td>
+                                </tr>)}
+                            </tbody>
+                        </table>
                     </div>
                     {!auditItems.length&&<p className={styles.empty}>{auditSearch?auditUi.noMatches:t.empty}</p>}
                     <div className={styles.auditPaginationBar}>
