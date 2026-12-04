@@ -1131,3 +1131,13 @@
 
 .rebuiltCenter .emptyStateWrap{display:grid;gap:16px;width:100%;min-width:0}
 .rebuiltCenter .noRequests{display:flex;flex-direction:row;align-items:center;gap:18px}
+
+.teamMessageCard{display:grid;gap:0;overflow:hidden;border:1px solid #e8e2d7;border-radius:16px;background:#fffefa;box-shadow:0 8px 24px rgb(30 48 34 / 5%)}
+.teamMessageCard>header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:18px 22px;border-bottom:1px solid #eee8dc}
+.teamMessageCard>header h2{margin:0;color:#173d2e;font-size:16px;font-weight:900}
+.teamMessageCard>header time{color:#718075;font-size:11px;font-weight:750;white-space:nowrap}
+.teamMessageBody{display:flex;align-items:flex-start;gap:12px;padding:20px}
+.teamMessageBody>span{display:grid;place-items:center;flex:0 0 36px;width:36px;height:36px;border-radius:50%;background:#0a4a35;color:#fff;font-size:14px;font-weight:900}
+.teamMessageBody>div{min-width:0}
+.teamMessageBody strong{display:block;margin:2px 0 7px;color:#173d2e;font-size:13px;font-weight:900}
+.teamMessageBody p{margin:0;color:#405548;font-size:14px;line-height:1.6;white-space:pre-wrap;overflow-wrap:anywhere}
