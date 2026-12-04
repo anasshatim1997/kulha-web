@@ -82,6 +82,7 @@ export function MerchantDocumentCenter({ locale, embedded = false, onWorkflowSta
         const chosen=selection[doc.id]; let file=chosen?.file;
         if(doc.code==="CNIE" && !file && chosen?.front && chosen?.back) file=await combineSides(chosen.front,chosen.back);
         if(!file)continue;
+        const issue=valid(file,t); if(issue){failed=true;setSelection(prev=>({...prev,[doc.id]:{...prev[doc.id],error:issue}}));continue;}
         await api.post("/merchants/me/documents/"+doc.id+"/upload",{fileName:file.name,contentType:mime(file),contentBase64:encode(new Uint8Array(await file.arrayBuffer()))},{timeoutMs:60000});
         setSelection(prev=>({...prev,[doc.id]:{}}));
       }catch{failed=true;setSelection(prev=>({...prev,[doc.id]:{...prev[doc.id],error:t.uploadError}}));}
