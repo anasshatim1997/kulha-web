@@ -1095,3 +1095,9 @@
   .requestedScreen > aside.reviewProgressGrid,
   .clearScreen > aside.reviewProgressGrid { padding:0; background:transparent; box-shadow:none; }
 }
+
+.rebuiltCenter .cniePdfChoice{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:10px 12px;border:1px solid #e2e8df;border-radius:10px;background:#fff}
+.rebuiltCenter .cniePdfChoice label{display:inline-flex;align-items:center;gap:8px;min-height:42px;color:#17543a;font-size:13px;font-weight:800;cursor:pointer}
+.rebuiltCenter .cniePdfChoice button{min-height:40px;padding:0 8px;border:0;background:transparent;color:#175b3c;font-size:13px;font-weight:750;text-decoration:underline;cursor:pointer}
+.rebuiltCenter .cniePdfChoice input{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap}
+.rebuiltCenter .cniePdfChoice:focus-within{outline:3px solid #e8b52e;outline-offset:2px}
