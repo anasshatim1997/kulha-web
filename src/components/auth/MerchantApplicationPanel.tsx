@@ -430,15 +430,10 @@ export function MerchantApplicationPanel() {
         const needsInfo = merchant.status === "INFO_REQUIRED";
         const actionRequired = documentWorkflowStatus === "ACTION_REQUIRED" && !suspended;
         const received = documentWorkflowStatus === "RECEIVED";
-        const reviewTitle = actionRequired ? pick(locale, "Documents à transmettre", "Documents à transmettre", "الوثائق المطلوب إرسالها") : received ? pick(locale, "Dossier en cours d’examen", "Dossier en cours d’examen", "الملف قيد المراجعة") : needsInfo ? t.infoRequiredTitle : suspended ? t.suspendedTitle : t.pendingTitle;
+        const reviewTitle = actionRequired ? pick(locale, "Documents to submit", "Documents à transmettre", "الوثائق المطلوب إرسالها") : received ? pick(locale, "Application under review", "Dossier en cours d’examen", "الملف قيد المراجعة") : needsInfo ? t.infoRequiredTitle : suspended ? t.suspendedTitle : t.pendingTitle;
         const reviewBody = actionRequired ? pick(locale, "L’équipe KULHA! vous a demandé des documents pour poursuivre l’examen de votre dossier.", "The KULHA! team has requested documents to continue reviewing your application.", "طلب فريق KULHA! وثائق إضافية لمواصلة مراجعة ملفك.") : received ? pick(locale, "Les informations de votre commerce ont été transmises. L’équipe KULHA! examine votre dossier.", "Your shop details have been submitted. The KULHA! team is reviewing your application.", "تم إرسال معلومات متجرك. يقوم فريق KULHA! بمراجعة ملفك.") : needsInfo ? t.infoRequiredBody : suspended ? t.suspendedBody : t.pendingBody;
         return (
             <Shell key={needsInfo ? "info-required" : "pending"} locale={locale}>
-                <nav className={documentStyles.merchantTopbar} aria-label="KULHA! Shop Space">
-                    <Link href={localePath(locale, "/merchant/dashboard")} className={documentStyles.brandMark} aria-label="KULHA! Shop Space">
-                        <span>KULHA<span>!</span></span><small>SHOP SPACE</small>
-                    </Link>
-                </nav>
                 <header className={`mw-head mw-rise ${documentStyles.reviewHeader}`}>
                     <div className={documentStyles.reviewHeading}>
                         <h1 className="mw-title">{reviewTitle}</h1>
