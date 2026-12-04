@@ -71,7 +71,7 @@ export function MerchantDocumentCenter({ locale, embedded = false, onWorkflowSta
   useEffect(()=>{onWorkflowStatusChange?.(status);},[onWorkflowStatusChange,status]);
   function choose(id:string, key:"file"|"front"|"back", file?:File) {
     if(!file)return; const issue=key!=="file" && !["image/jpeg","image/png"].includes(mime(file)) ? t.type : valid(file,t);
-    setSelection(prev=>({...prev,[id]:{...prev[id],[key]:issue?undefined:file,error:issue}}));
+    const cnie=documents.some(doc=>doc.id===id&&doc.code==="CNIE"); setSelection(prev=>({...prev,[id]:{...prev[id],...(cnie&&key==="file"?{front:undefined,back:undefined}:cnie&&key!=="file"?{file:undefined}:{}),[key]:issue?undefined:file,error:issue}}));
   }
   function remove(id:string,key:"file"|"front"|"back") {setSelection(prev=>({...prev,[id]:{...prev[id],[key]:undefined,error:""}}));}
   async function submit() {
