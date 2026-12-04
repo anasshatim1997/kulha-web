@@ -113,12 +113,10 @@ function CheckIcon() {
     );
 }
 
-function Tracker({ t, current }: { t: Copy; current: 2 | 3 | 4 }) {
+function Tracker({ t, current }: { t: Copy; current: 2 }) {
     const steps = [
-        [t.reviewStep1, t.reviewStep1Body],
-        [t.reviewStep2, ""],
-        [t.reviewStep3, ""],
-        [t.reviewStep4, ""],
+        [t.trackSend, t.trackSendBody],
+        [t.trackReview, t.trackReviewBody],
     ] as const;
     return (
         <ol className="mw-tracker" aria-label={t.trackerLabel}>
@@ -452,7 +450,7 @@ export function MerchantApplicationPanel() {
                     </> : <>
                         <section className={documentStyles.reviewProgressGrid} aria-label={t.trackerLabel}>
                             <div className={documentStyles.reviewTracker}>
-                                <Tracker t={t} current={received ? 3 : 2} />
+                                <Tracker t={t} current={2} />
                             </div>
                             <MerchantDocumentCenter locale={locale} embedded onWorkflowStatusChange={setDocumentWorkflowStatus} />
                         </section>
