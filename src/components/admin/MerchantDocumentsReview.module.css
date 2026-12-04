@@ -143,3 +143,5 @@
   .presetGrid { grid-template-columns: minmax(0,1fr); }
   .filePreview > img,.filePreview > iframe { max-height: 220px; height: 220px; }
 }
+
+.empty { margin: 0; padding: 12px; color: #758075; font-size: 11px; line-height: 1.4; }
