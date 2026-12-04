@@ -48,7 +48,7 @@ async function combineSides(front: File, back: File) {
   return new File([blob],"cnie-recto-verso.jpg",{type:"image/jpeg"});
 }
 
-export function MerchantDocumentCenter({ locale, embedded = false, onWorkflowStatusChange }: { locale: SiteLocale; embedded?: boolean; onWorkflowStatusChange?: (status: "LOADING" | "ACTION_REQUIRED" | "RECEIVED" | "ACCEPTED") => void }) {
+export function MerchantDocumentCenter({ locale, embedded = false, onWorkflowStatusChange }: { locale: SiteLocale; embedded?: boolean; onWorkflowStatusChange?: (status: "LOADING" | "ERROR" | "ACTION_REQUIRED" | "RECEIVED" | "ACCEPTED") => void }) {
   const t=text[locale], [documents,setDocuments]=useState<Requirement[]>([]), [selection,setSelection]=useState<Record<string,Selection>>({});
   const [loading,setLoading]=useState(true), [error,setError]=useState(""), [sending,setSending]=useState(false), [notice,setNotice]=useState("");
   const refresh=useCallback(async()=>{setError("");try{setDocuments(await api.get<Requirement[]>("/merchants/me/documents"));}catch(e){setError(describeError(e)||t.error);}finally{setLoading(false);}},[t.error]);
@@ -56,7 +56,7 @@ export function MerchantDocumentCenter({ locale, embedded = false, onWorkflowSta
   const actionable=documents.filter(d=>d.status==="REQUESTED" && d.code!=="PATENT");
   const received=documents.filter(d=>d.code!=="PATENT" && (d.status==="SUBMITTED" || d.status==="ACCEPTED")).length;
   const completeIds=useMemo(()=>actionable.filter(d=>d.code==="CNIE"?(Boolean(selection[d.id]?.file&&mime(selection[d.id]!.file! )==="application/pdf")||Boolean(selection[d.id]?.front&&selection[d.id]?.back)):Boolean(selection[d.id]?.file)).map(d=>d.id),[actionable,selection]);
-  const status=loading||Boolean(error)?"LOADING":actionable.length>0?"ACTION_REQUIRED":"RECEIVED";
+  const status=loading?"LOADING":error?"ERROR":actionable.length>0?"ACTION_REQUIRED":"RECEIVED";
   useEffect(()=>{onWorkflowStatusChange?.(status);},[onWorkflowStatusChange,status]);
   function choose(id:string, key:"file"|"front"|"back", file?:File) {
     if(!file)return; const issue=key!=="file" && !["image/jpeg","image/png"].includes(mime(file)) ? t.type : valid(file,t);
