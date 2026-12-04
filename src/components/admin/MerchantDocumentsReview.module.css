@@ -56,3 +56,18 @@
   .status { margin-inline-start: 43px; }
   .instructions,.requestMessage,.due,.file,.actions,.requestForm { margin-inline-start: 0; }
 }
+
+.teamMessageEditor{display:grid;gap:12px;margin:18px 0;padding:18px;border:1px solid #e3e9df;border-radius:14px;background:#f8faf5}
+.teamMessageEditorHead strong{display:block;color:#173d2e;font-size:14px;font-weight:900}
+.teamMessageEditorHead p{margin:4px 0 0;color:#65766a;font-size:12px;line-height:1.45}
+.currentTeamMessage{padding:12px 14px;border:1px solid #ecd27d;border-radius:10px;background:#fff6d9}
+.currentTeamMessage>div{display:flex;justify-content:space-between;gap:10px;color:#52675a;font-size:11px}
+.currentTeamMessage>div strong{font-weight:900}
+.currentTeamMessage>div time{white-space:nowrap}
+.currentTeamMessage>p{margin:8px 0 4px;color:#1d523a;font-size:12px;font-weight:900}
+.currentTeamMessage blockquote{margin:0;color:#3c5145;font-size:13px;line-height:1.55;white-space:pre-wrap;overflow-wrap:anywhere}
+.teamMessageForm{display:grid;justify-items:start;gap:10px}
+.teamMessageForm textarea{width:100%;min-height:78px;padding:11px 12px;border:1px solid #d9e2d8;border-radius:9px;background:#fff;color:#173d2e;font:inherit;font-size:13px;resize:vertical}
+.teamMessageForm button{min-height:42px;padding:0 15px;border:0;border-radius:9px;background:#064431;color:#fff;font:inherit;font-size:12px;font-weight:900;cursor:pointer}
+.teamMessageForm button:disabled{background:#aab9af;cursor:not-allowed}
+.teamMessageForm textarea:focus-visible,.teamMessageForm button:focus-visible{outline:3px solid #fdbe2e;outline-offset:2px}
