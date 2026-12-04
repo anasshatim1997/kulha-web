@@ -407,7 +407,6 @@ export function AdminConsole({locale,page}:{locale:SiteLocale;page:PageKey}){
     const selectedAudit=auditItems.find(item=>item.id===selectedAuditId)??null;
     const hasAuditFilters=Boolean(auditSearch||auditFrom||auditTo||auditAction||auditResult);
     const activeAuditAdvancedCount=[Boolean(auditFrom||auditTo),Boolean(auditAction),Boolean(auditResult)].filter(Boolean).length;
-    const auditDateGroup=(value:string)=>{const date=new Date(value);if(Number.isNaN(date.getTime()))return {key:"unknown",label:"—"};return {key:`${date.getFullYear()}-${date.getMonth()}-${date.getDate()}`,label:date.toLocaleDateString(loc(locale),{weekday:"long",day:"numeric",month:"long",year:"numeric"})};};
     const auditUi=auditText[locale];
     const resultLabel=(r:string)=>r==="SUCCESS"?t.success:r==="DENIED"?t.denied:r==="FAILED"?auditUi.failed:r;
     const resultTone=(r:string)=>r==="SUCCESS"?styles.toneOk:r==="DENIED"||r==="FAILED"?styles.toneBad:styles.toneMuted;
