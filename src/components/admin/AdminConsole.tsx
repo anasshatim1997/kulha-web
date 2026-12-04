@@ -731,74 +731,77 @@ export function AdminConsole({locale,page}:{locale:SiteLocale;page:PageKey}){
                             </div>
                             <div className={styles.merchantDetailHeaderActions}>
                                 <span className={styles.pill+" "+merchantTone(selectedMerchant.status)}>{merchantLabel(selectedMerchant.status)}</span>
-                                <button type="button" className={styles.merchantModeButton} aria-pressed={merchantViewMode==="verify"} onClick={()=>setMerchantViewMode(current=>current==="read"?"verify":"read")}>
-                                    {merchantViewMode==="read"?<><ShieldCheck size={17} aria-hidden="true"/>{t.merchantVerifyButton}</>:<><Eye size={17} aria-hidden="true"/>{t.merchantReadButton}</>}
-                                </button>
                             </div>
                         </header>
                         <div className={styles.merchantDetailScroll}>
-                            {merchantViewMode==="read"?<div className={styles.merchantReadMode} data-testid="merchant-review-read-mode">
-                                <div className={styles.merchantReadModeHeading}><div><span>{locale==="fr"?"DOSSIER TRANSMIS":locale==="ar"?"الملف المقدم":"SUBMITTED PROFILE"}</span><h3>{t.businessDetails}</h3></div><small>{dateTime(selectedMerchant.createdAt,locale)}</small></div>
-                                <div className={styles.merchantReadGroups}>
-                                    <article className={styles.merchantReadGroup}>
-                                        <header><span><Store size={19}/></span><div><strong>{t.merchantIdentityGroup}</strong><small>{locale==="fr"?"Informations principales":locale==="ar"?"المعلومات الأساسية":"Core business information"}</small></div></header>
-                                        <dl><div><dt>{t.business}</dt><dd>{selectedMerchant.businessType||"—"}</dd></div><div><dt>{locale==="fr"?"Ville":locale==="ar"?"المدينة":"City"}</dt><dd>{selectedMerchant.city||"—"}</dd></div></dl>
-                                    </article>
-                                    <article className={styles.merchantReadGroup}>
-                                        <header><span><Mail size={19}/></span><div><strong>{t.merchantContactGroup}</strong><small>{locale==="fr"?"Coordonnées du responsable":locale==="ar"?"بيانات المسؤول":"Owner contact information"}</small></div></header>
-                                        <dl><div><dt>{t.owner}</dt><dd>{selectedMerchant.ownerEmail||"—"}</dd></div><div><dt>{t.phone}</dt><dd>{selectedMerchant.phone||"—"}</dd></div></dl>
-                                    </article>
-                                    <article className={styles.merchantReadGroup}>
-                                        <header><span><MapPin size={19}/></span><div><strong>{t.merchantEstablishmentGroup}</strong><small>{locale==="fr"?"Localisation et disponibilité":locale==="ar"?"الموقع وأوقات العمل":"Location and opening times"}</small></div></header>
-                                        <dl><div><dt>{t.address}</dt><dd>{selectedMerchant.address||selectedMerchant.city||"—"}</dd></div><div><dt>{t.hours}</dt><dd>{selectedMerchant.openingHours||"—"}</dd></div></dl>
-                                    </article>
-                                </div>
-                                <MerchantDocumentsReview merchantId={selectedMerchant.id} locale={locale} onRequiredDocumentsReady={setMerchantDocumentsReady}/>
-                            </div>:<div className={styles.merchantVerifyMode} data-testid="merchant-review-workflow">
-                                <MerchantDocumentsReview merchantId={selectedMerchant.id} locale={locale} onRequiredDocumentsReady={setMerchantDocumentsReady}/>
-                                <div className={styles.merchantStepper} aria-label={t.application}>
-                                    <div className={styles.stepDone}><span>✓</span><strong>{t.stageApplication}</strong></div>
-                                    <div className={styles.stepCurrent}><span>2</span><strong>{t.stageChecks}</strong></div>
-                                    <div className={styles.stepPending}><span>3</span><strong>{t.stageDecision}</strong></div>
-                                </div>
-                                <section className={styles.merchantVerificationWorkspace}>
-                                    <div className={styles.merchantVerificationHeading}>
-                                        <div><h3>{t.merchantVerificationTitle}</h3><p>{t.merchantVerificationLead}</p></div>
-                                        <span><strong>{checks.filter(Boolean).length}/3</strong><small>{locale==="fr"?"vérifié(s) sur 3":locale==="ar"?"تم التحقق من 3":"verified of 3"}</small></span>
+                            <div className={styles.merchantReviewBody}>
+                                <section className={styles.merchantReadMode} data-testid="merchant-review-read-mode">
+                                    <div className={styles.merchantReadModeHeading}><div><span>{locale==="fr"?"INFORMATIONS DÉCLARÉES":locale==="ar"?"المعلومات المصرح بها":"DECLARED INFORMATION"}</span><h3>{t.businessDetails}</h3></div><small>{dateTime(selectedMerchant.createdAt,locale)}</small></div>
+                                    <div className={styles.merchantReadGroups}>
+                                        <article className={styles.merchantReadGroup}>
+                                            <header><span><Store size={18}/></span><div><strong>{t.merchantIdentityGroup}</strong><small>{locale==="fr"?"Informations principales":locale==="ar"?"المعلومات الأساسية":"Core business information"}</small></div></header>
+                                            <dl><div><dt>{t.business}</dt><dd>{selectedMerchant.businessType||"—"}</dd></div><div><dt>{locale==="fr"?"Ville":locale==="ar"?"المدينة":"City"}</dt><dd>{selectedMerchant.city||"—"}</dd></div></dl>
+                                        </article>
+                                        <article className={styles.merchantReadGroup}>
+                                            <header><span><Mail size={18}/></span><div><strong>{t.merchantContactGroup}</strong><small>{locale==="fr"?"Coordonnées du propriétaire":locale==="ar"?"بيانات المالك":"Owner contact details"}</small></div></header>
+                                            <dl><div><dt>{t.owner}</dt><dd>{selectedMerchant.ownerEmail||"—"}</dd></div><div><dt>{t.phone}</dt><dd>{selectedMerchant.phone||"—"}</dd></div></dl>
+                                        </article>
+                                        <article className={styles.merchantReadGroup}>
+                                            <header><span><MapPin size={18}/></span><div><strong>{t.merchantEstablishmentGroup}</strong><small>{locale==="fr"?"Adresse et horaires":locale==="ar"?"العنوان وساعات العمل":"Address and opening hours"}</small></div></header>
+                                            <dl><div><dt>{t.address}</dt><dd>{selectedMerchant.address||selectedMerchant.city||"—"}</dd></div><div><dt>{t.hours}</dt><dd>{selectedMerchant.openingHours||"—"}</dd></div></dl>
+                                        </article>
                                     </div>
-                                    <div className={styles.merchantVerificationProgress}><span style={{width:`${checks.filter(Boolean).length/3*100}%`}}/></div>
-                                    <div className={styles.merchantVerificationChecks}>
-                                        {[
-                                            {title:t.merchantIdentityCheck,description:t.merchantIdentityCheckHelp},
-                                            {title:t.merchantContactCheck,description:t.merchantContactCheckHelp},
-                                            {title:t.merchantAddressCheck,description:t.merchantAddressCheckHelp}
-                                        ].map((item,index)=><label key={item.title} className={checks[index]?styles.merchantVerificationCheckDone:styles.merchantVerificationCheck}>
-                                            <input type="checkbox" checked={checks[index]} onChange={event=>setChecks(current=>current.map((value,position)=>position===index?event.target.checked:value))}/>
-                                            <span className={styles.merchantVerificationNumber}>{String(index+1).padStart(2,"0")}</span>
-                                            <span className={styles.merchantVerificationCopy}><strong>{item.title}</strong><small>{item.description}</small></span>
-                                            <span className={styles.merchantVerificationState}>{checks[index]?t.merchantCheckComplete:t.merchantCheckPending}</span>
-                                        </label>)}
-                                    </div>
-                                    <p className={styles.merchantApprovalNote}>{t.approveUnlocks}</p>
                                 </section>
-                                <section className={styles.merchantDecision+" "+styles.merchantModalDecision} data-testid="merchant-review-decision">
-                                    <div className={styles.sectionHeading}><h3>{t.decision}</h3><span>{locale==="fr"?"Étape 3 sur 3":locale==="ar"?"الخطوة 3 من 3":"Step 3 of 3"}</span></div>
-                                    <div className={styles.segment} role="group" aria-label={t.decision}>
-                                        <button type="button" aria-pressed={merchantAction==="approve"} className={styles.segApprove+" "+(merchantAction==="approve"?styles.segOn:"")} disabled={working||!merchantDocumentsReady||checks.some(value=>!value)} onClick={()=>setMerchantAction("approve")}><CheckCircle2 size={17} strokeWidth={2.1} aria-hidden="true"/>{t.approve}</button>
-                                        <button type="button" aria-pressed={merchantAction==="request-information"} className={styles.segInfo+" "+(merchantAction==="request-information"?styles.segOn:"")} disabled={working} onClick={()=>setMerchantAction("request-information")}><FileText size={17} strokeWidth={2.1} aria-hidden="true"/>{t.requestInfo}</button>
-                                        <button type="button" aria-pressed={merchantAction==="reject"} className={styles.segReject+" "+(merchantAction==="reject"?styles.segOn:"")} disabled={working} onClick={()=>setMerchantAction("reject")}><X size={17} strokeWidth={2.2} aria-hidden="true"/>{t.reject}</button>
-                                    </div>
-                                    {merchantAction&&<div className={styles.merchantDecisionFields}>
-                                        <label className={styles.field}><span>{t.reason}</span><textarea rows={2} value={reason} onChange={event=>setReason(event.target.value)} maxLength={500}/></label>
-                                        <label className={styles.field}><span>{t.internalNote} · {t.optional}</span><textarea rows={2} value={internalNote} onChange={event=>setInternalNote(event.target.value)} placeholder={t.optional}/></label>
-                                    </div>}
+                                <section className={styles.merchantDocumentColumn} aria-label={t.documents}>
+                                    <MerchantDocumentsReview merchantId={selectedMerchant.id} locale={locale} onRequiredDocumentsReady={setMerchantDocumentsReady}/>
                                 </section>
-                            </div>}
+                            </div>
+                            <div className={styles.merchantStepper} aria-label={t.application}>
+                                <div className={styles.stepDone}><span>✓</span><strong>{t.stageApplication}</strong></div>
+                                <div className={styles.stepCurrent}><span>2</span><strong>{t.stageChecks}</strong></div>
+                                <div className={styles.stepPending}><span>3</span><strong>{t.stageDecision}</strong></div>
+                            </div>
+                            <section className={styles.merchantVerificationWorkspace} aria-label={t.merchantVerificationTitle}>
+                                <div className={styles.merchantVerificationHeading}>
+                                    <div><h3>{t.merchantVerificationTitle}</h3><p>{t.merchantVerificationLead}</p></div>
+                                    <span><strong>{(checks.filter(Boolean).length+(merchantDocumentsReady?1:0))}/4</strong><small>{locale==="fr"?"vérifications sur 4":locale==="ar"?"عمليات تحقق من أصل 4":"checks complete of 4"}</small></span>
+                                </div>
+                                <div className={styles.merchantVerificationProgress}><span style={{width:(checks.filter(Boolean).length+(merchantDocumentsReady?1:0))/4*100+"%"}}/></div>
+                                <div className={styles.merchantVerificationChecks}>
+                                    {[
+                                        {title:t.merchantIdentityCheck,description:t.merchantIdentityCheckHelp},
+                                        {title:t.merchantContactCheck,description:t.merchantContactCheckHelp},
+                                        {title:t.merchantAddressCheck,description:t.merchantAddressCheckHelp}
+                                    ].map((item,index)=><label key={item.title} className={checks[index]?styles.merchantVerificationCheckDone:styles.merchantVerificationCheck}>
+                                        <input type="checkbox" checked={checks[index]} onChange={event=>setChecks(current=>current.map((value,position)=>position===index?event.target.checked:value))}/>
+                                        <span className={styles.merchantVerificationNumber}>{checks[index]?<CheckCircle2 size={17}/>:String(index+1).padStart(2,"0")}</span>
+                                        <span className={styles.merchantVerificationCopy}><strong>{item.title}</strong><small>{item.description}</small></span>
+                                        <span className={styles.merchantVerificationState}>{checks[index]?t.merchantCheckComplete:t.merchantCheckPending}</span>
+                                    </label>)}
+                                    <div className={merchantDocumentsReady?styles.merchantVerificationCheckDone:styles.merchantVerificationCheck}>
+                                        <span className={styles.merchantVerificationNumber}>{merchantDocumentsReady?<CheckCircle2 size={17}/>:<FileText size={17}/>}</span>
+                                        <span className={styles.merchantVerificationCopy}><strong>{t.documents}</strong><small>{merchantDocumentsReady?(locale==="fr"?"Pièces obligatoires validées":locale==="ar"?"تم التحقق من الوثائق الإلزامية":"Required documents accepted"):(locale==="fr"?"Pièces obligatoires à examiner":locale==="ar"?"الوثائق الإلزامية قيد المراجعة":"Required documents still need review")}</small></span>
+                                        <span className={styles.merchantVerificationState}>{merchantDocumentsReady?t.merchantCheckComplete:t.merchantCheckPending}</span>
+                                    </div>
+                                </div>
+                            </section>
+                            <section className={styles.merchantDecision+" "+styles.merchantModalDecision} data-testid="merchant-review-decision">
+                                <div className={styles.sectionHeading}><h3>{t.decision}</h3><span>{(checks.filter(Boolean).length+(merchantDocumentsReady?1:0))}/4</span></div>
+                                <div className={styles.segment} role="group" aria-label={t.decision}>
+                                    <button type="button" aria-pressed={merchantAction==="approve"} className={styles.segApprove+" "+(merchantAction==="approve"?styles.segOn:"")} disabled={working||!merchantDocumentsReady||checks.some(value=>!value)} onClick={()=>setMerchantAction("approve")}><CheckCircle2 size={16}/>{t.approve}</button>
+                                    <button type="button" aria-pressed={merchantAction==="request-information"} className={styles.segInfo+" "+(merchantAction==="request-information"?styles.segOn:"")} disabled={working} onClick={()=>setMerchantAction("request-information")}><FileText size={16}/>{t.requestInfo}</button>
+                                    <button type="button" aria-pressed={merchantAction==="reject"} className={styles.segReject+" "+(merchantAction==="reject"?styles.segOn:"")} disabled={working} onClick={()=>setMerchantAction("reject")}><X size={16}/>{t.reject}</button>
+                                </div>
+                                {merchantAction&&<div className={styles.merchantDecisionFields}>
+                                    <label className={styles.field}><span>{t.reason}</span><textarea rows={2} value={reason} onChange={event=>setReason(event.target.value)} maxLength={500}/></label>
+                                    <label className={styles.field}><span>{t.internalNote} · {t.optional}</span><textarea rows={2} value={internalNote} onChange={event=>setInternalNote(event.target.value)} placeholder={t.optional}/></label>
+                                </div>}
+                            </section>
                         </div>
-                        {merchantViewMode==="verify"&&<footer className={styles.merchantInlineFooter} data-testid="merchant-review-footer">
+                        <footer className={styles.merchantInlineFooter} data-testid="merchant-review-footer">
                             <p><ShieldCheck size={15} aria-hidden="true"/>{t.decisionNote}</p>
-                            <button type="button" className={styles.primary} disabled={working||!merchantAction||!reason.trim()||(merchantAction==="approve"&&(!merchantDocumentsReady||checks.some(value=>!value)))} onClick={()=>void submitMerchant()}><ShieldCheck size={16} strokeWidth={2.1} aria-hidden="true"/>{working?t.loading:t.save}</button>
-                        </footer>}
+                            <button type="button" className={styles.primary} disabled={working||!merchantAction||!reason.trim()||(merchantAction==="approve"&&(!merchantDocumentsReady||checks.some(value=>!value)))} onClick={()=>void submitMerchant()}><ShieldCheck size={16}/>{working?t.loading:t.save}</button>
+                        </footer>
                     </>}
                 </section>
             </div>
