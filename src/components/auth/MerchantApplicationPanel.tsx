@@ -437,6 +437,7 @@ export function MerchantApplicationPanel() {
             <Shell key={needsInfo ? "info-required" : "pending"} locale={locale}>
                 <header className={`mw-head mw-rise ${documentStyles.reviewHeader}`}>
                     <div className={documentStyles.reviewHeading}>
+                        <p className={documentStyles.reviewEyebrow}>{pick(locale, "PROFESSIONAL SPACE", "ESPACE PROFESSIONNEL", "المساحة المهنية")}</p>
                         <h1 className="mw-title">{reviewTitle}</h1>
                         <p className="mw-lead">{reviewBody}</p>
                         {actionRequired && <p className={documentStyles.mobileStep}>{pick(locale, "Step 2 of 4", "Étape 2 sur 4", "المرحلة 2 من 4")}</p>}
