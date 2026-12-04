@@ -44,7 +44,7 @@ const copy = {
         submitted: "Reçu · à vérifier", accepted: "Validé", open: "Ouvrir le fichier",
         accept: "Valider le document", requestAgain: "Demander un nouvel envoi",
         instructions: "Consigne au commerçant", due: "À transmettre avant le", note: "Expliquez ce qui doit être corrigé (obligatoire).",
-        request: "Demander une pièce", requestTitle: "Demander des pièces au commerçant",
+        request: "Demander une pièce", alreadyRequested: "déjà demandée", messageRequired: "Ajoutez le message qui accompagnera les pièces demandées.", requestTitle: "Demander des pièces au commerçant",
         requestHint: "Sélectionnez les justificatifs nécessaires à cette demande.",
         alreadyReceived: "déjà reçue", message: "Message · un seul pour toute la demande",
         messagePlaceholder: "Bonjour, pour finaliser la vérification, merci de nous transmettre les pièces sélectionnées.",
@@ -65,7 +65,7 @@ const copy = {
         submitted: "Received · needs review", accepted: "Accepted", open: "Open file",
         accept: "Verify document", requestAgain: "Request a replacement",
         instructions: "Instructions for the merchant", due: "Submit before", note: "Explain what needs to change (required).",
-        request: "Request a document", requestTitle: "Request documents from the merchant",
+        request: "Request a document", alreadyRequested: "already requested", messageRequired: "Add the message that will accompany the requested documents.", requestTitle: "Request documents from the merchant",
         requestHint: "Select the documents needed for this request.",
         alreadyReceived: "already received", message: "Message · one message for this request",
         messagePlaceholder: "Hello, to complete the review, please send us the selected documents.",
@@ -86,7 +86,7 @@ const copy = {
         submitted: "تم الاستلام · بحاجة إلى مراجعة", accepted: "مقبول", open: "فتح الملف",
         accept: "التحقق من الوثيقة", requestAgain: "طلب نسخة جديدة",
         instructions: "تعليمات لصاحب المتجر", due: "يرجى الإرسال قبل", note: "اشرح ما يجب تصحيحه (مطلوب).",
-        request: "طلب وثيقة", requestTitle: "طلب وثائق من صاحب المتجر",
+        request: "طلب وثيقة", alreadyRequested: "مطلوبة بالفعل", messageRequired: "أضف الرسالة التي سترافق طلب الوثائق.", requestTitle: "طلب وثائق من صاحب المتجر",
         requestHint: "حدد الوثائق المطلوبة في هذا الطلب.",
         alreadyReceived: "تم استلامها بالفعل", message: "رسالة · رسالة واحدة للطلب بالكامل",
         messagePlaceholder: "مرحباً، لإكمال المراجعة يرجى إرسال الوثائق المحددة.",
@@ -186,6 +186,7 @@ export function MerchantDocumentsReview({
     async function submitRequest(event: FormEvent<HTMLFormElement>) {
         event.preventDefault();
         if (!requestTypes.length) { setError(t.selectOne); return; }
+        if (!messageDraft.trim()) { setError(t.messageRequired); return; }
         setWorkingId("request");
         setError(null);
         try {
@@ -208,8 +209,8 @@ export function MerchantDocumentsReview({
             setMessageDraft("");
             await refresh();
         } catch {
-            setError(t.requestError);
             await refresh();
+            setError(t.requestError);
         } finally {
             setWorkingId(null);
         }
@@ -227,7 +228,15 @@ export function MerchantDocumentsReview({
     const required = items.filter((item) => item.required);
     const accepted = required.filter((item) => item.status === "ACCEPTED").length;
     const ready = required.every((item) => item.status === "ACCEPTED");
-    const hasCnie = items.some((item) => item.code.toUpperCase().includes("CNIE") || item.title.toLocaleLowerCase().includes("cnie"));
+    const existingForPreset = (preset: RequestPreset) => items.find((item) => {
+        const codeMatch = item.code.toUpperCase().includes(preset.code);
+        const title = item.title.toLocaleLowerCase(locale);
+        const titleMatch = preset.code === "CNIE" ? title.includes("cnie") || title.includes("identité") || title.includes("identity")
+            : preset.code === "REGISTRE_COMMERCE" ? title.includes("registre") || title.includes("register")
+            : preset.code === "PATENTE" ? title.includes("patente") || title.includes("tax")
+            : title.includes("ice");
+        return codeMatch || titleMatch;
+    });
     const selectedTitles = requestTypes.map((code) => presets[locale].find((item) => item.code === code)?.title).filter(Boolean) as string[];
 
     return (
@@ -306,11 +315,13 @@ export function MerchantDocumentsReview({
                     </div>
                     <div className={styles.presetGrid}>
                         {presets[locale].map((preset) => {
-                            const alreadyReceived = preset.code === "CNIE" && hasCnie;
+                            const existing = existingForPreset(preset);
+                            const alreadyReceived = Boolean(existing && (existing.fileName || existing.status === "SUBMITTED" || existing.status === "ACCEPTED"));
+                            const alreadyListed = Boolean(existing);
                             const selected = requestTypes.includes(preset.code);
-                            return <label key={preset.code} className={(selected ? styles.presetSelected : styles.preset) + (alreadyReceived ? " " + styles.presetDisabled : "")}>
-                                <input type="checkbox" checked={selected || alreadyReceived} disabled={alreadyReceived || workingId === "request"} onChange={() => toggleRequestType(preset.code)}/>
-                                <span>{preset.title}{alreadyReceived && <small>{t.alreadyReceived}</small>}</span>
+                            return <label key={preset.code} className={(selected ? styles.presetSelected : styles.preset) + (alreadyListed ? " " + styles.presetDisabled : "")}>
+                                <input type="checkbox" checked={selected || alreadyListed} disabled={alreadyListed || workingId === "request"} onChange={() => toggleRequestType(preset.code)}/>
+                                <span>{preset.title}{alreadyListed && <small>{alreadyReceived ? t.alreadyReceived : t.alreadyRequested}</small>}</span>
                             </label>;
                         })}
                     </div>
@@ -329,7 +340,7 @@ export function MerchantDocumentsReview({
                     {teamMessage && <p className={styles.currentMessageHint}>{locale === "fr" ? "Le message partagé actuellement visible sera remplacé par celui de cette demande." : locale === "ar" ? "سيتم استبدال الرسالة الحالية بالرسالة الجديدة." : "The currently shared message will be replaced by this request message."}</p>}
                     <footer className={styles.wizardFooter}>
                         <button type="button" className={styles.cancel} onClick={() => setRequestMode(false)}>{t.cancel}</button>
-                        <button type="submit" className={styles.acceptButton} disabled={workingId === "request" || !requestTypes.length}>{workingId === "request" ? t.loading : t.send + " · " + requestTypes.length}</button>
+                        <button type="submit" className={styles.acceptButton} disabled={workingId === "request" || !requestTypes.length || !messageDraft.trim()}>{workingId === "request" ? t.loading : t.send + " · " + requestTypes.length}</button>
                     </footer>
                 </form>
             )}
