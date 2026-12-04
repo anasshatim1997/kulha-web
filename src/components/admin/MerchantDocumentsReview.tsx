@@ -276,7 +276,7 @@ export function MerchantDocumentsReview({
                                     {item.dueAt && <p className={styles.due}><CalendarClock size={14} />{t.due}: {date(item.dueAt, locale)}</p>}
                                     {item.fileName ? (
                                         <div className={styles.filePreview}>
-                                            <div className={styles.fileMeta}><FileText size={17}/><span><strong>{item.fileName}</strong><small>{t.file} · {dateTime(item.uploadedAt || item.requestedAt || "", locale)}</small></span><a href={fileUrl} target="_blank" rel="noreferrer">{t.open}</a></div>
+                                            <div className={styles.fileMeta}><FileText size={17}/><span><strong>{item.fileName}</strong><small>{t.file}{item.uploadedAt ? " · " + dateTime(item.uploadedAt, locale) : ""}</small></span><a href={fileUrl} target="_blank" rel="noreferrer">{t.open}</a></div>
                                             {item.contentType?.startsWith("image/") && <img src={fileUrl} alt={item.title} loading="lazy"/>}
                                             {item.contentType === "application/pdf" && <iframe src={fileUrl} title={item.title}/>}
                                         </div>
