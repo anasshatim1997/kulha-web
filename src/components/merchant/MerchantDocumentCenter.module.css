@@ -987,3 +987,54 @@
   .reviewCard .cnieSlot { grid-template-rows:110px 48px 40px; }
   .reviewCard .slotPreview { height:110px; min-height:110px; }
 }
+
+
+/* Desktop document-request screens A/B */
+.rebuiltCenter { display:flex; flex-direction:column; gap:18px; min-width:0; color:#123d2d; }
+.rebuiltCenter .noRequests { display:flex; align-items:flex-start; gap:18px; padding:28px; border:1px solid #dfe8dc; border-radius:16px; background:#f6faf3; }
+.rebuiltCenter .stateIcon { display:grid; place-items:center; flex:0 0 48px; width:48px; height:48px; border-radius:50%; background:#dcefe0; color:#17613f; }
+.rebuiltCenter .stateEyebrow { margin:0 0 8px; color:#597163; font-size:12px; font-weight:800; letter-spacing:.13em; }
+.rebuiltCenter .noRequests h2,.rebuiltCenter .requestListHeader h2 { margin:0; color:#073b2c; font-size:24px; line-height:1.2; font-weight:850; }
+.rebuiltCenter .noRequests p:last-child { max-width:620px; margin:8px 0 0; color:#43594c; font-size:15px; line-height:1.55; }
+.rebuiltCenter .requestListHeader { display:flex; align-items:center; justify-content:space-between; gap:16px; padding-bottom:14px; border-bottom:1px solid #e5e9e1; }
+.rebuiltCenter .requestCount { padding:8px 12px; border-radius:99px; background:#eaf2e9; color:#1b563b; font-size:13px; font-weight:800; white-space:nowrap; }
+.rebuiltCenter .requestRows { display:grid; gap:12px; max-height: min(620px, calc(100vh - 360px)); overflow:auto; padding-right:3px; }
+.rebuiltCenter .requestRow { display:grid; gap:12px; padding:18px; border:1px solid #e0e5dc; border-radius:14px; background:#fffefa; }
+.rebuiltCenter .requestRowTop { display:flex; justify-content:space-between; align-items:center; gap:14px; }
+.rebuiltCenter .requestTitleWrap { display:flex; align-items:center; gap:12px; min-width:0; }
+.rebuiltCenter .requestFileIcon { display:grid; place-items:center; width:40px; height:40px; flex:0 0 40px; border-radius:11px; background:#edf4ec; color:#16553a; }
+.rebuiltCenter .requestTitleWrap h3 { margin:0; color:#103e2e; font-size:18px; line-height:1.25; font-weight:800; }
+.rebuiltCenter .requestTitleWrap p { margin:4px 0 0; color:#68796d; font-size:13px; }
+.rebuiltCenter .statusPending,.rebuiltCenter .statusDone { padding:6px 10px; border-radius:99px; font-size:12px; font-weight:800; white-space:nowrap; }
+.rebuiltCenter .statusPending { color:#80550c; background:#fff2ce; }
+.rebuiltCenter .statusDone { color:#175b3c; background:#e5f3e8; }
+.rebuiltCenter .rowInstructions { padding:12px 14px; border-left:3px solid #e9b832; border-radius:8px; background:#f8f5e9; }
+.rebuiltCenter .rowInstructions strong { font-size:13px; color:#294b38; }
+.rebuiltCenter .rowInstructions p { margin:4px 0 0; color:#405548; font-size:14px; line-height:1.45; }
+.rebuiltCenter .requestDate { display:flex; align-items:center; gap:7px; margin:0; color:#536b5d; font-size:13px; }
+.rebuiltCenter .faceGrid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; }
+.rebuiltCenter .faceTile,.rebuiltCenter .singleFileTile { display:flex; align-items:center; gap:12px; min-width:0; min-height:64px; padding:12px; border:1.5px dashed #91a99a; border-radius:11px; background:#f9fbf7; }
+.rebuiltCenter .faceTile { flex-wrap:wrap; }
+.rebuiltCenter .faceTileHead { display:flex; flex:1 1 100%; justify-content:space-between; gap:10px; min-width:0; }
+.rebuiltCenter .faceTileHead strong { color:#164a34; font-size:14px; }
+.rebuiltCenter .faceTileHead span,.rebuiltCenter .singleFileTile span { overflow:hidden; color:#52675a; font-size:13px; text-overflow:ellipsis; white-space:nowrap; }
+.rebuiltCenter .fileAction,.rebuiltCenter .singleFileTile label { display:inline-flex; align-items:center; justify-content:center; gap:8px; min-height:44px; padding:0 14px; border-radius:9px; background:#064431; color:white; font-size:14px; font-weight:800; cursor:pointer; }
+.rebuiltCenter .removeFile,.rebuiltCenter .singleFileTile button,.rebuiltCenter .singleFileTile label:last-of-type { display:inline-flex; align-items:center; gap:5px; min-height:40px; border:0; background:transparent; color:#175b3c; font-size:13px; font-weight:750; text-decoration:underline; cursor:pointer; }
+.rebuiltCenter .singleFileTile { justify-content:flex-start; }
+.rebuiltCenter .singleFileTile span { flex:1; }
+.rebuiltCenter .uploadedFile { display:flex; align-items:center; gap:10px; padding:12px 14px; border-radius:10px; background:#edf6ed; color:#185b3c; }
+.rebuiltCenter .uploadedFile span { overflow:hidden; flex:1; font-size:14px; font-weight:750; text-overflow:ellipsis; }
+.rebuiltCenter .uploadedFile small { font-size:12px; font-weight:750; }
+.rebuiltCenter .rowError { display:flex; align-items:center; gap:7px; margin:0; color:#a52e27; font-size:14px; font-weight:700; }
+.rebuiltCenter .rowHint,.rebuiltCenter .fileFormats { margin:0; color:#536b5d; font-size:13px; }
+.rebuiltCenter .sendFooter { position:sticky; bottom:0; display:flex; align-items:center; justify-content:space-between; gap:16px; padding:14px 0 0; border-top:1px solid #e5e9e1; background:#fffefa; }
+.rebuiltCenter .sendFooter strong { color:#244b37; font-size:14px; }
+.rebuiltCenter .sendFooter p { margin:4px 0 0; color:#52675a; font-size:13px; }
+.rebuiltCenter .sendAll { min-height:48px; padding:0 24px; border:0; border-radius:10px; background:#064431; color:#fff; font-size:15px; font-weight:800; cursor:pointer; }
+.rebuiltCenter .sendAll:disabled { background:#aab9af; cursor:not-allowed; }
+@media(max-width:899px) {
+ .rebuiltCenter .faceGrid { grid-template-columns:1fr; }
+ .rebuiltCenter .requestRows { max-height:none; overflow:visible; }
+ .rebuiltCenter .sendFooter { position:sticky; bottom:0; z-index:5; margin:0 -16px -16px; padding:12px 16px; box-shadow:0 -8px 20px rgb(20 45 30 / 8%); }
+ .rebuiltCenter .sendAll { min-height:48px; }
+}
