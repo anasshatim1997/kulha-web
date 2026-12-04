@@ -22,6 +22,17 @@ export function SiteHeader() {
   const [accountMenuOpen, setAccountMenuOpen] = useState(false);
   const { state, signOut } = useSession();
   const [unreadNotifications, setUnreadNotifications] = useState(0);
+  useEffect(() => {
+    setAccountMenuOpen(false);
+  }, [pathname]);
+
+  useEffect(() => {
+    if (!accountMenuOpen) return;
+    const closeOnEscape = (event: KeyboardEvent) => { if (event.key === "Escape") setAccountMenuOpen(false); };
+    window.addEventListener("keydown", closeOnEscape);
+    return () => window.removeEventListener("keydown", closeOnEscape);
+  }, [accountMenuOpen]);
+
   const locale = localeFromPath(pathname) as SiteLocale;
   const copy = siteCopy[locale];
   const links = [
