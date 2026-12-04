@@ -5811,3 +5811,1182 @@
   .kulhaAdminShell .sidebarNavLink,
   .kulhaAdminShell .sidebarNavActive { transition: none !important; }
 }
+
+
+/* --------------------------------------------------------------------------
+   Admin PDF screen system — page-specific layouts, not a generic reskin.
+   -------------------------------------------------------------------------- */
+.kulhaAdminShell {
+  --admin-paper: #fff;
+  --admin-canvas: #f4f0e6;
+  --admin-forest: #073b2c;
+  --admin-ink: #173d2e;
+  --admin-line: #e8e3d8;
+  --admin-muted: #738075;
+  display: grid !important;
+  grid-template-columns: 52px minmax(0,1fr) !important;
+  grid-template-rows: minmax(0,1fr) !important;
+  width: 100%;
+  height: 100dvh;
+  min-height: 0;
+  overflow: hidden;
+  background: var(--admin-canvas);
+}
+.kulhaAdminShell .adminSidebar {
+  position: relative;
+  z-index: 90;
+  grid-column: 1;
+  grid-row: 1;
+  width: 52px;
+  min-width: 52px;
+  overflow: visible;
+  border: 0;
+  background: var(--admin-forest);
+  box-shadow: 1px 0 0 rgb(6 49 36 / 12%);
+  transition: width 240ms cubic-bezier(.2,.75,.25,1), box-shadow 240ms ease;
+}
+.kulhaAdminShell .adminSidebar:hover,
+.kulhaAdminShell .adminSidebar:focus-within {
+  width: 176px;
+  box-shadow: 8px 0 24px rgb(10 35 25 / 17%);
+}
+.kulhaAdminShell .sidebarBrandRow {
+  height: 58px;
+  min-height: 58px;
+  flex-basis: 58px;
+  justify-content: center;
+  gap: 8px;
+  padding: 0 7px;
+  overflow: hidden;
+  border-bottom-color: rgb(255 255 255 / 9%);
+}
+.kulhaAdminShell .sidebarBrand {
+  display: inline-flex;
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  font-size: 0;
+}
+.kulhaAdminShell .sidebarBrand::before {
+  content: "";
+  display: block;
+  flex: 0 0 38px;
+  width: 38px;
+  height: 38px;
+  border-radius: 9px;
+  background: #f6f1e5 url("/brand/kulha-app-icon.png") center / contain no-repeat;
+}
+.kulhaAdminShell .sidebarBrand span { display: none; }
+.kulhaAdminShell .sidebarCollapse { display: none; }
+.kulhaAdminShell .sidebarWorkspace {
+  justify-content: center;
+  min-height: 44px;
+  margin: 8px 6px 12px;
+  padding: 4px;
+  overflow: hidden;
+  border: 0;
+  background: transparent;
+}
+.kulhaAdminShell .sidebarWorkspaceIcon {
+  flex: 0 0 36px;
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+}
+.kulhaAdminShell .sidebarWorkspaceCopy,
+.kulhaAdminShell .sidebarSectionLabel,
+.kulhaAdminShell .sidebarNavText,
+.kulhaAdminShell .sidebarProfileCopy {
+  display: initial;
+  visibility: hidden;
+  opacity: 0;
+  white-space: nowrap;
+  transform: translateX(-5px);
+  transition: opacity 180ms ease, transform 180ms ease, visibility 180ms ease;
+}
+.kulhaAdminShell .sidebarNav {
+  gap: 16px;
+  padding: 0 6px 12px;
+  overflow-x: hidden;
+  overflow-y: auto;
+}
+.kulhaAdminShell .sidebarSection { gap: 7px; }
+.kulhaAdminShell .sidebarNavLink,
+.kulhaAdminShell .sidebarNavActive {
+  justify-content: center;
+  width: 40px;
+  min-height: 40px;
+  margin-inline: auto;
+  padding: 0;
+  border-radius: 10px;
+  transition: background 160ms ease, color 160ms ease, width 200ms ease;
+}
+.kulhaAdminShell .sidebarNavIcon { flex: 0 0 22px; width: 22px; }
+.kulhaAdminShell .sidebarNavCount {
+  position: absolute;
+  inset-block-start: -3px;
+  inset-inline-end: -3px;
+  display: inline-grid;
+  min-width: 15px;
+  height: 15px;
+  padding: 0 3px;
+  place-items: center;
+  border: 1px solid var(--admin-forest);
+  border-radius: 20px;
+  background: #f5c34d;
+  color: var(--admin-forest);
+  font-size: 9px;
+  line-height: 1;
+}
+.kulhaAdminShell .sidebarActiveMark { display: none; }
+.kulhaAdminShell .sidebarNavActive { background: #f8f3e7; color: var(--admin-forest); }
+.kulhaAdminShell .sidebarNavActive .sidebarNavIcon { color: var(--admin-forest); }
+.kulhaAdminShell .sidebarFooter {
+  justify-content: center;
+  min-height: 58px;
+  padding: 9px 6px;
+  overflow: hidden;
+}
+.kulhaAdminShell .sidebarAvatar {
+  flex: 0 0 34px;
+  width: 34px;
+  height: 34px;
+  border: 0;
+  background: #f5c34d;
+  color: var(--admin-forest);
+}
+.kulhaAdminShell .adminSidebar:hover .sidebarBrand,
+.kulhaAdminShell .adminSidebar:focus-within .sidebarBrand { font-size: 21px; }
+.kulhaAdminShell .adminSidebar:hover .sidebarBrand span,
+.kulhaAdminShell .adminSidebar:focus-within .sidebarBrand span { display: inline; }
+.kulhaAdminShell .adminSidebar:hover .sidebarBrandRow,
+.kulhaAdminShell .adminSidebar:focus-within .sidebarBrandRow { justify-content: space-between; padding-inline: 10px; }
+.kulhaAdminShell .adminSidebar:hover .sidebarWorkspace,
+.kulhaAdminShell .adminSidebar:focus-within .sidebarWorkspace { justify-content: flex-start; margin-inline: 9px; padding: 6px 8px; }
+.kulhaAdminShell .adminSidebar:hover .sidebarWorkspaceCopy,
+.kulhaAdminShell .adminSidebar:focus-within .sidebarWorkspaceCopy,
+.kulhaAdminShell .adminSidebar:hover .sidebarSectionLabel,
+.kulhaAdminShell .adminSidebar:focus-within .sidebarSectionLabel,
+.kulhaAdminShell .adminSidebar:hover .sidebarNavText,
+.kulhaAdminShell .adminSidebar:focus-within .sidebarNavText,
+.kulhaAdminShell .adminSidebar:hover .sidebarProfileCopy,
+.kulhaAdminShell .adminSidebar:focus-within .sidebarProfileCopy {
+  visibility: visible;
+  opacity: 1;
+  transform: translateX(0);
+}
+.kulhaAdminShell .adminSidebar:hover .sidebarNav,
+.kulhaAdminShell .adminSidebar:focus-within .sidebarNav { padding-inline: 9px; }
+.kulhaAdminShell .adminSidebar:hover .sidebarNavLink,
+.kulhaAdminShell .adminSidebar:hover .sidebarNavActive,
+.kulhaAdminShell .adminSidebar:focus-within .sidebarNavLink,
+.kulhaAdminShell .adminSidebar:focus-within .sidebarNavActive {
+  justify-content: flex-start;
+  width: 100%;
+  padding-inline: 10px;
+}
+.kulhaAdminShell .adminSidebar:hover .sidebarNavCount,
+.kulhaAdminShell .adminSidebar:focus-within .sidebarNavCount {
+  position: static;
+  display: inline-grid;
+  margin-inline-start: auto;
+}
+.kulhaAdminShell .adminSidebar:hover .sidebarFooter,
+.kulhaAdminShell .adminSidebar:focus-within .sidebarFooter { justify-content: flex-start; padding-inline: 11px; }
+
+.kulhaAdminShell .adminMainColumn {
+  grid-column: 2;
+  grid-row: 1;
+  min-width: 0;
+  min-height: 0;
+  background: var(--admin-canvas);
+}
+.kulhaAdminShell .adminTopbar {
+  flex: 0 0 54px;
+  height: 54px;
+  min-height: 54px;
+  padding: 0 28px;
+  border: 0;
+  background: var(--admin-canvas);
+  box-shadow: none;
+}
+.kulhaAdminShell .adminBreadcrumb { display: none; }
+.kulhaAdminShell .adminTopbarTools { width: 100%; justify-content: space-between; gap: 12px; }
+.kulhaAdminShell .adminSearch {
+  width: min(420px, 52vw);
+  min-height: 36px;
+  border: 1px solid #e8e2d5;
+  border-radius: 10px;
+  background: #fff;
+  color: #526256;
+}
+.kulhaAdminShell .adminSearch input { color: var(--admin-ink); }
+.kulhaAdminShell .adminSearch input::placeholder { color: #8b9388; }
+.kulhaAdminShell .page {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  width: 100%;
+  max-width: none;
+  min-height: 0;
+  padding: 14px 24px 18px;
+  overflow: hidden;
+  background: var(--admin-canvas);
+}
+.kulhaAdminShell .header { align-items: flex-end; gap: 10px 18px; }
+.kulhaAdminShell .header h1 { margin-bottom: 3px; font-size: clamp(24px,2vw,29px); letter-spacing: -.045em; }
+.kulhaAdminShell .header p { font-size: 12px; }
+.kulhaAdminShell .notice { flex: 0 0 auto; }
+
+/* Full navigation on overview and audit, exactly as shown in the PDF. */
+.kulhaAdminShell[data-page="overview"],
+.kulhaAdminShell[data-page="audit-log"] {
+  grid-template-columns: 176px minmax(0,1fr) !important;
+}
+.kulhaAdminShell[data-page="overview"] .adminSidebar,
+.kulhaAdminShell[data-page="audit-log"] .adminSidebar {
+  width: 176px;
+  min-width: 176px;
+  overflow: hidden;
+  box-shadow: none;
+  transition: none;
+}
+.kulhaAdminShell[data-page="overview"] .sidebarBrandRow,
+.kulhaAdminShell[data-page="audit-log"] .sidebarBrandRow {
+  justify-content: flex-start;
+  padding: 0 15px;
+}
+.kulhaAdminShell[data-page="overview"] .sidebarBrand,
+.kulhaAdminShell[data-page="audit-log"] .sidebarBrand {
+  align-items: center;
+  gap: 8px;
+  font-size: 21px;
+  letter-spacing: -.07em;
+}
+.kulhaAdminShell[data-page="overview"] .sidebarBrand::before,
+.kulhaAdminShell[data-page="audit-log"] .sidebarBrand::before {
+  flex: 0 0 31px;
+  width: 31px;
+  height: 31px;
+}
+.kulhaAdminShell[data-page="overview"] .sidebarBrand span,
+.kulhaAdminShell[data-page="audit-log"] .sidebarBrand span { display: inline; }
+.kulhaAdminShell[data-page="overview"] .sidebarWorkspace,
+.kulhaAdminShell[data-page="audit-log"] .sidebarWorkspace {
+  justify-content: flex-start;
+  margin: 8px 10px 12px;
+  padding: 6px 8px;
+}
+.kulhaAdminShell[data-page="overview"] .sidebarWorkspaceCopy,
+.kulhaAdminShell[data-page="audit-log"] .sidebarWorkspaceCopy,
+.kulhaAdminShell[data-page="overview"] .sidebarSectionLabel,
+.kulhaAdminShell[data-page="audit-log"] .sidebarSectionLabel,
+.kulhaAdminShell[data-page="overview"] .sidebarNavText,
+.kulhaAdminShell[data-page="audit-log"] .sidebarNavText,
+.kulhaAdminShell[data-page="overview"] .sidebarProfileCopy,
+.kulhaAdminShell[data-page="audit-log"] .sidebarProfileCopy {
+  visibility: visible;
+  opacity: 1;
+  transform: none;
+}
+.kulhaAdminShell[data-page="overview"] .sidebarNav,
+.kulhaAdminShell[data-page="audit-log"] .sidebarNav { padding: 0 10px 12px; }
+.kulhaAdminShell[data-page="overview"] .sidebarNavLink,
+.kulhaAdminShell[data-page="overview"] .sidebarNavActive,
+.kulhaAdminShell[data-page="audit-log"] .sidebarNavLink,
+.kulhaAdminShell[data-page="audit-log"] .sidebarNavActive {
+  justify-content: flex-start;
+  width: 100%;
+  min-height: 38px;
+  margin: 0;
+  padding-inline: 10px;
+}
+.kulhaAdminShell[data-page="overview"] .sidebarNavCount,
+.kulhaAdminShell[data-page="audit-log"] .sidebarNavCount {
+  position: static;
+  display: inline-grid;
+  margin-inline-start: auto;
+}
+.kulhaAdminShell[data-page="overview"] .sidebarFooter,
+.kulhaAdminShell[data-page="audit-log"] .sidebarFooter { justify-content: flex-start; padding-inline: 12px; }
+.kulhaAdminShell[data-page="overview"] .sidebarCollapse,
+.kulhaAdminShell[data-page="audit-log"] .sidebarCollapse { display: none; }
+.kulhaAdminShell[data-page="overview"] .adminSidebar:hover,
+.kulhaAdminShell[data-page="overview"] .adminSidebar:focus-within,
+.kulhaAdminShell[data-page="audit-log"] .adminSidebar:hover,
+.kulhaAdminShell[data-page="audit-log"] .adminSidebar:focus-within { width: 176px; }
+
+/* Queue-based pages: no duplicated global header; controls live in the queue. */
+.kulhaAdminShell[data-page="merchant-review"] .page,
+.kulhaAdminShell[data-page="offer-moderation"] .page,
+.kulhaAdminShell[data-page="support-cases"] .page {
+  gap: 0;
+  padding: 0;
+}
+.kulhaAdminShell[data-page="merchant-review"] > .adminMainColumn > .page > .header,
+.kulhaAdminShell[data-page="offer-moderation"] > .adminMainColumn > .page > .header,
+.kulhaAdminShell[data-page="support-cases"] > .adminMainColumn > .page > .header { display: none; }
+.kulhaAdminShell[data-page="merchant-review"] .notice,
+.kulhaAdminShell[data-page="offer-moderation"] .notice,
+.kulhaAdminShell[data-page="support-cases"] .notice { margin: 8px 12px 0; }
+
+/* Shared queue search control used on merchant, offer and support queues. */
+.kulhaAdminShell .workspaceSearch {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: 7px;
+  width: 100%;
+  max-width: none;
+  min-width: 0;
+  min-height: 34px;
+  height: 34px;
+  margin: 10px 0 8px;
+  padding: 0 9px;
+  border: 1px solid #e7e2d7;
+  border-radius: 8px;
+  background: #fff;
+  color: #798277;
+}
+.kulhaAdminShell .workspaceSearch input {
+  min-width: 0;
+  color: var(--admin-ink);
+  font-size: 11px;
+}
+.kulhaAdminShell .workspaceSearch input::placeholder { color: #90958b; }
+
+/* Merchant review: queue | declared profile and actual document viewer | bottom decision. */
+.kulhaAdminShell .merchantReviewWorkspace {
+  display: grid;
+  flex: 1 1 auto;
+  grid-template-columns: minmax(225px,23%) minmax(0,77%);
+  gap: 0;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+  border: 1px solid var(--admin-line);
+  border-radius: 13px;
+  background: #fff;
+}
+.kulhaAdminShell .merchantPicker {
+  border: 0;
+  border-inline-end: 1px solid var(--admin-line);
+  border-radius: 0;
+  background: #fbfaf6;
+}
+.kulhaAdminShell .merchantPickerHeader {
+  display: grid;
+  grid-template-columns: minmax(0,1fr) auto;
+  align-items: start;
+  gap: 0 8px;
+  padding: 14px 12px 10px;
+  border-bottom: 1px solid var(--admin-line);
+  background: #fbfaf6;
+}
+.kulhaAdminShell .merchantPickerHeader > div > span,
+.kulhaAdminShell .offerPickerHeader > div > span,
+.kulhaAdminShell .caseQueueHeader .caseQueueEyebrow {
+  color: #879184;
+  font-size: 9px;
+  font-weight: 900;
+  letter-spacing: .09em;
+}
+.kulhaAdminShell .merchantPickerHeader h2,
+.kulhaAdminShell .offerPickerHeader h2,
+.kulhaAdminShell .caseQueueHeader h2 {
+  margin: 2px 0;
+  color: #173d2e;
+  font-size: 17px;
+  font-weight: 900;
+}
+.kulhaAdminShell .merchantPickerHeader p,
+.kulhaAdminShell .offerPickerHeader p,
+.kulhaAdminShell .caseQueueHeader p {
+  margin: 0;
+  color: #81877c;
+  font-size: 10px;
+}
+.kulhaAdminShell .merchantPickerHeader > strong {
+  display: grid;
+  width: 26px;
+  height: 26px;
+  place-items: center;
+  border-radius: 50%;
+  background: #e8f0e8;
+  color: #164631;
+  font-size: 11px;
+}
+.kulhaAdminShell .merchantPickerHeader .workspaceSearch,
+.kulhaAdminShell .merchantPickerHeader .merchantStatusMetrics { grid-column: 1 / -1; }
+.kulhaAdminShell .merchantPickerHeader .merchantStatusMetrics {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  margin: 2px 0 0;
+  padding: 0;
+}
+.kulhaAdminShell .merchantStatusMetric,
+.kulhaAdminShell .merchantStatusMetricActive {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: 4px;
+  min-height: 25px;
+  padding: 0 7px;
+  border: 1px solid #e6e1d7;
+  border-radius: 999px;
+  background: #fff;
+  color: #536258;
+  font-size: 9px;
+  font-weight: 800;
+}
+.kulhaAdminShell .merchantStatusMetricActive {
+  border-color: #0a4a35;
+  background: #0a4a35;
+  color: #fff;
+}
+.kulhaAdminShell .merchantStatusMetricIcon { display: none; }
+.kulhaAdminShell .merchantStatusMetric strong { font-size: 9px; }
+.kulhaAdminShell .merchantPicker .list { padding: 7px 6px; }
+.kulhaAdminShell .merchantListItem,
+.kulhaAdminShell .merchantSelected {
+  grid-template-columns: minmax(0,1fr) auto;
+  gap: 4px;
+  margin: 4px 0;
+  width: 100%;
+  min-height: 70px;
+  padding: 9px 9px;
+  border: 1px solid #ebe7de;
+  border-radius: 9px;
+  background: #fff;
+}
+.kulhaAdminShell .merchantListAvatar { display: none; }
+.kulhaAdminShell .merchantListContent { grid-column: 1; }
+.kulhaAdminShell .merchantListTop { flex-wrap: wrap; justify-content: flex-start; gap: 4px 7px; }
+.kulhaAdminShell .merchantListTop strong { width: 100%; font-size: 11px; }
+.kulhaAdminShell .merchantListBusiness { font-size: 9px; }
+.kulhaAdminShell .merchantListMeta { display: flex; flex-wrap: wrap; gap: 2px 7px; margin-top: 5px; }
+.kulhaAdminShell .merchantListMeta > span { font-size: 9px; }
+.kulhaAdminShell .merchantListChevron { align-self: center; width: 14px; }
+.kulhaAdminShell .merchantSelected {
+  border-color: #bfd3c2;
+  background: #eaf2eb;
+  box-shadow: none;
+}
+.kulhaAdminShell .merchantPickerFooter { padding: 7px 6px; border-top: 1px solid var(--admin-line); }
+.kulhaAdminShell .merchantPickerFooter > * { min-width: 0; }
+.kulhaAdminShell .merchantDetails {
+  display: flex;
+  min-width: 0;
+  min-height: 0;
+  max-height: none;
+  flex-direction: column;
+  overflow: hidden;
+  border: 0;
+  border-radius: 0;
+  background: #fff;
+}
+.kulhaAdminShell .merchantDetailsHeader {
+  flex: 0 0 auto;
+  align-items: center;
+  min-height: 68px;
+  padding: 12px 20px;
+  border-bottom: 1px solid #eeeae1;
+  background: #fff;
+}
+.kulhaAdminShell .merchantIdentityTitle { gap: 11px; }
+.kulhaAdminShell .merchantIdentityIcon { width: 34px; height: 34px; border-radius: 9px; }
+.kulhaAdminShell .merchantIdentityTitle h2 { font-size: 21px; }
+.kulhaAdminShell .merchantIdentityTitle p { font-size: 11px; }
+.kulhaAdminShell .merchantDetailScroll {
+  flex: 1 1 auto;
+  min-height: 0;
+  padding: 0;
+  overflow: auto;
+  background: #fff;
+}
+.kulhaAdminShell .merchantReviewBody {
+  display: grid;
+  grid-template-columns: minmax(255px,.82fr) minmax(0,1.18fr);
+  min-width: 0;
+  min-height: 0;
+}
+.kulhaAdminShell .merchantReviewBody > .merchantReadMode {
+  gap: 0;
+  min-height: 0;
+  padding: 14px 0 12px;
+  border-inline-end: 1px solid #eeeae1;
+  background: #fbfaf6;
+}
+.kulhaAdminShell .merchantReadModeHeading {
+  align-items: start;
+  padding: 0 15px 12px;
+}
+.kulhaAdminShell .merchantReadModeHeading h3 { font-size: 14px; }
+.kulhaAdminShell .merchantReadModeHeading > small { font-size: 9px; }
+.kulhaAdminShell .merchantReadGroups { display: flex; flex-direction: column; gap: 0; }
+.kulhaAdminShell .merchantReadGroup {
+  padding: 11px 14px;
+  border: 0;
+  border-top: 1px solid #ebe7df;
+  border-radius: 0;
+  background: transparent;
+}
+.kulhaAdminShell .merchantReadGroup > header { gap: 8px; }
+.kulhaAdminShell .merchantReadGroup > header > span { width: 27px; height: 27px; }
+.kulhaAdminShell .merchantReadGroup > header strong { font-size: 11px; }
+.kulhaAdminShell .merchantReadGroup > header small { font-size: 9px; }
+.kulhaAdminShell .merchantReadGroup dl { gap: 7px; margin-top: 8px; }
+.kulhaAdminShell .merchantReadGroup dl > div { gap: 3px; }
+.kulhaAdminShell .merchantReadGroup dt { font-size: 9px; }
+.kulhaAdminShell .merchantReadGroup dd { font-size: 10px; }
+.kulhaAdminShell .merchantDocumentColumn { min-width: 0; min-height: 0; overflow: auto; background: #fff; }
+.kulhaAdminShell .merchantDocumentColumn > * { min-height: 100%; }
+.kulhaAdminShell .merchantStepper {
+  gap: 5px;
+  margin: 10px 14px 8px;
+}
+.kulhaAdminShell .merchantStepper > div { min-height: 30px; padding: 4px 7px; border-radius: 7px; }
+.kulhaAdminShell .merchantStepper > div > span { flex-basis: 20px; width: 20px; height: 20px; font-size: 10px; }
+.kulhaAdminShell .merchantStepper strong { font-size: 9px; }
+.kulhaAdminShell .merchantVerificationWorkspace {
+  gap: 8px;
+  margin: 0 14px 10px;
+  padding: 11px 12px;
+  border: 1px solid #ece8df;
+  border-radius: 9px;
+  background: #fff;
+}
+.kulhaAdminShell .merchantVerificationHeading h3 { font-size: 13px; }
+.kulhaAdminShell .merchantVerificationHeading p { font-size: 10px; }
+.kulhaAdminShell .merchantVerificationHeading > span strong { font-size: 16px; }
+.kulhaAdminShell .merchantVerificationProgress { height: 5px; }
+.kulhaAdminShell .merchantVerificationChecks { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 6px; }
+.kulhaAdminShell .merchantVerificationCheck,
+.kulhaAdminShell .merchantVerificationCheckDone {
+  min-height: 46px;
+  padding: 7px 8px;
+  gap: 6px;
+  border-radius: 7px;
+}
+.kulhaAdminShell .merchantVerificationNumber { flex-basis: 22px; width: 22px; height: 22px; font-size: 10px; }
+.kulhaAdminShell .merchantVerificationCopy strong { font-size: 10px; }
+.kulhaAdminShell .merchantVerificationCopy small { font-size: 9px; }
+.kulhaAdminShell .merchantVerificationState { font-size: 8px; }
+.kulhaAdminShell .merchantDecision {
+  margin: 0 14px 10px;
+  padding: 10px 12px;
+  border: 1px solid #ece8df;
+  border-radius: 9px;
+  background: #fbfaf6;
+}
+.kulhaAdminShell .merchantDecision .sectionHeading { margin-bottom: 7px; }
+.kulhaAdminShell .merchantDecision .sectionHeading h3 { font-size: 13px; }
+.kulhaAdminShell .merchantDecision .segment { gap: 6px; }
+.kulhaAdminShell .merchantDecision .segment button { min-height: 34px; padding: 0 9px; font-size: 10px; }
+.kulhaAdminShell .merchantDecisionFields { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 8px; margin-top: 8px; }
+.kulhaAdminShell .merchantDecisionFields textarea { min-height: 55px; font-size: 10px; }
+.kulhaAdminShell .merchantInlineFooter {
+  flex: 0 0 auto;
+  min-height: 54px;
+  padding: 8px 16px;
+  background: #fff;
+}
+.kulhaAdminShell .merchantInlineFooter p { font-size: 10px; }
+.kulhaAdminShell .merchantInlineFooter .primary { min-height: 36px; }
+
+/* Offer moderation: queue | facts and evidence | decision, all visible together. */
+.kulhaAdminShell .offerWorkspace {
+  display: grid;
+  flex: 1 1 auto;
+  grid-template-columns: minmax(225px,23%) minmax(0,77%);
+  gap: 0;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+  border: 1px solid var(--admin-line);
+  border-radius: 13px;
+  background: #fff;
+}
+.kulhaAdminShell .offerPicker {
+  border: 0;
+  border-inline-end: 1px solid var(--admin-line);
+  border-radius: 0;
+  background: #fbfaf6;
+}
+.kulhaAdminShell .offerPickerHeader { padding: 14px 12px 8px; border: 0; background: transparent; }
+.kulhaAdminShell .offerPickerHeader > strong { font-size: 12px; }
+.kulhaAdminShell .offerFilters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  padding: 0 10px 9px;
+  border-bottom: 1px solid var(--admin-line);
+  background: #fbfaf6;
+}
+.kulhaAdminShell .offerFilters button { min-height: 25px; padding: 0 7px; border-radius: 999px; font-size: 9px; }
+.kulhaAdminShell .offerQueue { padding: 5px 6px; }
+.kulhaAdminShell .offerItem,
+.kulhaAdminShell .offerItemSelected {
+  grid-template-columns: 35px minmax(0,1fr) auto;
+  gap: 7px;
+  min-height: 63px;
+  padding: 7px 7px;
+  border: 1px solid #ebe7de;
+  border-radius: 9px;
+  margin: 4px 0;
+}
+.kulhaAdminShell .offerThumb { width: 34px; height: 34px; }
+.kulhaAdminShell .offerQueueCardTitle { font-size: 10px; }
+.kulhaAdminShell .offerQueueCardMerchant,
+.kulhaAdminShell .offerQueueCardStock { font-size: 9px; }
+.kulhaAdminShell .offerTags { flex-wrap: wrap; gap: 3px; }
+.kulhaAdminShell .offerTags em { font-size: 8px; }
+.kulhaAdminShell .offerPreviewCard {
+  min-width: 0;
+  min-height: 0;
+  border: 0;
+  border-radius: 0;
+  background: #fff;
+}
+.kulhaAdminShell .offerPreviewHeading {
+  flex: 0 0 auto;
+  min-height: 66px;
+  margin: 0;
+  padding: 11px 19px;
+  border-bottom: 1px solid #eeeae1;
+}
+.kulhaAdminShell .offerPreviewTitle > small { font-size: 9px; }
+.kulhaAdminShell .offerPreviewTitle h2 { font-size: 20px; }
+.kulhaAdminShell .offerPreviewTitle p { font-size: 10px; }
+.kulhaAdminShell .offerDecisionLayout {
+  display: grid;
+  flex: 1 1 auto;
+  grid-template-columns: minmax(0,1fr) minmax(0,1fr);
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+}
+.kulhaAdminShell .offerDecisionLayout > .offerPreviewScroll {
+  min-width: 0;
+  min-height: 0;
+  padding: 14px;
+  overflow: auto;
+  border-inline-end: 1px solid #eeeae1;
+}
+.kulhaAdminShell .offerReviewHero { display: grid; grid-template-columns: minmax(0,1fr); gap: 10px; }
+.kulhaAdminShell .offerPreviewImage { height: 112px; min-height: 112px; border-radius: 9px; background: #eee8d9; }
+.kulhaAdminShell .offerImageFallback { font-size: 10px; }
+.kulhaAdminShell .offerReviewFactsPanel { padding: 0; border: 0; background: transparent; }
+.kulhaAdminShell .offerReviewFactsHeading { padding: 0 0 7px; font-size: 9px; }
+.kulhaAdminShell .offerPreviewFacts { grid-template-columns: repeat(2,minmax(0,1fr)); gap: 8px 12px; }
+.kulhaAdminShell .offerPreviewFacts dt { font-size: 9px; }
+.kulhaAdminShell .offerPreviewFacts dd { font-size: 12px; }
+.kulhaAdminShell .offerFoodGrid { gap: 7px; margin-top: 11px; }
+.kulhaAdminShell .offerFoodCard,
+.kulhaAdminShell .offerFoodCardWarning { padding: 9px; border-radius: 8px; }
+.kulhaAdminShell .offerFoodCard header strong,
+.kulhaAdminShell .offerFoodCardWarning header strong { font-size: 10px; }
+.kulhaAdminShell .offerFoodCard header small,
+.kulhaAdminShell .offerFoodCardWarning header small { font-size: 9px; }
+.kulhaAdminShell .offerPreviewAlert { margin-top: 9px; padding: 9px; font-size: 10px; }
+.kulhaAdminShell .offerEvidence { margin-top: 10px; padding: 10px; }
+.kulhaAdminShell .offerEvidence h3 { font-size: 11px; }
+.kulhaAdminShell .offerModalReport { padding: 8px; font-size: 10px; }
+.kulhaAdminShell .offerDecisionLayout > .offerWritePane {
+  min-width: 0;
+  min-height: 0;
+  gap: 12px;
+  padding: 14px;
+  overflow: auto;
+  background: #fff;
+}
+.kulhaAdminShell .offerWriteIntro {
+  align-items: flex-start;
+  padding: 0 0 10px;
+  border: 0;
+  border-bottom: 1px solid #eeeae1;
+  border-radius: 0;
+  background: transparent;
+}
+.kulhaAdminShell .offerWriteIntroIcon { width: 30px; height: 30px; flex-basis: 30px; }
+.kulhaAdminShell .offerWriteIntro h3 { font-size: 13px; }
+.kulhaAdminShell .offerWriteIntro p { font-size: 10px; }
+.kulhaAdminShell .offerWriteActions,
+.kulhaAdminShell .offerWriteReason { padding: 0; border: 0; border-radius: 0; background: transparent; }
+.kulhaAdminShell .offerDecisionSectionHeading h3 { font-size: 12px; }
+.kulhaAdminShell .offerDecisionSectionHeading p { font-size: 9px; }
+.kulhaAdminShell .offerActionRow { display: grid; grid-template-columns: minmax(0,1fr); gap: 7px; }
+.kulhaAdminShell .offerAction,
+.kulhaAdminShell .offerActionActive {
+  justify-content: flex-start;
+  min-height: 48px;
+  padding: 8px 10px;
+  border-radius: 8px;
+  font-size: 10px;
+  text-align: start;
+}
+.kulhaAdminShell .offerActionActive { background: #eaf2eb; border-color: #9eb8a4; color: #194b34; }
+.kulhaAdminShell .offerWriteReason .reasonChips { gap: 5px; }
+.kulhaAdminShell .offerWriteReason .reasonChip,
+.kulhaAdminShell .offerWriteReason .reasonChipActive { min-height: 25px; padding: 3px 7px; font-size: 9px; }
+.kulhaAdminShell .offerWriteReason textarea { min-height: 95px; font-size: 10px; }
+.kulhaAdminShell .offerWriteFooter {
+  margin-top: auto;
+  padding: 10px 0 0;
+  border-top: 1px solid #eeeae1;
+  background: #fff;
+}
+.kulhaAdminShell .offerWriteFooter p { font-size: 9px; }
+.kulhaAdminShell .offerWriteFooter .primary { min-height: 38px; }
+
+/* Support: queue, conversation and a genuinely separate context column. */
+.kulhaAdminShell .supportWorkspace {
+  display: grid;
+  flex: 1 1 auto;
+  grid-template-columns: minmax(225px,23%) minmax(0,77%);
+  gap: 0;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+  border: 1px solid var(--admin-line);
+  border-radius: 13px;
+  background: #fff;
+}
+.kulhaAdminShell .casePicker {
+  border: 0;
+  border-inline-end: 1px solid var(--admin-line);
+  border-radius: 0;
+  background: #fbfaf6;
+}
+.kulhaAdminShell .caseQueueHeader {
+  display: grid;
+  grid-template-columns: minmax(0,1fr) auto;
+  align-items: start;
+  gap: 0 8px;
+  padding: 13px 11px 9px;
+  border-bottom: 1px solid var(--admin-line);
+  background: #fbfaf6;
+}
+.kulhaAdminShell .caseQueueCount { font-size: 11px; }
+.kulhaAdminShell .caseQueueHeader .workspaceSearch,
+.kulhaAdminShell .caseQueueHeader .supportStatusBar { grid-column: 1 / -1; }
+.kulhaAdminShell .caseQueueHeader .supportStatusBar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  padding: 0;
+}
+.kulhaAdminShell .caseQueueHeader .supportStatusTab,
+.kulhaAdminShell .caseQueueHeader .supportStatusActive {
+  min-height: 25px;
+  gap: 4px;
+  padding: 0 7px;
+  border-radius: 999px;
+  font-size: 9px;
+}
+.kulhaAdminShell .caseQueueHeader .supportStatusIcon { display: none; }
+.kulhaAdminShell .caseQueueHeader .supportStatusTab strong,
+.kulhaAdminShell .caseQueueHeader .supportStatusActive strong { font-size: 9px; }
+.kulhaAdminShell .caseList { padding: 6px; }
+.kulhaAdminShell .caseItemV20,
+.kulhaAdminShell .caseSelectedV20 {
+  gap: 5px;
+  margin: 4px 0;
+  padding: 8px;
+  border-radius: 9px;
+}
+.kulhaAdminShell .caseItemSubject { font-size: 11px; }
+.kulhaAdminShell .caseItemContext { font-size: 9px; }
+.kulhaAdminShell .caseItemFoot { font-size: 9px; }
+.kulhaAdminShell .caseDetailV20 {
+  display: flex;
+  min-width: 0;
+  min-height: 0;
+  flex-direction: column;
+  border: 0;
+  border-radius: 0;
+  background: #fff;
+}
+.kulhaAdminShell .caseDetailHeaderV20 {
+  flex: 0 0 auto;
+  min-height: 64px;
+  padding: 10px 16px;
+  border-bottom: 1px solid #eeeae1;
+  background: #fff;
+}
+.kulhaAdminShell .caseDetailHeaderV20 h2 { font-size: 18px; }
+.kulhaAdminShell .caseDetailEyebrow { font-size: 9px; }
+.kulhaAdminShell .caseDetailBadges { gap: 5px; margin-top: 5px; }
+.kulhaAdminShell .caseDetailGridV20 {
+  display: grid;
+  flex: 1 1 auto;
+  grid-template-columns: minmax(0,1fr) minmax(205px,27%);
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+}
+.kulhaAdminShell .caseConversationV20 { min-height: 0; }
+.kulhaAdminShell .caseHistoryV20 { padding: 13px 15px; }
+.kulhaAdminShell .caseMessageV20,
+.kulhaAdminShell .caseInitialMessage { max-width: min(88%,560px); padding: 11px 12px; border-radius: 10px; }
+.kulhaAdminShell .caseMessageMeta { font-size: 9px; }
+.kulhaAdminShell .caseMessageV20 p,
+.kulhaAdminShell .caseInitialMessage p { font-size: 11px; line-height: 1.5; }
+.kulhaAdminShell .messageComposerV20 { flex: 0 0 auto; padding: 10px 13px; }
+.kulhaAdminShell .messageComposerHeader { gap: 8px; }
+.kulhaAdminShell .messageComposerHeader h3 { font-size: 11px; }
+.kulhaAdminShell .messageComposerHeader p { font-size: 9px; }
+.kulhaAdminShell .messageComposerV20 textarea { min-height: 56px; font-size: 10px; }
+.kulhaAdminShell .composerFootV20 { gap: 8px; }
+.kulhaAdminShell .composerFootV20 p { font-size: 9px; }
+.kulhaAdminShell .composerFootV20 button { min-height: 34px; }
+.kulhaAdminShell .caseContextPanelV20 {
+  min-width: 0;
+  padding: 13px 11px;
+  border-inline-start: 1px solid #eeeae1;
+  background: #fbfaf6;
+}
+.kulhaAdminShell .caseContextSection { gap: 8px; padding: 0 0 11px; }
+.kulhaAdminShell .caseContextSection + .caseContextSection { padding-top: 10px; }
+.kulhaAdminShell .caseContextHeading h3 { font-size: 10px; }
+.kulhaAdminShell .caseLinkedListV20 article { gap: 4px; padding: 7px 0; }
+.kulhaAdminShell .caseLinkedListV20 article span { font-size: 9px; }
+.kulhaAdminShell .caseLinkedListV20 article strong { font-size: 10px; }
+.kulhaAdminShell .caseAssigneeV20 { gap: 6px; }
+.kulhaAdminShell .caseAssigneeV20 strong { font-size: 10px; }
+.kulhaAdminShell .caseAssigneeV20 button { min-height: 31px; font-size: 9px; }
+.kulhaAdminShell .caseCustomerCardV20 { padding: 8px; }
+.kulhaAdminShell .caseCustomerCardV20 strong { font-size: 10px; }
+.kulhaAdminShell .caseCustomerCardV20 span { font-size: 9px; line-height: 1.4; }
+.kulhaAdminShell .caseRevealFormV20 input,
+.kulhaAdminShell .caseReasonFieldV20 input { min-height: 31px; font-size: 9px; }
+.kulhaAdminShell .caseManagementActionsV20 { gap: 5px; }
+.kulhaAdminShell .caseManagementActionsV20 button { min-height: 31px; padding: 0 7px; font-size: 9px; }
+.kulhaAdminShell .caseAuditHintV20 { font-size: 9px; }
+
+/* Dashboard: full sidebar, four metrics, triage queue and team activity. */
+.kulhaAdminShell .todayHeaderSubline {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 13px;
+}
+.kulhaAdminShell .todayInlineMetrics {
+  display: grid;
+  grid-template-columns: repeat(4,minmax(0,1fr));
+  align-items: stretch;
+  justify-content: stretch;
+  width: 100%;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+.kulhaAdminShell .todayInlineMetric {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  grid-template-rows: auto auto;
+  align-items: center;
+  gap: 0 10px;
+  min-width: 0;
+  min-height: 70px;
+  padding: 7px 14px;
+  border-inline-end: 1px solid #e5dfd2;
+  white-space: normal;
+}
+.kulhaAdminShell .todayInlineMetric:first-child { padding-inline-start: 0; }
+.kulhaAdminShell .todayInlineMetric:last-child { border: 0; }
+.kulhaAdminShell .todayInlineMetricIcon { grid-row: 1 / 3; width: 28px; height: 28px; }
+.kulhaAdminShell .todayInlineMetric strong { font-size: 25px; line-height: 1; }
+.kulhaAdminShell .todayInlineMetric > span:last-child { color: #4e6255; font-size: 10px; font-weight: 800; }
+.kulhaAdminShell .overviewGrid {
+  display: grid;
+  flex: 1 1 auto;
+  grid-template-columns: minmax(0,1.5fr) minmax(265px,.78fr);
+  gap: 14px;
+  min-width: 0;
+  min-height: 0;
+}
+.kulhaAdminShell .todayQueue { border: 1px solid #e7e1d6; border-radius: 12px; }
+.kulhaAdminShell .todayQueue > header { padding: 13px 15px; }
+.kulhaAdminShell .todayQueue > header h3 { font-size: 16px; }
+.kulhaAdminShell .todayQueueRows {
+  grid-auto-rows: auto;
+  align-content: start;
+  gap: 0;
+  padding: 7px 10px;
+}
+.kulhaAdminShell .todayQueueRow {
+  min-height: 64px;
+  grid-template-columns: 35px minmax(0,1fr) auto;
+  gap: 9px;
+  padding: 8px 9px;
+  border: 0;
+  border-bottom: 1px solid #efede6;
+  border-radius: 0;
+  box-shadow: none;
+}
+.kulhaAdminShell .todayQueueRowCurrent {
+  min-height: 126px;
+  align-content: start;
+  border: 0;
+  border-inline-start: 4px solid #a83b30;
+  background: #fff7f4;
+  box-shadow: none;
+}
+.kulhaAdminShell .todayQueueRowCurrent .todayQueueIcon,
+.kulhaAdminShell .todayQueueRowCurrent .todayQueueThumb { align-self: start; margin-top: 4px; }
+.kulhaAdminShell .todayQueueRowCurrent .todayQueueCopy strong { font-size: 14px; white-space: normal; }
+.kulhaAdminShell .todayQueueRowCurrent .todayQueueCopy small { white-space: normal; }
+.kulhaAdminShell .todayQueueCopy strong { font-size: 11px; }
+.kulhaAdminShell .todayQueueCopy small { font-size: 9px; }
+.kulhaAdminShell .todayQueueType { font-size: 9px; }
+.kulhaAdminShell .todayQueueMeta { font-size: 9px; }
+.kulhaAdminShell .todayQueueActivity { display: none; }
+.kulhaAdminShell .todayRightColumn { display: flex; flex-direction: column; gap: 14px; min-width: 0; min-height: 0; overflow: auto; }
+.kulhaAdminShell .todayReadyPanel,
+.kulhaAdminShell .todayTeamPanel {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  border-bottom: 1px solid #e5dfd2;
+  background: transparent;
+}
+.kulhaAdminShell .todaySideHeading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 4px 0 10px;
+}
+.kulhaAdminShell .todaySideHeading h3 { margin: 2px 0 0; font-size: 14px; }
+.kulhaAdminShell .todaySideHeading > a { color: #365d46; font-size: 9px; font-weight: 900; text-decoration: underline; }
+.kulhaAdminShell .todayReadyList,
+.kulhaAdminShell .todayTeamActivityList { display: flex; flex-direction: column; gap: 0; }
+.kulhaAdminShell .todayReadyItem {
+  display: grid;
+  grid-template-columns: 27px minmax(0,1fr) auto;
+  align-items: center;
+  gap: 7px;
+  min-height: 55px;
+  padding: 7px 0;
+  border-top: 1px solid #e8e3d8;
+  color: var(--admin-ink);
+  text-decoration: none;
+}
+.kulhaAdminShell .todayReadyAvatar,
+.kulhaAdminShell .todayTeamActivityIcon {
+  display: grid;
+  width: 26px;
+  height: 26px;
+  place-items: center;
+  border-radius: 50%;
+  background: #e6eee6;
+  color: #1d5b3b;
+}
+.kulhaAdminShell .todayReadyItem > span:nth-child(2),
+.kulhaAdminShell .todayTeamActivityItem > span:last-child { display: grid; min-width: 0; gap: 2px; }
+.kulhaAdminShell .todayReadyItem strong { overflow: hidden; font-size: 10px; text-overflow: ellipsis; white-space: nowrap; }
+.kulhaAdminShell .todayReadyItem small { color: #7b857b; font-size: 9px; }
+.kulhaAdminShell .todayReadyItem .pill { font-size: 8px; }
+.kulhaAdminShell .todaySideFooter {
+  display: flex;
+  align-items: baseline;
+  gap: 7px;
+  padding: 8px 0;
+  border-top: 1px solid #e8e3d8;
+  color: #7a8379;
+  font-size: 9px;
+}
+.kulhaAdminShell .todaySideFooter strong { color: #164631; font-size: 20px; }
+.kulhaAdminShell .todayTeamActivityItem {
+  display: grid;
+  grid-template-columns: 26px minmax(0,1fr);
+  gap: 8px;
+  padding: 9px 0;
+  border-top: 1px solid #e8e3d8;
+}
+.kulhaAdminShell .todayTeamActivityItem strong { font-size: 10px; line-height: 1.35; }
+.kulhaAdminShell .todayTeamActivityItem small { color: #778177; font-size: 9px; line-height: 1.4; }
+.kulhaAdminShell .todayTeamActivityItem time { color: #879084; font-size: 9px; }
+.kulhaAdminShell .todaySideEmpty { margin: 0; padding: 12px 0; color: #7a8379; font-size: 10px; }
+
+/* Audit: full nav, expanded filter row, real table and permanent event inspector. */
+.kulhaAdminShell[data-page="audit-log"] .page { padding-top: 14px; }
+.kulhaAdminShell .auditFilters {
+  flex: 0 0 auto;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+.kulhaAdminShell .auditFilterTopRow {
+  display: grid;
+  grid-template-columns: minmax(0,1fr) auto auto;
+  align-items: center;
+  gap: 8px;
+}
+.kulhaAdminShell .auditQuickRanges { display: none; }
+.kulhaAdminShell .auditAdvancedToggle { display: none; }
+.kulhaAdminShell .auditFilterBottomRow {
+  display: grid !important;
+  grid-template-columns: minmax(0,1.5fr) minmax(140px,.7fr) minmax(140px,.7fr);
+  gap: 8px;
+  padding: 0;
+}
+.kulhaAdminShell .auditDateRange { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 7px; }
+.kulhaAdminShell .auditExplorer {
+  display: grid;
+  flex: 1 1 auto;
+  grid-template-columns: minmax(0,1.7fr) minmax(250px,.8fr);
+  gap: 9px;
+  min-width: 0;
+  min-height: 0;
+}
+.kulhaAdminShell .auditTableCard,
+.kulhaAdminShell .auditRecordCard {
+  border: 1px solid #e6e1d7;
+  border-radius: 11px;
+  background: #fff;
+}
+.kulhaAdminShell .auditTableScroll { flex: 1 1 auto; min-width: 0; overflow: auto; }
+.kulhaAdminShell .auditTable {
+  width: 100%;
+  border-collapse: collapse;
+  table-layout: auto;
+  font-size: 10px;
+}
+.kulhaAdminShell .auditTable thead { position: sticky; top: 0; z-index: 1; background: #fbfaf6; }
+.kulhaAdminShell .auditTable th {
+  padding: 10px 9px;
+  border-bottom: 1px solid #e8e3d8;
+  color: #768174;
+  font-size: 8px;
+  font-weight: 900;
+  letter-spacing: .06em;
+  text-align: start;
+  white-space: nowrap;
+}
+.kulhaAdminShell .auditTable td {
+  padding: 10px 9px;
+  border-bottom: 1px solid #efede7;
+  color: #365342;
+  font-size: 10px;
+  vertical-align: middle;
+}
+.kulhaAdminShell .auditTable td strong { display: block; font-size: 10px; font-weight: 800; }
+.kulhaAdminShell .auditTable td small { display: block; margin-top: 2px; color: #879084; font-size: 9px; }
+.kulhaAdminShell .auditTable tbody tr { cursor: pointer; transition: background 120ms ease; }
+.kulhaAdminShell .auditTable tbody tr:hover { background: #f8f8f2; }
+.kulhaAdminShell .auditTableRowSelected { background: #eaf2eb; }
+.kulhaAdminShell .auditTableRowSelected td { color: #173d2e; }
+.kulhaAdminShell .auditTable .pill { font-size: 8px; }
+.kulhaAdminShell .auditPaginationBar {
+  min-height: 36px;
+  padding: 6px 10px;
+  border-top: 1px solid #e8e3d8;
+}
+.kulhaAdminShell .auditRecordCard { border-radius: 11px; }
+.kulhaAdminShell .auditRecordHeader { padding: 12px; }
+.kulhaAdminShell .auditRecordHeader h2 { font-size: 15px; }
+.kulhaAdminShell .auditRecordHeader code { font-size: 9px; }
+.kulhaAdminShell .auditRecordSection { padding: 12px; }
+.kulhaAdminShell .auditRecordSection h3 { font-size: 9px; letter-spacing: .06em; }
+.kulhaAdminShell .auditRecordFacts { gap: 8px; }
+.kulhaAdminShell .auditRecordFacts dt { font-size: 8px; }
+.kulhaAdminShell .auditRecordFacts dd { font-size: 10px; overflow-wrap: anywhere; }
+.kulhaAdminShell .auditRecordNotice { margin: 8px 12px; font-size: 9px; }
+
+/* Responsive fallbacks preserve the page hierarchy on narrower screens. */
+@media (max-width: 1120px) {
+  .kulhaAdminShell .merchantReviewWorkspace,
+  .kulhaAdminShell .offerWorkspace,
+  .kulhaAdminShell .supportWorkspace { grid-template-columns: minmax(195px,27%) minmax(0,1fr); }
+  .kulhaAdminShell .merchantReviewBody { grid-template-columns: minmax(220px,.75fr) minmax(0,1.25fr); }
+  .kulhaAdminShell .page { padding-inline: 14px; }
+  .kulhaAdminShell[data-page="merchant-review"] .page,
+  .kulhaAdminShell[data-page="offer-moderation"] .page,
+  .kulhaAdminShell[data-page="support-cases"] .page { padding: 0; }
+}
+@media (max-width: 820px) {
+  .kulhaAdminShell { display: flex !important; flex-direction: column; }
+  .kulhaAdminShell .adminSidebar,
+  .kulhaAdminShell[data-page="overview"] .adminSidebar,
+  .kulhaAdminShell[data-page="audit-log"] .adminSidebar {
+    position: relative;
+    display: flex;
+    flex: 0 0 54px;
+    width: 100%;
+    min-width: 0;
+    height: 54px;
+    min-height: 54px;
+    overflow: hidden;
+  }
+  .kulhaAdminShell .adminSidebar:hover,
+  .kulhaAdminShell .adminSidebar:focus-within,
+  .kulhaAdminShell[data-page="overview"] .adminSidebar:hover,
+  .kulhaAdminShell[data-page="audit-log"] .adminSidebar:hover { width: 100%; }
+  .kulhaAdminShell .sidebarBrandRow { justify-content: flex-start; padding-inline: 12px; }
+  .kulhaAdminShell .sidebarBrand { font-size: 20px; }
+  .kulhaAdminShell .sidebarBrand::before { display: none; }
+  .kulhaAdminShell .sidebarBrand span { display: inline; }
+  .kulhaAdminShell .sidebarWorkspace,
+  .kulhaAdminShell .sidebarFooter,
+  .kulhaAdminShell .sidebarSectionLabel { display: none; }
+  .kulhaAdminShell .sidebarNav {
+    position: absolute;
+    inset-inline-end: 7px;
+    inset-block: 0;
+    flex-direction: row;
+    align-items: center;
+    gap: 3px;
+    padding: 0;
+    overflow: visible;
+  }
+  .kulhaAdminShell .sidebarSection { display: flex; flex-direction: row; gap: 3px; }
+  .kulhaAdminShell .sidebarNavLink,
+  .kulhaAdminShell .sidebarNavActive { width: 34px; min-height: 34px; padding: 0; }
+  .kulhaAdminShell .sidebarNavText { display: none !important; }
+  .kulhaAdminShell .adminMainColumn { flex: 1 1 auto; min-height: 0; }
+  .kulhaAdminShell .page { overflow: auto; }
+  .kulhaAdminShell .overviewGrid { grid-template-columns: minmax(0,1fr); }
+  .kulhaAdminShell .todayRightColumn { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); }
+  .kulhaAdminShell .merchantReviewWorkspace,
+  .kulhaAdminShell .offerWorkspace,
+  .kulhaAdminShell .supportWorkspace { grid-template-columns: minmax(0,1fr); overflow: auto; }
+  .kulhaAdminShell .merchantPicker,
+  .kulhaAdminShell .offerPicker,
+  .kulhaAdminShell .casePicker {
+    max-height: 250px;
+    min-height: 170px;
+    border-inline-end: 0;
+    border-bottom: 1px solid var(--admin-line);
+  }
+  .kulhaAdminShell .merchantReviewBody { grid-template-columns: minmax(0,1fr); }
+  .kulhaAdminShell .merchantReviewBody > .merchantReadMode { border-inline-end: 0; border-bottom: 1px solid #eeeae1; }
+  .kulhaAdminShell .offerDecisionLayout { grid-template-columns: minmax(0,1fr); overflow: visible; }
+  .kulhaAdminShell .offerDecisionLayout > .offerPreviewScroll { border-inline-end: 0; border-bottom: 1px solid #eeeae1; }
+  .kulhaAdminShell .caseDetailGridV20 { grid-template-columns: minmax(0,1fr); }
+  .kulhaAdminShell .caseContextPanelV20 { border-inline-start: 0; border-top: 1px solid #eeeae1; }
+  .kulhaAdminShell .auditExplorer { grid-template-columns: minmax(0,1fr); }
+  .kulhaAdminShell .auditFilterBottomRow { grid-template-columns: minmax(0,1fr); }
+}
+@media (max-width: 560px) {
+  .kulhaAdminShell .page { padding: 10px; }
+  .kulhaAdminShell[data-page="merchant-review"] .page,
+  .kulhaAdminShell[data-page="offer-moderation"] .page,
+  .kulhaAdminShell[data-page="support-cases"] .page { padding: 0; }
+  .kulhaAdminShell .todayInlineMetrics { grid-template-columns: repeat(2,minmax(0,1fr)); }
+  .kulhaAdminShell .todayInlineMetric { min-height: 62px; padding: 6px; }
+  .kulhaAdminShell .todayRightColumn { grid-template-columns: minmax(0,1fr); }
+  .kulhaAdminShell .merchantVerificationChecks { grid-template-columns: minmax(0,1fr); }
+  .kulhaAdminShell .merchantDecisionFields { grid-template-columns: minmax(0,1fr); }
+  .kulhaAdminShell .auditFilterTopRow { grid-template-columns: minmax(0,1fr) auto; }
+  .kulhaAdminShell .auditClearFilters { justify-self: start; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .kulhaAdminShell .adminSidebar,
+  .kulhaAdminShell .sidebarNavLink,
+  .kulhaAdminShell .sidebarNavActive { transition: none !important; }
+}
