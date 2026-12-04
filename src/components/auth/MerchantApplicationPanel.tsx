@@ -455,6 +455,7 @@ export function MerchantApplicationPanel() {
                     </> : <>
                         <section className={documentStyles.reviewProgressGrid} aria-label={t.trackerLabel}>
                             <div className={documentStyles.reviewTracker}>
+                                <p className={documentStyles.reviewTrackerLabel}>{pick(locale, "Application progress", "Suivi de votre dossier", "متابعة ملفك")}</p>
                                 <Tracker t={t} current={2} />
                             </div>
                             <MerchantDocumentCenter locale={locale} embedded onWorkflowStatusChange={setDocumentWorkflowStatus} />
