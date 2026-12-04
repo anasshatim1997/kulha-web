@@ -9,11 +9,16 @@ import styles from "./documents.module.css";
 
 type Copy = (typeof merchantCopy)[SiteLocale];
 
-/** "Message de l'équipe": what the team wrote, with a way to reach them. */
-export function MessageCard({ locale, message, time }: { locale: SiteLocale; message: string; time: string }) {
+/** "Message de l'équipe": the shared note published by the review team. */
+export function MessageCard({ locale, message, time, authorFirstName }: {
+    locale: SiteLocale;
+    message: string;
+    time: string;
+    authorFirstName?: string;
+}) {
     const copy = documentsCopy[locale];
     return (
-        <section className={`${styles.card} ${styles.message}`} aria-labelledby="message-title">
+        <section className={\`\${styles.card} \${styles.message}\`} aria-labelledby="message-title">
             <header className={styles.cardHead}>
                 <h2 id="message-title">{copy.messageTitle}</h2>
                 <time className={styles.muted}>{time}</time>
@@ -22,7 +27,7 @@ export function MessageCard({ locale, message, time }: { locale: SiteLocale; mes
                 <div className={styles.bubble}>
                     <span className={styles.avatar} aria-hidden="true">K</span>
                     <div>
-                        <strong>{copy.teamName}</strong>
+                        <strong>{authorFirstName ? \`\${authorFirstName} · \${copy.teamName}\` : copy.teamName}</strong>
                         <p>{message}</p>
                     </div>
                 </div>
@@ -42,9 +47,9 @@ function HoursLines({ openingHours, t }: { openingHours: string; t: Copy }) {
     return (
         <>
             {groupWeek(week).map((group) => {
-                const days = group.from === group.to ? t.days[group.from] : `${t.daysShort[group.from]}–${t.daysShort[group.to]}`;
+                const days = group.from === group.to ? t.days[group.from] : \`\${t.daysShort[group.from]}–\${t.daysShort[group.to]}\`;
                 return (
-                    <span key={`${group.from}-${group.to}`} className={styles.hoursLine}>
+                    <span key={\`\${group.from}-\${group.to}\`} className={styles.hoursLine}>
                         {days} · {group.open ? <bdi dir="ltr">{group.opens}–{group.closes}</bdi> : t.hoursClosed}
                     </span>
                 );
@@ -60,7 +65,7 @@ export function ShopCard({ locale, t, merchant, onEdit }: { locale: SiteLocale; 
     const showDistrict = district !== "" && !merchant.address.toLocaleLowerCase().includes(district.toLocaleLowerCase());
     const place = [merchant.address, showDistrict ? district : "", merchant.city].filter(Boolean).join(locale === "ar" ? "، " : ", ");
     return (
-        <section className={`${styles.card} ${styles.shop}`} aria-labelledby="shop-title">
+        <section className={\`\${styles.card} \${styles.shop}\`} aria-labelledby="shop-title">
             <header className={styles.cardHead}>
                 <h2 id="shop-title">{copy.shopTitle}</h2>
                 {onEdit && <button type="button" className={styles.linkButton} onClick={onEdit}>{copy.edit}</button>}
