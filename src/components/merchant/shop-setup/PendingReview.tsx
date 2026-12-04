@@ -12,7 +12,6 @@ import { ProgressCard } from "../documents/ProgressCard";
 import { RequestsCard } from "../documents/RequestsCard";
 import { MessageCard, ShopCard } from "../documents/SideCards";
 import { useDocumentRequests } from "../documents/useDocumentRequests";
-import { formatList } from "../documents/format";
 import styles from "../documents/documents.module.css";
 
 type Copy = (typeof merchantCopy)[SiteLocale];
@@ -64,7 +63,7 @@ export function PendingReview({ locale, merchant, t, onEdit }: Props) {
                 : { title: copy.reviewTitle, lead: copy.reviewLead, pill: copy.reviewPill, tone: "review" };
 
     const messageTime = teamMessage ? formatDateTime(teamMessage.createdAt, locale) : "";
-    const messageText = teamMessage?.message ?? reason;
+    const messageText = teamMessage?.message ?? null;
 
     return (
         <div className={styles.page} dir={locale === "ar" ? "rtl" : "ltr"} data-testid="merchant-pending">
