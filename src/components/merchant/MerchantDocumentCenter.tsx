@@ -54,9 +54,9 @@ export function MerchantDocumentCenter({ locale, embedded = false, onWorkflowSta
   const refresh=useCallback(async()=>{setError("");try{setDocuments(await api.get<Requirement[]>("/merchants/me/documents"));}catch(e){setError(describeError(e)||t.error);}finally{setLoading(false);}},[t.error]);
   useEffect(()=>{void refresh();},[refresh]);
   const actionable=documents.filter(d=>d.status==="REQUESTED" && d.code!=="PATENT");
-  const received=documents.filter(d=>d.status!=="REQUESTED" && d.code!=="PATENT").length;
+  const received=0;
   const completeIds=useMemo(()=>actionable.filter(d=>d.code==="CNIE"?(Boolean(selection[d.id]?.file&&mime(selection[d.id]!.file! )==="application/pdf")||Boolean(selection[d.id]?.front&&selection[d.id]?.back)):Boolean(selection[d.id]?.file)).map(d=>d.id),[actionable,selection]);
-  const status=documents.length===0?"RECEIVED":actionable.length>0?"ACTION_REQUIRED":documents.every(d=>d.status==="ACCEPTED"||d.code==="PATENT")?"ACCEPTED":"RECEIVED";
+  const status=actionable.length>0?"ACTION_REQUIRED":"RECEIVED";
   useEffect(()=>{onWorkflowStatusChange?.(status);},[onWorkflowStatusChange,status]);
   function choose(id:string, key:"file"|"front"|"back", file?:File) {
     if(!file)return; const issue=key!=="file" && !["image/jpeg","image/png"].includes(mime(file)) ? t.type : valid(file,t);
@@ -77,14 +77,14 @@ export function MerchantDocumentCenter({ locale, embedded = false, onWorkflowSta
     }
     await refresh();setNotice(failed?t.uploadError:ready.length===actionable.length?t.complete:t.partial);setSending(false);
   }
-  const total=documents.filter(d=>d.code!=="PATENT").length, count=received;
+  const total=actionable.length, count=0;
   return <section className={styles.panel+" "+styles.rebuiltCenter+(embedded?" "+styles.embedded:"")} dir={locale==="ar"?"rtl":"ltr"} aria-label={t.heading}>
     {loading&&<div className={styles.loading} aria-busy="true"><span/><span/></div>}
     {error&&<div className={styles.errorState} role="alert"><AlertCircle size={18}/>{error}<button type="button" onClick={()=>void refresh()}>{locale==="fr"?"Réessayer":locale==="ar"?"إعادة المحاولة":"Try again"}</button></div>}
-    {!loading&&!error&&documents.length===0&&<div className={styles.noRequests}><span className={styles.stateIcon}><CheckCircle2 size={26}/></span><div><p className={styles.stateEyebrow}>KULHA! SHOP SPACE</p><h2>{t.none}</h2><p>{t.noneBody}</p></div></div>}
-    {!loading&&!error&&documents.length>0&&<>
+    {!loading&&!error&&actionable.length===0&&<div className={styles.noRequests}><span className={styles.stateIcon}><CheckCircle2 size={26}/></span><div><p className={styles.stateEyebrow}>KULHA! SHOP SPACE</p><h2>{t.none}</h2><p>{t.noneBody}</p></div></div>}
+    {!loading&&!error&&actionable.length>0&&<>
       <header className={styles.requestListHeader}><div><p className={styles.stateEyebrow}>{t.heading}</p><h2>{actionable.length? t.heading : t.complete}</h2></div><span className={styles.requestCount}>{count} / {total} {t.count}</span></header>
-      <div className={styles.requestRows}>{documents.map(doc=>{
+      <div className={styles.requestRows}>{actionable.map(doc=>{
         const selected=selection[doc.id]??{}, cnie=doc.code==="CNIE", done=doc.status!=="REQUESTED";
         const fileLabel=(f?:File)=>f?.name;
         return <article className={styles.requestRow} key={doc.id}>
@@ -94,7 +94,7 @@ export function MerchantDocumentCenter({ locale, embedded = false, onWorkflowSta
           {(doc.instructions||doc.requestMessage)&&<div className={styles.rowInstructions}><strong>{t.requestTitle}</strong><p>{doc.instructions||doc.requestMessage}</p></div>}
           <p className={styles.requestDate}>{doc.dueAt?<><CalendarDays size={14}/>{t.due} {date(doc.dueAt,locale)}</>:doc.requestedAt?<><Clock3 size={14}/>{t.requested} {date(doc.requestedAt,locale)}</>:null}</p>
           {done?<div className={styles.uploadedFile}><CheckCircle2 size={18}/><span>{doc.fileName||t.received}</span><small>{doc.status==="ACCEPTED"?t.accepted:t.sent}</small></div>:
-          cnie?<div className={styles.faceGrid}>{(["front","back"] as const).map(side=><div className={styles.faceTile} key={side}><div className={styles.faceTileHead}><strong>{side==="front"?t.front:t.back}</strong>{selected[side]&&<span>{selected[side]!.name}</span>}</div><label className={styles.fileAction} htmlFor={doc.id+"-"+side}><Paperclip size={16}/>{selected[side]?t.change:t.take}</label><input id={doc.id+"-"+side} type="file" accept="image/jpeg,image/png,application/pdf,.jpg,.jpeg,.png,.pdf" className={styles.fileInput} onChange={e=>{choose(doc.id,side,e.target.files?.[0]);e.target.value="";}}/>{selected[side]&&<button type="button" className={styles.removeFile} onClick={()=>remove(doc.id,side)}><X size={14}/>{t.remove}</button>}</div>)}</div>:
+          cnie?<div className={styles.faceGrid}>{(["front","back"] as const).map(side=><div className={styles.faceTile} key={side}><div className={styles.faceTileHead}><strong>{side==="front"?t.front:t.back}</strong>{selected[side]&&<span>{selected[side]!.name}</span>}</div><label className={styles.fileAction} htmlFor={doc.id+"-"+side}><Paperclip size={16}/>{selected[side]?t.change:t.take}</label><input id={doc.id+"-"+side} type="file" accept="image/jpeg,image/png,.jpg,.jpeg,.png" capture="environment" className={styles.fileInput} onChange={e=>{choose(doc.id,side,e.target.files?.[0]);e.target.value="";}}/>{selected[side]&&<button type="button" className={styles.removeFile} onClick={()=>remove(doc.id,side)}><X size={14}/>{t.remove}</button>}</div>)}</div>:
           <div className={styles.singleFileTile}>{selected.file?<><FileText size={18}/><span>{fileLabel(selected.file)}</span><button type="button" onClick={()=>remove(doc.id,"file")}>{t.remove}</button><label htmlFor={doc.id+"-file"}>{t.change}</label></>:<label htmlFor={doc.id+"-file"}><Upload size={18}/>{t.take}</label>}<input id={doc.id+"-file"} type="file" accept="image/jpeg,image/png,application/pdf,.jpg,.jpeg,.png,.pdf" className={styles.fileInput} onChange={e=>{choose(doc.id,"file",e.target.files?.[0]);e.target.value="";}}/></div>}
           {selected.error&&<p className={styles.rowError} role="alert"><AlertCircle size={15}/>{selected.error}</p>}
           {cnie&&selected.front&&!selected.back&&<p className={styles.rowHint}>{locale==="fr"?"Il manque le verso":locale==="ar"?"الوجه الخلفي غير مرفق":"Back side is missing"}</p>}
