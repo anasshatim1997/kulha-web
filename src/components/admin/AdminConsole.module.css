@@ -5752,3 +5752,47 @@
     padding-inline: 10px;
   }
 }
+
+
+/* Final compact-rail details: keep unread/work counts visible without labels. */
+@media (min-width: 901px) {
+  .sidebarNavLink,
+  .sidebarNavActive {
+    position: relative;
+  }
+
+  .sidebarNavCount {
+    position: absolute;
+    inset-block-start: 3px;
+    inset-inline-end: 3px;
+    display: inline-grid !important;
+    min-width: 16px;
+    height: 16px;
+    padding: 0 3px;
+    border: 0;
+    border-radius: 20px;
+    background: #f2c64f;
+    color: #123f2e;
+    font-size: 9px;
+    line-height: 1;
+  }
+
+  .sidebarActiveMark {
+    display: none;
+  }
+
+  .sidebarNavActive {
+    border-color: #fff8e9;
+    background: #fff8e9;
+    color: #0b4633;
+  }
+
+  .sidebarNavActive .sidebarNavIcon {
+    color: #0b4633;
+  }
+
+  .caseItem,
+  .caseSelected {
+    border-radius: 9px;
+  }
+}
