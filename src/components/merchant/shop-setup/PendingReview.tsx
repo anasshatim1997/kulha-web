@@ -78,12 +78,12 @@ export function PendingReview({ locale, merchant, t, onEdit }: Props) {
 
             <div className={styles.grid} data-has-message={asked && Boolean(messageText)}>
                 {suspended ? (
-                    <section className={\`\${styles.card} \${styles.main}\`} aria-label={t.suspendedTitle}>
+                    <section className={`${styles.card} ${styles.main}`} aria-label={t.suspendedTitle}>
                         <div className={styles.cardBody}>
                             <div className={styles.callout} data-tone="danger">
                                 <div>
                                     <strong>{t.statuses.SUSPENDED}</strong>
-                                    <p>{reason ? \`\${t.reason} : \${reason}\` : copy.suspendedNote}</p>
+                                    <p>{reason ? `${t.reason} : ${reason}` : copy.suspendedNote}</p>
                                 </div>
                                 <Link href={localePath(locale, "/account")} className={styles.secondary}>{copy.backAccount}</Link>
                             </div>
