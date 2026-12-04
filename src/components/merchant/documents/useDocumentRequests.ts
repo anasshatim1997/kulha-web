@@ -1,37 +1,86 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
+import { api } from "@/lib/api/client";
 import type { DocumentRequest, Slot } from "./model";
 
-const REQUESTS_URL = "/api/bff/merchants/me/document-requests";
+type ApiRequirement = {
+    id: string;
+    code: string;
+    instructions: string | null;
+    requestMessage: string | null;
+    dueAt: string | null;
+    status: "REQUESTED" | "SUBMITTED" | "ACCEPTED";
+    requestedAt: string | null;
+    uploadedAt: string | null;
+    reviewedAt: string | null;
+};
 
-async function fetchRequests(): Promise<DocumentRequest[]> {
-    const response = await fetch(REQUESTS_URL, { cache: "no-store" });
-    if (!response.ok) throw new Error("load");
-    const payload: unknown = await response.json();
-    return Array.isArray(payload) ? (payload as DocumentRequest[]) : [];
+const REQUESTS_PATH = "/merchants/me/documents";
+
+function toDocumentRequest(item: ApiRequirement): DocumentRequest {
+    return {
+        id: item.id,
+        documentType: item.code,
+        description: item.instructions?.trim() || item.requestMessage?.trim() || "",
+        dueAt: item.dueAt,
+        status: item.status === "ACCEPTED" ? "VERIFIED" : item.status,
+        createdAt: item.requestedAt ?? item.uploadedAt ?? item.reviewedAt ?? new Date(0).toISOString(),
+    };
 }
 
-/** multipart upload with progress; fetch cannot report how much of the file has left the device. */
-function sendFile(url: string, file: File, onProgress: (ratio: number) => void): Promise<void> {
-    return new Promise((resolve, reject) => {
-        const request = new XMLHttpRequest();
-        request.open("POST", url);
-        request.upload.onprogress = (event) => {
-            if (event.lengthComputable && event.total > 0) onProgress(event.loaded / event.total);
-        };
-        request.onload = () => (request.status >= 200 && request.status < 300 ? resolve() : reject(new Error("upload")));
-        request.onerror = () => reject(new Error("network"));
-        request.ontimeout = () => reject(new Error("network"));
-        const body = new FormData();
-        body.append("file", file);
-        request.send(body);
+async function fetchRequests(): Promise<DocumentRequest[]> {
+    const payload = await api.get<ApiRequirement[]>(REQUESTS_PATH);
+    return Array.isArray(payload) ? payload.map(toDocumentRequest) : [];
+}
+
+function encodeBase64(file: File): Promise<string> {
+    return file.arrayBuffer().then((buffer) => {
+        const bytes = new Uint8Array(buffer);
+        let binary = "";
+        const chunkSize = 0x8000;
+        for (let offset = 0; offset < bytes.length; offset += chunkSize) {
+            binary += String.fromCharCode(...bytes.subarray(offset, offset + chunkSize));
+        }
+        return btoa(binary);
+    });
+}
+
+/** Sends the backend JSON upload contract while retaining real browser upload progress. */
+function sendFile(requirementId: string, file: File, onProgress: (ratio: number) => void): Promise<void> {
+    return new Promise(async (resolve, reject) => {
+        try {
+            const contentBase64 = await encodeBase64(file);
+            const request = new XMLHttpRequest();
+            request.open("POST", "/api/bff" + REQUESTS_PATH + "/" + requirementId + "/upload");
+            request.withCredentials = true;
+            request.timeout = 60000;
+            request.setRequestHeader("Content-Type", "application/json");
+            const locale = window.location.pathname.match(/^\/(en|ar)(?:\/|$)/)?.[1] ?? "fr";
+            request.setRequestHeader("x-kulha-locale", locale);
+            request.upload.onprogress = (event) => {
+                if (event.lengthComputable && event.total > 0) onProgress(event.loaded / event.total);
+            };
+            request.onload = () => {
+                if (request.status >= 200 && request.status < 300) resolve();
+                else reject(new Error("upload"));
+            };
+            request.onerror = () => reject(new Error("network"));
+            request.ontimeout = () => reject(new Error("network"));
+            request.send(JSON.stringify({
+                fileName: file.name,
+                contentType: file.type,
+                contentBase64,
+            }));
+        } catch (error) {
+            reject(error);
+        }
     });
 }
 
 /**
- * The shop owner's document requests, plus the one action they can take on them: send a file.
- * `requests` stays null until the first answer so screens can tell "loading" from "nothing asked".
+ * The shop owner's document requests, plus the one action they can take on them.
+ * requests stays null until the first answer so screens can distinguish loading from an empty list.
  */
 export function useDocumentRequests() {
     const [requests, setRequests] = useState<DocumentRequest[] | null>(null);
@@ -51,9 +100,9 @@ export function useDocumentRequests() {
         setAttempt((value) => value + 1);
     }, []);
 
-    /** Sends one file for a document the team asked for, then reloads the list. */
+    /** Uploads one explicitly requested document, then reloads the server authoritative list. */
     const submit = useCallback(async (slot: Slot, file: File, onProgress: (ratio: number) => void) => {
-        await sendFile(`${REQUESTS_URL}/${slot.request.id}/documents`, file, onProgress);
+        await sendFile(slot.request.id, file, onProgress);
         setRequests(await fetchRequests());
     }, []);
 
