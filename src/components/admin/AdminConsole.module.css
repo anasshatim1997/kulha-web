@@ -5461,3 +5461,294 @@
 
 
 /* compact support workspace on short desktop screens */ @media (min-width:1024px) and (max-height:820px){ .shell .caseDetailHeaderV20{padding:10px 18px 9px} .shell .caseDetailEyebrow{margin-bottom:3px} .shell .caseDetailBadges{margin-top:6px} .shell .caseDetailHeaderV20 h2{font-size:20px;line-height:1.15} .shell .caseSectionHeader{padding:8px 16px} .shell .caseSectionIcon{width:26px;height:26px} .shell .messageComposerV20{padding:8px 14px 10px} .shell .messageComposerHeader{flex-wrap:nowrap;margin-bottom:6px} .shell .messageComposerHeader>div:first-child{display:none} .shell .messageModesV20{margin-inline-start:0} .shell .messageModeV20,.shell .messageModeActiveV20,.shell .messageModeInternalV20{min-height:28px;padding:0 9px} .shell .caseComposerField textarea{height:44px;min-height:44px} .shell .composerFootV20 .primary{min-height:32px} .shell .caseHistoryV20{padding:12px 16px} }
+
+
+/* KULHA admin refresh — compact icon rail, no horizontal navigation bar.
+   The work queue remains contextual to each section; the detail workspace
+   receives the remaining width. */
+@media (min-width: 901px) {
+  .shell,
+  .shell.shellCollapsed {
+    grid-template-columns: 68px minmax(0, 1fr);
+    grid-template-rows: minmax(0, 1fr);
+  }
+
+  .adminSidebar {
+    width: 68px;
+    border-inline-end: 1px solid #174936;
+  }
+
+  .sidebarBrandRow {
+    flex: 0 0 62px;
+    justify-content: center;
+    padding: 0 6px;
+    border-bottom-color: rgb(255 255 255 / 10%);
+  }
+
+  .sidebarBrand {
+    display: inline-flex;
+    max-width: none;
+    font-size: 0;
+    opacity: 1;
+  }
+
+  .sidebarBrand::after {
+    content: "K!";
+    display: grid;
+    width: 38px;
+    height: 38px;
+    place-items: center;
+    border: 1px solid rgb(255 255 255 / 18%);
+    border-radius: 11px;
+    background: #f6f1e5;
+    color: #0a4935;
+    font-size: 20px;
+    font-weight: 950;
+    letter-spacing: -.08em;
+  }
+
+  .sidebarBrand span,
+  .sidebarCollapse,
+  .sidebarWorkspaceCopy,
+  .sidebarSectionLabel,
+  .sidebarNavText,
+  .sidebarNavCount,
+  .sidebarProfileCopy {
+    display: none !important;
+  }
+
+  .sidebarWorkspace {
+    justify-content: center;
+    min-height: 48px;
+    margin: 12px 8px 16px;
+    padding: 6px;
+    border: 0;
+    background: transparent;
+  }
+
+  .sidebarWorkspaceIcon {
+    width: 38px;
+    height: 38px;
+    flex-basis: 38px;
+    border-radius: 11px;
+  }
+
+  .sidebarNav {
+    gap: 12px;
+    padding: 0 8px 12px;
+    overflow-y: auto;
+  }
+
+  .sidebarSection {
+    gap: 7px;
+  }
+
+  .sidebarNavLink,
+  .sidebarNavActive {
+    justify-content: center;
+    width: 50px;
+    min-height: 48px;
+    margin-inline: auto;
+    padding: 0;
+    border-radius: 12px;
+  }
+
+  .sidebarNavIcon {
+    width: 24px;
+    flex-basis: 24px;
+  }
+
+  .sidebarActiveMark {
+    inset-inline-start: -9px;
+    inset-block: 10px;
+  }
+
+  .sidebarFooter {
+    justify-content: center;
+    min-height: 62px;
+    padding: 10px 6px;
+  }
+
+  .sidebarAvatar {
+    width: 36px;
+    height: 36px;
+    flex-basis: 36px;
+    border: 0;
+    background: #f2c64f;
+    color: #0b4633;
+  }
+
+  .adminTopbar {
+    flex: 0 0 54px;
+    height: 54px;
+    gap: 12px;
+    padding: 0 22px;
+    border-bottom: 0;
+    background: transparent;
+    box-shadow: none;
+  }
+
+  .adminBreadcrumb {
+    display: none;
+  }
+
+  .adminTopbarTools {
+    width: 100%;
+    justify-content: flex-start;
+    gap: 10px;
+  }
+
+  .adminTopbar .adminSearch {
+    flex: 0 1 390px;
+    width: min(390px, 42vw);
+    min-width: 230px;
+    height: 38px;
+    border-color: #e3e5da;
+    background: #fff;
+    color: #476052;
+  }
+
+  .adminTopbar .adminSearch input {
+    color: #183d2e;
+  }
+
+  .adminTopbar .adminSearch input::placeholder {
+    color: #879188;
+  }
+
+  .adminTopbar .adminSearch kbd {
+    border-color: #e5e7dc;
+    background: #f4f1e7;
+    color: #68766b;
+  }
+
+  .localeControl {
+    margin-inline-start: auto;
+    min-height: 36px;
+    padding: 0 8px;
+    border: 1px solid #e1e4d9;
+    border-radius: 9px;
+    background: #fff;
+    color: #52675a;
+  }
+
+  .localeControl select {
+    border: 0;
+    background: transparent;
+    color: #315640;
+  }
+
+  .topbarSignOut {
+    min-height: 36px;
+    border-color: #e2d8d4;
+    background: #fff;
+    color: #8a4a3e;
+  }
+
+  .page {
+    width: 100%;
+    max-width: none;
+    padding: 12px 22px 18px;
+  }
+
+  .merchantReviewWorkspace {
+    grid-template-columns: minmax(220px, 252px) minmax(0, 1fr);
+    gap: 12px;
+  }
+
+  .offerWorkspace {
+    grid-template-columns: minmax(220px, 252px) minmax(0, 1fr);
+    gap: 12px;
+  }
+
+  .supportWorkspace {
+    grid-template-columns: minmax(220px, 252px) minmax(0, 1fr);
+    gap: 12px;
+  }
+
+  .merchantPicker,
+  .offerPicker,
+  .casePicker {
+    border-radius: 11px;
+  }
+
+  .merchantListItem,
+  .merchantSelected,
+  .offerItem,
+  .offerItemSelected,
+  .caseListItem,
+  .caseListItemSelected {
+    border-radius: 9px;
+  }
+}
+
+@media (min-width: 901px) and (max-width: 1180px) {
+  .page {
+    padding-inline: 14px;
+  }
+
+  .merchantReviewWorkspace,
+  .offerWorkspace,
+  .supportWorkspace {
+    grid-template-columns: minmax(205px, 225px) minmax(0, 1fr);
+    gap: 9px;
+  }
+
+  .adminTopbar {
+    padding-inline: 14px;
+  }
+}
+
+@media (max-width: 900px) {
+  .shell {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .adminSidebar {
+    flex: 0 0 58px;
+    min-height: 58px;
+    height: 58px;
+    padding: 0 8px;
+  }
+
+  .sidebarBrandRow {
+    min-height: 58px;
+  }
+
+  .adminTopbar {
+    min-height: 50px;
+    padding: 6px 12px;
+    border-bottom: 1px solid #e5e2d8;
+    background: #f4f0e6;
+    box-shadow: none;
+  }
+
+  .adminTopbar .adminSearch {
+    height: 36px;
+  }
+}
+
+@media (max-width: 560px) {
+  .sidebarBrand::after {
+    width: 32px;
+    height: 32px;
+    font-size: 17px;
+  }
+
+  .adminTopbarTools {
+    gap: 6px;
+  }
+
+  .localeControl {
+    display: none;
+  }
+
+  .topbarSignOut {
+    min-width: 36px;
+  }
+
+  .page {
+    padding-inline: 10px;
+  }
+}
