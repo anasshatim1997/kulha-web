@@ -1038,3 +1038,37 @@
  .rebuiltCenter .sendFooter { position:sticky; bottom:0; z-index:5; margin:0 -16px -16px; padding:12px 16px; box-shadow:0 -8px 20px rgb(20 45 30 / 8%); }
  .rebuiltCenter .sendAll { min-height:48px; }
 }
+
+
+/* Final pass: clean, balanced requested-document workspace */
+@media (min-width:900px) {
+  :global(.mw-shell):has(.reviewLayout) { max-width:1480px; width:calc(100% - 96px); margin-inline:auto; padding:16px 0 24px; gap:24px; }
+  .reviewLayout { grid-template-columns:minmax(0,5fr) minmax(0,7fr); gap:24px; align-items:start; }
+  .reviewProgressGrid { padding:24px; gap:24px; align-self:start; }
+  :global(.mw-card).reviewCard { padding:26px; min-width:0; align-self:start; }
+  .reviewHeading :global(.mw-title) { font-size:32px; line-height:1.15; }
+  .reviewHeading :global(.mw-lead) { font-size:16px; }
+  .rebuiltCenter .requestRows { max-height:calc(100vh - 420px); }
+  .rebuiltCenter .requestRow { padding:20px; gap:14px; }
+  .rebuiltCenter .requestTitleWrap h3 { font-size:19px; }
+}
+.rebuiltCenter .noRequests { min-height:180px; align-items:center; padding:26px; }
+.rebuiltCenter .noRequests h2 { font-size:23px; }
+.rebuiltCenter .requestListHeader h2 { font-size:22px; }
+.rebuiltCenter .faceTile { min-height:116px; padding:14px; border-width:2px; }
+.rebuiltCenter .fileAction { min-height:48px; }
+.rebuiltCenter .fileInput:focus-visible + label { outline:3px solid #e8b52e; outline-offset:3px; }
+.rebuiltCenter .sendFooter { padding-top:16px; }
+.rebuiltCenter .sendAll { min-height:50px; }
+@media (max-width:899px) {
+  .reviewLayout { display:flex; flex-direction:column; }
+  .reviewProgressGrid { width:100%; }
+  .reviewTracker { width:100%; }
+  :global(.mw-shell):has(.reviewLayout) { padding:16px; gap:16px; }
+  .reviewHeading :global(.mw-title) { font-size:26px; line-height:1.2; }
+  :global(.mw-card).reviewCard { padding:18px; }
+  .rebuiltCenter .requestRow { padding:16px; }
+  .rebuiltCenter .requestRowTop { align-items:flex-start; }
+  .rebuiltCenter .faceTile { min-height:108px; }
+  .rebuiltCenter .sendFooter { position:sticky; bottom:0; z-index:20; }
+}
