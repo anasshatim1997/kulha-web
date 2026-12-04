@@ -446,16 +446,25 @@ export function MerchantApplicationPanel() {
                         {actionRequired && <p className={documentStyles.mobileStep}>{pick(locale, "Step 2 of 4", "Étape 2 sur 4", "المرحلة 2 من 4")}</p>}
                     </div>
                 </header>
-                <div className={documentStyles.reviewLayout}>
-                    <section className={documentStyles.reviewProgressGrid} aria-label={t.trackerLabel}>
-                        <div className={documentStyles.reviewTracker}>
-                            <Tracker t={t} current={actionRequired || needsInfo ? 2 : received ? 3 : 4} />
-                        </div>
-                        <ShopSummary merchant={merchant} t={t} locale={locale} onEdit={() => setEditingShopInfo(true)} />
-                    </section>
-                    <section className={`mw-card mw-rise ${documentStyles.reviewCard}`} style={{ animationDelay: "80ms" }}>
-                        <MerchantDocumentCenter locale={locale} embedded onWorkflowStatusChange={setDocumentWorkflowStatus} />
-                    </section>
+                <div className={documentStyles.reviewLayout + " " + (actionRequired ? documentStyles.requestedScreen : documentStyles.clearScreen)}>
+                    {actionRequired ? <>
+                        <section className={`mw-card mw-rise ${documentStyles.reviewCard}`} aria-label={t.trackerLabel}>
+                            <MerchantDocumentCenter locale={locale} embedded onWorkflowStatusChange={setDocumentWorkflowStatus} />
+                        </section>
+                        <aside className={documentStyles.reviewProgressGrid}>
+                            <ShopSummary merchant={merchant} t={t} locale={locale} onEdit={() => setEditingShopInfo(true)} />
+                        </aside>
+                    </> : <>
+                        <section className={documentStyles.reviewProgressGrid} aria-label={t.trackerLabel}>
+                            <div className={documentStyles.reviewTracker}>
+                                <Tracker t={t} current={received ? 3 : 2} />
+                            </div>
+                            <MerchantDocumentCenter locale={locale} embedded onWorkflowStatusChange={setDocumentWorkflowStatus} />
+                        </section>
+                        <aside className={documentStyles.reviewProgressGrid}>
+                            <ShopSummary merchant={merchant} t={t} locale={locale} onEdit={() => setEditingShopInfo(true)} />
+                        </aside>
+                    </>}
                 </div>
             </Shell>
         );
