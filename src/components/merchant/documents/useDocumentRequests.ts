@@ -16,7 +16,14 @@ type ApiRequirement = {
     reviewedAt: string | null;
 };
 
+export type TeamDocumentMessage = {
+    message: string;
+    authorFirstName: string;
+    createdAt: string;
+};
+
 const REQUESTS_PATH = "/merchants/me/documents";
+const MESSAGE_PATH = "/merchants/me/document-message";
 
 function toDocumentRequest(item: ApiRequirement): DocumentRequest {
     return {
@@ -32,6 +39,15 @@ function toDocumentRequest(item: ApiRequirement): DocumentRequest {
 async function fetchRequests(): Promise<DocumentRequest[]> {
     const payload = await api.get<ApiRequirement[]>(REQUESTS_PATH);
     return Array.isArray(payload) ? payload.map(toDocumentRequest) : [];
+}
+
+async function fetchTeamMessage(): Promise<TeamDocumentMessage | null> {
+    try {
+        return (await api.get<TeamDocumentMessage | undefined>(MESSAGE_PATH)) ?? null;
+    } catch {
+        // A missing or temporarily unavailable optional message must not hide document requests.
+        return null;
+    }
 }
 
 function encodeBase64(file: File): Promise<string> {
@@ -67,11 +83,7 @@ function sendFile(requirementId: string, file: File, onProgress: (ratio: number)
             };
             request.onerror = () => reject(new Error("network"));
             request.ontimeout = () => reject(new Error("network"));
-            request.send(JSON.stringify({
-                fileName: file.name,
-                contentType: file.type,
-                contentBase64,
-            }));
+            request.send(JSON.stringify({ fileName: file.name, contentType: file.type, contentBase64 }));
         } catch (error) {
             reject(error);
         }
@@ -84,27 +96,33 @@ function sendFile(requirementId: string, file: File, onProgress: (ratio: number)
  */
 export function useDocumentRequests() {
     const [requests, setRequests] = useState<DocumentRequest[] | null>(null);
+    const [teamMessage, setTeamMessage] = useState<TeamDocumentMessage | null>(null);
     const [failed, setFailed] = useState(false);
     const [attempt, setAttempt] = useState(0);
 
+    const refresh = useCallback(async () => {
+        const [list, message] = await Promise.all([fetchRequests(), fetchTeamMessage()]);
+        setRequests(list);
+        setTeamMessage(message);
+        setFailed(false);
+    }, []);
+
     useEffect(() => {
         let active = true;
-        fetchRequests()
-            .then((list) => { if (active) { setRequests(list); setFailed(false); } })
-            .catch(() => { if (active) setFailed(true); });
+        refresh().catch(() => { if (active) setFailed(true); });
         return () => { active = false; };
-    }, [attempt]);
+    }, [attempt, refresh]);
 
     const retry = useCallback(() => {
         setFailed(false);
         setAttempt((value) => value + 1);
     }, []);
 
-    /** Uploads one explicitly requested document, then reloads the server authoritative list. */
+    /** Uploads one explicitly requested document, then reloads the server's authoritative list. */
     const submit = useCallback(async (slot: Slot, file: File, onProgress: (ratio: number) => void) => {
         await sendFile(slot.request.id, file, onProgress);
-        setRequests(await fetchRequests());
-    }, []);
+        await refresh();
+    }, [refresh]);
 
-    return { requests, failed, retry, submit };
+    return { requests, teamMessage, failed, retry, submit };
 }
