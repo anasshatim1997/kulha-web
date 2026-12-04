@@ -180,7 +180,7 @@ export function MerchantApplicationPanel() {
     const user = state.status === "authenticated" ? state.user : null;
     const [merchant, setMerchant] = useState<MerchantRecord | null>(null);
     const [editingShopInfo, setEditingShopInfo] = useState(false);
-    const [documentWorkflowStatus, setDocumentWorkflowStatus] = useState<"LOADING" | "ACTION_REQUIRED" | "RECEIVED" | "ACCEPTED">("LOADING");
+    const [documentWorkflowStatus, setDocumentWorkflowStatus] = useState<"LOADING" | "ERROR" | "ACTION_REQUIRED" | "RECEIVED" | "ACCEPTED">("LOADING");
     const [values, setValues] = useState<MerchantFormValues>(emptyValues);
     const [step, setStep] = useState(0);
     const [direction, setDirection] = useState<"forward" | "back">("forward");
@@ -429,8 +429,9 @@ export function MerchantApplicationPanel() {
         const actionRequired = documentWorkflowStatus === "ACTION_REQUIRED" && !suspended;
         const received = documentWorkflowStatus === "RECEIVED";
         const documentsLoading = documentWorkflowStatus === "LOADING";
-        const reviewTitle = documentsLoading ? pick(locale, "Loading your application", "Chargement de votre dossier", "جارٍ تحميل ملفك") : actionRequired ? pick(locale, "Documents to submit", "Documents à transmettre", "الوثائق المطلوب إرسالها") : needsInfo ? t.infoRequiredTitle : suspended ? t.suspendedTitle : received ? pick(locale, "Application under review", "Dossier en cours d’examen", "الملف قيد المراجعة") : t.pendingTitle;
-        const reviewBody = documentsLoading ? pick(locale, "Fetching your document requests.", "Récupération des demandes de documents.", "جارٍ جلب طلبات الوثائق.") : actionRequired ? pick(locale, "The KULHA! team has requested documents to continue reviewing your application.", "L’équipe KULHA! vous a demandé des documents pour poursuivre l’examen de votre dossier.", "طلب فريق KULHA! وثائق إضافية لمواصلة مراجعة ملفك.") : needsInfo ? t.infoRequiredBody : suspended ? t.suspendedBody : received ? pick(locale, "Your shop details have been submitted. The KULHA! team is reviewing your application.", "Les informations de votre commerce ont été transmises. L’équipe KULHA! examine votre dossier.", "تم إرسال معلومات متجرك. يقوم فريق KULHA! بمراجعة ملفك.") : t.pendingBody;
+        const documentsFailed = documentWorkflowStatus === "ERROR";
+        const reviewTitle = documentsLoading ? pick(locale, "Loading your application", "Chargement de votre dossier", "جارٍ تحميل ملفك") : documentsFailed ? pick(locale, "Document requests unavailable", "Demandes de documents indisponibles", "طلبات الوثائق غير متاحة") : actionRequired ? pick(locale, "Documents to submit", "Documents à transmettre", "الوثائق المطلوب إرسالها") : needsInfo ? t.infoRequiredTitle : suspended ? t.suspendedTitle : received ? pick(locale, "Application under review", "Dossier en cours d’examen", "الملف قيد المراجعة") : t.pendingTitle;
+        const reviewBody = documentsLoading ? pick(locale, "Fetching your document requests.", "Récupération des demandes de documents.", "جارٍ جلب طلبات الوثائق.") : documentsFailed ? pick(locale, "The document requests could not be loaded. Use the retry control below.", "Les demandes de documents n’ont pas pu être chargées. Utilisez le bouton de réessai ci-dessous.", "تعذر تحميل طلبات الوثائق. استخدم زر إعادة المحاولة أدناه.") : actionRequired ? pick(locale, "The KULHA! team has requested documents to continue reviewing your application.", "L’équipe KULHA! vous a demandé des documents pour poursuivre l’examen de votre dossier.", "طلب فريق KULHA! وثائق إضافية لمواصلة مراجعة ملفك.") : needsInfo ? t.infoRequiredBody : suspended ? t.suspendedBody : received ? pick(locale, "Your shop details have been submitted. The KULHA! team is reviewing your application.", "Les informations de votre commerce ont été transmises. L’équipe KULHA! examine votre dossier.", "تم إرسال معلومات متجرك. يقوم فريق KULHA! بمراجعة ملفك.") : t.pendingBody;
         return (
             <Shell key={needsInfo ? "info-required" : "pending"} locale={locale}>
                 <header className={`mw-head mw-rise ${documentStyles.reviewHeader}`}>
