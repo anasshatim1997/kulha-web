@@ -1146,3 +1146,5 @@
   .requestedScreen>aside.reviewProgressGrid,.clearScreen>aside.reviewProgressGrid{display:flex;flex-direction:column;gap:24px;align-items:stretch}
   .requestedScreen>aside .shopSummary,.clearScreen>aside .shopSummary{margin-top:0}
 }
+
+.reviewEyebrow{margin:0 0 7px;color:#62776a;font-size:11px;font-weight:950;letter-spacing:.14em}
