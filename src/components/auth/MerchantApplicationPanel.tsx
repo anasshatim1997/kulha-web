@@ -182,7 +182,7 @@ export function MerchantApplicationPanel() {
     const user = state.status === "authenticated" ? state.user : null;
     const [merchant, setMerchant] = useState<MerchantRecord | null>(null);
     const [editingShopInfo, setEditingShopInfo] = useState(false);
-    const [documentWorkflowStatus, setDocumentWorkflowStatus] = useState<"ACTION_REQUIRED" | "RECEIVED" | "ACCEPTED">("ACTION_REQUIRED");
+    const [documentWorkflowStatus, setDocumentWorkflowStatus] = useState<"ACTION_REQUIRED" | "RECEIVED" | "ACCEPTED">("RECEIVED");
     const [values, setValues] = useState<MerchantFormValues>(emptyValues);
     const [step, setStep] = useState(0);
     const [direction, setDirection] = useState<"forward" | "back">("forward");
@@ -428,7 +428,7 @@ export function MerchantApplicationPanel() {
     if (merchant && merchant.status !== "REJECTED" && (merchant.status !== "INFO_REQUIRED" || !editingShopInfo)) {
         const suspended = merchant.status === "SUSPENDED";
         const needsInfo = merchant.status === "INFO_REQUIRED";
-        const actionRequired = documentWorkflowStatus === "ACTION_REQUIRED" && !needsInfo && !suspended;
+        const actionRequired = documentWorkflowStatus === "ACTION_REQUIRED" && !suspended;
         const received = documentWorkflowStatus === "RECEIVED";
         const reviewTitle = actionRequired ? pick(locale, "Documents à transmettre", "Documents à transmettre", "الوثائق المطلوب إرسالها") : received ? pick(locale, "Dossier en cours d’examen", "Dossier en cours d’examen", "الملف قيد المراجعة") : needsInfo ? t.infoRequiredTitle : suspended ? t.suspendedTitle : t.pendingTitle;
         const reviewBody = actionRequired ? pick(locale, "L’équipe KULHA! vous a demandé des documents pour poursuivre l’examen de votre dossier.", "The KULHA! team has requested documents to continue reviewing your application.", "طلب فريق KULHA! وثائق إضافية لمواصلة مراجعة ملفك.") : received ? pick(locale, "Les informations de votre commerce ont été transmises. L’équipe KULHA! examine votre dossier.", "Your shop details have been submitted. The KULHA! team is reviewing your application.", "تم إرسال معلومات متجرك. يقوم فريق KULHA! بمراجعة ملفك.") : needsInfo ? t.infoRequiredBody : suspended ? t.suspendedBody : t.pendingBody;
