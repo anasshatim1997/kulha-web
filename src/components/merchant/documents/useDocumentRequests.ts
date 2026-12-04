@@ -63,30 +63,26 @@ function encodeBase64(file: File): Promise<string> {
 }
 
 /** Sends the backend JSON upload contract while retaining real browser upload progress. */
-function sendFile(requirementId: string, file: File, onProgress: (ratio: number) => void): Promise<void> {
-    return new Promise(async (resolve, reject) => {
-        try {
-            const contentBase64 = await encodeBase64(file);
-            const request = new XMLHttpRequest();
-            request.open("POST", "/api/bff" + REQUESTS_PATH + "/" + requirementId + "/upload");
-            request.withCredentials = true;
-            request.timeout = 60000;
-            request.setRequestHeader("Content-Type", "application/json");
-            const locale = window.location.pathname.match(/^\/(en|ar)(?:\/|$)/)?.[1] ?? "fr";
-            request.setRequestHeader("x-kulha-locale", locale);
-            request.upload.onprogress = (event) => {
-                if (event.lengthComputable && event.total > 0) onProgress(event.loaded / event.total);
-            };
-            request.onload = () => {
-                if (request.status >= 200 && request.status < 300) resolve();
-                else reject(new Error("upload"));
-            };
-            request.onerror = () => reject(new Error("network"));
-            request.ontimeout = () => reject(new Error("network"));
-            request.send(JSON.stringify({ fileName: file.name, contentType: file.type, contentBase64 }));
-        } catch (error) {
-            reject(error);
-        }
+async function sendFile(requirementId: string, file: File, onProgress: (ratio: number) => void): Promise<void> {
+    const contentBase64 = await encodeBase64(file);
+    await new Promise<void>((resolve, reject) => {
+        const request = new XMLHttpRequest();
+        request.open("POST", "/api/bff" + REQUESTS_PATH + "/" + requirementId + "/upload");
+        request.withCredentials = true;
+        request.timeout = 60000;
+        request.setRequestHeader("Content-Type", "application/json");
+        const locale = window.location.pathname.match(/^\/(en|ar)(?:\/|$)/)?.[1] ?? "fr";
+        request.setRequestHeader("x-kulha-locale", locale);
+        request.upload.onprogress = (event) => {
+            if (event.lengthComputable && event.total > 0) onProgress(event.loaded / event.total);
+        };
+        request.onload = () => {
+            if (request.status >= 200 && request.status < 300) resolve();
+            else reject(new Error("upload"));
+        };
+        request.onerror = () => reject(new Error("network"));
+        request.ontimeout = () => reject(new Error("network"));
+        request.send(JSON.stringify({ fileName: file.name, contentType: file.type, contentBase64 }));
     });
 }
 
