@@ -1101,3 +1101,23 @@
 .rebuiltCenter .cniePdfChoice button{min-height:40px;padding:0 8px;border:0;background:transparent;color:#175b3c;font-size:13px;font-weight:750;text-decoration:underline;cursor:pointer}
 .rebuiltCenter .cniePdfChoice input{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap}
 .rebuiltCenter .cniePdfChoice:focus-within{outline:3px solid #e8b52e;outline-offset:2px}
+
+
+/* Desktop measurements from the approved merchant-review layout. */
+@media (min-width:900px) {
+  :global(.mw-shell):has(.reviewLayout) {
+    width:calc(100% - 48px); max-width:1120px; margin-inline:auto;
+    padding:40px 0 24px; gap:24px;
+  }
+  .reviewLayout.requestedScreen,.reviewLayout.clearScreen {
+    grid-template-columns:minmax(0,5fr) minmax(0,7fr); gap:32px; align-items:start;
+  }
+  .reviewProgressGrid { padding:32px; gap:24px; }
+  :global(.mw-card).reviewCard { padding:32px; }
+  .requestedScreen > .reviewCard { padding:0; }
+  .requestedScreen > aside.reviewProgressGrid,
+  .clearScreen > aside.reviewProgressGrid { padding:0; }
+  .clearScreen > section.reviewProgressGrid { gap:24px; padding:32px; }
+  .rebuiltCenter .requestRows { max-height:calc(100dvh - 410px); min-height:0; }
+  .requestedScreen > .reviewCard .rebuiltCenter { max-height:calc(100dvh - 180px); }
+}
