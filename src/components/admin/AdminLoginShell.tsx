@@ -44,7 +44,8 @@ export function AdminLoginShell({ locale = "fr", title, lead, children }: AdminL
         >
             <header className={styles.topbar}>
                 <Link href={localePath(locale, "/admin/login")} className={styles.brand} aria-label="Kulha! Admin">
-                    <span className={styles.word} dir="ltr">KULHA<span>!</span></span>
+                    <span className={styles.mark} aria-hidden="true" />
+                    <span className={styles.word} dir="ltr">Kulha<span>!</span></span>
                     <span className={styles.brandDivider} />
                     <small>ADMIN</small>
                 </Link>

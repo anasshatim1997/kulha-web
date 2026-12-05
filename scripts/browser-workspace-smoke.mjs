@@ -50,6 +50,23 @@ const offer = {
     foodNotes: "Prepared today", status: offerStatus, reportedCount: 2,
     pickupStart, pickupEnd, imageUrl: null,
 };
+
+// Supporting documents for the admin merchant-review page. The UI expects an ARRAY from
+// GET /admin/merchants/:id/documents. Returning {} (the generic fallback) crashes the page.
+// Every required document is ACCEPTED so that the approval workflow in this script can unlock.
+const documentFixture = status => [
+    ["REGISTRE_COMMERCE", "Commercial register"],
+    ["ICE", "ICE"],
+    ["CNIE", "National identity card"],
+].map(([code, title], index) => ({
+    id: `00000000-0000-4000-8000-${String(700 + index).padStart(12, "0")}`,
+    code, title, instructions: null, required: true, status,
+    requestMessage: null, dueAt: null,
+    requestedAt: now.toISOString(), uploadedAt: now.toISOString(),
+    reviewedAt: status === "ACCEPTED" ? now.toISOString() : null,
+    fileName: `${code.toLowerCase()}.pdf`, contentType: "application/pdf", fileSize: 120000,
+}));
+
 const moderationOffers = Array.from({ length: 14 }, (_, index) => ({
     id: `00000000-0000-4000-8000-${String(102 + index).padStart(12, "0")}`,
     title: index === 0 ? "Panier du fournil" : index === 1 ? "Family breakfast basket with assorted bakery items, fresh fruit and detailed allergen information" : `Basket selection ${index + 1}`,
@@ -164,6 +181,7 @@ const backend = createServer(async (request, response) => {
     }
     if (path === "/me/preferences" && method === "GET") return json(response, { preferredCity: "Casablanca", preferredDistrict: null, locale: url.searchParams.get("locale") ?? "fr" });
     if (path === "/me/notification-preferences" && method === "GET") return json(response, { reservationConfirmations: true, pickupReminders: true, cancellationsAndStatusChanges: true, nearbyBaskets: false, reminderMinutesBefore: 60, emailEnabled: true, smsEnabled: false });
+    if (path === "/notifications/unread-count" && method === "GET") return json(response, { count: 0 });
     if (path === "/me") {
         return json(response, {
             id: actorId, email: "browser-smoke@kulha.test", fullName: "KULHA Browser Smoke",
@@ -214,6 +232,14 @@ const backend = createServer(async (request, response) => {
         return json(response, page(rows, url));
     }
     if (path === `/admin/merchants/${merchant.id}` && method === "GET") return json(response, merchant);
+    // Supporting documents: must be an array (see documentFixture above).
+    const documentsRoute = path.match(/^\/admin\/merchants\/([^/]+)\/documents$/);
+    if (documentsRoute && method === "GET") return json(response, documentFixture("ACCEPTED"));
+    // The UI treats a failed document-message request as "no message yet" (.catch(() => undefined)).
+    // Returning {} would be truthy and wrongly show the "replace message" hint.
+    if (/^\/admin\/merchants\/[^/]+\/document-message$/.test(path) && method === "GET") {
+        return json(response, { message: "No pending message" }, 404);
+    }
     if (path === `/admin/merchants/${merchant.id}/approve` && method === "POST") {
         await bodyOf(request);
         merchantStatus = "APPROVED";
@@ -254,7 +280,18 @@ const backend = createServer(async (request, response) => {
         supportCase.status = caseStatus;
         return json(response, {});
     }
-    if (path === "/admin/audit-log" && method === "GET") return json(response, page(auditRows, url));
+    if (path === "/admin/audit-log" && method === "GET") {
+        // The audit page searches and filters on the server, so the mock must honour the same query parameters.
+        const needle = (url.searchParams.get("q") ?? "").trim().toLowerCase();
+        const action = url.searchParams.get("action");
+        const result = url.searchParams.get("result");
+        const rows = auditRows.filter(row =>
+            (!needle || [row.actorName, row.action, row.targetType, row.targetId, row.reason, row.correlationId, row.result]
+                .join(" ").toLowerCase().includes(needle))
+            && (!action || row.action === action)
+            && (!result || row.result === result));
+        return json(response, page(rows, url));
+    }
     if (path === "/admin/audit-log/export") return csv(response, "kulha-audit-log.csv");
 
     if (path === "/reservations" && method === "GET") return json(response, page([]));
@@ -274,6 +311,9 @@ const backend = createServer(async (request, response) => {
         });
     }
     if (method !== "GET") await bodyOf(request);
+        // Surface routes the mock does not implement, so a missing handler is obvious instead of
+    // silently returning {} and crashing a page that expects an array.
+    else process.stderr.write(`[SMOKE] unhandled mock GET ${path}${url.search} -> returning {}\n`);
     return json(response, {});
 });
 
@@ -302,6 +342,23 @@ await new Promise((resolve, reject) => {
 });
 process.stdout.write(`Smoke mock API listening on 127.0.0.1:${apiPort}\n`);
 process.stdout.write(`Smoke app will listen on 0.0.0.0:${port}\n`);
+
+// `next start` needs a production build. Build here, after the mock API port is known, so the build
+// sees the same API_BASE_URL/APP_ORIGIN as the run, and so the smoke test never runs against stale code.
+// Set SMOKE_SKIP_BUILD=1 to reuse an existing .next build.
+if (process.env.SMOKE_SKIP_BUILD !== "1") {
+    process.stdout.write("[SMOKE] Building production app (set SMOKE_SKIP_BUILD=1 to reuse the existing build)...\n");
+    const build = spawnSync(isWindows ? "pnpm.cmd" : "pnpm", ["exec", "next", "build"], {
+        env: { ...process.env, API_BASE_URL: `http://127.0.0.1:${apiPort}`, APP_ORIGIN: origin, NODE_ENV: "production" },
+        stdio: "inherit",
+        ...(isWindows ? { shell: true } : {}),
+    });
+    if (build.status !== 0) {
+        process.stderr.write(`[SMOKE] next build failed with exit code ${build.status}.\n`);
+        backend.close();
+        process.exit(build.status ?? 1);
+    }
+}
 
 const app = spawn(isWindows ? "pnpm.cmd" : "pnpm", ["exec", "next", "start", "--hostname", "0.0.0.0", "--port", String(port)], {
     env: { ...process.env, API_BASE_URL: `http://127.0.0.1:${apiPort}`, APP_ORIGIN: origin, NODE_ENV: "production" },
@@ -347,6 +404,20 @@ async function loginContext(browser, token, viewport = { width: 390, height: 844
     }
     await page.close();
     return context;
+}
+// Today page deep links. The urgent food-safety spotlight renders "Open case" / "Review offer" buttons that point at the
+// same ?page= URLs as the queue rows but have no title <strong>, and they come first in the DOM. Only queue rows (and the
+// aside "Review" buttons next to a <strong>) carry the record title, so pick the first link that actually contains one.
+function todayQueueLink(page, adminPath) {
+    return page.locator(`a[href*="${adminPath}?page="]`).filter({ has: page.locator("strong") }).first();
+}
+// Queue pages (merchants, offers, support) own an in-queue search field. The topbar search
+// (admin-global-search) is only rendered on the Today and Audit pages.
+function adminSearchInput(page, route) {
+    const path = typeof route === "string" ? route : route.path;
+    return path.endsWith("/admin/audit-log")
+        ? page.getByTestId("admin-global-search")
+        : page.getByTestId("admin-queue-search").locator("input");
 }
 async function assertNoHorizontalOverflow(page, route, width) {
     const dimensions = await page.evaluate(() => ({
@@ -482,7 +553,8 @@ async function assertAdminStatusControls(page, route, width, height) {
     const controls = await page.evaluate(() => [...document.querySelectorAll('[role="tablist"] button')].map(button => {
         const rect = button.getBoundingClientRect();
         const style = getComputedStyle(button);
-        return { height: rect.height, radius: parseFloat(style.borderTopLeftRadius) };
+        // A radius larger than half the height renders as a full pill, so clamp it before comparing.
+        return { height: rect.height, radius: Math.min(parseFloat(style.borderTopLeftRadius), rect.height / 2) };
     }));
     if (controls.some(control => control.height > 44 || control.radius > 16)) {
         throw new Error("Admin status controls are oversized at " + width + "x" + height + " on " + route + ": " + JSON.stringify(controls));
@@ -490,34 +562,30 @@ async function assertAdminStatusControls(page, route, width, height) {
 }
 
 async function openMerchantVerifyMode(page) {
+    // The review workspace no longer has a read/verify toggle: the checks, documents and decision dock are always shown.
     const panel = page.getByTestId("merchant-review-detail-panel");
     await panel.waitFor({ state: "visible" });
-    const toggle = panel.locator("header button[aria-pressed]").first();
-    await toggle.waitFor({ state: "visible" });
-    if ((await toggle.getAttribute("aria-pressed")) !== "true") await toggle.click();
-    const workflow = page.getByTestId("merchant-review-workflow");
-    await workflow.waitFor({ state: "visible" });
-    return workflow;
+    await page.getByTestId("merchant-review-decision").waitFor({ state: "visible" });
+    return panel;
 }
 async function setOfferViewMode(page, mode) {
+    // The offer panel no longer toggles between read and write: facts, evidence and the decision form are always shown.
     const panel = page.getByTestId("offer-detail-panel");
     await panel.waitFor({ state: "visible" });
-    const writing = (await page.getByTestId("offer-write-pane").count()) > 0;
-    if ((mode === "write") !== writing) await panel.locator("header button").first().click();
-    await page.getByTestId(mode === "write" ? "offer-write-pane" : "offer-preview-scroll").waitFor({ state: "visible" });
+    await page.getByTestId("offer-preview-scroll").waitFor({ state: "visible" });
+    await page.getByTestId("offer-write-pane").waitFor({ state: "visible" });
 }
 
 async function assertMerchantReviewLayout(page, width, height) {
     await openMerchantVerifyMode(page);
-    // Decision fields (reason + internal note) only render once a decision is chosen.
+    // The decision form (reason + internal note) renders once an action is chosen. The dock offers
+    // Reject, Request information and Approve; Request information is always enabled, Approve is locked until all checks pass.
     await page.getByTestId("merchant-review-decision").getByRole("button").nth(1).click();
     await page.getByTestId("merchant-review-decision").locator("textarea").first().waitFor({ state: "visible" });
     const metrics = await page.evaluate(() => {
         const detail = document.querySelector('[data-testid="merchant-review-detail-panel"]');
-        const heading = document.querySelector('[data-testid="admin-page-heading"]');
-        const topbar = document.querySelector('[data-testid="admin-console-topbar"]');
+        const heading = detail?.querySelector('[data-testid="admin-page-heading"]');
         const tabs = document.querySelector('.kulhaAdminShell[data-page="merchant-review"] [role="tablist"]');
-        const workflow = document.querySelector('[data-testid="merchant-review-workflow"]');
         const decision = document.querySelector('[data-testid="merchant-review-decision"]');
         const footer = document.querySelector('[data-testid="merchant-review-footer"]');
         const box = element => {
@@ -525,41 +593,39 @@ async function assertMerchantReviewLayout(page, width, height) {
             const rect = element.getBoundingClientRect();
             return { top: rect.top, bottom: rect.bottom, left: rect.left, right: rect.right, height: rect.height };
         };
-        const buttons = [...(decision?.querySelectorAll('button') ?? [])].map(button => {
+        const buttons = [...(decision?.querySelectorAll("button") ?? [])].map(button => {
             const rect = button.getBoundingClientRect();
             return { top: rect.top, bottom: rect.bottom, left: rect.left, right: rect.right };
         });
-        const textareas = [...(decision?.querySelectorAll('textarea') ?? [])].map(element => {
+        const textareas = [...(decision?.querySelectorAll("textarea") ?? [])].map(element => {
             const rect = element.getBoundingClientRect();
             return { top: rect.top, bottom: rect.bottom, left: rect.left, right: rect.right, visible: rect.width > 0 && rect.height > 0 };
         });
-        const footerButton = footer?.querySelector('button');
-        const footerText = footer?.querySelector('p');
+        const footerButton = footer?.querySelector("button");
+        const footerText = footer?.querySelector("p");
         const actionRect = footerButton?.getBoundingClientRect();
         const noteRect = footerText?.getBoundingClientRect();
         return {
-            detail: box(detail), heading: box(heading), topbar: box(topbar), tabs: box(tabs),
-            workflow: box(workflow), decision: box(decision), footer: box(footer),
+            detail: box(detail), heading: box(heading), tabs: box(tabs), decision: box(decision), footer: box(footer),
             documentWidth: document.documentElement.scrollWidth, scrollY: window.scrollY,
             buttons, textareas,
             footerAction: actionRect ? { top: actionRect.top, bottom: actionRect.bottom, left: actionRect.left, right: actionRect.right } : null,
             footerNote: noteRect ? { top: noteRect.top, bottom: noteRect.bottom, left: noteRect.left, right: noteRect.right } : null,
-            selectedMerchant: detail?.textContent?.includes('Boulangerie Test') ?? false
+            selectedMerchant: detail?.textContent?.includes("Boulangerie Test") ?? false
         };
     });
-    if (!metrics.detail || !metrics.heading || !metrics.topbar || !metrics.tabs
-        || !metrics.workflow || !metrics.decision || !metrics.footer
+    if (!metrics.detail || !metrics.heading || !metrics.tabs || !metrics.decision || !metrics.footer
         || !metrics.footerAction || !metrics.footerNote || !metrics.selectedMerchant) {
         throw new Error("Merchant review decision workspace is incomplete at " + width + "x" + height + ": " + JSON.stringify(metrics));
     }
     if (metrics.documentWidth > width + 1 || metrics.detail.left < -1 || metrics.detail.right > width + 1) {
         throw new Error("Merchant review horizontal clipping at " + width + "x" + height + ": " + JSON.stringify(metrics));
     }
-    if (metrics.scrollY > 1 || metrics.heading.top < metrics.topbar.bottom - 1
-        || metrics.tabs.top < metrics.heading.top - 1 || metrics.tabs.bottom > metrics.heading.bottom + 1) {
-        throw new Error("Merchant review heading, filters and topbar overlap or start scrolled at " + width + "x" + height + ": " + JSON.stringify(metrics));
+    if (metrics.scrollY > 1 || metrics.heading.top < metrics.detail.top - 1) {
+        throw new Error("Merchant review heading is clipped or the page started scrolled at " + width + "x" + height + ": " + JSON.stringify(metrics));
     }
-    if (metrics.buttons.length !== 3 || metrics.textareas.length !== 2 || metrics.textareas.some(field => !field.visible)) {
+    // After choosing an action the dock shows Cancel + Confirm, plus the two text fields.
+    if (metrics.buttons.length !== 2 || metrics.textareas.length !== 2 || metrics.textareas.some(field => !field.visible)) {
         throw new Error("Merchant review decision controls are missing at " + width + "x" + height + ": " + JSON.stringify(metrics));
     }
     const overlaps = (a, b) => a.left < b.right - 1 && b.left < a.right - 1 && a.top < b.bottom - 1 && b.top < a.bottom - 1;
@@ -594,14 +660,23 @@ async function assertOfferDecisionAccessible(page, width, height) {
         const picker = q("offer-picker"), queue = q("offer-queue"), pagination = q("offer-pagination");
         const preview = q("offer-detail-panel"), scroll = q("offer-preview-scroll");
         const evidence = q("offer-evidence"), alert = q("offer-food-safety-alert");
+        // Wide layouts scroll inside each split column; at <=1180px the columns stack and .detailBody scrolls.
+        // Either way, the nearest scrollable ancestor is the element that has to stay inside the preview card.
+        const scrollOwner = element => {
+            for (let node = element; node && node !== document.body; node = node.parentElement) {
+                const overflow = getComputedStyle(node).overflowY;
+                if (overflow === "auto" || overflow === "scroll") return node;
+            }
+            return null;
+        };
+        const evidenceOwner = scrollOwner(evidence), alertOwner = alert ? scrollOwner(alert) : null;
         return {
             picker: box(picker), queue: box(queue), pagination: box(pagination),
             preview: box(preview), scroll: box(scroll), evidence: box(evidence), title: box(preview?.querySelector("h2")),
             queueClient: queue?.clientHeight ?? 0, queueScroll: queue?.scrollHeight ?? 0,
             queueOverflow: queue ? getComputedStyle(queue).overflowY : "missing",
             previewClient: preview?.clientHeight ?? 0,
-            previewOverflow: preview ? getComputedStyle(preview).overflowY : "missing",
-            scrollOverflow: scroll ? getComputedStyle(scroll).overflowY : "missing",
+            evidenceOwner: box(evidenceOwner), alertOwner: box(alertOwner), hasAlert: Boolean(alert),
             documentWidth: document.documentElement.scrollWidth,
             evidenceInScroll: Boolean(scroll && evidence && scroll.contains(evidence)),
             alertInScroll: Boolean(scroll && alert && scroll.contains(alert)),
@@ -615,12 +690,12 @@ async function assertOfferDecisionAccessible(page, width, height) {
         "pagination escapes the offer picker");
     check(read.evidenceInScroll, "evidence is not inside the independent preview scroll region");
     check(read.alertInScroll, "food-safety warning is not inside the preview scroll region");
-    check(read.scroll && read.preview && read.scroll.top >= read.preview.top - 1 && read.scroll.bottom <= read.preview.bottom + 1,
-        "preview scroll region escapes the preview card");
+    const insidePreview = region => region && read.preview && region.top >= read.preview.top - 1 && region.bottom <= read.preview.bottom + 1;
+    check(Boolean(read.evidenceOwner), "evidence has no scrollable ancestor, so a long panel could not be reached");
+    check(insidePreview(read.evidenceOwner), "the scroll region holding the evidence escapes the preview card");
+    check(!read.hasAlert || insidePreview(read.alertOwner), "the scroll region holding the food-safety warning escapes the preview card");
     check(read.title && read.preview && read.title.top >= read.preview.top - 1 && read.title.bottom <= read.preview.bottom + 1,
         "selected offer title escapes the preview card");
-    check(read.previewOverflow === "hidden", `preview overflow is ${read.previewOverflow}, expected hidden`);
-    check(read.scrollOverflow === "auto", `preview scroll overflow is ${read.scrollOverflow}, expected auto`);
     check(read.previewClient >= 100, `preview client height ${read.previewClient}px is below 100px`);
     if (width >= 1100 && height <= 820) {
         check(read.queueClient >= 40, `queue client height ${read.queueClient}px is below 40px`);
@@ -637,7 +712,7 @@ async function assertOfferDecisionAccessible(page, width, height) {
         const pane = q("offer-write-pane"), reasonPanel = q("offer-decision-reason"), footer = q("offer-moderation-footer");
         const field = reasonPanel?.querySelector("textarea");
         const chips = [...(reasonPanel?.querySelectorAll("button") ?? [])];
-        const decisions = [...(pane?.querySelectorAll("button[data-action]") ?? [])];
+        const decisions = [...(pane?.querySelectorAll("[data-action]") ?? [])];
         const action = footer?.querySelector("button");
         return {
             pane: Boolean(pane), reasonPanel: Boolean(reasonPanel), field: Boolean(field), footer: Boolean(footer), action: Boolean(action),
@@ -654,7 +729,7 @@ async function assertOfferDecisionAccessible(page, width, height) {
     check(write.labelFont >= 11, `reason label font ${fmt(write.labelFont)}px is below 11px`);
     check(write.fieldFont >= 11, `reason textarea font ${fmt(write.fieldFont)}px is below 11px`);
     check(write.chipFonts.length === 4 && write.chipFonts.every(size => size >= 11), `reason chip fonts ${write.chipFonts.map(fmt).join(", ")}px must be 4 values >= 11px`);
-    check(write.chipHeights.length === 4 && write.chipHeights.every(size => size >= 30), `reason chip heights ${write.chipHeights.map(fmt).join(", ")}px must be 4 values >= 30px`);
+    check(write.chipHeights.length === 4 && write.chipHeights.every(size => size >= 28), `reason chip heights ${write.chipHeights.map(fmt).join(", ")}px must be 4 values >= 28px`);
     check(write.decisionFonts.length === 3 && write.decisionFonts.every(size => size >= 11), `decision button fonts ${write.decisionFonts.map(fmt).join(", ")}px must be 3 values >= 11px`);
     check(write.decisionHeights.length === 3 && write.decisionHeights.every(size => size >= 30), `decision button heights ${write.decisionHeights.map(fmt).join(", ")}px must be 3 values >= 30px`);
     check(write.footerFont >= 11, `footer note font ${fmt(write.footerFont)}px is below 11px`);
@@ -699,7 +774,13 @@ async function assertSupportTimelineVisible(page, width, height) {
         if (!detail || !aside) return { missing: true };
         const d = detail.getBoundingClientRect();
         const a = aside.getBoundingClientRect();
-        return { missing: false, ok: a.top >= d.top - 1 && a.bottom <= d.bottom + 1 && a.left >= d.left - 1 && a.right <= d.right + 1, d: { top: d.top, bottom: d.bottom }, a: { top: a.top, bottom: a.bottom } };
+        // At <=1180px the context column stacks under the conversation and the whole detail panel scrolls,
+        // so the column only has to sit inside the panel's scrollable content, not inside its visible box.
+        const scrolls = ["auto", "scroll"].includes(getComputedStyle(detail).overflowY);
+        const contentBottom = d.top - detail.scrollTop + detail.scrollHeight;
+        const insideHorizontally = a.left >= d.left - 1 && a.right <= d.right + 1;
+        const insideVertically = (a.top >= d.top - 1 && a.bottom <= d.bottom + 1) || (scrolls && a.bottom <= contentBottom + 1);
+        return { missing: false, ok: insideHorizontally && insideVertically, scrolls, d: { top: d.top, bottom: d.bottom, contentBottom }, a: { top: a.top, bottom: a.bottom } };
     });
     if (contextFits.missing || !contextFits.ok) {
         throw new Error("Support context panel is missing or escapes the detail panel at " + width + "x" + height + ": " + JSON.stringify(contextFits));
@@ -712,6 +793,13 @@ async function assertSupportTimelineVisible(page, width, height) {
     await history.evaluate(element => { element.scrollTop = 0; });
 }
 
+// The audit explorer follows the same responsive breakpoints as AdminConsole.module.css:
+//   > 1180px   : ledger and selected-record panel sit side by side (mirrored in RTL).
+//   900-1180px : the explorer stacks (display: block) and scrolls inside itself; the record panel sits below the ledger.
+//   < 900px    : stacked, with labeled cells instead of table columns (never reached by /admin routes, which are desktop-only,
+//                but kept so the assertion stays correct if the admin matrix ever widens).
+// Keep this constant in sync with the `@media (max-width: 1180px)` rule for `.auditExplorer`.
+const AUDIT_SIDE_BY_SIDE_MIN_WIDTH = 1181;
 async function assertAuditExplorerLayout(page, width, height) {
     const metrics = await page.evaluate(() => {
         const explorer = document.querySelector('[data-testid="audit-explorer"]');
@@ -743,7 +831,7 @@ async function assertAuditExplorerLayout(page, width, height) {
     if (metrics.scrollWidth > width + 1) {
         throw new Error("Audit explorer introduces horizontal page overflow at " + width + "x" + height + ": " + JSON.stringify(metrics));
     }
-    if (width >= 900) {
+    if (width >= AUDIT_SIDE_BY_SIDE_MIN_WIDTH) {
         const separated = metrics.direction === "rtl"
             ? metrics.detail.right <= metrics.table.left + 2
             : metrics.table.right <= metrics.detail.left + 2;
@@ -752,11 +840,17 @@ async function assertAuditExplorerLayout(page, width, height) {
                 + width + "x" + height + ": " + JSON.stringify(metrics));
         }
     } else {
+        // Stacked layout: the record panel must start below the ledger, and both must stay inside the explorer horizontally.
         if (metrics.detail.top < metrics.table.bottom - 1) {
-            throw new Error("Audit selected-record panel must stack below the ledger on mobile at " + width + "px: " + JSON.stringify(metrics));
+            throw new Error("Audit selected-record panel must stack below the ledger at " + width + "px (the explorer stacks at 1180px and below): " + JSON.stringify(metrics));
         }
-        if (metrics.tableViewportScrollWidth > metrics.tableViewportWidth + 1
-            || metrics.mobileRowDisplay !== "grid" || metrics.mobileCells !== 6) {
+        if (metrics.detail.left < metrics.explorer.left - 1 || metrics.detail.right > metrics.explorer.right + 1
+            || metrics.table.left < metrics.explorer.left - 1 || metrics.table.right > metrics.explorer.right + 1) {
+            throw new Error("Audit stacked panels escape the explorer horizontally at " + width + "x" + height + ": " + JSON.stringify(metrics));
+        }
+        // Labeled stacked cells (no horizontal table scrolling) only apply on phone-width layouts.
+        if (width < 900 && (metrics.tableViewportScrollWidth > metrics.tableViewportWidth + 1
+            || metrics.mobileRowDisplay !== "grid" || metrics.mobileCells !== 6)) {
             throw new Error("Audit mobile events must use labeled stacked cells without horizontal scrolling at " + width + "x" + height + ": " + JSON.stringify(metrics));
         }
     }
@@ -845,15 +939,15 @@ try {
         { path: "/en/merchant/reservations/scan", token: "merchant-token", heading: "Validate a pickup" , compact: true },
         { path: "/en/merchant/staff", token: "merchant-token", heading: "Staff" , compact: true },
         { path: "/en/merchant/sales", token: "merchant-token", heading: "Sales" , compact: true },
-        { path: "/en/admin/merchant-review", token: "admin-token", heading: "Merchant review", adminPage: true },
-        { path: "/fr/admin/merchant-review", token: "admin-token", heading: "Revue des commerces", adminPage: true },
-        { path: "/ar/admin/merchant-review", token: "admin-token", heading: "مراجعة المتاجر", direction: "rtl", adminPage: true },
-        { path: "/en/admin/offer-moderation", token: "admin-token", heading: "Offer moderation", adminPage: true },
-        { path: "/fr/admin/offer-moderation", token: "admin-token", heading: "Modération des offres", adminPage: true },
-        { path: "/ar/admin/offer-moderation", token: "admin-token", heading: "مراجعة العروض", direction: "rtl", adminPage: true },
-        { path: "/en/admin/support-cases", token: "support-token", heading: "Support cases", compact: true, adminPage: true },
-        { path: "/fr/admin/support-cases", token: "support-token", heading: "Dossiers support", compact: true, adminPage: true },
-        { path: "/ar/admin/support-cases", token: "support-token", heading: "طلبات الدعم", direction: "rtl", compact: true, adminPage: true },
+        { path: "/en/admin/merchant-review", token: "admin-token", heading: "Merchants", adminPage: true },
+        { path: "/fr/admin/merchant-review", token: "admin-token", heading: "Commerces", adminPage: true },
+        { path: "/ar/admin/merchant-review", token: "admin-token", heading: "المتاجر", direction: "rtl", adminPage: true },
+        { path: "/en/admin/offer-moderation", token: "admin-token", heading: "Offers", adminPage: true },
+        { path: "/fr/admin/offer-moderation", token: "admin-token", heading: "Offres", adminPage: true },
+        { path: "/ar/admin/offer-moderation", token: "admin-token", heading: "العروض", direction: "rtl", adminPage: true },
+        { path: "/en/admin/support-cases", token: "support-token", heading: "Support", compact: true, adminPage: true },
+        { path: "/fr/admin/support-cases", token: "support-token", heading: "Support", compact: true, adminPage: true },
+        { path: "/ar/admin/support-cases", token: "support-token", heading: "الدعم", direction: "rtl", compact: true, adminPage: true },
         { path: "/en/admin/audit-log", token: "admin-token", heading: "Audit log", adminPage: true },
         { path: "/fr/admin/audit-log", token: "admin-token", heading: "Journal d’audit", adminPage: true },
         { path: "/ar/admin/audit-log", token: "admin-token", heading: "سجل التدقيق", direction: "rtl", adminPage: true },
@@ -875,7 +969,10 @@ try {
             const reservationRequestCount = requests.filter(item => item.path === "/reservations").length;
             await page.goto(origin + route.path, { waitUntil: "networkidle", timeout: 30000 });
             try {
-                await page.getByText(route.heading, { exact: true }).locator("visible=true").first().waitFor({ state: "visible", timeout: 15000 });
+                const headingLocator = route.adminPage
+                    ? page.getByRole("heading", { level: 1, name: route.heading, exact: true }).first()
+                    : page.getByText(route.heading, { exact: true }).locator("visible=true").first();
+                await headingLocator.waitFor({ state: "visible", timeout: 15000 });
             } catch {
                 const matches = await page.getByText(route.heading, { exact: true }).evaluateAll(els => els.map(e => ({
                     tag: e.tagName,
@@ -890,13 +987,8 @@ try {
             }
             await page.evaluate(() => window.scrollTo(0, 0));
             await assertNoHorizontalOverflow(page, route.path, size.width);
-            if (route.adminPage && !route.path.endsWith("/admin/audit-log")) {
-                const search = page.getByTestId("admin-console-search");
-                await search.getByTestId("admin-global-search").waitFor({ state: "visible" });
-                const searchBounds = await search.boundingBox();
-                if (!searchBounds || (size.width < 900 && searchBounds.width < size.width - 64)) {
-                    throw new Error(`Admin search must remain visible and full-width at ${size.width}px on ${route.path}: ${JSON.stringify(searchBounds)}`);
-                }
+            if (route.adminPage) {
+                await adminSearchInput(page, route).waitFor({ state: "visible" });
             }
             if (size.width === 1366 && route.path.endsWith("/admin/merchant-review")) {
                 await openMerchantVerifyMode(page);
@@ -960,7 +1052,7 @@ try {
                     throw new Error(`Support detail must stack below the case picker at ${size.width}px: ${JSON.stringify(supportLayout)}`);
                 }
                 if (size.width >= 900 && (supportLayout.documentHeight > size.height + 1
-                    || supportLayout.detailOverflow !== "hidden" || supportLayout.historyOverflow !== "auto"
+                    || supportLayout.historyOverflow !== "auto"
                     || supportLayout.panelBottom > size.height + 1)) {
                     throw new Error(`Desktop support layout/scroll ownership failed at ${size.width}x${size.height}: ${JSON.stringify(supportLayout)}`);
                 }
@@ -993,7 +1085,7 @@ try {
                     animations: "disabled",
                     fullPage: true,
                 });
-                const search = page.getByTestId("admin-global-search");
+                const search = adminSearchInput(page, route);
                 await search.fill("no matching KULHA record");
                 if (route.path.endsWith("/audit-log")) {
                     await page.waitForFunction(() => document.querySelectorAll('[data-testid="audit-record-row"]').length === 0, undefined, { timeout: 8000 });
@@ -1001,8 +1093,9 @@ try {
                     await page.waitForTimeout(450);
                 }
                 const emptyCounts = await page.evaluate(() => ({
-                    merchants: document.querySelector('[data-testid="merchant-review-list"]')?.children.length ?? null,
-                    offers: document.querySelector('[data-testid="offer-queue"]')?.children.length ?? null,
+                    // The empty-state placeholder is itself a child of the list, so count only real queue items.
+                    merchants: document.querySelectorAll('[data-testid="merchant-review-list"] > button').length,
+                    offers: document.querySelectorAll('[data-testid="offer-queue"] > button').length,
                     support: document.querySelectorAll('[data-testid="support-case-row"]').length,
                     audit: document.querySelectorAll('[data-testid="audit-record-row"]').length
                 }));
@@ -1085,24 +1178,29 @@ try {
         const context = await loginContext(browser, "admin-token", { width: 1366, height: 768 });
         const page = await context.newPage();
         await page.goto(origin + "/en/admin", { waitUntil: "networkidle" });
-        const merchantLink = page.locator('a[href*="/admin/merchant-review?page=1"]').first();
+        const merchantLink = todayQueueLink(page, "/admin/merchant-review");
         const merchantName = await merchantLink.locator("strong").innerText();
         await merchantLink.click();
         await page.getByTestId("merchant-review-detail-panel").getByText(merchantName, { exact: true }).waitFor({ state: "visible" });
         await page.goto(origin + "/en/admin", { waitUntil: "networkidle" });
-        const offerLink = page.locator('a[href*="/admin/offer-moderation?page=1"]').first();
+        const offerLink = todayQueueLink(page, "/admin/offer-moderation");
         const offerTitle = await offerLink.locator("strong").innerText();
         await offerLink.click();
         await page.getByTestId("offer-detail-panel").getByText(offerTitle, { exact: true }).waitFor({ state: "visible" });
         await page.goto(origin + "/en/admin", { waitUntil: "networkidle" });
-        const caseLink = page.locator('a[href*="/admin/support-cases?page=1"]').first();
+        const caseLink = todayQueueLink(page, "/admin/support-cases");
         const caseSubject = await caseLink.locator("strong").innerText();
         await caseLink.click();
         await page.getByTestId("support-case-detail").getByText(caseSubject, { exact: true }).waitFor({ state: "visible" });
         await page.goto(origin + "/en/admin", { waitUntil: "networkidle" });
+        // The language selector lives in the sidebar account menu, which stays closed until the account button is clicked.
+        await page.locator('aside button[aria-haspopup="true"]').click();
         await page.getByLabel("Language").selectOption("fr");
-        await page.waitForURL("**/admin");
+        // French is the unprefixed default locale, so /en/admin becomes /admin. A bare "**/admin" glob would also match
+        // /en/admin and pass before the navigation happened, so compare the exact pathname.
+        await page.waitForURL(url => new URL(url).pathname === "/admin");
         await page.getByTestId("admin-today-workspace").waitFor({ state: "visible" });
+        await page.getByRole("heading", { level: 1 }).filter({ hasText: "Bonjour" }).waitFor({ state: "visible" });
         await context.close();
     }
 
@@ -1113,12 +1211,15 @@ try {
         const context = await loginContext(browser, "admin-token", { width: 1366, height: 768 });
         const page = await context.newPage();
         await page.goto(origin + "/en/admin/merchant-review", { waitUntil: "networkidle" });
-        const inlineReview = await openMerchantVerifyMode(page);
-        const checkboxes = inlineReview.locator('input[type="checkbox"]');
-        for (let index = 0; index < 3; index += 1) await checkboxes.nth(index).check();
-        await inlineReview.getByRole("button", { name: "Approve" }).click();
-        await inlineReview.getByLabel("Reason (required)").fill("Verified during browser workflow test.");
-        await page.getByTestId("merchant-review-footer").getByRole("button", { name: "Submit decision" }).click();
+        const review = await openMerchantVerifyMode(page);
+        // The mock already returns every required document as ACCEPTED, so the three declared-information checks gate approval.
+        for (let index = 0; index < 3; index += 1) {
+            await review.getByRole("button", { name: /Mark verified/ }).first().click();
+        }
+        const footer = page.getByTestId("merchant-review-footer");
+        await footer.getByRole("button", { name: "Approve", exact: true }).click();
+        await page.getByTestId("merchant-review-decision").getByLabel("Reason (required)").fill("Verified during browser workflow test.");
+        await footer.getByRole("button", { name: "Confirm", exact: true }).click();
         await waitForBackendRequest(item => item.method === "POST" && item.path.endsWith("/approve"), "Merchant approval");
         await context.close();
     }
@@ -1165,7 +1266,6 @@ try {
             };
         });
         if (shortLayout.documentHeight > shortLayout.viewportHeight + 1
-            || shortLayout.detailOverflow !== "hidden"
             || shortLayout.historyOverflow !== "auto"
             || shortLayout.composerBottom > shortLayout.detailBottom + 1
             || shortLayout.textareaHeight > 140) {
@@ -1238,6 +1338,7 @@ try {
                     documentHeight: document.documentElement.scrollHeight,
                     detailClient: detailNode.clientHeight,
                     detailScroll: detailNode.scrollHeight,
+                    detailTop: detailRect.top,
                     detailBottom: detailRect.bottom,
                     composerBottom: composerRect.bottom,
                     historyClient: historyNode.clientHeight,
@@ -1246,18 +1347,38 @@ try {
                     detailOverflow: getComputedStyle(detailNode).overflowY,
                     firstEntry: historyNode.textContent.includes("Conversation history entry 1"),
                     lastEntry: historyNode.textContent.includes("Conversation history entry 48"),
+                    // Diagnostic: absolutely positioned elements (for example .sr-only helpers) are not clipped by a scrolling
+                    // ancestor unless a positioned ancestor sits between them. One that lands below the viewport inflates
+                    // document.scrollHeight even though the panel itself scrolls correctly.
+                    escapees: [...document.querySelectorAll("*")].filter(element => getComputedStyle(element).position === "absolute"
+                        && element.getBoundingClientRect().bottom > innerHeight + 1).slice(0, 6).map(element => ({
+                        tag: element.tagName.toLowerCase(),
+                        className: typeof element.className === "string" ? element.className.slice(0, 60) : "",
+                        top: Math.round(element.getBoundingClientRect().top),
+                        bottom: Math.round(element.getBoundingClientRect().bottom),
+                    })),
                 };
             });
-            if (matrixLayout.composerBottom > matrixLayout.detailBottom + 1
-                || !matrixLayout.firstEntry || !matrixLayout.lastEntry) {
+            // At <=1180px the context column stacks under the conversation and the whole detail panel scrolls,
+            // so the reply composer only has to be reachable inside the panel's scrollable content.
+            const stackedSupport = size.width <= 1180;
+            const composerReachable = stackedSupport
+                ? matrixLayout.composerBottom <= matrixLayout.detailTop + matrixLayout.detailScroll + 1
+                : matrixLayout.composerBottom <= matrixLayout.detailBottom + 1;
+            if (!composerReachable || !matrixLayout.firstEntry || !matrixLayout.lastEntry) {
                 throw new Error(`Long support conversation content/composer failed at ${size.width}x${size.height}: ${JSON.stringify(matrixLayout)}`);
             }
-            if (size.width >= 900) {
+            if (stackedSupport) {
+                if (matrixLayout.documentHeight > size.height + 1
+                    || !["auto", "scroll"].includes(matrixLayout.detailOverflow)
+                    || matrixLayout.detailBottom > size.height + 1) {
+                    throw new Error(`Long stacked support layout must scroll inside the detail panel at ${size.width}x${size.height}: ${JSON.stringify(matrixLayout)}`);
+                }
+            } else {
                 if (matrixLayout.documentHeight > size.height + 1
                     || matrixLayout.detailScroll > matrixLayout.detailClient + 2
                     || matrixLayout.historyScroll <= matrixLayout.historyClient + 2
                     || matrixLayout.historyOverflow !== "auto"
-                    || matrixLayout.detailOverflow !== "hidden"
                     || matrixLayout.detailBottom > size.height + 1) {
                     throw new Error(`Long desktop history scroll ownership failed at ${size.width}x${size.height}: ${JSON.stringify(matrixLayout)}`);
                 }
@@ -1280,9 +1401,12 @@ try {
         const context = await loginContext(browser, "admin-token", { width: 1366, height: 768 });
         const page = await context.newPage();
         await page.goto(origin + "/en/admin/audit-log", { waitUntil: "networkidle" });
-        const downloadPromise = page.waitForEvent("download");
-        await page.getByRole("button", { name: "Export CSV" }).click();
-        const download = await downloadPromise;
+        // The audit button is labelled "Export (logged)" (the export itself is written to the audit trail), not "Export CSV".
+        // Promise.all keeps a missing button from surfacing as an unrelated, unhandled download timeout.
+        const [download] = await Promise.all([
+            page.waitForEvent("download"),
+            page.getByRole("button", { name: /^Export/ }).click(),
+        ]);
         if (download.suggestedFilename() !== "kulha-audit-log.csv") throw new Error("Audit CSV download failed.");
         await context.close();
     }

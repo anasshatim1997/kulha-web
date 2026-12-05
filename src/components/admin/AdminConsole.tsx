@@ -1,13 +1,13 @@
 "use client";
-import { useEffect, useRef, useState, type ReactNode, type RefObject, type SyntheticEvent } from "react";
+import { useCallback, useEffect, useRef, useState, type ReactNode, type RefObject, type SyntheticEvent } from "react";
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { api } from "@/lib/api/client";
 import { canRevealSupportCustomerDetails, SUPPORT_DISCLOSURE_REASON_MAX_LENGTH } from "@/lib/auth/admin-access";
 import { useSession } from "@/components/session/SessionProvider";
-import { AlertTriangle, ArrowUpRight, CalendarDays, CheckCircle2, ChevronDown, ChevronLeft, ChevronRight, ClipboardList, Clock3, LayoutDashboard, Eye, EyeOff, FileText, Filter, Flag, Image as ImageIcon, LifeBuoy, Lock, Mail, MapPin, PackageCheck, Phone, Search, ShieldCheck, Store, Tag, X, LogOut, Building2, MessageSquare, Send, Inbox, UserCheck, ShieldAlert, StickyNote, PhoneCall, PanelLeftClose, PanelLeftOpen, Languages, SlidersHorizontal } from "lucide-react";
+import { AlertTriangle, CalendarDays, Check, CheckCircle2, ChevronDown, ChevronLeft, ChevronRight, ClipboardList, Download, Eye, EyeOff, FileText, Flag, Home, Image as ImageIcon, Inbox, Languages, LifeBuoy, Lock, LogOut, MessageSquare, PhoneCall, Search, ShieldCheck, Store, Tag, UserCheck, X } from "lucide-react";
 import styles from "./AdminConsole.module.css";
-import { MerchantDocumentsReview } from "@/components/admin/MerchantDocumentsReview";
+import { MerchantDocumentsReview, summarizeDocuments, type DocumentLike, type DocumentSummary } from "@/components/admin/MerchantDocumentsReview";
 import type { SiteLocale } from "@/lib/i18n/site-copy";
 import { localePath, switchLocalePath } from "@/lib/navigation";
 
@@ -19,8 +19,7 @@ type Timeline={id:string;authorType:string;authorUserId:string|null;authorLabel:
 type AuditRow={id:string;actorUserId:string;actorName:string;action:string;targetType:string;targetId:string;reason:string|null;result:string;correlationId:string|null;createdAt:string};
 type Page<T>={items:T[];page:number;size:number;total:number};
 type AuditPage=Page<AuditRow>;
-type OverviewData={merchants:Page<Merchant>;offers:Page<Offer>;cases:Page<CaseItem>;audit:AuditPage};
-type TodayQueueItem={kind:"merchant";item:Merchant;createdAt?:string}|{kind:"offer";item:Offer;createdAt?:string}|{kind:"case";item:CaseItem;createdAt?:string};
+type OverviewData={merchants:Page<Merchant>|null;offers:Page<Offer>|null;cases:Page<CaseItem>|null;escalated:Page<CaseItem>|null;audit:AuditPage|null;actionsToday:number|null};
 type LabelMap=Record<string,string>;
 
 const words={
@@ -177,114 +176,224 @@ function AuditSelect({label,value,options,onChange,icon,className,menuPlacement=
     </div>;
 }
 
-const merchantStatuses=["PENDING","INFO_REQUIRED","APPROVED","REJECTED"] as const;
-const MERCHANT_PAGE_SIZE=5;
-const OFFER_PAGE_SIZE=5;
-const CASE_PAGE_SIZE=4;
-const AUDIT_PAGE_SIZE=10;
-
 type PaginationLabels={previous:string;next:string;of:string;label:string};
 function AdminPagination({page,pageCount,total,size,labels,onChange,loading}:{page:number;pageCount:number;total:number;size:number;labels:PaginationLabels;onChange:(page:number)=>void;loading:boolean}){
-    const visible=[...new Set([0,pageCount-1,...Array.from({length:3},(_,index)=>page-1+index).filter(value=>value>0&&value<pageCount-1)])].sort((a,b)=>a-b);
-    const pages:(number|null)[]=[];
-    visible.forEach((value,index)=>{if(index>0&&value-visible[index-1]>1)pages.push(null);pages.push(value);});
     const from=total===0?0:page*size+1;
     const to=Math.min(total,(page+1)*size);
     return <nav className={styles.pagination} aria-label={labels.label}>
-        <span className={styles.paginationSummary}>{from}–{to} {labels.of} {total}</span>
-        <div className={styles.paginationControls}>
-            <button type="button" className={styles.pageButton} disabled={loading||page===0} onClick={()=>onChange(Math.max(0,page-1))}>{labels.previous}</button>
-            {pages.map((value,index)=>value===null?<span key={`ellipsis-${index}`} className={styles.paginationEllipsis}>…</span>:<button key={value} type="button" className={value===page?styles.pageCurrent:styles.pageNumber} aria-current={value===page?"page":undefined} disabled={loading} onClick={()=>onChange(value)}>{value+1}</button>)}
-            <button type="button" className={styles.pageButton} disabled={loading||page>=pageCount-1} onClick={()=>onChange(Math.min(pageCount-1,page+1))}>{labels.next}</button>
-        </div>
+        <span>{from}–{to} {labels.of} {total}</span>
+        <span className={styles.paginationControls}>
+            <button type="button" aria-label={labels.previous} title={labels.previous} disabled={loading||page===0} onClick={()=>onChange(Math.max(0,page-1))}><ChevronLeft size={16}/></button>
+            <button type="button" aria-label={labels.next} title={labels.next} disabled={loading||page>=pageCount-1} onClick={()=>onChange(Math.min(pageCount-1,page+1))}><ChevronRight size={16}/></button>
+        </span>
     </nav>;
 }
 
+/* Strings introduced by the redesign. */
+const ui={
+    fr:{hello:"Bonjour",todayLead:"voici ce qui demande votre attention.",pendingMerchants:"Commerces en attente",oldest:"le plus ancien",offersToReview:"Offres à examiner",ofWhichReported:"signalées",supportCases:"Dossiers support",ofWhichFood:"sécurité alimentaire",actionsToday:"Actions aujourd’hui",allLogged:"toutes au journal d’audit",handleNow:"À traiter maintenant",items:"éléments",byUrgency:"par urgence",nothing:"Rien d’urgent pour le moment.",openCase:"Ouvrir le dossier",reviewOffer:"Examiner l’offre",unassigned:"Non assigné",reportedTag:"Offre signalée",docsTag:"Pièces à examiner",allergenTag:"Allergènes inconnus",merchantTag:"Nouveau commerce",waitingTag:"Attend le commerçant",readyTag:"Pièces validées",newTag:"Nouveau",caseTag:"Support",escalatedTag:"Escaladé",readyTitle:"Prêts pour la dernière vérification",readyHint:"pièces validées",readyEmpty:"Aucun commerce n’a encore toutes ses pièces validées.",review:"Vérifier",teamActivity:"Activité de l’équipe",journal:"Journal",noActivity:"Aucune activité récente.",partial:"Certaines données n’ont pas pu être chargées. Les chiffres concernés sont affichés « — ».",allFilter:"Tout",merchantsFilter:"Commerces",offersFilter:"Offres",supportFilter:"Support",merchants:"Commerces",offers:"Offres",support:"Support",infos:"Infos",today:"Aujourd’hui",steer:"PILOTAGE",todo:"À TRAITER",control:"CONTRÔLE",collapse:"Réduire la barre",expand:"Développer la barre",team:"Équipe KULHA!",signOut:"Déconnexion",language:"Langue",account:"Compte",keys:"J / K pour naviguer",sent:"Envoyée le",owner:"Propriétaire",checks:"Vérifications",declared:"Informations déclarées",markChecked:"Marquer vérifié",undo:"Annuler",lastDecision:"Dernier motif de décision",remaining:"Approbation après les 4 vérifications · il en reste {n}.",allDone:"Les 4 vérifications sont faites.",logged:"Votre nom et le motif sont enregistrés dans le journal d’audit.",confirm:"Confirmer",cancel:"Annuler",approveTitle:"Approuver ce commerce",infoTitle:"Demander des informations",rejectTitle:"Refuser ce commerce",saved:"Décision enregistrée.",messageSaved:"Message enregistré.",published:"Créée le",hideHint:"Retirée de l’application jusqu’à correction",keepHint:"L’offre reste retirée de l’application",editHint:"Le commerçant est prévenu",restoreHint:"Réservé aux offres masquées",reportsReceived:"reçus",reason:"Motif",loadedOnly:"Filtres et recherche portent sur les offres chargées.",keepSearch:"La recherche porte sur la page affichée.",close:"Fermer",toggleDetails:"Détails",noRecord:"Sélectionnez un élément dans la liste.",notAvailable:"—",min:"min",hour:"h",day:"j"},
+    en:{hello:"Hello",todayLead:"here is what needs your attention.",pendingMerchants:"Merchants pending",oldest:"oldest",offersToReview:"Offers to review",ofWhichReported:"reported",supportCases:"Support cases",ofWhichFood:"food safety",actionsToday:"Actions today",allLogged:"all in the audit log",handleNow:"Handle now",items:"items",byUrgency:"by urgency",nothing:"Nothing urgent right now.",openCase:"Open case",reviewOffer:"Review the offer",unassigned:"Unassigned",reportedTag:"Reported offer",docsTag:"Documents to review",allergenTag:"Allergens unknown",merchantTag:"New merchant",waitingTag:"Waiting for merchant",readyTag:"Documents accepted",newTag:"New",caseTag:"Support",escalatedTag:"Escalated",readyTitle:"Ready for final check",readyHint:"documents accepted",readyEmpty:"No merchant has all documents accepted yet.",review:"Review",teamActivity:"Team activity",journal:"Audit log",noActivity:"No recent activity.",partial:"Some data could not be loaded. Affected figures show “—”.",allFilter:"All",merchantsFilter:"Merchants",offersFilter:"Offers",supportFilter:"Support",merchants:"Merchants",offers:"Offers",support:"Support",infos:"Info",today:"Today",steer:"OVERVIEW",todo:"TO PROCESS",control:"CONTROL",collapse:"Collapse sidebar",expand:"Expand sidebar",team:"KULHA! team",signOut:"Sign out",language:"Language",account:"Account",keys:"J / K to move",sent:"Submitted",owner:"Owner",checks:"Checks",declared:"Declared information",markChecked:"Mark verified",undo:"Undo",lastDecision:"Last decision reason",remaining:"Approval unlocks after 4 checks · {n} left.",allDone:"All 4 checks are done.",logged:"Your name and reason are saved in the audit log.",confirm:"Confirm",cancel:"Cancel",approveTitle:"Approve this merchant",infoTitle:"Request information",rejectTitle:"Reject this merchant",saved:"Decision saved.",messageSaved:"Message saved.",published:"Created",hideHint:"Removed from the app until corrected",keepHint:"The offer stays removed from the app",editHint:"The merchant is notified",restoreHint:"Only for hidden offers",reportsReceived:"received",reason:"Reason",loadedOnly:"Filters and search cover the loaded offers.",keepSearch:"Search covers the page shown.",close:"Close",toggleDetails:"Details",noRecord:"Select an item from the list.",notAvailable:"—",min:"min",hour:"h",day:"d"},
+    ar:{hello:"مرحباً",todayLead:"إليك ما يحتاج إلى انتباهك.",pendingMerchants:"متاجر قيد الانتظار",oldest:"الأقدم",offersToReview:"عروض للمراجعة",ofWhichReported:"مُبلّغ عنها",supportCases:"طلبات الدعم",ofWhichFood:"سلامة الغذاء",actionsToday:"إجراءات اليوم",allLogged:"كلها في سجل التدقيق",handleNow:"للمعالجة الآن",items:"عناصر",byUrgency:"حسب الأولوية",nothing:"لا يوجد ما هو عاجل حالياً.",openCase:"فتح الملف",reviewOffer:"مراجعة العرض",unassigned:"غير معيّن",reportedTag:"عرض مُبلّغ عنه",docsTag:"وثائق للمراجعة",allergenTag:"مسببات حساسية غير معروفة",merchantTag:"متجر جديد",waitingTag:"بانتظار التاجر",readyTag:"الوثائق مقبولة",newTag:"جديد",caseTag:"الدعم",escalatedTag:"مصعّد",readyTitle:"جاهزة للتحقق النهائي",readyHint:"الوثائق مقبولة",readyEmpty:"لا يوجد متجر قُبلت كل وثائقه بعد.",review:"مراجعة",teamActivity:"نشاط الفريق",journal:"السجل",noActivity:"لا توجد أنشطة حديثة.",partial:"تعذر تحميل بعض البيانات. تظهر الأرقام المعنية على شكل «—».",allFilter:"الكل",merchantsFilter:"المتاجر",offersFilter:"العروض",supportFilter:"الدعم",merchants:"المتاجر",offers:"العروض",support:"الدعم",infos:"معلومات",today:"اليوم",steer:"القيادة",todo:"للمعالجة",control:"المراقبة",collapse:"طي القائمة",expand:"توسيع القائمة",team:"فريق KULHA!",signOut:"تسجيل الخروج",language:"اللغة",account:"الحساب",keys:"J / K للتنقل",sent:"أُرسل في",owner:"المالك",checks:"عمليات التحقق",declared:"المعلومات المصرح بها",markChecked:"تأكيد التحقق",undo:"تراجع",lastDecision:"سبب آخر قرار",remaining:"تتاح الموافقة بعد 4 عمليات تحقق · المتبقي {n}.",allDone:"اكتملت عمليات التحقق الأربع.",logged:"يُحفظ اسمك والسبب في سجل التدقيق.",confirm:"تأكيد",cancel:"إلغاء",approveTitle:"اعتماد هذا المتجر",infoTitle:"طلب معلومات",rejectTitle:"رفض هذا المتجر",saved:"تم حفظ القرار.",messageSaved:"تم حفظ الرسالة.",published:"أُنشئ في",hideHint:"يُسحب من التطبيق إلى حين تصحيحه",keepHint:"يبقى العرض مسحوباً من التطبيق",editHint:"يتم إشعار التاجر",restoreHint:"للعروض المخفية فقط",reportsReceived:"واردة",reason:"السبب",loadedOnly:"التصفية والبحث يشملان العروض المحمّلة.",keepSearch:"البحث يشمل الصفحة المعروضة.",close:"إغلاق",toggleDetails:"التفاصيل",noRecord:"اختر عنصراً من القائمة.",notAvailable:"—",min:"د",hour:"س",day:"ي"}
+} as const;
+
+const merchantStatuses=["PENDING","INFO_REQUIRED","APPROVED","REJECTED"] as const;
+const caseStatuses=["OPEN","ESCALATED","WAITING_REPLY","RESOLVED"] as const;
+const MERCHANT_PAGE_SIZE=8;
+const OFFER_PAGE_SIZE=30;
+const CASE_PAGE_SIZE=8;
+const AUDIT_PAGE_SIZE=20;
+/** How many pending merchants get a document summary on the Today page. */
+const TODAY_DOCUMENT_LOOKUPS=8;
+
 type MerchantAction="approve"|"request-information"|"reject";
 type OfferAction="suspend"|"request-edit"|"reinstate";
+type CaseDetail={summary:CaseItem;timeline:Timeline[]};
+type Customer={fullName:string;email:string;phone:string|null};
+type Tone="ok"|"warn"|"bad"|"info"|"muted";
+type NavCounts={merchants:number|null;offers:number|null;support:number|null};
+type QueueFilter="all"|"merchant"|"offer"|"case";
+type QueueEntry={key:string;kind:Exclude<QueueFilter,"all">;rank:number;weight?:number;createdAt?:string;tag:string;tone:Tone;title:string;subtitle:string;assignee:string|null|undefined;href:string};
+
+const isFoodSafetyCase=(...values:(string|null|undefined)[])=>/(food|allergen|safety|aliment|allerg|sécurité alimentaire|سلامة|غذاء|حساسية)/i.test(values.filter(Boolean).join(" "));
+const needsReview=(offer:Offer)=>(offer.reportedCount>0||offer.allergensStatus==="UNKNOWN")&&!["SUSPENDED","EXPIRED","CANCELLED"].includes(offer.status);
+const offerWeight=(offer:Offer)=>(needsReview(offer)?1000:0)+offer.reportedCount*10+(offer.allergensStatus==="UNKNOWN"?1:0);
+const time=(value?:string)=>{const parsed=value?Date.parse(value):Number.NaN;return Number.isFinite(parsed)?parsed:Number.MAX_SAFE_INTEGER;};
+
+async function loadDocumentSummaries(ids:string[]){
+    const results=await Promise.allSettled(ids.map(id=>api.get<DocumentLike[]>("/admin/merchants/"+id+"/documents")));
+    const summaries:Record<string,DocumentSummary>={};
+    results.forEach((result,index)=>{if(result.status==="fulfilled")summaries[ids[index]]=summarizeDocuments(result.value);});
+    return summaries;
+}
 
 export function AdminConsole({locale,page}:{locale:SiteLocale;page:PageKey}){
     const pathname=usePathname();const router=useRouter();const searchParams=useSearchParams();const searchInputRef=useRef<HTMLInputElement>(null);
     const t={...words[locale],...more[locale]};
+    const s=ui[locale];
     const supportText=supportCopy[locale];
-    const offerUi=locale==="fr"?{
-        queueEyebrow:t.offerQueueEyebrow,queueTitle:t.offerQueueTitle,queueHint:t.offerQueueHint,metricsScope:t.offerMetricsScope,
-        factsTitle:t.offerFactsTitle,foodTitle:t.offerFoodTitle,allergensLabel:t.offerAllergensLabel,notesLabel:t.offerNotesLabel,
-        decisionTitle:t.offerDecisionTitle,decisionLead:t.offerDecisionLead,reasonPlaceholder:t.offerReasonPlaceholder,
-        recordDecision:t.offerRecordDecision,imageMissing:t.offerImageMissing,reportedFlag:t.offerReportedFlag,checkAllergens:t.offerCheckAllergens
-    }:locale==="ar"?{
-        queueEyebrow:t.offerQueueEyebrow,queueTitle:t.offerQueueTitle,queueHint:t.offerQueueHint,metricsScope:t.offerMetricsScope,
-        factsTitle:t.offerFactsTitle,foodTitle:t.offerFoodTitle,allergensLabel:t.offerAllergensLabel,notesLabel:t.offerNotesLabel,
-        decisionTitle:t.offerDecisionTitle,decisionLead:t.offerDecisionLead,reasonPlaceholder:t.offerReasonPlaceholder,
-        recordDecision:t.offerRecordDecision,imageMissing:t.offerImageMissing,reportedFlag:t.offerReportedFlag,checkAllergens:t.offerCheckAllergens
-    }:{
-        queueEyebrow:t.offerQueueEyebrow,queueTitle:t.offerQueueTitle,queueHint:t.offerQueueHint,metricsScope:t.offerMetricsScope,
-        factsTitle:t.offerFactsTitle,foodTitle:t.offerFoodTitle,allergensLabel:t.offerAllergensLabel,notesLabel:t.offerNotesLabel,
-        decisionTitle:t.offerDecisionTitle,decisionLead:t.offerDecisionLead,reasonPlaceholder:t.offerReasonPlaceholder,
-        recordDecision:t.offerRecordDecision,imageMissing:t.offerImageMissing,reportedFlag:t.offerReportedFlag,checkAllergens:t.offerCheckAllergens
-    };const {state,signOut}=useSession();const actorId=state.status==="authenticated"?state.user.id:"";const roles=state.status==="authenticated"?state.user.roles:[];const isSupportOnly=roles.includes("SUPPORT")&&!roles.includes("ADMIN")&&!roles.includes("SUPER_ADMIN");
-    const [loading,setLoading]=useState(true);const [failed,setFailed]=useState(false);const [overview,setOverview]=useState<OverviewData|null>(null);const [reload,setReload]=useState(0);const [message,setMessage]=useState("");const [query,setQuery]=useState("");const [sidebarCollapsed,setSidebarCollapsed]=useState(false);
-    const [merchants,setMerchants]=useState<Page<Merchant>|null>(null);const [merchantStatus,setMerchantStatus]=useState("PENDING");const [merchantPage,setMerchantPage]=useState(()=>Math.max(0,Number(searchParams.get("page"))||0));const requestedMerchantId=useRef(page==="merchant-review"?searchParams.get("selected"):null);const [selectedMerchant,setSelectedMerchant]=useState<Merchant|null>(null);const [,setMerchantViewMode]=useState<"read"|"verify">("read");const [merchantAction,setMerchantAction]=useState<MerchantAction|null>(null);const [checks,setChecks]=useState([false,false,false]);const [merchantDocumentsReady,setMerchantDocumentsReady]=useState(false);const [tabCounts,setTabCounts]=useState<{pending:number|null;info:number|null;approved:number|null;rejected:number|null}>({pending:null,info:null,approved:null,rejected:null});
-    const [offers,setOffers]=useState<Page<Offer>|null>(null);const [offerStatus,setOfferStatus]=useState("");const [offerPage,setOfferPage]=useState(()=>Math.max(0,Number(searchParams.get("page"))||0));const requestedOfferId=useRef(page==="offer-moderation"?searchParams.get("selected"):null);const [selectedOffer,setSelectedOffer]=useState<Offer|null>(null);const [,setOfferViewMode]=useState<"read"|"write">("read");const [offerAction,setOfferAction]=useState<OfferAction>("suspend");
-    const [cases,setCases]=useState<Page<CaseItem>|null>(null);const [caseStatus,setCaseStatus]=useState("OPEN");const [casePage,setCasePage]=useState(()=>Math.max(0,Number(searchParams.get("page"))||0));const requestedCaseReference=useRef(page==="support-cases"?searchParams.get("selected"):null);const [selectedCase,setSelectedCase]=useState<{summary:CaseItem;timeline:Timeline[]}|null>(null);const [caseCounts,setCaseCounts]=useState<{open:number|null;escalated:number|null;waiting:number|null;resolved:number|null}>({open:null,escalated:null,waiting:null,resolved:null});
-    const [audit,setAudit]=useState<AuditPage|null>(null);const [auditPage,setAuditPage]=useState(0);const [auditPageSize,setAuditPageSize]=useState(AUDIT_PAGE_SIZE);const [selectedAuditId,setSelectedAuditId]=useState<string|null>(null);const [auditSearch,setAuditSearch]=useState("");const [auditFrom,setAuditFrom]=useState("");const [auditTo,setAuditTo]=useState("");const [auditAction,setAuditAction]=useState("");const [auditResult,setAuditResult]=useState("");const [auditQuickRange,setAuditQuickRange]=useState<"today"|"7"|"30"|null>(null);const [auditFiltersExpanded,setAuditFiltersExpanded]=useState(true);
-    const [reason,setReason]=useState("");const [disclosureReason,setDisclosureReason]=useState("");const [internalNote,setInternalNote]=useState("");const [draftMessage,setDraftMessage]=useState("");const [sendToCustomer,setSendToCustomer]=useState(true);const [revealed,setRevealed]=useState<{fullName:string;email:string;phone:string|null}|null>(null);const [working,setWorking]=useState(false);
+    const auditUi=auditText[locale];
+    const {state,signOut}=useSession();
+    const actorId=state.status==="authenticated"?state.user.id:"";
+    const roles=state.status==="authenticated"?state.user.roles:[];
+    const isSupportOnly=roles.includes("SUPPORT")&&!roles.includes("ADMIN")&&!roles.includes("SUPER_ADMIN");
+    const userName=state.status==="authenticated"?(state.user.fullName||state.user.email):"Admin";
+    const isQueuePage=page==="merchant-review"||page==="offer-moderation"||page==="support-cases";
+
+    const [loading,setLoading]=useState(true);const [failed,setFailed]=useState(false);const [reload,setReload]=useState(0);
+    const [toast,setToast]=useState<{text:string;error:boolean}|null>(null);
+    const [query,setQuery]=useState("");
+    const [sidebarChoice,setSidebarChoice]=useState<boolean|null>(null);
+    const sidebarCollapsed=sidebarChoice??isQueuePage;
+    const [accountOpen,setAccountOpen]=useState(false);const accountRef=useRef<HTMLDivElement>(null);
+    useDismiss(accountOpen,accountRef,setAccountOpen);
+    const [navCounts,setNavCounts]=useState<NavCounts>({merchants:null,offers:null,support:null});
+
+    const [overview,setOverview]=useState<OverviewData|null>(null);const [queueFilter,setQueueFilter]=useState<QueueFilter>("all");
+    const [docSummaries,setDocSummaries]=useState<Record<string,DocumentSummary>>({});
+
+    const [merchants,setMerchants]=useState<Page<Merchant>|null>(null);const [merchantStatus,setMerchantStatus]=useState("PENDING");const [merchantPage,setMerchantPage]=useState(()=>Math.max(0,Number(searchParams.get("page"))||0));const requestedMerchantId=useRef(page==="merchant-review"?searchParams.get("selected"):null);const [selectedMerchant,setSelectedMerchant]=useState<Merchant|null>(null);const [merchantAction,setMerchantAction]=useState<MerchantAction|null>(null);const [checks,setChecks]=useState([false,false,false]);const [documentsReady,setDocumentsReady]=useState<Record<string,boolean>>({});const [tabCounts,setTabCounts]=useState<Record<string,number|null>>({});const merchantRequest=useRef(0);
+
+    const [offers,setOffers]=useState<Page<Offer>|null>(null);const [offerStatus,setOfferStatus]=useState("");const [offerPage,setOfferPage]=useState(()=>Math.max(0,Number(searchParams.get("page"))||0));const requestedOfferId=useRef(page==="offer-moderation"?searchParams.get("selected"):null);const [selectedOffer,setSelectedOffer]=useState<Offer|null>(null);const [offerAction,setOfferAction]=useState<OfferAction>("suspend");
+
+    const [cases,setCases]=useState<Page<CaseItem>|null>(null);
+    const [caseStatus,setCaseStatus]=useState<string>(()=>{const requested=searchParams.get("status");return requested&&(caseStatuses as readonly string[]).includes(requested)?requested:"OPEN";});
+    const [casePage,setCasePage]=useState(()=>Math.max(0,Number(searchParams.get("page"))||0));const requestedCaseReference=useRef(page==="support-cases"?searchParams.get("selected"):null);const [selectedCase,setSelectedCase]=useState<CaseDetail|null>(null);const [caseCounts,setCaseCounts]=useState<Record<string,number|null>>({});const caseRequest=useRef(0);
+
+    const [audit,setAudit]=useState<AuditPage|null>(null);const [auditPage,setAuditPage]=useState(0);const [auditPageSize,setAuditPageSize]=useState(AUDIT_PAGE_SIZE);const [selectedAuditId,setSelectedAuditId]=useState<string|null>(null);const [auditSearch,setAuditSearch]=useState("");const [auditFrom,setAuditFrom]=useState("");const [auditTo,setAuditTo]=useState("");const [auditAction,setAuditAction]=useState("");const [auditResult,setAuditResult]=useState("");const [auditQuickRange,setAuditQuickRange]=useState<"today"|"7"|"30"|null>(null);
+
+    const [reason,setReason]=useState("");const [disclosureReason,setDisclosureReason]=useState("");const [internalNote,setInternalNote]=useState("");const [draftMessage,setDraftMessage]=useState("");const [sendToCustomer,setSendToCustomer]=useState(true);
+    /* Disclosed customer details are tied to the case they were requested for. */
+    const [disclosure,setDisclosure]=useState<{reference:string;customer:Customer}|null>(null);
+    const [working,setWorking]=useState(false);
+
+    const notify=(text:string)=>setToast({text,error:false});
+    const warn=(text:string)=>setToast({text,error:true});
+    useEffect(()=>{if(!toast||toast.error)return;const timeout=window.setTimeout(()=>setToast(null),4000);return()=>window.clearTimeout(timeout);},[toast]);
+
+    function resetMerchantDecision(){setMerchantAction(null);setChecks([false,false,false]);setReason("");setInternalNote("");}
+
+    /* Drafts and disclosed details must never follow the operator from one case to another. */
+    const selectedReference=selectedCase?.summary.reference??null;
+    useEffect(()=>{setDisclosure(null);setDisclosureReason("");setDraftMessage("");setSendToCustomer(true);if(page==="support-cases")setReason("");},[selectedReference,page]);
 
     useEffect(()=>{if(page!=="audit-log")return;const timeout=window.setTimeout(()=>setAuditSearch(query.trim()),280);return()=>window.clearTimeout(timeout);},[page,query]);
     useEffect(()=>{const onShortcut=(event:KeyboardEvent)=>{if((event.metaKey||event.ctrlKey)&&event.key.toLowerCase()==="k"){event.preventDefault();searchInputRef.current?.focus();}};window.addEventListener("keydown",onShortcut);return()=>window.removeEventListener("keydown",onShortcut);},[]);
 
+    /* Navigation badges. The Today page derives them from its own data instead. */
+    useEffect(()=>{if(page==="overview")return;let active=true;
+        void Promise.allSettled([api.get<Page<Merchant>>("/admin/merchants?status=PENDING&page=0&size=1"),api.get<Page<Offer>>("/admin/offers?page=0&size="+OFFER_PAGE_SIZE),api.get<Page<CaseItem>>("/admin/support-cases?status=OPEN&page=0&size=1")]).then(([m,o,c])=>{
+            if(active)setNavCounts({merchants:m.status==="fulfilled"?m.value.total:null,offers:o.status==="fulfilled"?o.value.items.filter(needsReview).length:null,support:c.status==="fulfilled"?c.value.total:null});
+        });
+        return()=>{active=false;};
+    },[page,reload]);
+
     useEffect(()=>{let active=true;
         const load=async()=>{try{
-            if(page==="overview"){const results=await Promise.all([api.get<Page<Merchant>>("/admin/merchants?status=PENDING&page=0&size=30"),api.get<Page<Offer>>("/admin/offers?page=0&size=30"),api.get<Page<CaseItem>>("/admin/support-cases?status=OPEN&page=0&size=10"),api.get<AuditPage>("/admin/audit-log?page=0&size=5")]);if(active){setOverview({merchants:results[0],offers:results[1],cases:results[2],audit:results[3]});setFailed(false);}}
-            if(page==="merchant-review"){const data=await api.get<Page<Merchant>>("/admin/merchants?status="+merchantStatus+"&page="+merchantPage+"&size="+MERCHANT_PAGE_SIZE);if(active){setMerchants(data);setFailed(false);setSelectedMerchant(data.items.find(item=>item.id===requestedMerchantId.current)??data.items[0]??null);requestedMerchantId.current=null;setMerchantViewMode("read");setMerchantAction(null);setChecks([false,false,false]);setReason("");setInternalNote("");}
-                const statuses=["PENDING","INFO_REQUIRED","APPROVED","REJECTED"] as const;
-                const stats=await Promise.allSettled(statuses.map(status=>status===merchantStatus?Promise.resolve(data):api.get<Page<Merchant>>("/admin/merchants?status="+status+"&page=0&size=1")));
-                if(active)setTabCounts({pending:stats[0].status==="fulfilled"?stats[0].value.total:null,info:stats[1].status==="fulfilled"?stats[1].value.total:null,approved:stats[2].status==="fulfilled"?stats[2].value.total:null,rejected:stats[3].status==="fulfilled"?stats[3].value.total:null});}
-            if(page==="offer-moderation"){const data=await api.get<Page<Offer>>(`/admin/offers?page=${offerPage}&size=${OFFER_PAGE_SIZE}`);if(active){const lastPage=Math.max(0,Math.ceil(data.total/Math.max(1,data.size))-1);if(offerPage>lastPage){setOfferPage(lastPage);return;}setOffers(data);setFailed(false);const selectedOfferItem=data.items.find(item=>item.id===requestedOfferId.current)??data.items[0]??null;setSelectedOffer(selectedOfferItem);requestedOfferId.current=null;setOfferViewMode("read");setReason("");setOfferAction(selectedOfferItem?.status==="SUSPENDED"?"reinstate":"suspend");}}
+            if(page==="overview"){
+                const today=auditDateValue(new Date());
+                const [m,o,open,escalated,log,todayLog]=await Promise.allSettled([
+                    api.get<Page<Merchant>>("/admin/merchants?status=PENDING&page=0&size=30"),
+                    api.get<Page<Offer>>("/admin/offers?page=0&size="+OFFER_PAGE_SIZE),
+                    api.get<Page<CaseItem>>("/admin/support-cases?status=OPEN&page=0&size=30"),
+                    api.get<Page<CaseItem>>("/admin/support-cases?status=ESCALATED&page=0&size=30"),
+                    api.get<AuditPage>("/admin/audit-log?page=0&size=5"),
+                    api.get<AuditPage>("/admin/audit-log?from="+today+"&result=SUCCESS&page=0&size=1")
+                ]);
+                if([m,o,open,escalated,log].every(result=>result.status==="rejected"))throw new Error("overview");
+                if(!active)return;
+                const value=<T,>(result:PromiseSettledResult<T>):T|null=>result.status==="fulfilled"?result.value:null;
+                setOverview({merchants:value(m),offers:value(o),cases:value(open),escalated:value(escalated),audit:value(log),actionsToday:value(todayLog)?.total??null});
+                setFailed(false);
+                const oldest=[...(value(m)?.items??[])].sort((a,b)=>time(a.createdAt)-time(b.createdAt)).slice(0,TODAY_DOCUMENT_LOOKUPS);
+                const summaries=await loadDocumentSummaries(oldest.map(item=>item.id));
+                if(active)setDocSummaries(summaries);
+            }
+            if(page==="merchant-review"){
+                const data=await api.get<Page<Merchant>>("/admin/merchants?status="+merchantStatus+"&page="+merchantPage+"&size="+MERCHANT_PAGE_SIZE);
+                if(!active)return;
+                const lastPage=Math.max(0,Math.ceil(data.total/Math.max(1,data.size))-1);if(merchantPage>lastPage){setMerchantPage(lastPage);return;}
+                setMerchants(data);setFailed(false);
+                merchantRequest.current+=1;
+                setSelectedMerchant(data.items.find(item=>item.id===requestedMerchantId.current)??data.items[0]??null);requestedMerchantId.current=null;resetMerchantDecision();setLoading(false);
+                const stats=await Promise.allSettled(merchantStatuses.map(status=>status===merchantStatus?Promise.resolve(data):api.get<Page<Merchant>>("/admin/merchants?status="+status+"&page=0&size=1")));
+                if(active)setTabCounts(Object.fromEntries(merchantStatuses.map((status,index)=>{const result=stats[index];return[status,result.status==="fulfilled"?result.value.total:null];})));
+                if(merchantStatus==="PENDING"||merchantStatus==="INFO_REQUIRED"){const summaries=await loadDocumentSummaries(data.items.map(item=>item.id));if(active)setDocSummaries(current=>({...current,...summaries}));}
+            }
+            if(page==="offer-moderation"){
+                const data=await api.get<Page<Offer>>(`/admin/offers?page=${offerPage}&size=${OFFER_PAGE_SIZE}`);
+                if(!active)return;
+                const lastPage=Math.max(0,Math.ceil(data.total/Math.max(1,data.size))-1);if(offerPage>lastPage){setOfferPage(lastPage);return;}
+                setOffers(data);setFailed(false);
+                const first=[...data.items].sort((a,b)=>offerWeight(b)-offerWeight(a))[0]??null;
+                const chosen=data.items.find(item=>item.id===requestedOfferId.current)??first;
+                setSelectedOffer(chosen);requestedOfferId.current=null;setReason("");setOfferAction(chosen?.status==="SUSPENDED"?"reinstate":"suspend");
+            }
             if(page==="support-cases"){
                 const data=await api.get<Page<CaseItem>>("/admin/support-cases?status="+caseStatus+"&page="+casePage+"&size="+CASE_PAGE_SIZE);
-                if(active){setCases(data);setFailed(false);}
-                const statuses=["OPEN","ESCALATED","WAITING_REPLY","RESOLVED"] as const;
-                const stats=await Promise.allSettled(statuses.map(status=>api.get<Page<CaseItem>>("/admin/support-cases?status="+status+"&page=0&size=1")));
-                if(active)setCaseCounts({open:stats[0].status==="fulfilled"?stats[0].value.total:null,escalated:stats[1].status==="fulfilled"?stats[1].value.total:null,waiting:stats[2].status==="fulfilled"?stats[2].value.total:null,resolved:stats[3].status==="fulfilled"?stats[3].value.total:null});
-                const selectedCaseItem=data.items.find(item=>item.reference===requestedCaseReference.current)??data.items[0];if(active)requestedCaseReference.current=null;if(selectedCaseItem){const d=await api.get<{summary:CaseItem;timeline:Timeline[]}>("/admin/support-cases/"+selectedCaseItem.reference);if(active)setSelectedCase(d);}else if(active)setSelectedCase(null);
+                if(!active)return;
+                setCases(data);setFailed(false);
+                const stats=await Promise.allSettled(caseStatuses.map(status=>api.get<Page<CaseItem>>("/admin/support-cases?status="+status+"&page=0&size=1")));
+                if(!active)return;
+                setCaseCounts(Object.fromEntries(caseStatuses.map((status,index)=>{const result=stats[index];return[status,result.status==="fulfilled"?result.value.total:null];})));
+                const chosen=data.items.find(item=>item.reference===requestedCaseReference.current)??data.items[0];requestedCaseReference.current=null;
+                const sequence=++caseRequest.current;
+                if(chosen){const detail=await api.get<CaseDetail>("/admin/support-cases/"+chosen.reference);if(active&&sequence===caseRequest.current)setSelectedCase(detail);}
+                else setSelectedCase(null);
             }
             if(page==="audit-log"){const q=new URLSearchParams();if(auditFrom)q.set("from",auditFrom);if(auditTo)q.set("to",auditTo);if(auditAction)q.set("action",auditAction);if(auditResult)q.set("result",auditResult);if(auditSearch)q.set("q",auditSearch);q.set("page",String(auditPage));q.set("size",String(auditPageSize));const data=await api.get<AuditPage>("/admin/audit-log?"+q.toString());if(active){setAudit(data);setSelectedAuditId(data.items[0]?.id??null);setFailed(false);}}
         }catch{if(active)setFailed(true);}finally{if(active)setLoading(false);}};
         void load();return()=>{active=false;};
     },[page,reload,merchantStatus,merchantPage,caseStatus,casePage,auditFrom,auditTo,auditAction,auditResult,auditPage,auditPageSize,auditSearch,offerPage]);
 
-    const title=page==="overview"?(locale==="fr"?"Aujourd’hui":locale==="ar"?"اليوم":"Today"):page==="merchant-review"?t.merchantTitle:page==="offer-moderation"?t.offersTitle:page==="support-cases"?t.casesTitle:t.auditTitle;
-    const lead=page==="overview"?(locale==="fr"?"Les priorités du jour, les demandes récentes et les décisions à examiner.":locale==="ar"?"أولويات اليوم والطلبات الأخيرة والقرارات التي تحتاج إلى مراجعة.":"Today’s priorities, recent requests and decisions that need review."):page==="merchant-review"?t.merchantLead:page==="offer-moderation"?t.offersLead:page==="support-cases"?t.casesLead:t.auditLead;
+    const merchantId=selectedMerchant?.id??null;
+    const onDocumentsReady=useCallback((ready:boolean)=>{if(merchantId)setDocumentsReady(current=>({...current,[merchantId]:ready}));},[merchantId]);
+    const onDocumentsChange=useCallback((items:DocumentLike[])=>{if(merchantId)setDocSummaries(current=>({...current,[merchantId]:summarizeDocuments(items)}));},[merchantId]);
+    const merchantDocumentsReady=merchantId?documentsReady[merchantId]===true:false;
+    const checksDone=checks.filter(Boolean).length+(merchantDocumentsReady?1:0);
+    const canApprove=merchantDocumentsReady&&checks.every(Boolean);
+
     const q=query.trim().toLocaleLowerCase(locale);
     const match=(...values:(string|null|undefined)[])=>!q||values.some(v=>(v||"").toLocaleLowerCase(locale).includes(q));
-    const merchantLabel=(s:string)=>s==="PENDING"?t.pending:s==="INFO_REQUIRED"?t.info:s==="APPROVED"?t.approved:t.rejected;
-    const merchantTone=(s:string)=>s==="PENDING"?styles.toneWarn:s==="INFO_REQUIRED"?styles.toneInfo:s==="APPROVED"?styles.toneOk:styles.toneBad;
-    const offerLabel=(s:string)=>({PUBLISHED:t.live,SUSPENDED:t.hiddenS,UNPUBLISHED:t.unpublishedS,DRAFT:t.draftS,EXPIRED:t.expiredS,CANCELLED:t.cancelledS} as Record<string,string>)[s]??s;
-    const offerTone=(s:string)=>s==="PUBLISHED"?styles.toneOk:s==="SUSPENDED"?styles.toneBad:s==="DRAFT"?styles.toneWarn:styles.toneMuted;
-    const priorityLabel=(p:string)=>p==="HIGH"?t.high:p==="MEDIUM"?t.medium:p==="LOW"?t.low:p;
-    const priorityTone=(p:string)=>p==="HIGH"?styles.toneBad:p==="MEDIUM"?styles.toneWarn:p==="LOW"?styles.toneMuted:styles.toneInfo;
+    const merchantLabel=(status:string)=>status==="PENDING"?t.pending:status==="INFO_REQUIRED"?t.info:status==="APPROVED"?t.approved:t.rejected;
+    const merchantTone=(status:string):Tone=>status==="PENDING"?"warn":status==="INFO_REQUIRED"?"info":status==="APPROVED"?"ok":"bad";
+    const offerLabel=(status:string)=>({PUBLISHED:t.live,SUSPENDED:t.hiddenS,UNPUBLISHED:t.unpublishedS,DRAFT:t.draftS,EXPIRED:t.expiredS,CANCELLED:t.cancelledS} as Record<string,string>)[status]??status;
+    const offerTone=(status:string):Tone=>status==="PUBLISHED"?"ok":status==="SUSPENDED"?"bad":status==="DRAFT"?"warn":"muted";
+    const priorityLabel=(priority:string)=>priority==="HIGH"?t.high:priority==="MEDIUM"?t.medium:priority==="LOW"?t.low:priority;
+    const priorityTone=(priority:string):Tone=>priority==="HIGH"?"bad":priority==="MEDIUM"?"warn":priority==="LOW"?"muted":"info";
     const caseStatusLabel=(status:string)=>status==="OPEN"?t.open:status==="ESCALATED"?t.escalated:status==="WAITING_REPLY"?t.waiting:status==="RESOLVED"?t.resolved:status;
-    const caseStatusTone=(status:string)=>status==="RESOLVED"?styles.toneOk:status==="ESCALATED"?styles.toneBad:status==="WAITING_REPLY"?styles.toneWarn:styles.toneInfo;
-    const isFoodSafetyCase=(...values:(string|null|undefined)[])=>/(food|allergen|safety|aliment|allerg|sécurité alimentaire|سلامة|غذاء)/i.test(values.filter(Boolean).join(" "));
-    const discount=(o:Offer)=>o.originalPriceMinor&&o.originalPriceMinor>o.priceMinor?Math.round((1-o.priceMinor/o.originalPriceMinor)*100):null;
+    const caseStatusTone=(status:string):Tone=>status==="RESOLVED"?"ok":status==="ESCALATED"?"bad":status==="WAITING_REPLY"?"info":"muted";
+    const discount=(offer:Offer)=>offer.originalPriceMinor&&offer.originalPriceMinor>offer.priceMinor?Math.round((1-offer.priceMinor/offer.originalPriceMinor)*100):null;
+    const docTag=(summary?:DocumentSummary):{label:string;tone:Tone}|null=>!summary?null:summary.state==="review"?{label:s.docsTag,tone:"warn"}:summary.state==="complete"?{label:s.readyTag,tone:"ok"}:summary.state==="waiting"?{label:s.waitingTag,tone:"info"}:{label:s.newTag,tone:"muted"};
+    const pill=(label:ReactNode,tone:Tone)=><span className={styles.pill} data-tone={tone}>{label}</span>;
+    const age=(value?:string)=>{if(!value)return "";const minutes=Math.max(0,Math.floor((Date.now()-Date.parse(value))/60000));if(!Number.isFinite(minutes))return "";return minutes<60?minutes+" "+s.min:minutes<1440?Math.floor(minutes/60)+" "+s.hour:Math.floor(minutes/1440)+" "+s.day;};
+    const shortDate=(value:string)=>new Intl.DateTimeFormat(loc(locale),{timeZone:"Africa/Casablanca",day:"numeric",month:"short"}).format(new Date(value));
+    const clock=(value:string)=>new Intl.DateTimeFormat(loc(locale),{timeZone:"Africa/Casablanca",hour:"2-digit",minute:"2-digit"}).format(new Date(value));
 
-    async function loadMerchant(id:string){setWorking(true);setMerchantDocumentsReady(false);try{const data=await api.get<Merchant>("/admin/merchants/"+id);setSelectedMerchant(data);setMerchantViewMode("read");setReason("");setInternalNote("");setMerchantAction(null);setChecks([false,false,false]);}catch{setMessage(t.error);}finally{setWorking(false);}}
+    const merchantItems=merchants?.items.filter(m=>match(m.name,m.businessType,m.city,m.ownerEmail))??[];
+    const allOfferItems=offers?.items??[];
+    const offerFilter=(offer:Offer,filter:string)=>!filter||(filter==="REPORTED"&&offer.reportedCount>0)||(filter==="ALLERGENS_UNKNOWN"&&offer.allergensStatus==="UNKNOWN")||(filter==="SUSPENDED"&&offer.status==="SUSPENDED");
+    const offerItems=allOfferItems.filter(o=>match(o.title,o.shopName,o.city)&&offerFilter(o,offerStatus)).sort((a,b)=>offerWeight(b)-offerWeight(a));
+    const caseItems=cases?.items.filter(c=>match(c.subject,c.reference,c.merchantName,c.reservationReference,c.offerTitle))??[];
+    /* The audit search is server-side; filtering again here would hide valid matches. */
+    const auditItems=audit?.items??[];
+
+    async function loadMerchant(id:string){const sequence=++merchantRequest.current;setWorking(true);setToast(null);try{const data=await api.get<Merchant>("/admin/merchants/"+id);if(sequence!==merchantRequest.current)return;setSelectedMerchant(data);resetMerchantDecision();}catch{warn(t.error);}finally{setWorking(false);}}
     async function submitMerchant(){
-        if(!selectedMerchant)return;if(!merchantAction||!reason.trim()){setMessage(t.needsReason);return;}if(merchantAction==="approve"&&!merchantDocumentsReady){setMessage(locale==="fr"?"Toutes les pièces obligatoires doivent être validées.":locale==="ar"?"يجب قبول جميع الوثائق الإلزامية أولاً.":"All required documents must be accepted first.");return;}if(merchantAction==="approve"&&checks.some(value=>!value)){setMessage(t.approveUnlocks);return;}setWorking(true);setMessage("");
-        try{await api.post("/admin/merchants/"+selectedMerchant.id+"/"+merchantAction,{reason:reason.trim(),internalNote:internalNote.trim()});setMessage(t.save);setReload(v=>v+1);setSelectedMerchant(null);setReason("");setInternalNote("");setMerchantAction(null);}
-        catch{setMessage(t.error);}finally{setWorking(false);}
+        if(!selectedMerchant)return;if(!merchantAction||!reason.trim()){warn(t.needsReason);return;}if(merchantAction==="approve"&&!merchantDocumentsReady){warn(locale==="fr"?"Toutes les pièces obligatoires doivent être validées.":locale==="ar"?"يجب قبول جميع الوثائق الإلزامية أولاً.":"All required documents must be accepted first.");return;}if(merchantAction==="approve"&&checks.some(value=>!value)){warn(t.approveUnlocks);return;}setWorking(true);setToast(null);
+        try{await api.post("/admin/merchants/"+selectedMerchant.id+"/"+merchantAction,{reason:reason.trim(),internalNote:internalNote.trim()});notify(s.saved);setReload(v=>v+1);setSelectedMerchant(null);resetMerchantDecision();}
+        catch{warn(t.error);}finally{setWorking(false);}
     }
+    function chooseOffer(offer:Offer){setSelectedOffer(offer);setReason("");setOfferAction(offer.status==="SUSPENDED"?"reinstate":"suspend");}
     async function submitOffer(){
-        if(!selectedOffer)return;if(!reason.trim()){setMessage(t.saveReason);return;}setWorking(true);setMessage("");
-        try{await api.post("/admin/offers/"+selectedOffer.id+"/"+offerAction,{reason:reason.trim()});setMessage(t.save);setReload(v=>v+1);setSelectedOffer(null);setOfferViewMode("read");setReason("");}
-        catch{setMessage(t.error);}finally{setWorking(false);}
+        if(!selectedOffer)return;if(!reason.trim()){warn(t.saveReason);return;}setWorking(true);setToast(null);
+        try{await api.post("/admin/offers/"+selectedOffer.id+"/"+offerAction,{reason:reason.trim()});notify(s.saved);setReload(v=>v+1);setSelectedOffer(null);setReason("");}
+        catch{warn(t.error);}finally{setWorking(false);}
     }
-    async function loadCase(reference:string){setWorking(true);setRevealed(null);setDisclosureReason("");setDraftMessage("");setSendToCustomer(true);try{const d=await api.get<{summary:CaseItem;timeline:Timeline[]}>("/admin/support-cases/"+reference);setSelectedCase(d);setReason("");}catch{setMessage(t.error);}finally{setWorking(false);}}
-    async function caseAction(action:string){if(!selectedCase)return;if(!reason.trim()){setMessage(t.saveReason);return;}setWorking(true);try{await api.post("/admin/support-cases/"+selectedCase.summary.reference+"/actions",{action,reason:reason.trim()});setMessage(t.save);await loadCase(selectedCase.summary.reference);setReload(v=>v+1);}catch{setMessage(t.error);}finally{setWorking(false);}}
-    async function sendMessage(event:SyntheticEvent<HTMLFormElement>){event.preventDefault();if(!selectedCase||!draftMessage.trim())return;setWorking(true);try{await api.post("/admin/support-cases/"+selectedCase.summary.reference+"/messages",{message:draftMessage.trim(),sendToCustomer});setDraftMessage("");await loadCase(selectedCase.summary.reference);setMessage(t.save);}catch{setMessage(t.error);}finally{setWorking(false);}}
-    async function revealCustomer(){if(!selectedCase)return;if(!disclosureReason.trim()){setMessage(t.saveReason);return;}setWorking(true);try{const d=await api.post<{fullName:string;email:string;phone:string|null}>("/admin/support-cases/"+selectedCase.summary.reference+"/reveal-customer",{reason:disclosureReason.trim()});setRevealed(d);setDisclosureReason("");}catch{setMessage(t.error);}finally{setWorking(false);}}
-    async function assignToMe(){if(!selectedCase||!actorId)return;setWorking(true);try{await api.put("/admin/support-cases/"+selectedCase.summary.reference+"/assignee",{assignedTo:actorId});await loadCase(selectedCase.summary.reference);setMessage(t.save);}catch{setMessage(t.error);}finally{setWorking(false);}}
+    async function loadCase(reference:string){const sequence=++caseRequest.current;setWorking(true);setDisclosure(null);setDisclosureReason("");setDraftMessage("");setSendToCustomer(true);try{const detail=await api.get<CaseDetail>("/admin/support-cases/"+reference);if(sequence!==caseRequest.current)return;setSelectedCase(detail);setReason("");}catch{warn(t.error);}finally{setWorking(false);}}
+    async function caseAction(action:string){if(!selectedCase)return;if(!reason.trim()){warn(t.saveReason);return;}setWorking(true);try{const reference=selectedCase.summary.reference;await api.post("/admin/support-cases/"+reference+"/actions",{action,reason:reason.trim()});notify(s.saved);await loadCase(reference);requestedCaseReference.current=reference;setReload(v=>v+1);}catch{warn(t.error);}finally{setWorking(false);}}
+    async function sendMessage(event:SyntheticEvent<HTMLFormElement>){event.preventDefault();if(!selectedCase||!draftMessage.trim())return;setWorking(true);try{await api.post("/admin/support-cases/"+selectedCase.summary.reference+"/messages",{message:draftMessage.trim(),sendToCustomer});setDraftMessage("");await loadCase(selectedCase.summary.reference);notify(s.messageSaved);}catch{warn(t.error);}finally{setWorking(false);}}
+    async function revealCustomer(){if(!selectedCase)return;if(!disclosureReason.trim()){warn(t.saveReason);return;}setWorking(true);try{const reference=selectedCase.summary.reference;const customer=await api.post<Customer>("/admin/support-cases/"+reference+"/reveal-customer",{reason:disclosureReason.trim()});setDisclosure({reference,customer});setDisclosureReason("");}catch{warn(t.error);}finally{setWorking(false);}}
+    async function assignToMe(){if(!selectedCase||!actorId)return;setWorking(true);try{await api.put("/admin/support-cases/"+selectedCase.summary.reference+"/assignee",{assignedTo:actorId});await loadCase(selectedCase.summary.reference);notify(s.saved);}catch{warn(t.error);}finally{setWorking(false);}}
     function exportAudit(){const p=new URLSearchParams();if(auditFrom)p.set("from",auditFrom);if(auditTo)p.set("to",auditTo);if(auditAction)p.set("action",auditAction);if(auditResult)p.set("result",auditResult);if(auditSearch)p.set("q",auditSearch);const a=document.createElement("a");a.href="/api/bff/admin/audit-log/export?"+p.toString();a.download="kulha-audit-log.csv";a.click();}
     function applyAuditRange(range:"today"|"7"|"30"){
         const days=range==="today"?1:Number(range);
@@ -294,733 +403,562 @@ export function AdminConsole({locale,page}:{locale:SiteLocale;page:PageKey}){
     }
     const switchTab=(apply:()=>void)=>{setLoading(true);setFailed(false);apply();};
 
-    const searchPlaceholder=page==="overview"?(locale==="fr"?"Rechercher partout":locale==="ar"?"ابحث في لوحة الإدارة":"Search the admin workspace"):page==="merchant-review"?t.searchMerchant:page==="offer-moderation"?t.searchOffers:page==="support-cases"?t.searchCases:t.searchAudit;
-    const navItems=[
-        {key:"overview" as const,href:"/admin",label:locale==="fr"?"Aujourd’hui":locale==="ar"?"اليوم":"Today",icon:LayoutDashboard},
-        {key:"merchant-review" as const,href:"/admin/merchant-review",label:locale==="fr"?"Commerces":locale==="ar"?"المتاجر":"Merchants",icon:Store},
-        {key:"offer-moderation" as const,href:"/admin/offer-moderation",label:locale==="fr"?"Offres":locale==="ar"?"العروض":"Offers",icon:Tag},
-        {key:"support-cases" as const,href:"/admin/support-cases",label:locale==="fr"?"Support":locale==="ar"?"الدعم":"Support",icon:LifeBuoy},
-        {key:"audit-log" as const,href:"/admin/audit-log",label:locale==="fr"?"Journal":locale==="ar"?"سجل التدقيق":"Audit log",icon:ClipboardList}
+    /* J / K move through the current queue without leaving the keyboard. */
+    const moveRef=useRef<(step:number)=>void>(()=>{});
+    useEffect(()=>{moveRef.current=(step:number)=>{
+        const next=<T,>(items:T[],current:number):T|undefined=>items[Math.min(items.length-1,Math.max(0,current+step))];
+        if(page==="merchant-review"){const item=next(merchantItems,merchantItems.findIndex(m=>m.id===selectedMerchant?.id));if(item&&item.id!==selectedMerchant?.id)void loadMerchant(item.id);}
+        if(page==="offer-moderation"){const item=next(offerItems,offerItems.findIndex(o=>o.id===selectedOffer?.id));if(item&&item.id!==selectedOffer?.id)chooseOffer(item);}
+        if(page==="support-cases"){const item=next(caseItems,caseItems.findIndex(c=>c.reference===selectedReference));if(item&&item.reference!==selectedReference)void loadCase(item.reference);}
+    };});
+    useEffect(()=>{const onKey=(event:KeyboardEvent)=>{
+        const target=event.target as HTMLElement|null;
+        if(event.metaKey||event.ctrlKey||event.altKey||target?.closest("input,textarea,select,[contenteditable=true]"))return;
+        const key=event.key.toLowerCase();if(key==="j")moveRef.current(1);if(key==="k")moveRef.current(-1);
+    };window.addEventListener("keydown",onKey);return()=>window.removeEventListener("keydown",onKey);},[]);
+
+    /* ---------------------------------------------------------------- Shell */
+    const searchPlaceholder=page==="overview"?(locale==="fr"?"Rechercher commerces, offres, dossiers":locale==="ar"?"ابحث عن المتاجر والعروض والملفات":"Search merchants, offers, cases"):page==="merchant-review"?t.searchMerchant:page==="offer-moderation"?t.searchOffers:page==="support-cases"?t.searchCases:t.searchAudit;
+    const counts:NavCounts=page==="overview"?{
+        merchants:overview?.merchants?.total??null,
+        offers:overview?.offers?overview.offers.items.filter(needsReview).length:null,
+        support:overview?.cases?.total??null
+    }:{merchants:navCounts.merchants,offers:navCounts.offers,support:navCounts.support};
+    const todayLabel=s.today;
+    const auditLabel=locale==="fr"?"Journal d’audit":locale==="ar"?"سجل التدقيق":"Audit log";
+    const navGroups=[
+        {label:s.steer,items:[{key:"overview" as PageKey,href:"/admin",label:todayLabel,icon:Home,count:null as number|null,tone:"gold"}]},
+        {label:s.todo,items:[
+            {key:"merchant-review" as PageKey,href:"/admin/merchant-review",label:s.merchants,icon:Store,count:counts.merchants,tone:"gold"},
+            {key:"offer-moderation" as PageKey,href:"/admin/offer-moderation",label:s.offers,icon:Tag,count:counts.offers,tone:"gold"},
+            {key:"support-cases" as PageKey,href:"/admin/support-cases",label:s.support,icon:MessageSquare,count:counts.support,tone:"red"}
+        ]},
+        {label:s.control,items:[{key:"audit-log" as PageKey,href:"/admin/audit-log",label:auditLabel,icon:FileText,count:null,tone:"gold"}]}
     ];
     const changeLocale=(nextLocale:SiteLocale)=>{window.dispatchEvent(new Event("kulha:navigation-start"));router.push(switchLocalePath(pathname,nextLocale));};
-    const sidebarLabel=locale==="fr"?"Espace de travail":locale==="ar"?"مساحة العمل":"Workspace";
-    const operationsLabel=locale==="fr"?"OPÉRATIONS":locale==="ar"?"العمليات":"OPERATIONS";
-    const governanceLabel=locale==="fr"?"GOUVERNANCE":locale==="ar"?"الحوكمة":"GOVERNANCE";
-    const collapseLabel=sidebarCollapsed?(locale==="fr"?"Développer le menu":locale==="ar"?"توسيع القائمة":"Expand navigation"):(locale==="fr"?"Réduire le menu":locale==="ar"?"طي القائمة":"Collapse navigation");
-    const currentNavLabel=navItems.find(item=>item.key===page)?.label??title;
-    const countForNav=(key:PageKey):number|null=>key==="overview"?(overview?overview.merchants.total+overview.offers.total+overview.cases.total:null):key==="merchant-review"?(tabCounts.pending??(page==="overview"?overview?.merchants.total??null:null)):key==="offer-moderation"?(offers?.total??(page==="overview"?overview?.offers.total??null:null)):key==="support-cases"?(caseCounts.open??(page==="overview"?overview?.cases.total??null:null)):null;
-    const queueSearch=<label className={styles.search+" "+styles.workspaceSearch} data-testid="admin-queue-search"><Search size={16} aria-hidden="true"/><span className="sr-only">{searchPlaceholder}</span><input ref={searchInputRef} type="search" value={query} onChange={event=>{
-        setQuery(event.target.value);
-        if(page==="merchant-review"){setMerchantPage(0);setSelectedMerchant(null);}
-        if(page==="offer-moderation"){setOfferPage(0);setSelectedOffer(null);}
-        if(page==="support-cases"){setCasePage(0);setSelectedCase(null);}
-        if(page==="audit-log"){setAuditPage(0);setSelectedAuditId(null);}
-    }} placeholder={searchPlaceholder}/></label>;
-    const topbar=<header className={styles.adminTopbar} data-testid="admin-console-topbar">
-        <div className={styles.adminBreadcrumb} aria-label={locale==="fr"?"Fil d’Ariane":locale==="ar"?"مسار التنقل":"Breadcrumb"}>
-            <span>KULHA</span><ChevronRight size={14} aria-hidden="true"/><span>ADMIN</span><ChevronRight size={14} aria-hidden="true"/><strong>{currentNavLabel}</strong>
-        </div>
-        <div className={styles.adminTopbarTools}>
-            <label className={`${styles.search} ${styles.adminSearch}`} data-testid="admin-console-search">
-                <span className={styles.adminSearchIcon}><Search size={17} strokeWidth={2.2} aria-hidden="true"/></span>
-                <span className="sr-only">{searchPlaceholder}</span>
-                <input ref={searchInputRef} type="search" data-testid="admin-global-search" value={query} onChange={e=>{setQuery(e.target.value);if(page==="audit-log")setAuditPage(0);}} placeholder={searchPlaceholder}/>
-                <kbd>⌘ K</kbd>
-            </label>
-            <label className={styles.localeControl}>
-                <span className="sr-only">{locale==="fr"?"Langue":locale==="ar"?"اللغة":"Language"}</span>
-                <Languages size={17} aria-hidden="true"/>
-                <span className={styles.localeCurrent}>{locale==="ar"?"عربي":locale.toUpperCase()}</span>
-                <ChevronDown size={14} aria-hidden="true"/>
-                <select aria-label={locale==="fr"?"Langue":locale==="ar"?"اللغة":"Language"} value={locale} onChange={e=>changeLocale(e.target.value as SiteLocale)}>
-                    <option value="fr">FR</option><option value="en">EN</option><option value="ar">عربي</option>
-                </select>
-            </label>
-            <button type="button" className={styles.topbarSignOut} onClick={()=>void signOut()} aria-label={locale==="fr"?"Déconnexion":locale==="ar"?"تسجيل الخروج":"Sign out"} title={locale==="fr"?"Déconnexion":locale==="ar"?"تسجيل الخروج":"Sign out"}>
-                <LogOut size={17} aria-hidden="true"/><span>{locale==="fr"?"Déconnexion":locale==="ar"?"تسجيل الخروج":"Sign out"}</span>
-            </button>
-        </div>
-    </header>;
-    const sidebarLink=(item:typeof navItems[number])=>{
-        const Icon=item.icon;const count=countForNav(item.key);const active=page===item.key;
-        return <Link key={item.key} href={localePath(locale,item.href)} aria-current={active?"page":undefined} aria-label={item.label} title={item.label} className={active?styles.sidebarNavActive:styles.sidebarNavLink}>
-            <span className={styles.sidebarNavIcon}><Icon size={19} strokeWidth={active?2.25:1.9} aria-hidden="true"/></span>
-            <span className={styles.sidebarNavText}>{item.label}</span>
-            {typeof count==="number"&&<em className={styles.sidebarNavCount}>{count>99?"99+":count}</em>}
-            {active&&<span className={styles.sidebarActiveMark} aria-hidden="true"/>}
-        </Link>;
-    };
-    const frame=(content:ReactNode)=><div className={`${styles.shell} ${sidebarCollapsed?styles.shellCollapsed:""} kulhaAdminShell`} data-page={page} dir={locale==="ar"?"rtl":"ltr"}>
-        <aside className={styles.adminSidebar} aria-label={locale==="fr"?"Navigation d’administration":locale==="ar"?"قائمة الإدارة":"Admin navigation"}>
-            <div className={styles.sidebarBrandRow}>
-                <Link href={localePath(locale,"/admin")} className={styles.sidebarBrand} aria-label="KULHA Administration">KULHA<span>!</span></Link>
-                <button type="button" className={styles.sidebarCollapse} onClick={()=>setSidebarCollapsed(value=>!value)} aria-label={collapseLabel} aria-expanded={!sidebarCollapsed} title={collapseLabel}>{sidebarCollapsed?<PanelLeftOpen size={18}/>:<PanelLeftClose size={18}/>}</button>
-            </div>
-            <div className={styles.sidebarWorkspace}>
-                <span className={styles.sidebarWorkspaceIcon}><ShieldCheck size={17} aria-hidden="true"/></span>
-                <span className={styles.sidebarWorkspaceCopy}><strong>ADMIN CONSOLE</strong><small>{sidebarLabel}</small></span>
-            </div>
-            <nav className={styles.sidebarNav} aria-label={locale==="fr"?"Sections":locale==="ar"?"الأقسام":"Sections"}>
-                <div className={styles.sidebarSection}>
-                    <span className={styles.sidebarSectionLabel}>{operationsLabel}</span>
-                    {navItems.slice(0,4).map(sidebarLink)}
-                </div>
-                <div className={styles.sidebarSection}>
-                    <span className={styles.sidebarSectionLabel}>{governanceLabel}</span>
-                    {navItems.slice(4).map(sidebarLink)}
-                </div>
+    const collapseLabel=sidebarCollapsed?s.expand:s.collapse;
+
+    const searchField=(testId:string,inputTestId?:string)=><label className={styles.search} data-testid={testId}>
+        <Search size={16} aria-hidden="true"/>
+        <span className="sr-only">{searchPlaceholder}</span>
+        <input ref={searchInputRef} type="search" data-testid={inputTestId} value={query} placeholder={searchPlaceholder} onChange={event=>{setQuery(event.target.value);if(page==="audit-log")setAuditPage(0);}}/>
+        {!isQueuePage&&<kbd>Ctrl K</kbd>}
+    </label>;
+
+    const frame=(content:ReactNode)=><div className={`${styles.shell} kulhaAdminShell`} data-page={page} data-collapsed={sidebarCollapsed} dir={locale==="ar"?"rtl":"ltr"}>
+        <aside className={styles.sidebar} aria-label={locale==="fr"?"Navigation d’administration":locale==="ar"?"قائمة الإدارة":"Admin navigation"}>
+            <Link href={localePath(locale,"/admin")} className={styles.brand} aria-label="KULHA Administration">
+                <span className={styles.brandMark} aria-hidden="true"/>
+                <span className={styles.brandWord} dir="ltr">Kulha<b>!</b></span>
+            </Link>
+            <nav className={styles.nav} aria-label={locale==="fr"?"Sections":locale==="ar"?"الأقسام":"Sections"}>
+                {navGroups.map(group=><div key={group.label} className={styles.navGroup}>
+                    <span className={styles.navGroupLabel}>{group.label}</span>
+                    {group.items.map(item=>{const Icon=item.icon;return <Link key={item.key} href={localePath(locale,item.href)} className={styles.navLink} aria-current={page===item.key?"page":undefined} aria-label={item.count?`${item.label} (${item.count})`:item.label} title={item.label}>
+                        <Icon size={18} aria-hidden="true"/>
+                        <span className={styles.navText}>{item.label}</span>
+                        {!!item.count&&<em className={styles.navCount} data-tone={item.tone}>{item.count>99?"99+":item.count}</em>}
+                    </Link>;})}
+                </div>)}
             </nav>
             <div className={styles.sidebarFooter}>
-                <span className={styles.sidebarAvatar}>{state.status==="authenticated"?(state.user.fullName||state.user.email).slice(0,1).toUpperCase():"A"}</span>
-                <span className={styles.sidebarProfileCopy}><strong>{state.status==="authenticated"?(state.user.fullName||state.user.email):"Admin"}</strong><small>{locale==="fr"?"Administrateur":locale==="ar"?"مسؤول الإدارة":"Administrator"}</small></span>
-                <label className={styles.sidebarLocaleControl}>
-                    <Languages size={14} aria-hidden="true"/>
-                    <select aria-label={locale==="fr"?"Langue":locale==="ar"?"اللغة":"Language"} value={locale} onChange={event=>changeLocale(event.target.value as SiteLocale)}>
-                        <option value="fr">FR</option><option value="en">EN</option><option value="ar">عربي</option>
-                    </select>
-                </label>
-                <button type="button" className={styles.sidebarSignOut} onClick={()=>void signOut()} aria-label={locale==="fr"?"Déconnexion":locale==="ar"?"تسجيل الخروج":"Sign out"} title={locale==="fr"?"Déconnexion":locale==="ar"?"تسجيل الخروج":"Sign out"}><LogOut size={16} aria-hidden="true"/></button>
+                <button type="button" className={styles.collapse} onClick={()=>setSidebarChoice(!sidebarCollapsed)} aria-expanded={!sidebarCollapsed} aria-label={collapseLabel} title={collapseLabel}>
+                    {sidebarCollapsed?<ChevronRight size={17}/>:<ChevronLeft size={17}/>}<span className={styles.navText}>{collapseLabel}</span>
+                </button>
+                <div className={styles.account} ref={accountRef}>
+                    <button type="button" className={styles.accountButton} aria-haspopup="true" aria-expanded={accountOpen} aria-label={s.account+" · "+userName} onClick={()=>setAccountOpen(open=>!open)}>
+                        <span className={styles.avatar} data-tone="gold">{userName.slice(0,1).toUpperCase()}</span>
+                        <span className={styles.accountCopy}><strong>{userName}</strong><small>{s.team} · {locale.toUpperCase()}</small></span>
+                    </button>
+                    {accountOpen&&<div className={styles.accountMenu}>
+                        <strong>{userName}</strong>
+                        <label><Languages size={15} aria-hidden="true"/><span>{s.language}</span>
+                            <select value={locale} onChange={event=>changeLocale(event.target.value as SiteLocale)}><option value="fr">FR</option><option value="en">EN</option><option value="ar">عربي</option></select>
+                        </label>
+                        <button type="button" onClick={()=>void signOut()}><LogOut size={15} aria-hidden="true"/>{s.signOut}</button>
+                    </div>}
+                </div>
             </div>
         </aside>
-        <div className={styles.adminMainColumn}>
-            {(page==="overview"||page==="audit-log")&&topbar}
-            <main className={styles.page}>{content}</main>
-        </div>
+        <main className={styles.main}>{content}</main>
+        {toast&&<div className={styles.toast} data-error={toast.error} role={toast.error?"alert":"status"}>
+            {toast.error?<AlertTriangle size={17}/>:<CheckCircle2 size={17}/>}<span>{toast.text}</span>
+            <button type="button" aria-label={s.close} onClick={()=>setToast(null)}><X size={15}/></button>
+        </div>}
     </div>;
 
-    if(loading)return frame(<><div className={styles.header}><div><div className={styles.skeleton}/><div className={styles.skeletonWide}/></div></div><div className={styles.skeletonPanel}/></>);
-    if(failed)return frame(<div className={styles.alert} role="alert">{t.error}<button onClick={()=>{setLoading(true);setFailed(false);setReload(v=>v+1);}}>{t.retry}</button></div>);
+    if(loading)return frame(<div className={styles.loading} aria-busy="true"><span className="sr-only">{t.loading}</span><i/><i/><i/></div>);
+    if(failed)return frame(<div className={styles.failure} role="alert"><AlertTriangle size={26}/><p>{t.error}</p><button type="button" className={styles.button} data-variant="primary" onClick={()=>{setLoading(true);setFailed(false);setReload(v=>v+1);}}>{t.retry}</button></div>);
 
-    const merchantItems=merchants?.items.filter(m=>match(m.name,m.businessType,m.city,m.ownerEmail))??[];
-    const allOfferItems=offers?.items??[];
-    const offerItems=allOfferItems.filter(o=>{
-        const matchesQuery=match(o.title,o.shopName,o.city);
-        const matchesFilter=!offerStatus||(offerStatus==="REPORTED"&&o.reportedCount>0)||(offerStatus==="ALLERGENS_UNKNOWN"&&o.allergensStatus==="UNKNOWN")||(offerStatus==="SUSPENDED"&&o.status==="SUSPENDED");
-        return matchesQuery&&matchesFilter;
-    });
-    const needsReviewCount=allOfferItems.filter(o=>o.reportedCount>0||o.allergensStatus==="UNKNOWN").length;
-    const reportedOfferCount=allOfferItems.filter(o=>o.reportedCount>0).length;
-    const unknownAllergenCount=allOfferItems.filter(o=>o.allergensStatus==="UNKNOWN").length;
-    const hiddenOfferCount=allOfferItems.filter(o=>o.status==="SUSPENDED").length;
-    const liveOfferCount=allOfferItems.filter(o=>o.status==="PUBLISHED").length;
-    const offerPageCount=Math.max(1,Math.ceil((offers?.total??0)/Math.max(1,offers?.size??OFFER_PAGE_SIZE)));
     const pagerLabels:PaginationLabels=locale==="fr"?{previous:"Précédent",next:"Suivant",of:"sur",label:"Pagination"}:locale==="ar"?{previous:"السابق",next:"التالي",of:"من",label:"التنقل بين الصفحات"}:{previous:"Previous",next:"Next",of:"of",label:"Pagination"};
-    const merchantPageCount=Math.max(1,Math.ceil((merchants?.total??0)/Math.max(1,merchants?.size??MERCHANT_PAGE_SIZE)));
-    const casePageCount=Math.max(1,Math.ceil((cases?.total??0)/Math.max(1,cases?.size??CASE_PAGE_SIZE)));
-    const auditPageCount=Math.max(1,Math.ceil((audit?.total??0)/Math.max(1,audit?.size??AUDIT_PAGE_SIZE)));
-    const caseItems=cases?.items.filter(c=>match(c.subject,c.reference,c.merchantName,c.reservationReference,c.offerTitle))??[];
-    const auditItems=audit?.items.filter(a=>match(a.actorName,a.actorUserId,a.action,a.targetType,a.targetId,a.reason,a.correlationId))??[];
-    const selectedAudit=auditItems.find(item=>item.id===selectedAuditId)??null;
-    const hasAuditFilters=Boolean(query||auditSearch||auditFrom||auditTo||auditAction||auditResult);
-    const activeAuditAdvancedCount=[Boolean(auditFrom||auditTo),Boolean(auditAction),Boolean(auditResult)].filter(Boolean).length;
-    const auditUi=auditText[locale];
-    const resultLabel=(r:string)=>r==="SUCCESS"?t.success:r==="DENIED"?t.denied:r==="FAILED"?auditUi.failed:r;
-    const resultTone=(r:string)=>r==="SUCCESS"?styles.toneOk:r==="DENIED"||r==="FAILED"?styles.toneBad:styles.toneMuted;
-    const resultPill=(r:string)=><span className={styles.pill+" "+resultTone(r)}>{resultLabel(r)}</span>;
-    const tabCount=(value:string)=>value==="PENDING"?(merchantStatus==="PENDING"?merchants?.total:tabCounts.pending):value==="INFO_REQUIRED"?(merchantStatus==="INFO_REQUIRED"?merchants?.total:tabCounts.info):value==="APPROVED"?(merchantStatus==="APPROVED"?merchants?.total:tabCounts.approved):(merchantStatus==="REJECTED"?merchants?.total:tabCounts.rejected);
+    const pageCountOf=(data:{total:number;size:number}|null,size:number)=>Math.max(1,Math.ceil((data?.total??0)/Math.max(1,data?.size||size)));
 
-    return frame(<>
-        <header className={`${styles.header} ${page==="offer-moderation"?styles.offerHeader:""} ${page==="overview"?styles.todayPageHeader:""} ${page==="merchant-review"?styles.merchantPageHeader:""}`} data-testid="admin-page-heading">
-            <div className={styles.headerCopy}>
-                <h1>{title}</h1>
-                {page==="overview"&&overview? <div className={styles.todayHeaderSubline}>
-                    <p>{lead}</p>
-                    <nav className={styles.todayInlineMetrics} aria-label={locale==="fr"?"Indicateurs du jour":locale==="ar"?"مؤشرات اليوم":"Today metrics"}>
-                        <Link href={localePath(locale,"/admin/merchant-review")} className={styles.todayInlineMetric}><span className={styles.todayInlineMetricIcon}><Store size={21} strokeWidth={2.1} aria-hidden="true"/></span><strong>{overview.merchants.total.toLocaleString(locale)}</strong><span>{locale==="fr"?"Commerces en attente":locale==="ar"?"متاجر بانتظار المراجعة":"Pending merchants"}</span></Link>
-                        <Link href={localePath(locale,"/admin/offer-moderation")} className={styles.todayInlineMetric}><span className={styles.todayInlineMetricIcon}><PackageCheck size={21} strokeWidth={2.1} aria-hidden="true"/></span><strong>{overview.offers.total.toLocaleString(locale)}</strong><span>{locale==="fr"?"Offres enregistrées":locale==="ar"?"العروض المسجلة":"Offers recorded"}</span></Link>
-                        <Link href={localePath(locale,"/admin/support-cases")} className={styles.todayInlineMetric}><span className={styles.todayInlineMetricIcon}><LifeBuoy size={21} strokeWidth={2.1} aria-hidden="true"/></span><strong>{overview.cases.total.toLocaleString(locale)}</strong><span>{locale==="fr"?"Dossiers ouverts":locale==="ar"?"ملفات مفتوحة":"Open cases"}</span></Link>
-                        <Link href={localePath(locale,"/admin/audit-log")} className={styles.todayInlineMetric}><span className={styles.todayInlineMetricIcon}><ShieldCheck size={21} strokeWidth={2.1} aria-hidden="true"/></span><strong>{overview.audit.total.toLocaleString(locale)}</strong><span>{locale==="fr"?"Entrées du journal":locale==="ar"?"إدخالات السجل":"Audit entries"}</span></Link>
-                    </nav>
-                </div>:page==="merchant-review"?<div className={styles.merchantHeaderSubline}>
-                    <nav className={styles.merchantStatusMetrics} role="tablist" aria-label={t.merchantTitle}>
-                        {merchantStatuses.map(value=>{const Icon=value==="PENDING"?Clock3:value==="INFO_REQUIRED"?AlertTriangle:value==="APPROVED"?CheckCircle2:X;const count=tabCount(value);return <button key={value} type="button" role="tab" aria-selected={merchantStatus===value} className={`${styles.merchantStatusMetric} ${merchantStatus===value?styles.merchantStatusMetricActive:""}`} onClick={()=>{if(merchantStatus===value)return;switchTab(()=>{setMerchantStatus(value);setMerchantPage(0);setSelectedMerchant(null);setMerchantViewMode("read");setReason("");setInternalNote("");setMerchantAction(null);setChecks([false,false,false]);});}}><span className={styles.merchantStatusMetricIcon}><Icon size={19} strokeWidth={2.1} aria-hidden="true"/></span><span className={styles.merchantStatusMetricLabel}>{merchantLabel(value)}</span><strong>{typeof count==="number"?count.toLocaleString(locale):"—"}</strong></button>;})}
-                    </nav>
-                </div>:<p>{lead}</p>}
-            </div>
-            {page==="offer-moderation"&&offers&&<div className={styles.offerMetrics} aria-label={t.offersTitle}>
-                <article><span className={styles.offerMetricIcon}><AlertTriangle size={19} strokeWidth={2.1} aria-hidden="true"/></span><div><strong>{needsReviewCount}</strong><span>{t.needsReview}</span></div></article>
-                <article><span className={styles.offerMetricIcon}><Flag size={19} strokeWidth={2.1} aria-hidden="true"/></span><div><strong>{reportedOfferCount}</strong><span>{t.reportedMetric}</span></div></article>
-                <article><span className={styles.offerMetricIcon}><EyeOff size={19} strokeWidth={2.1} aria-hidden="true"/></span><div><strong>{hiddenOfferCount}</strong><span>{t.hiddenMetric}</span></div></article>
-                <article><span className={styles.offerMetricIcon}><CheckCircle2 size={19} strokeWidth={2.1} aria-hidden="true"/></span><div><strong>{liveOfferCount}</strong><span>{t.liveNow}</span></div></article>
-                <small className={styles.offerMetricsScope}>{offerUi.metricsScope}</small>
-            </div>}
-            {page==="audit-log"&&<button className={styles.ghostBtn} disabled={working} onClick={()=>void exportAudit()}><FileText size={16} aria-hidden="true"/>{auditText[locale].exportCsv}</button>}
-        </header>
-        {message&&<div className={styles.notice} role="status">{message}</div>}
+    /* ---------------------------------------------------------------- Today */
+    const renderOverview=()=>{
+        if(!overview)return null;
+        const merchantList=overview.merchants?.items??[];
+        const offerList=overview.offers?.items??[];
+        const openCases=overview.cases?.items??[];
+        const caseList=[...openCases,...(overview.escalated?.items??[])];
+        const flagged=offerList.filter(needsReview);
+        const foodCases=caseList.filter(c=>isFoodSafetyCase(c.category,c.subject,c.description));
+        const caseTotal=overview.cases&&overview.escalated?overview.cases.total+overview.escalated.total:null;
+        const oldestMerchant=overview.merchants&&overview.merchants.total<=merchantList.length?[...merchantList].sort((a,b)=>time(a.createdAt)-time(b.createdAt))[0]:undefined;
+        const hrefFor=(path:string,index:number,size:number,id:string,extra="")=>`${localePath(locale,path)}?page=${Math.floor(Math.max(0,index)/size)}&selected=${encodeURIComponent(id)}${extra}`;
+        const caseHref=(item:CaseItem)=>{const list=item.status==="ESCALATED"?(overview.escalated?.items??[]):openCases;return hrefFor("/admin/support-cases",list.findIndex(c=>c.reference===item.reference),CASE_PAGE_SIZE,item.reference,"&status="+encodeURIComponent(item.status));};
+        const offerHref=(id:string)=>hrefFor("/admin/offer-moderation",offerList.findIndex(o=>o.id===id),OFFER_PAGE_SIZE,id);
+        const merchantHref=(id:string)=>hrefFor("/admin/merchant-review",merchantList.findIndex(m=>m.id===id),MERCHANT_PAGE_SIZE,id);
 
+        /* Urgency: food safety, escalations, customer reports, documents, allergens, other support, new merchants. */
+        const entries:QueueEntry[]=[
+            ...caseList.filter(c=>match(c.subject,c.reference,c.merchantName,c.offerTitle)).map((item):QueueEntry=>{
+                const food=isFoodSafetyCase(item.category,item.subject,item.description);const escalated=item.status==="ESCALATED";
+                return{key:"case-"+item.reference,kind:"case",rank:food?0:escalated||item.priority==="HIGH"?1:5,createdAt:item.createdAt,tag:food?supportText.foodSafety:escalated?s.escalatedTag:s.caseTag,tone:food||escalated?"bad":"info",title:item.subject,subtitle:item.reference+(item.merchantName?" · "+item.merchantName:""),assignee:item.assigneeName,href:caseHref(item)};
+            }),
+            ...flagged.filter(o=>match(o.title,o.shopName,o.city)).map((item):QueueEntry=>({key:"offer-"+item.id,kind:"offer",rank:item.reportedCount>0?2:4,weight:item.reportedCount,createdAt:item.createdAt,tag:item.reportedCount>0?s.reportedTag+" ×"+item.reportedCount:s.allergenTag,tone:item.reportedCount>0?"bad":"warn",title:item.title,subtitle:item.shopName+" · "+item.city,assignee:undefined,href:offerHref(item.id)})),
+            ...merchantList.filter(m=>match(m.name,m.businessType,m.city,m.ownerEmail)).map((item):QueueEntry=>{
+                const summary=docSummaries[item.id];const tag=docTag(summary);
+                return{key:"merchant-"+item.id,kind:"merchant",rank:summary?.state==="review"?3:summary?.state==="waiting"?7:6,createdAt:summary?.state==="review"?summary.uploadedAt??item.createdAt:item.createdAt,tag:tag&&summary?.state!=="none"?tag.label:s.merchantTag,tone:tag&&summary?.state!=="none"?tag.tone:"muted",title:summary?.submittedTitle??item.name,subtitle:summary?.submittedTitle?item.name:item.businessType+" · "+item.city,assignee:undefined,href:merchantHref(item.id)};
+            })
+        ].sort((a,b)=>a.rank-b.rank||(b.weight??0)-(a.weight??0)||time(a.createdAt)-time(b.createdAt));
+        const visible=entries.filter(entry=>queueFilter==="all"||entry.kind===queueFilter);
+        const urgentCase=(queueFilter==="all"||queueFilter==="case")?foodCases.filter(c=>match(c.subject,c.reference,c.merchantName,c.offerTitle)).sort((a,b)=>time(a.createdAt)-time(b.createdAt))[0]:undefined;
+        const rows=visible.filter(entry=>entry.key!==(urgentCase?"case-"+urgentCase.reference:""));
+        const urgentOffer=urgentCase?.offerId&&!urgentCase.hiddenOffer&&!isSupportOnly?urgentCase.offerId:null;
+        const ready=merchantList.filter(m=>docSummaries[m.id]?.state==="complete");
+        const figure=(value:number|null|undefined)=>typeof value==="number"?value.toLocaleString(locale):s.notAvailable;
+        const stats=[
+            {value:figure(overview.merchants?.total),label:s.pendingMerchants,hint:oldestMerchant?s.oldest+" : "+age(oldestMerchant.createdAt):"",href:"/admin/merchant-review"},
+            {value:figure(overview.offers?flagged.length:null),label:s.offersToReview,hint:overview.offers?flagged.filter(o=>o.reportedCount>0).length+" "+s.ofWhichReported:"",href:"/admin/offer-moderation"},
+            {value:figure(caseTotal),label:s.supportCases,hint:foodCases.length+" "+s.ofWhichFood,href:"/admin/support-cases",alert:foodCases.length>0},
+            {value:figure(overview.actionsToday),label:s.actionsToday,hint:s.allLogged,href:"/admin/audit-log",apart:true}
+        ];
+        const incomplete=!overview.merchants||!overview.offers||!overview.cases||!overview.escalated||!overview.audit;
+        const dateLine=new Intl.DateTimeFormat(loc(locale),{timeZone:"Africa/Casablanca",weekday:"long",day:"numeric",month:"long"}).format(new Date());
+        const filters:[QueueFilter,string][]=[["all",s.allFilter],["case",s.supportFilter],["offer",s.offersFilter],["merchant",s.merchantsFilter]];
 
-        {page==="overview"&&overview&&(()=>{
-            const visibleMerchants=overview.merchants.items.filter(item=>match(item.name,item.businessType,item.city,item.ownerEmail));
-            const visibleOffers=overview.offers.items.filter(item=>match(item.title,item.shopName,item.city)&&(item.allergensStatus==="UNKNOWN"||item.reportedCount>0));
-            const visibleCases=overview.cases.items.filter(item=>match(item.subject,item.reference,item.merchantName,item.offerTitle));
-            const queueItems:TodayQueueItem[]=[
-                ...visibleMerchants.map(item=>({kind:"merchant" as const,item,createdAt:item.createdAt})),
-                ...visibleOffers.map(item=>({kind:"offer" as const,item,createdAt:item.createdAt})),
-                ...visibleCases.map(item=>({kind:"case" as const,item,createdAt:item.createdAt}))
-            ].sort((a,b)=>{const left=a.createdAt?Date.parse(a.createdAt):Number.NaN;const right=b.createdAt?Date.parse(b.createdAt):Number.NaN;if(!Number.isFinite(left)&&!Number.isFinite(right))return 0;if(!Number.isFinite(left))return 1;if(!Number.isFinite(right))return -1;return left-right;});
-            const labels=locale==="fr"?{
-                pending:"Commerces en attente",offers:"Offres enregistrées",cases:"Dossiers ouverts",
-                pendingCaption:"Décisions à prendre",offersCaption:"Dans le catalogue",casesCaption:"À traiter par l’équipe",
-                activity:"Activité récente",queue:"File d’attente",queueTitle:"À traiter",queueHint:"Classé du plus ancien au plus récent",
-                next:"Prochaine décision",view:"Voir tout",empty:"Aucun élément prioritaire dans les résultats chargés.",
-                merchant:"Demande de commerce",offer:"Offre à examiner",support:"Dossier support",
-                openMerchant:"Examiner la demande",openOffer:"Ouvrir la modération",openCase:"Ouvrir le dossier",
-                owner:"Propriétaire",phone:"Téléphone",address:"Adresse",hours:"Horaires",submitted:"Envoyée",audit:"Ouvrir le journal",
-                noMerchant:"Aucune demande de commerce en attente dans cette vue.",noOffer:"Aucune offre signalée ou incomplète dans les résultats chargés.",
-                queueMerchant:"Commerce",queueOffer:"Offre",queueCase:"Support",oldest:"Plus ancien",reviewFlow:"Parcours de vérification",
-                identity:"Identité du commerce",contact:"Coordonnées du propriétaire",location:"Adresse et horaires",
-                identityHelp:"Nom, activité et cohérence de l’établissement",contactHelp:"E-mail et numéro du propriétaire",locationHelp:"Adresse complète et horaires d’ouverture",
-                businessInfo:"Informations du commerce",checksTitle:"Vérifications à effectuer",checksHelp:"Validez chaque point avant de prendre votre décision.",
-                checked:"vérifié(s) sur 3",reasonPlaceholder:"Décrivez le motif de votre décision et les éléments vérifiés…",reasonForApprove:"Motif de l’approbation",reasonForRequest:"Motif de la demande d’informations",reasonForReject:"Motif du refus",confirmDecision:"Confirmer la décision",confirmAction:"Confirmer",cancelDecision:"Annuler",
-                reviewCount:"À contrôler",catalogueCount:"Enregistrées",supportCount:"Ouverts",verifyRequest:"Vérifier la demande",viewInformation:"Voir les informations",readSummaryTitle:"Informations transmises",readSummarySubtitle:"Aperçu des champs fournis dans la demande, avant toute vérification.",readSummaryIdentity:"Identité commerciale",readSummaryIdentityFields:"Nom · activité · ville",readSummaryContact:"Contact propriétaire",readSummaryContactFields:"E-mail · téléphone",readSummaryEstablishment:"Établissement",readSummaryEstablishmentFields:"Adresse · horaires",readSummaryProvided:"champs renseignés",readSummaryDisclosure:"Ces indicateurs confirment uniquement la présence des informations, pas leur exactitude."
-            }:locale==="ar"?{
-                pending:"متاجر بانتظار المراجعة",offers:"العروض المسجلة",cases:"ملفات الدعم المفتوحة",
-                pendingCaption:"قرارات بانتظار المراجعة",offersCaption:"في الكتالوج",casesCaption:"تحتاج إلى معالجة",
-                activity:"النشاط الأخير",queue:"قائمة الانتظار",queueTitle:"عناصر تحتاج إلى إجراء",queueHint:"مرتبة من الأقدم إلى الأحدث",
-                next:"القرار التالي",view:"عرض الكل",empty:"لا توجد عناصر ذات أولوية ضمن النتائج المحملة.",
-                merchant:"طلب متجر",offer:"عرض يحتاج إلى مراجعة",support:"ملف دعم",
-                openMerchant:"مراجعة الطلب",openOffer:"فتح مراجعة العروض",openCase:"فتح ملف الدعم",
-                owner:"المالك",phone:"الهاتف",address:"العنوان",hours:"ساعات العمل",submitted:"تاريخ الإرسال",audit:"فتح سجل التدقيق",
-                noMerchant:"لا توجد طلبات متاجر معلقة في هذه القائمة.",noOffer:"لا توجد عروض مبلغ عنها أو غير مكتملة ضمن النتائج المحملة.",
-                queueMerchant:"متجر",queueOffer:"عرض",queueCase:"دعم",oldest:"الأقدم أولاً",reviewFlow:"مراحل التحقق",
-                identity:"هوية المتجر",contact:"بيانات المالك",location:"العنوان وساعات العمل",
-                identityHelp:"اسم المتجر ونشاطه ومدى تطابق البيانات",contactHelp:"البريد الإلكتروني ورقم هاتف المالك",locationHelp:"العنوان الكامل وساعات العمل",
-                businessInfo:"معلومات المتجر",checksTitle:"عمليات التحقق المطلوبة",checksHelp:"تحقق من كل نقطة قبل اتخاذ القرار.",
-                checked:"منجزة من 3",reasonPlaceholder:"اشرح سبب القرار والعناصر التي تم التحقق منها…",reasonForApprove:"سبب الموافقة",reasonForRequest:"سبب طلب المعلومات",reasonForReject:"سبب الرفض",confirmDecision:"تأكيد القرار",confirmAction:"تأكيد",cancelDecision:"إلغاء",
-                reviewCount:"بانتظار المراجعة",catalogueCount:"مسجلة",supportCount:"مفتوحة",verifyRequest:"التحقق من الطلب",viewInformation:"عرض المعلومات",readSummaryTitle:"المعلومات المقدمة",readSummarySubtitle:"نظرة عامة على البيانات الواردة في الطلب قبل التحقق منها.",readSummaryIdentity:"هوية المتجر",readSummaryIdentityFields:"الاسم · النشاط · المدينة",readSummaryContact:"بيانات المالك",readSummaryContactFields:"البريد الإلكتروني · الهاتف",readSummaryEstablishment:"معلومات المتجر",readSummaryEstablishmentFields:"العنوان · ساعات العمل",readSummaryProvided:"حقول مدخلة",readSummaryDisclosure:"توضح هذه المؤشرات توفر المعلومات فقط، ولا تعني التحقق من صحتها."
-            }:{
-                pending:"Merchants pending review",offers:"Offers in the system",cases:"Open support cases",
-                pendingCaption:"Decisions waiting",offersCaption:"In the catalogue",casesCaption:"Needs team action",
-                activity:"Recent activity",queue:"Work queue",queueTitle:"Needs attention",queueHint:"Sorted oldest first",
-                next:"Next decision",view:"View all",empty:"No priority items in the loaded results.",
-                merchant:"Merchant application",offer:"Offer to review",support:"Support case",
-                openMerchant:"Review application",openOffer:"Open moderation",openCase:"Open support case",
-                owner:"Owner",phone:"Phone",address:"Address",hours:"Opening hours",submitted:"Submitted",audit:"Open audit log",
-                noMerchant:"There are no pending merchant applications in this view.",noOffer:"There are no reported or incomplete offers in the loaded results.",
-                queueMerchant:"Merchant",queueOffer:"Offer",queueCase:"Support",oldest:"Oldest first",reviewFlow:"Verification process",
-                identity:"Business identity",contact:"Owner contact details",location:"Address and opening hours",
-                identityHelp:"Business name, activity and consistency",contactHelp:"Owner email address and phone number",locationHelp:"Full address and opening hours",
-                businessInfo:"Business information",checksTitle:"Checks to complete",checksHelp:"Confirm each point before making your decision.",
-                checked:"of 3 checked",reasonPlaceholder:"Explain the reason for your decision and what you verified…",reasonForApprove:"Reason for approval",reasonForRequest:"Reason for requesting information",reasonForReject:"Reason for rejection",confirmDecision:"Confirm decision",confirmAction:"Confirm",cancelDecision:"Cancel",
-                reviewCount:"Needs review",catalogueCount:"Registered",supportCount:"Open",verifyRequest:"Verify application",viewInformation:"View submitted details",readSummaryTitle:"Submitted information",readSummarySubtitle:"A quick overview of the fields supplied with this application, before review.",readSummaryIdentity:"Business identity",readSummaryIdentityFields:"Name · activity · city",readSummaryContact:"Owner contact",readSummaryContactFields:"Email · phone",readSummaryEstablishment:"Business details",readSummaryEstablishmentFields:"Address · opening hours",readSummaryProvided:"fields supplied",readSummaryDisclosure:"These indicators show that information was supplied; they do not mean it has been verified."
-            };
-            return <section className={styles.overview} data-testid="admin-today-workspace">
-                <div className={styles.overviewGrid}>
-                    <section className={styles.overviewPanel+" "+styles.todayQueue}>
-                        <header>
-                            <div className={styles.todayQueueHeaderText}>
-                                <span className={styles.overviewEyebrow}>{labels.queue}</span>
-                                <h3>{labels.queueTitle}</h3>
-                                <small><Clock3 size={13}/>{labels.queueHint}</small>
-                            </div>
-                            <span className={styles.overviewTotal}>{queueItems.length.toLocaleString(locale)}</span>
-                        </header>
-                        <div className={styles.todayQueueRows}>
-                            {queueItems.map((entry,index)=>{
-                                const current=index===0;
-                                const when=entry.createdAt?shortDateTime(entry.createdAt,locale):"";
-                                if(entry.kind==="merchant"){
-                                    const item=entry.item;const itemIndex=overview.merchants.items.findIndex(candidate=>candidate.id===item.id);
-                                    return <Link key={`merchant-${item.id}`} href={`${localePath(locale,"/admin/merchant-review")}?page=${Math.floor(Math.max(0,itemIndex)/MERCHANT_PAGE_SIZE)}&selected=${encodeURIComponent(item.id)}`} className={[styles.todayQueueRow,styles.todayQueueRowMerchant,current?styles.todayQueueRowCurrent:""].join(" ")}>
-                                        <span className={styles.todayQueueIcon}><Store size={20}/></span>
-                                        <span className={styles.todayQueueCopy}><span className={styles.todayQueueType}>{labels.queueMerchant}{when&&<i><Clock3 size={12}/>{when}</i>}</span><strong>{item.name}</strong><small>{item.businessType} · {item.city} · {item.ownerEmail}</small></span>
-                                        <span className={styles.todayQueueMeta}><em className={styles.pill+" "+merchantTone(item.status)}>{merchantLabel(item.status)}</em><ChevronRight size={17}/></span>
-                                    </Link>;
-                                }
-                                if(entry.kind==="offer"){
-                                    const item=entry.item;const itemIndex=overview.offers.items.findIndex(candidate=>candidate.id===item.id);
-                                    return <Link key={`offer-${item.id}`} href={`${localePath(locale,"/admin/offer-moderation")}?page=${Math.floor(Math.max(0,itemIndex)/OFFER_PAGE_SIZE)}&selected=${encodeURIComponent(item.id)}`} className={[styles.todayQueueRow,styles.todayQueueRowOffer,current?styles.todayQueueRowCurrent:""].join(" ")}>
-                                        <span className={styles.todayQueueThumb}>{item.imageUrl?<OfferImage src={item.imageUrl} alt="" lazy/>:<Tag size={20}/>}</span>
-                                        <span className={styles.todayQueueCopy}><span className={styles.todayQueueType}>{labels.queueOffer}{when&&<i><Clock3 size={12}/>{when}</i>}</span><strong>{item.title}</strong><small>{item.shopName} · {item.city}</small></span>
-                                        <span className={styles.todayQueueMeta}><em className={styles.pill+" "+(item.allergensStatus==="UNKNOWN"?styles.toneWarn:styles.toneBad)}>{item.allergensStatus==="UNKNOWN"?(locale==="fr"?"Allergènes inconnus":locale==="ar"?"مسببات حساسية غير معروفة":"Allergens unknown"):locale==="fr"?"Signalée":locale==="ar"?"مبلغ عنها":"Reported"}</em><ChevronRight size={17}/></span>
-                                    </Link>;
-                                }
-                                const item=entry.item;const itemIndex=overview.cases.items.findIndex(candidate=>candidate.reference===item.reference);
-                                return <Link key={`case-${item.reference}`} href={`${localePath(locale,"/admin/support-cases")}?page=${Math.floor(Math.max(0,itemIndex)/CASE_PAGE_SIZE)}&selected=${encodeURIComponent(item.reference)}`} className={[styles.todayQueueRow,styles.todayQueueRowCase,current?styles.todayQueueRowCurrent:""].join(" ")}>
-                                    <span className={styles.todayQueueIcon}><LifeBuoy size={20}/></span>
-                                    <span className={styles.todayQueueCopy}><span className={styles.todayQueueType}>{labels.queueCase}{when&&<i><Clock3 size={12}/>{when}</i>}</span><strong>{item.subject}</strong><small>{item.reference} · {item.merchantName||t.shop}</small></span>
-                                    <span className={styles.todayQueueMeta}><em className={styles.pill+" "+priorityTone(item.priority)}>{priorityLabel(item.priority)}</em><ChevronRight size={17}/></span>
-                                </Link>;
-                            })}
-                            {!queueItems.length&&<div className={styles.todayQueueEmpty}><ShieldCheck size={25}/><strong>{labels.empty}</strong></div>}
+        return <div className={styles.scrollPage} data-testid="admin-today-workspace">
+            <header className={styles.topbar} data-testid="admin-console-topbar">{searchField("admin-console-search","admin-global-search")}</header>
+            <header className={styles.pageHeading} data-testid="admin-page-heading">
+                <div><h1>{s.hello} {userName.split(/[\s@]+/)[0]}</h1><p><span className={styles.capitalize}>{dateLine}</span> · {s.todayLead}</p></div>
+            </header>
+            {incomplete&&<p className={styles.banner} role="status"><AlertTriangle size={16}/>{s.partial}</p>}
+            <nav className={styles.stats} aria-label={todayLabel}>
+                {stats.map(stat=><Link key={stat.label} href={localePath(locale,stat.href)} className={styles.stat} data-alert={stat.alert||undefined} data-apart={stat.apart||undefined}>
+                    <strong>{stat.value}</strong><span>{stat.label}</span><small>{stat.hint}</small>
+                </Link>)}
+            </nav>
+            <div className={styles.todayGrid}>
+                <section className={styles.panel}>
+                    <header className={styles.panelHeader}>
+                        <h2>{s.handleNow}</h2><span>{visible.length} {s.items} · {s.byUrgency}</span>
+                        <div className={styles.chips} role="group" aria-label={t.filter}>
+                            {filters.map(([value,label])=><button key={value} type="button" className={styles.chip} aria-pressed={queueFilter===value} onClick={()=>setQueueFilter(value)}>{label}</button>)}
                         </div>
-                        <div className={styles.todayQueueActivity}>
-                            <div><span className={styles.todayQueueActivityDot}/><span><strong>{overview.audit.items[0]?auditActionLabel(overview.audit.items[0].action,locale):labels.activity}</strong><small>{overview.audit.items[0]?`${overview.audit.items[0].actorName} · ${shortDateTime(overview.audit.items[0].createdAt,locale)}`:(locale==="fr"?"Aucune activité récente.":locale==="ar"?"لا توجد أنشطة حديثة.":"No recent activity.")}</small></span></div>
-                            <Link href={localePath(locale,"/admin/audit-log")} aria-label={labels.audit}><ArrowUpRight size={16}/></Link>
+                    </header>
+                    {urgentCase&&<article className={styles.spotlight}>
+                        <p className={styles.spotlightMeta}>{pill(supportText.foodSafety,"bad")}<span>{urgentCase.reference} · {age(urgentCase.createdAt)} · {urgentCase.assigneeName||s.unassigned}</span></p>
+                        <h3>{urgentCase.subject}</h3>
+                        <p className={styles.spotlightText}>{urgentCase.description}</p>
+                        <div className={styles.buttonRow}>
+                            <Link className={styles.button} data-variant="alert" href={caseHref(urgentCase)}>{s.openCase}</Link>
+                            {urgentOffer&&<Link className={styles.button} data-variant="danger" href={offerHref(urgentOffer)}>{s.reviewOffer}</Link>}
                         </div>
+                    </article>}
+                    <ul className={styles.queueRows}>
+                        {rows.map(entry=><li key={entry.key}><Link href={entry.href} className={styles.queueRow}>
+                            {pill(entry.tag,entry.tone)}
+                            <span className={styles.queueRowCopy}><strong>{entry.title}</strong><small>{entry.subtitle}</small></span>
+                            <span className={styles.queueRowAge}>{age(entry.createdAt)}</span>
+                            <span className={styles.queueRowAssignee}>{entry.assignee?<><span className={styles.avatar}>{entry.assignee.slice(0,1).toUpperCase()}</span>{entry.assignee}</>:entry.assignee===null?<em>{s.unassigned}</em>:null}</span>
+                            <ChevronRight size={16} aria-hidden="true"/>
+                        </Link></li>)}
+                    </ul>
+                    {!visible.length&&<div className={styles.empty}><ShieldCheck size={24}/><p>{s.nothing}</p></div>}
+                </section>
+                <aside className={styles.todayAside}>
+                    <section>
+                        <header className={styles.asideHeader}><h2>{s.readyTitle}</h2><span>{s.readyHint}</span></header>
+                        {ready.slice(0,4).map(item=><div key={item.id} className={styles.readyRow}>
+                            <span><strong>{item.name}</strong><small>{item.city} · {s.sent} {shortDate(item.createdAt)}</small></span>
+                            <Link href={merchantHref(item.id)} className={styles.button} data-variant="confirm">{s.review}</Link>
+                        </div>)}
+                        {!ready.length&&<p className={styles.hint}>{s.readyEmpty}</p>}
                     </section>
-                    <aside className={styles.todayRightColumn}>
-                        <section className={styles.todayReadyPanel}>
-                            <header className={styles.todaySideHeading}>
-                                <div><span className={styles.overviewEyebrow}>{locale==="fr"?"COMMERÇANTS":locale==="ar"?"أصحاب المتاجر":"MERCHANTS"}</span><h3>{locale==="fr"?"Commerces à examiner":locale==="ar"?"متاجر بانتظار المراجعة":"Merchants to review"}</h3></div>
-                                <Link href={localePath(locale,"/admin/merchant-review")}>{labels.view}</Link>
-                            </header>
-                            <div className={styles.todayReadyList}>
-                                {overview.merchants.items.slice(0,3).map((item)=>{
-                                    const itemIndex=overview.merchants.items.findIndex(candidate=>candidate.id===item.id);
-                                    return <Link key={item.id} href={localePath(locale,"/admin/merchant-review")+"?page="+Math.floor(Math.max(0,itemIndex)/MERCHANT_PAGE_SIZE)+"&selected="+encodeURIComponent(item.id)} className={styles.todayReadyItem}>
-                                        <span className={styles.todayReadyAvatar}><Store size={16}/></span>
-                                        <span><strong>{item.name}</strong><small>{item.businessType} · {item.city}</small></span>
-                                        <em className={styles.pill+" "+merchantTone(item.status)}>{merchantLabel(item.status)}</em>
-                                    </Link>;
-                                })}
-                                {!overview.merchants.items.length&&<p className={styles.todaySideEmpty}>{labels.noMerchant}</p>}
+                    <section>
+                        <header className={styles.asideHeader}><h2>{s.teamActivity}</h2><Link href={localePath(locale,"/admin/audit-log")}>{s.journal}</Link></header>
+                        {(overview.audit?.items??[]).map(item=><article key={item.id} className={styles.activity}>
+                            <span className={styles.avatar}>{item.actorName.slice(0,1).toUpperCase()}</span>
+                            <p><strong>{item.actorName}</strong> · {auditActionLabel(item.action,locale)}<small>{shortDateTime(item.createdAt,locale)}{item.reason?" · "+item.reason:""}</small></p>
+                        </article>)}
+                        {!overview.audit?.items.length&&<p className={styles.hint}>{s.noActivity}</p>}
+                    </section>
+                </aside>
+            </div>
+        </div>;
+    };
+
+    /* ------------------------------------------------------------ Merchants */
+    const renderMerchants=()=>{
+        if(!merchants)return null;
+        const merchant=selectedMerchant;
+        const declared=merchant?[
+            {title:t.merchantIdentityCheck,lines:[merchant.name+" · "+merchant.businessType]},
+            {title:t.merchantContactCheck,lines:[[merchant.ownerEmail,merchant.phone].filter(Boolean).join(" · ")||"—"]},
+            {title:t.merchantAddressCheck,lines:[[merchant.address,merchant.city].filter(Boolean).join(", ")||"—",merchant.openingHours||"—"]}
+        ]:[];
+        const actionTitle=merchantAction==="approve"?s.approveTitle:merchantAction==="reject"?s.rejectTitle:s.infoTitle;
+        return <div className={styles.workspace} data-testid="merchant-review-workspace">
+            <section className={styles.queue} aria-label={t.merchantTitle}>
+                <header className={styles.queueHeader}>
+                    <h1>{s.merchants}</h1>
+                    {searchField("admin-queue-search")}
+                    <div className={styles.chips} role="tablist" aria-label={t.merchantTitle}>
+                        {merchantStatuses.map(value=>{const count=value===merchantStatus?merchants.total:tabCounts[value];return <button key={value} type="button" role="tab" className={styles.chip} aria-selected={merchantStatus===value} onClick={()=>{if(merchantStatus===value)return;switchTab(()=>{setMerchantStatus(value);setMerchantPage(0);setSelectedMerchant(null);resetMerchantDecision();});}}>{value==="INFO_REQUIRED"?s.infos:merchantLabel(value)}{typeof count==="number"&&<b>{count}</b>}</button>;})}
+                    </div>
+                </header>
+                <div className={styles.queueList} data-testid="merchant-review-list">
+                    {merchantItems.map(item=>{const open=item.status==="PENDING"||item.status==="INFO_REQUIRED";const tag=open?docTag(docSummaries[item.id]):null;return <button key={item.id} type="button" className={styles.queueItem} aria-pressed={merchant?.id===item.id} onClick={()=>void loadMerchant(item.id)}>
+                        <strong>{item.name}</strong>
+                        <small>{item.businessType} · {item.city} · {shortDate(item.createdAt)}</small>
+                        <span className={styles.queueItemFoot}>{tag?pill(tag.label,tag.tone):pill(merchantLabel(item.status),merchantTone(item.status))}<span>{age(item.createdAt)}</span></span>
+                    </button>;})}
+                    {!merchantItems.length&&<div className={styles.empty}><Store size={24}/><p>{t.empty}</p></div>}
+                </div>
+                <footer className={styles.queueFooter}>
+                    <AdminPagination page={merchantPage} pageCount={pageCountOf(merchants,MERCHANT_PAGE_SIZE)} total={merchants.total} size={merchants.size||MERCHANT_PAGE_SIZE} labels={pagerLabels} loading={loading} onChange={next=>{setLoading(true);setMerchantPage(next);setSelectedMerchant(null);}}/>
+                    <small>{s.keys} · {s.keepSearch}</small>
+                </footer>
+            </section>
+
+            <section className={styles.detail} data-testid="merchant-review-detail-panel">
+                {!merchant?<div className={styles.empty}><Store size={30}/><p>{merchantItems.length?t.merchantSelectEmpty:t.empty}</p></div>:<>
+                    <header className={styles.detailHeader} data-testid="admin-page-heading">
+                        <div>
+                            <h2>{merchant.name}</h2>
+                            <p>{merchant.businessType} · {merchant.city} · {s.sent} {shortDate(merchant.createdAt)} · {s.owner} : <bdi>{merchant.ownerEmail}</bdi> · KLH-M-{merchant.id.slice(0,4).toUpperCase()}</p>
+                        </div>
+                        <div className={styles.detailStatus}>
+                            {pill(merchantLabel(merchant.status),merchantTone(merchant.status))}
+                            <span>{s.checks} · {checksDone}/4</span>
+                            <progress max={4} value={checksDone}/>
+                        </div>
+                    </header>
+                    {merchant.decisionReason&&<p className={styles.banner}><ClipboardList size={16}/><span><b>{s.lastDecision} :</b> {merchant.decisionReason}</span></p>}
+                    <div className={styles.detailBody}>
+                        <MerchantDocumentsReview key={merchant.id} merchantId={merchant.id} locale={locale} onRequiredDocumentsReady={onDocumentsReady} onItemsChange={onDocumentsChange}>
+                            <section data-testid="merchant-review-read-mode">
+                                <h3 className={styles.bandTitle}>{s.declared}</h3>
+                                {declared.map((item,index)=><div key={item.title} className={styles.check} data-done={checks[index]}>
+                                    <span className={styles.checkMark} aria-hidden="true">{checks[index]&&<Check size={14} strokeWidth={3}/>}</span>
+                                    <span className={styles.checkCopy}><strong>{item.title}</strong>{item.lines.map((line,position)=><small key={position}><bdi>{line}</bdi></small>)}</span>
+                                    <button type="button" className={checks[index]?styles.linkButton:styles.button} aria-pressed={checks[index]} aria-label={(checks[index]?s.undo:s.markChecked)+" · "+item.title} onClick={()=>setChecks(current=>current.map((value,position)=>position===index?!value:value))}>{checks[index]?s.undo:s.markChecked}</button>
+                                </div>)}
+                            </section>
+                        </MerchantDocumentsReview>
+                    </div>
+                    <div className={styles.dock} data-testid="merchant-review-decision">
+                        {merchantAction&&<div className={styles.dockForm}>
+                            <label className={styles.field}><span>{actionTitle} · {t.reason}</span><textarea autoFocus rows={2} maxLength={500} value={reason} onChange={event=>setReason(event.target.value)}/></label>
+                            <label className={styles.field}><span>{t.internalNote} · {t.optional}</span><textarea rows={2} value={internalNote} onChange={event=>setInternalNote(event.target.value)}/></label>
+                        </div>}
+                        <footer className={styles.dockBar} data-testid="merchant-review-footer">
+                            <div><strong>{merchantAction?actionTitle:t.decision}</strong><p>{canApprove?s.allDone:s.remaining.replace("{n}",String(4-checksDone))} {s.logged}</p></div>
+                            {merchantAction?<div className={styles.buttonRow}>
+                                <button type="button" className={styles.button} onClick={()=>{setMerchantAction(null);setReason("");setInternalNote("");}}>{s.cancel}</button>
+                                <button type="button" className={styles.button} data-variant={merchantAction==="reject"?"alert":"primary"} disabled={working||!reason.trim()||(merchantAction==="approve"&&!canApprove)} onClick={()=>void submitMerchant()}>{working?t.loading:s.confirm}</button>
+                            </div>:<div className={styles.buttonRow}>
+                                <button type="button" className={styles.button} data-variant="danger" disabled={working} onClick={()=>setMerchantAction("reject")}>{t.reject}</button>
+                                <button type="button" className={styles.button} disabled={working} onClick={()=>setMerchantAction("request-information")}>{t.requestInfo}</button>
+                                <button type="button" className={styles.button} data-variant="primary" disabled={working||!canApprove} onClick={()=>setMerchantAction("approve")}>{t.approve}</button>
+                            </div>}
+                        </footer>
+                    </div>
+                </>}
+            </section>
+        </div>;
+    };
+
+    /* --------------------------------------------------------------- Offers */
+    const renderOffers=()=>{
+        if(!offers)return null;
+        const offer=selectedOffer;
+        const filters=[["",t.all],["REPORTED",t.reportedFilter],["ALLERGENS_UNKNOWN",t.allergensUnknown],["SUSPENDED",t.hiddenFilter]];
+        const suspended=offer?.status==="SUSPENDED";
+        const actions:{value:OfferAction;label:string;hint:string;disabled?:boolean}[]=[
+            {value:"suspend",label:suspended?t.keepHidden:t.hide,hint:suspended?s.keepHint:s.hideHint},
+            {value:"request-edit",label:t.askEdit,hint:s.editHint},
+            {value:"reinstate",label:t.putLive,hint:s.restoreHint,disabled:!suspended}
+        ];
+        return <div className={styles.workspace} data-testid="offer-workspace">
+            <section className={styles.queue} aria-label={t.offersTitle} data-testid="offer-picker">
+                <header className={styles.queueHeader}>
+                    <h1>{s.offers}</h1>
+                    {searchField("admin-queue-search")}
+                    <div className={styles.chips} role="tablist" aria-label={t.filter}>
+                        {filters.map(([value,label])=><button key={value||"all"} type="button" role="tab" className={styles.chip} aria-selected={offerStatus===value} onClick={()=>{setOfferStatus(value);const next=allOfferItems.filter(item=>offerFilter(item,value)).sort((a,b)=>offerWeight(b)-offerWeight(a))[0];if(next)chooseOffer(next);else setSelectedOffer(null);}}>{label}<b>{allOfferItems.filter(item=>offerFilter(item,value)).length}</b></button>)}
+                    </div>
+                </header>
+                <div className={styles.queueList} data-testid="offer-queue">
+                    {offerItems.map(item=><button type="button" key={item.id} className={styles.queueItem} aria-pressed={offer?.id===item.id} onClick={()=>chooseOffer(item)}>
+                        <strong>{item.title}</strong>
+                        <small>{item.shopName} · {amount(item.priceMinor,locale)} MAD</small>
+                        <span className={styles.queueItemFoot}>
+                            <span className={styles.pills}>
+                                {item.status==="SUSPENDED"?pill(t.hiddenS,"muted"):item.reportedCount>0?pill(s.reportedTag+" ×"+item.reportedCount,"bad"):null}
+                                {item.allergensStatus==="UNKNOWN"&&pill(t.allergensUnknown,"warn")}
+                                {item.status!=="SUSPENDED"&&item.reportedCount===0&&item.allergensStatus!=="UNKNOWN"&&pill(offerLabel(item.status),offerTone(item.status))}
+                            </span>
+                            <span>{age(item.createdAt)}</span>
+                        </span>
+                    </button>)}
+                    {!offerItems.length&&<div className={styles.empty}><Tag size={24}/><p>{t.empty}</p></div>}
+                </div>
+                <footer className={styles.queueFooter} data-testid="offer-pagination">
+                    <AdminPagination page={offerPage} pageCount={pageCountOf(offers,OFFER_PAGE_SIZE)} total={offers.total} size={offers.size||OFFER_PAGE_SIZE} labels={pagerLabels} loading={loading} onChange={next=>{setLoading(true);setOfferPage(next);setSelectedOffer(null);}}/>
+                    <small>{s.keys} · {s.loadedOnly}</small>
+                </footer>
+            </section>
+
+            <section className={styles.detail} aria-label={t.selectedOffer} data-testid="offer-detail-panel">
+                {!offer?<div className={styles.empty}><Tag size={30}/><p>{s.noRecord}</p></div>:<>
+                    <header className={styles.detailHeader} data-testid="admin-page-heading">
+                        <div>
+                            <h2>{offer.title}</h2>
+                            <p>{offer.shopName} · {offer.city}{offer.createdAt?" · "+s.published+" "+shortDate(offer.createdAt):""} · #{offer.id.slice(0,8).toUpperCase()}</p>
+                        </div>
+                        <div className={styles.detailStatus}>{pill(offerLabel(offer.status),offerTone(offer.status))}</div>
+                    </header>
+                    <div className={styles.detailBody}>
+                        <div className={styles.split} data-testid="offer-preview-scroll">
+                            <div className={styles.splitColumn}>
+                                <section className={styles.block}>
+                                    <h3 className={styles.label}>{t.offerFactsTitle}</h3>
+                                    <div className={styles.photo} data-testid="offer-preview-image">
+                                        {offer.imageUrl?<OfferImage src={offer.imageUrl} alt={offer.title}/>:<><ImageIcon size={24} aria-hidden="true"/><span>{t.offerImageMissing}</span></>}
+                                    </div>
+                                    <dl className={styles.facts}>
+                                        <div><dt>{t.price}</dt><dd>{amount(offer.priceMinor,locale)} MAD{discount(offer)!==null&&<em>−{discount(offer)}%</em>}</dd></div>
+                                        <div><dt>{t.originalPrice}</dt><dd>{offer.originalPriceMinor?amount(offer.originalPriceMinor,locale)+" MAD":"—"}</dd></div>
+                                        <div><dt>{t.stock}</dt><dd>{offer.quantityTotal} · {offer.quantityReserved} {t.reserved}</dd></div>
+                                        <div><dt>{t.pickup}</dt><dd>{offer.pickupStart&&offer.pickupEnd?shortDateTime(offer.pickupStart,locale)+" – "+clock(offer.pickupEnd):t.pickupUnavailable}</dd></div>
+                                    </dl>
+                                </section>
+                                <section className={styles.block}>
+                                    <h3 className={styles.label}>{t.offerFoodTitle}</h3>
+                                    {offer.allergensStatus==="UNKNOWN"&&<div className={styles.warning} data-testid="offer-food-safety-alert"><strong>{t.foodSafetyTitle}</strong><span>{t.foodSafetyBody}</span></div>}
+                                    <dl className={styles.facts}>
+                                        <div><dt>{t.offerAllergensLabel}</dt><dd data-warn={offer.allergensStatus==="UNKNOWN"||undefined}>{offer.allergensStatus==="UNKNOWN"?t.hiddenAllergens:(offer.allergens||t.hiddenAllergens)}</dd></div>
+                                        <div><dt>{t.offerNotesLabel}</dt><dd>{offer.foodNotes||"—"}</dd></div>
+                                    </dl>
+                                </section>
                             </div>
-                            <footer className={styles.todaySideFooter}><strong>{overview.merchants.total.toLocaleString(locale)}</strong><span>{labels.pending}</span></footer>
+                            <div className={styles.splitColumn} data-testid="offer-write-pane">
+                                <section className={styles.block} data-testid="offer-evidence">
+                                    <h3 className={styles.label}>{t.reportsTitle} · {offer.reportedCount} {s.reportsReceived}</h3>
+                                    {offer.reportedCount>0?<p className={styles.reportLine}><Flag size={15}/>{offer.reportedCount} {t.reportReceived}</p>:<p className={styles.hint}>{t.noReports}</p>}
+                                </section>
+                                <section className={styles.block}>
+                                    <h3 className={styles.label}>{t.offerDecisionTitle}</h3>
+                                    <div className={styles.options} role="radiogroup" aria-label={t.decision}>
+                                        {actions.map(action=><label key={action.value} className={styles.option} data-action={action.value} data-selected={offerAction===action.value} data-disabled={action.disabled||undefined}>
+                                            <input type="radio" name="offer-action" checked={offerAction===action.value} disabled={action.disabled} onChange={()=>setOfferAction(action.value)}/>
+                                            <span><strong>{action.label}</strong><small>{action.hint}</small></span>
+                                        </label>)}
+                                    </div>
+                                    <div data-testid="offer-decision-reason">
+                                        <div className={styles.chips}>{[t.reasonMisleading,t.reasonAllergens,t.reasonPhoto,t.reasonOther].map(label=><button key={label} type="button" className={styles.tagChip} aria-pressed={reason.startsWith(label)} onClick={()=>setReason(label+": ")}>{label}</button>)}</div>
+                                        <label className={styles.field}><span>{t.reason}</span><textarea rows={4} maxLength={500} value={reason} onChange={event=>setReason(event.target.value)} placeholder={t.offerReasonPlaceholder}/></label>
+                                    </div>
+                                </section>
+                            </div>
+                        </div>
+                    </div>
+                    <div className={styles.dock}>
+                        <footer className={styles.dockBar} data-testid="offer-moderation-footer">
+                            <div><strong>{t.decision}</strong><p>{reason.trim()?t.auditRecorded:t.saveReason+" "+t.auditRecorded}</p></div>
+                            <button type="button" className={styles.button} data-variant="primary" disabled={working||!reason.trim()||(offerAction==="reinstate"&&!suspended)} onClick={()=>void submitOffer()}>{working?t.loading:t.offerRecordDecision}</button>
+                        </footer>
+                    </div>
+                </>}
+            </section>
+        </div>;
+    };
+
+    /* -------------------------------------------------------------- Support */
+    const renderSupport=()=>{
+        if(!cases)return null;
+        const detail=selectedCase;const summary=detail?.summary;
+        const customer=disclosure&&summary&&disclosure.reference===summary.reference?disclosure.customer:null;
+        const food=summary?isFoodSafetyCase(summary.category,summary.subject,summary.description):false;
+        const description=summary?.description?.trim()??"";
+        const timeline=detail?.timeline.filter(item=>!description||item.message.trim()!==description)??[];
+        return <div className={styles.workspace} data-testid="support-workspace">
+            <section className={styles.queue} aria-label={t.casesTitle} data-testid="support-case-queue">
+                <header className={styles.queueHeader}>
+                    <h1>{s.support}</h1>
+                    {searchField("admin-queue-search")}
+                    <div className={styles.chips} role="tablist" aria-label={t.casesTitle}>
+                        {caseStatuses.map(value=><button key={value} type="button" role="tab" className={styles.chip} aria-selected={caseStatus===value} onClick={()=>{if(caseStatus===value)return;switchTab(()=>{setCaseStatus(value);setCasePage(0);setSelectedCase(null);});}}>{caseStatusLabel(value)}{typeof caseCounts[value]==="number"&&<b>{caseCounts[value]}</b>}</button>)}
+                    </div>
+                </header>
+                <div className={styles.queueList} data-testid="support-case-list">
+                    {caseItems.map(item=>{const isFood=isFoodSafetyCase(item.category,item.subject,item.description);return <button key={item.reference} type="button" data-testid="support-case-row" className={styles.queueItem} data-urgent={isFood||undefined} aria-pressed={selectedReference===item.reference} onClick={()=>void loadCase(item.reference)}>
+                        <strong>{item.subject}</strong>
+                        <small>{item.reference} · {item.merchantName||item.reservationReference||item.offerTitle||item.category}</small>
+                        <span className={styles.queueItemFoot}>{isFood?pill(supportText.foodSafety,"bad"):item.priority==="HIGH"?pill(priorityLabel(item.priority),priorityTone(item.priority)):pill(caseStatusLabel(item.status),caseStatusTone(item.status))}<time dateTime={item.updatedAt}>{age(item.updatedAt)}</time></span>
+                    </button>;})}
+                    {!caseItems.length&&<div className={styles.empty}><Inbox size={24}/><p><b>{supportText.emptyQueue}</b><br/>{supportText.emptyQueueHint}</p></div>}
+                </div>
+                <footer className={styles.queueFooter}>
+                    <AdminPagination page={casePage} pageCount={pageCountOf(cases,CASE_PAGE_SIZE)} total={cases.total} size={cases.size||CASE_PAGE_SIZE} labels={pagerLabels} loading={loading} onChange={next=>{setLoading(true);setCasePage(next);setSelectedCase(null);}}/>
+                    <small>{s.keys} · {s.keepSearch}</small>
+                </footer>
+            </section>
+
+            <section className={styles.caseDetail} data-testid="support-case-detail">
+                {!detail||!summary?<div className={styles.empty}><LifeBuoy size={30}/><p><b>{supportText.selectTitle}</b><br/>{supportText.selectHint}</p></div>:<>
+                    <div className={styles.conversation}>
+                        <header className={styles.caseHeader} data-testid="admin-page-heading">
+                            <div>
+                                <span className={styles.label}>{summary.reference} · {summary.category} · {supportText.created} {shortDateTime(summary.createdAt,locale)}</span>
+                                <h2>{summary.subject}</h2>
+                            </div>
+                            <div className={styles.pills}>
+                                {food&&pill(supportText.foodSafetyFlag,"bad")}
+                                {pill(caseStatusLabel(summary.status),caseStatusTone(summary.status))}
+                                {pill(priorityLabel(summary.priority),priorityTone(summary.priority))}
+                            </div>
+                        </header>
+                        <div className={styles.thread} data-testid="support-case-history">
+                            {description&&<article className={styles.bubble} data-from="customer">
+                                <span>{supportText.customerMessage} · <time dateTime={summary.createdAt}>{dateTime(summary.createdAt,locale)}</time></span>
+                                <p>{summary.description}</p>
+                            </article>}
+                            <div className={styles.timeline} data-testid="support-case-timeline">
+                                {timeline.map(item=>{const from=item.visibility==="INTERNAL"?"internal":item.authorType==="CUSTOMER"?"customer":"team";return <article key={item.id} className={styles.bubble} data-from={from}>
+                                    <span>{from==="internal"?supportText.internalNote+" · "+item.authorLabel:from==="customer"?supportText.customerMessage:item.authorLabel||supportText.teamMessage} · <time dateTime={item.createdAt}>{dateTime(item.createdAt,locale)}</time></span>
+                                    <p>{item.message}</p>
+                                </article>;})}
+                            </div>
+                            {!timeline.length&&<p className={styles.hint}>{supportText.noMessages}</p>}
+                        </div>
+                        <form className={styles.composer} onSubmit={sendMessage} data-testid="support-message-composer" data-internal={!sendToCustomer}>
+                            <div className={styles.chips} role="group" aria-label={t.replyNote}>
+                                <button type="button" className={styles.chip} aria-pressed={sendToCustomer} onClick={()=>setSendToCustomer(true)}>{supportText.replyMode}</button>
+                                <button type="button" className={styles.chip} aria-pressed={!sendToCustomer} onClick={()=>setSendToCustomer(false)}>{supportText.noteMode}</button>
+                            </div>
+                            <label className={styles.field}><span className="sr-only">{supportText.replyComposer}</span><textarea rows={2} required value={draftMessage} onChange={event=>setDraftMessage(event.target.value)} placeholder={sendToCustomer?supportText.replyPlaceholder:supportText.notePlaceholder}/></label>
+                            <div className={styles.composerFoot}>
+                                <p>{sendToCustomer?<><Eye size={14}/>{supportText.replyHint}</>:<><Lock size={14}/>{supportText.noteHint}</>}</p>
+                                <button type="submit" className={styles.button} data-variant="primary" disabled={working||!draftMessage.trim()}>{sendToCustomer?supportText.sendReply:supportText.saveInternal}</button>
+                            </div>
+                        </form>
+                    </div>
+                    <aside className={styles.context} aria-label={supportText.context}>
+                        <section className={styles.block}>
+                            <h3 className={styles.label}>{supportText.linkedRecords}</h3>
+                            <dl className={styles.stack}>
+                                <div><dt>{t.caseReservation}</dt><dd>{summary.reservationReference||supportText.noReservation}</dd></div>
+                                <div><dt>{t.caseOffer}</dt><dd>{summary.offerTitle||supportText.noOffer}</dd></div>
+                                <div><dt>{t.caseShop}</dt><dd>{summary.merchantName||supportText.noShop}</dd></div>
+                            </dl>
                         </section>
-                        <section className={styles.todayTeamPanel}>
-                            <header className={styles.todaySideHeading}>
-                                <div><span className={styles.overviewEyebrow}>{locale==="fr"?"ÉQUIPE":"TEAM"}</span><h3>{locale==="fr"?"Activité de l’équipe":locale==="ar"?"نشاط الفريق":"Team activity"}</h3></div>
-                                <Link href={localePath(locale,"/admin/audit-log")}>{locale==="fr"?"Journal":locale==="ar"?"السجل":"Audit log"}</Link>
-                            </header>
-                            <div className={styles.todayTeamActivityList}>
-                                {overview.audit.items.map(item=>{
-                                    const Icon=item.action.startsWith("merchant")?Store:item.action.startsWith("offer")?Tag:item.action.startsWith("support")?LifeBuoy:ShieldCheck;
-                                    return <article key={item.id} className={styles.todayTeamActivityItem}>
-                                        <span className={styles.todayTeamActivityIcon}><Icon size={15}/></span>
-                                        <span><strong>{item.actorName} · {auditActionLabel(item.action,locale)}</strong><small>{item.reason||item.targetType+" · "+item.targetId}</small><time dateTime={item.createdAt}>{shortDateTime(item.createdAt,locale)}</time></span>
-                                    </article>;
-                                })}
-                                {!overview.audit.items.length&&<p className={styles.todaySideEmpty}>{locale==="fr"?"Aucune activité récente.":locale==="ar"?"لا توجد أنشطة حديثة.":"No recent activity."}</p>}
+                        <section className={styles.block}>
+                            <h3 className={styles.label}>{supportText.customerDetails}</h3>
+                            <p className={styles.customer}><strong>{customer?customer.fullName:summary.customerLabel}</strong><span>{customer?<bdi>{customer.email} · {customer.phone||"—"}</bdi>:supportText.customerMaskedBody}</span></p>
+                            {!customer&&canRevealSupportCustomerDetails(roles,actorId,summary.assignedTo)&&<>
+                                <label className={styles.field}><span>{t.disclosureReason}</span><input value={disclosureReason} maxLength={SUPPORT_DISCLOSURE_REASON_MAX_LENGTH} onChange={event=>setDisclosureReason(event.target.value)} placeholder={supportText.reasonPlaceholder}/></label>
+                                <button type="button" className={styles.button} disabled={working||!disclosureReason.trim()} onClick={()=>void revealCustomer()}><Eye size={14}/>{t.reveal}</button>
+                                <p className={styles.hint}>{supportText.privacyAudit}</p>
+                            </>}
+                        </section>
+                        <section className={styles.block}>
+                            <h3 className={styles.label}>{supportText.management}{pill(summary.assigneeName||supportText.unassigned,summary.assigneeName?"ok":"muted")}</h3>
+                            <button type="button" className={styles.button} data-variant="primary" data-block disabled={working||!actorId||summary.assignedTo===actorId||isSupportOnly&&!!summary.assignedTo&&summary.assignedTo!==actorId} onClick={()=>void assignToMe()}><UserCheck size={15}/>{t.assign}</button>
+                            <label className={styles.field}><span>{t.actionReason}</span><input value={reason} onChange={event=>setReason(event.target.value)} placeholder={supportText.reasonPlaceholder}/></label>
+                            <button type="button" className={styles.button} data-block disabled={working||!reason.trim()} onClick={()=>void caseAction("CONTACT_SHOP")}><PhoneCall size={15}/>{t.contactShop}</button>
+                            <div className={styles.pair}>
+                                <button type="button" className={styles.button} data-variant="danger" disabled={working||!reason.trim()} onClick={()=>void caseAction("ESCALATE")}>{t.escalate}</button>
+                                <button type="button" className={styles.button} data-variant="confirm" disabled={working||!reason.trim()||summary.status==="RESOLVED"} onClick={()=>void caseAction("RESOLVE")}>{t.resolve}</button>
                             </div>
+                            {!isSupportOnly&&summary.offerId&&<button type="button" className={styles.button} data-variant="danger" data-block disabled={working||!reason.trim()||summary.hiddenOffer} onClick={()=>void caseAction("KEEP_OFFER_HIDDEN")}><EyeOff size={15}/>{t.keepOffer}</button>}
+                            <p className={styles.hint}>{supportText.caseReasonHint}</p>
                         </section>
                     </aside>
+                </>}
+            </section>
+        </div>;
+    };
 
-                </div>
-            </section>;
-        })()}
-        {page==="merchant-review"&&merchants&&<>
-            <div className={styles.merchantReviewWorkspace} data-testid="merchant-review-workspace">
-                <section className={styles.merchantPicker} aria-label={t.merchantTitle}>
-                    <header className={styles.merchantPickerHeader}>
-                        <div><span>{locale==="fr"?"COMMERCES":locale==="ar"?"المتاجر":"MERCHANTS"}</span><h2>{t.merchantListTitle}</h2><p>{merchants.total.toLocaleString(locale)} {t.merchantRecords}</p></div>
-                        <strong>{merchants.total.toLocaleString(locale)}</strong>
-                        {queueSearch}
-                        <nav className={styles.merchantStatusMetrics} role="tablist" aria-label={t.merchantTitle}>
-                            {merchantStatuses.map(value=>{const Icon=value==="PENDING"?Clock3:value==="INFO_REQUIRED"?AlertTriangle:value==="APPROVED"?CheckCircle2:X;const count=tabCount(value);return <button key={value} type="button" role="tab" aria-selected={merchantStatus===value} className={styles.merchantStatusMetric+(merchantStatus===value?" "+styles.merchantStatusMetricActive:"")} onClick={()=>{if(merchantStatus===value)return;switchTab(()=>{setMerchantStatus(value);setMerchantPage(0);setSelectedMerchant(null);setMerchantViewMode("read");setReason("");setInternalNote("");setMerchantAction(null);setChecks([false,false,false]);});}}><span className={styles.merchantStatusMetricIcon}><Icon size={15} aria-hidden="true"/></span><span className={styles.merchantStatusMetricLabel}>{merchantLabel(value)}</span><strong>{typeof count==="number"?count.toLocaleString(locale):"—"}</strong></button>;})}
-                        </nav>
-                    </header>
-                    <div className={styles.list} data-testid="merchant-review-list">
-                        {merchantItems.map(item=><button key={item.id} type="button" className={`${styles.merchantListItem} ${selectedMerchant?.id===item.id?styles.merchantSelected:""}`} aria-pressed={selectedMerchant?.id===item.id} onClick={()=>void loadMerchant(item.id)}>
-                            <span className={styles.merchantListAvatar}><Store size={20} strokeWidth={2}/></span>
-                            <span className={styles.merchantListContent}>
-                                <span className={styles.merchantListTop}><strong>{item.name}</strong><em className={styles.pill+" "+merchantTone(item.status)}>{merchantLabel(item.status)}</em></span>
-                                <small className={styles.merchantListBusiness}>{item.businessType} <i>·</i> {item.city}</small>
-                                <span className={styles.merchantListMeta}><span><Mail size={13} aria-hidden="true"/>{item.ownerEmail}</span><span><Clock3 size={13} aria-hidden="true"/>{shortDateTime(item.createdAt,locale)}</span></span>
-                            </span>
-                            <ChevronRight className={styles.merchantListChevron} size={17} aria-hidden="true"/>
-                        </button>)}
-                    </div>
-                    {!merchantItems.length&&<p className={styles.empty}>{t.empty}</p>}
-                    <div className={styles.merchantPickerFooter}><AdminPagination page={merchantPage} pageCount={merchantPageCount} total={merchants.total} size={merchants.size||MERCHANT_PAGE_SIZE} labels={pagerLabels} loading={loading} onChange={next=>{setLoading(true);setMerchantPage(next);setSelectedMerchant(null);setMerchantViewMode("read");}} /></div>
-                </section>
-                <section className={styles.card+" "+styles.merchantDetails} data-testid="merchant-review-detail-panel">
-                    {!selectedMerchant?<div className={styles.merchantSelectEmpty}><Store size={34} strokeWidth={1.7}/><strong>{merchantItems.length?t.merchantSelectEmpty:t.empty}</strong></div>:<>
-                        <header className={styles.merchantDetailsHeader}>
-                            <div className={styles.merchantIdentityTitle}>
-                                <span className={styles.merchantIdentityIcon}><Store size={26} strokeWidth={2}/></span>
-                                <div><small>{t.application} · KLH-M-{selectedMerchant.id.slice(0,4).toUpperCase()}</small><h2>{selectedMerchant.name}</h2><p>{selectedMerchant.businessType} <i>·</i> {selectedMerchant.city}</p></div>
-                            </div>
-                            <div className={styles.merchantDetailHeaderActions}>
-                                <span className={styles.pill+" "+merchantTone(selectedMerchant.status)}>{merchantLabel(selectedMerchant.status)}</span>
-                            </div>
-                        </header>
-                        <div className={styles.merchantDetailScroll}>
-                            <div className={styles.merchantReviewBody}>
-                                <section className={styles.merchantReadMode} data-testid="merchant-review-read-mode">
-                                    <div className={styles.merchantReadModeHeading}><div><span>{locale==="fr"?"INFORMATIONS DÉCLARÉES":locale==="ar"?"المعلومات المصرح بها":"DECLARED INFORMATION"}</span><h3>{t.businessDetails}</h3></div><small>{dateTime(selectedMerchant.createdAt,locale)}</small></div>
-                                    <div className={styles.merchantReadGroups}>
-                                        <article className={styles.merchantReadGroup}>
-                                            <header><span><Store size={18}/></span><div><strong>{t.merchantIdentityGroup}</strong><small>{locale==="fr"?"Informations principales":locale==="ar"?"المعلومات الأساسية":"Core business information"}</small></div></header>
-                                            <dl><div><dt>{t.business}</dt><dd>{selectedMerchant.businessType||"—"}</dd></div><div><dt>{locale==="fr"?"Ville":locale==="ar"?"المدينة":"City"}</dt><dd>{selectedMerchant.city||"—"}</dd></div></dl>
-                                        </article>
-                                        <article className={styles.merchantReadGroup}>
-                                            <header><span><Mail size={18}/></span><div><strong>{t.merchantContactGroup}</strong><small>{locale==="fr"?"Coordonnées du propriétaire":locale==="ar"?"بيانات المالك":"Owner contact details"}</small></div></header>
-                                            <dl><div><dt>{t.owner}</dt><dd>{selectedMerchant.ownerEmail||"—"}</dd></div><div><dt>{t.phone}</dt><dd>{selectedMerchant.phone||"—"}</dd></div></dl>
-                                        </article>
-                                        <article className={styles.merchantReadGroup}>
-                                            <header><span><MapPin size={18}/></span><div><strong>{t.merchantEstablishmentGroup}</strong><small>{locale==="fr"?"Adresse et horaires":locale==="ar"?"العنوان وساعات العمل":"Address and opening hours"}</small></div></header>
-                                            <dl><div><dt>{t.address}</dt><dd>{selectedMerchant.address||selectedMerchant.city||"—"}</dd></div><div><dt>{t.hours}</dt><dd>{selectedMerchant.openingHours||"—"}</dd></div></dl>
-                                        </article>
-                                    </div>
-                                </section>
-                                <section className={styles.merchantDocumentColumn} aria-label={t.documents}>
-                                    <MerchantDocumentsReview merchantId={selectedMerchant.id} locale={locale} onRequiredDocumentsReady={setMerchantDocumentsReady}/>
-                                </section>
-                            </div>
-                            <div className={styles.merchantStepper} aria-label={t.application}>
-                                <div className={styles.stepDone}><span>✓</span><strong>{t.stageApplication}</strong></div>
-                                <div className={styles.stepCurrent}><span>2</span><strong>{t.stageChecks}</strong></div>
-                                <div className={styles.stepPending}><span>3</span><strong>{t.stageDecision}</strong></div>
-                            </div>
-                            <section className={styles.merchantVerificationWorkspace} aria-label={t.merchantVerificationTitle}>
-                                <div className={styles.merchantVerificationHeading}>
-                                    <div><h3>{t.merchantVerificationTitle}</h3><p>{t.merchantVerificationLead}</p></div>
-                                    <span><strong>{(checks.filter(Boolean).length+(merchantDocumentsReady?1:0))}/4</strong><small>{locale==="fr"?"vérifications sur 4":locale==="ar"?"عمليات تحقق من أصل 4":"checks complete of 4"}</small></span>
-                                </div>
-                                <div className={styles.merchantVerificationProgress}><span style={{width:(checks.filter(Boolean).length+(merchantDocumentsReady?1:0))/4*100+"%"}}/></div>
-                                <div className={styles.merchantVerificationChecks}>
-                                    {[
-                                        {title:t.merchantIdentityCheck,description:t.merchantIdentityCheckHelp},
-                                        {title:t.merchantContactCheck,description:t.merchantContactCheckHelp},
-                                        {title:t.merchantAddressCheck,description:t.merchantAddressCheckHelp}
-                                    ].map((item,index)=><label key={item.title} className={checks[index]?styles.merchantVerificationCheckDone:styles.merchantVerificationCheck}>
-                                        <input type="checkbox" checked={checks[index]} onChange={event=>setChecks(current=>current.map((value,position)=>position===index?event.target.checked:value))}/>
-                                        <span className={styles.merchantVerificationNumber}>{checks[index]?<CheckCircle2 size={17}/>:String(index+1).padStart(2,"0")}</span>
-                                        <span className={styles.merchantVerificationCopy}><strong>{item.title}</strong><small>{item.description}</small></span>
-                                        <span className={styles.merchantVerificationState}>{checks[index]?t.merchantCheckComplete:t.merchantCheckPending}</span>
-                                    </label>)}
-                                    <div className={merchantDocumentsReady?styles.merchantVerificationCheckDone:styles.merchantVerificationCheck}>
-                                        <span className={styles.merchantVerificationNumber}>{merchantDocumentsReady?<CheckCircle2 size={17}/>:<FileText size={17}/>}</span>
-                                        <span className={styles.merchantVerificationCopy}><strong>{t.documents}</strong><small>{merchantDocumentsReady?(locale==="fr"?"Pièces obligatoires validées":locale==="ar"?"تم التحقق من الوثائق الإلزامية":"Required documents accepted"):(locale==="fr"?"Pièces obligatoires à examiner":locale==="ar"?"الوثائق الإلزامية قيد المراجعة":"Required documents still need review")}</small></span>
-                                        <span className={styles.merchantVerificationState}>{merchantDocumentsReady?t.merchantCheckComplete:t.merchantCheckPending}</span>
-                                    </div>
-                                </div>
-                            </section>
-                            <section className={styles.merchantDecision+" "+styles.merchantModalDecision} data-testid="merchant-review-decision">
-                                <div className={styles.sectionHeading}><h3>{t.decision}</h3><span>{(checks.filter(Boolean).length+(merchantDocumentsReady?1:0))}/4</span></div>
-                                <div className={styles.segment} role="group" aria-label={t.decision}>
-                                    <button type="button" aria-pressed={merchantAction==="approve"} className={styles.segApprove+" "+(merchantAction==="approve"?styles.segOn:"")} disabled={working||!merchantDocumentsReady||checks.some(value=>!value)} onClick={()=>setMerchantAction("approve")}><CheckCircle2 size={16}/>{t.approve}</button>
-                                    <button type="button" aria-pressed={merchantAction==="request-information"} className={styles.segInfo+" "+(merchantAction==="request-information"?styles.segOn:"")} disabled={working} onClick={()=>setMerchantAction("request-information")}><FileText size={16}/>{t.requestInfo}</button>
-                                    <button type="button" aria-pressed={merchantAction==="reject"} className={styles.segReject+" "+(merchantAction==="reject"?styles.segOn:"")} disabled={working} onClick={()=>setMerchantAction("reject")}><X size={16}/>{t.reject}</button>
-                                </div>
-                                {merchantAction&&<div className={styles.merchantDecisionFields}>
-                                    <label className={styles.field}><span>{t.reason}</span><textarea rows={2} value={reason} onChange={event=>setReason(event.target.value)} maxLength={500}/></label>
-                                    <label className={styles.field}><span>{t.internalNote} · {t.optional}</span><textarea rows={2} value={internalNote} onChange={event=>setInternalNote(event.target.value)} placeholder={t.optional}/></label>
-                                </div>}
-                            </section>
-                        </div>
-                        <footer className={styles.merchantInlineFooter} data-testid="merchant-review-footer">
-                            <p><ShieldCheck size={15} aria-hidden="true"/>{t.decisionNote}</p>
-                            <button type="button" className={styles.primary} disabled={working||!merchantAction||!reason.trim()||(merchantAction==="approve"&&(!merchantDocumentsReady||checks.some(value=>!value)))} onClick={()=>void submitMerchant()}><ShieldCheck size={16}/>{working?t.loading:t.save}</button>
-                        </footer>
-                    </>}
-                </section>
-            </div>
-        </>}
-        {page==="offer-moderation"&&offers&&<>
-            <div className={styles.offerWorkspace} data-testid="offer-workspace">
-                <section className={styles.offerPicker} aria-label={t.offersTitle} data-testid="offer-picker">
-                    <header className={styles.offerPickerHeader}>
-                        <div>
-                            <span>{offerUi.queueEyebrow}</span>
-                            <h2>{offerUi.queueTitle}</h2>
-                            <p>{offerUi.queueHint}</p>
-                        </div>
-                        <strong aria-label={`${offerItems.length} ${t.all.toLocaleLowerCase(locale)}`}>{offerItems.length.toLocaleString(locale)}</strong>
-                    </header>
-                    {queueSearch}
-                    <div className={styles.offerFilters} role="tablist" aria-label={t.filter}>
-                        {[
-                            {value:"",label:t.all,count:offers.total},
-                            {value:"REPORTED",label:t.reportedFilter,count:reportedOfferCount},
-                            {value:"ALLERGENS_UNKNOWN",label:t.allergensUnknown,count:unknownAllergenCount},
-                            {value:"SUSPENDED",label:t.hiddenFilter,count:hiddenOfferCount}
-                        ].map(tab=><button key={tab.value||"all"} type="button" role="tab" aria-selected={offerStatus===tab.value} className={offerStatus===tab.value?styles.offerFilterActive:styles.offerFilter} onClick={()=>{setOfferStatus(tab.value);setOfferPage(0);setSelectedOffer(null);setOfferViewMode("read");setReason("");}}><span>{tab.label}</span><em>{tab.count.toLocaleString(locale)}</em></button>)}
-                    </div>
-                    <div className={styles.offerQueue} data-testid="offer-queue">
-                        {offerItems.map(item=>{const d=discount(item);return <button type="button" key={item.id} aria-pressed={selectedOffer?.id===item.id} className={selectedOffer?.id===item.id?styles.offerItemSelected:styles.offerItem} onClick={()=>{setSelectedOffer(item);setOfferViewMode("read");setReason("");setOfferAction(item.status==="SUSPENDED"?"reinstate":"suspend");}}>
-                            <span className={styles.offerThumb}>{item.imageUrl?<OfferImage src={item.imageUrl} alt="" lazy/>:<ImageIcon size={25} aria-hidden="true"/>}</span>
-                            <span className={styles.offerCopy}>
-                                <span className={styles.offerQueueCardTopline}><strong className={styles.offerQueueCardTitle}>{item.title}</strong><em className={styles.offerQueueCardPrice}>{amount(item.priceMinor,locale)} MAD</em></span>
-                                <span className={styles.offerQueueCardMerchant}><Store size={13} aria-hidden="true"/><span>{item.shopName}</span><i>·</i><span>{item.city}</span></span>
-                                <span className={styles.offerTags}>
-                                    {item.reportedCount>0&&<em className={styles.reportTag}><Flag size={12} aria-hidden="true"/>{item.reportedCount} {item.reportedCount===1?t.report:t.reportsN}</em>}
-                                    {item.allergensStatus==="UNKNOWN"&&<em className={styles.allergenTag}><AlertTriangle size={12} aria-hidden="true"/>{t.allergensUnknown}</em>}
-                                    {item.status==="SUSPENDED"?<em className={styles.hiddenTag}><EyeOff size={12} aria-hidden="true"/>{t.hiddenS}</em>:<em className={styles.offerQueueStatusTag}>{offerLabel(item.status)}</em>}
-                                </span>
-                                <span className={styles.offerQueueCardBottom}>
-                                    <span className={styles.offerQueueCardStock}><PackageCheck size={13} aria-hidden="true"/>{item.quantityReserved.toLocaleString(locale)} / {item.quantityTotal.toLocaleString(locale)} {t.reserved}</span>
-                                    {d!==null&&<span className={styles.offerQueueCardDiscount}>−{d}%</span>}
-                                </span>
-                            </span>
-                            <ChevronRight className={styles.offerItemChevron} size={18} aria-hidden="true"/>
-                        </button>;})}
-                    </div>
-                    {!offerItems.length&&<p className={styles.empty}>{t.empty}</p>}
-                    <div className={styles.offerPagination} data-testid="offer-pagination"><AdminPagination page={offerPage} pageCount={offerPageCount} total={offers.total} size={offers.size||OFFER_PAGE_SIZE} labels={pagerLabels} loading={loading} onChange={next=>{setLoading(true);setOfferPage(next);setSelectedOffer(null);setOfferViewMode("read");setReason("");}} /></div>
-                </section>
-                <section className={styles.offerPreviewCard} aria-label={t.selectedOffer} data-testid="offer-detail-panel">
-                    {!selectedOffer ? <div className={styles.offerEmpty}><Tag size={32} aria-hidden="true"/><strong>{t.selectedOffer}</strong><span>{t.empty}</span></div> : <>
-                        <header className={styles.offerPreviewHeading}>
-                            <div className={styles.offerPreviewTitle}>
-                                <small>{t.selectedOffer} · #{selectedOffer.id.slice(0,8).toUpperCase()}</small>
-                                <h2>{selectedOffer.title}</h2>
-                                <p><Store size={15} aria-hidden="true"/>{selectedOffer.shopName}<i>·</i>{selectedOffer.city}</p>
-                            </div>
-                            <div className={styles.offerPreviewHeaderActions}>
-                                <span className={styles.pill+" "+offerTone(selectedOffer.status)}>{offerLabel(selectedOffer.status)}</span>
-                            </div>
-                        </header>
-                        <div className={styles.offerDecisionLayout}>
-                            <div className={styles.offerPreviewScroll} data-testid="offer-preview-scroll">
-                                <section className={styles.offerReviewHero} aria-label={offerUi.factsTitle}>
-                                    <div className={styles.offerPreviewImage} data-testid="offer-preview-image">
-                                        {selectedOffer.imageUrl ? <OfferImage src={selectedOffer.imageUrl} alt={selectedOffer.title}/> : <div className={styles.offerImageFallback}><ImageIcon size={30} aria-hidden="true"/><span>{offerUi.imageMissing}</span></div>}
-                                    </div>
-                                    <div className={styles.offerReviewFactsPanel}>
-                                        <div className={styles.offerReviewFactsHeading}><span>{offerUi.factsTitle}</span>{discount(selectedOffer)!==null&&<em>−{discount(selectedOffer)}%</em>}</div>
-                                        <dl className={styles.offerPreviewFacts}>
-                                            <div><dt>{t.price}</dt><dd>{amount(selectedOffer.priceMinor,locale)} MAD</dd></div>
-                                            <div><dt>{t.originalPrice}</dt><dd>{selectedOffer.originalPriceMinor?amount(selectedOffer.originalPriceMinor,locale)+" MAD":"—"}</dd></div>
-                                            <div><dt>{t.stock}</dt><dd>{selectedOffer.quantityTotal.toLocaleString(locale)}</dd></div>
-                                            <div><dt>{t.reserved}</dt><dd>{selectedOffer.quantityReserved.toLocaleString(locale)} / {selectedOffer.quantityTotal.toLocaleString(locale)}</dd></div>
-                                            <div><dt>{t.reportsTitle}</dt><dd>{selectedOffer.reportedCount.toLocaleString(locale)}</dd></div>
-                                            <div><dt>{t.pickup}</dt><dd>{selectedOffer.pickupStart&&selectedOffer.pickupEnd?shortDateTime(selectedOffer.pickupStart,locale)+" – "+shortDateTime(selectedOffer.pickupEnd,locale):t.pickupUnavailable}</dd></div>
-                                        </dl>
-                                    </div>
-                                </section>
-                                <section className={styles.offerFoodGrid} aria-label={offerUi.foodTitle}>
-                                    <article className={selectedOffer.allergensStatus==="UNKNOWN"?styles.offerFoodCardWarning:styles.offerFoodCard}>
-                                        <header><span><AlertTriangle size={17} aria-hidden="true"/></span><div><small>{offerUi.allergensLabel}</small><strong>{selectedOffer.allergensStatus==="UNKNOWN"?t.hiddenAllergens:(selectedOffer.allergens||t.hiddenAllergens)}</strong></div></header>
-                                        <em>{selectedOffer.allergensStatus==="UNKNOWN"?offerUi.checkAllergens:t.notVerified}</em>
-                                    </article>
-                                    <article className={styles.offerFoodCard}>
-                                        <header><span><FileText size={17} aria-hidden="true"/></span><div><small>{offerUi.notesLabel}</small><strong>{selectedOffer.foodNotes||"—"}</strong></div></header>
-                                    </article>
-                                </section>
-                                {selectedOffer.allergensStatus==="UNKNOWN"&&<div className={styles.offerPreviewAlert} data-testid="offer-food-safety-alert"><AlertTriangle size={18} aria-hidden="true"/><span><strong>{t.foodSafetyTitle}</strong><small>{t.foodSafetyBody}</small></span></div>}
-                                <section className={styles.offerEvidence} data-testid="offer-evidence">
-                                    <header><div><span><Flag size={17} aria-hidden="true"/></span><h3>{t.reportsTitle}</h3></div><strong>{selectedOffer.reportedCount.toLocaleString(locale)}</strong></header>
-                                    {selectedOffer.reportedCount>0?<div className={styles.offerModalReport}><strong>{selectedOffer.reportedCount} {t.reportReceived}</strong><span>{t.status}: {offerLabel(selectedOffer.status)}</span></div>:<p className={styles.offerModalNoReports}>{t.noReports}</p>}
-                                </section>
-                            </div>
-                            <div className={styles.offerWritePane} data-testid="offer-write-pane">
-                                <div className={styles.offerWriteIntro}>
-                                    <span className={styles.offerWriteIntroIcon}><ShieldCheck size={20} aria-hidden="true"/></span>
-                                    <div><h3>{offerUi.decisionTitle}</h3><p>{offerUi.decisionLead}</p></div>
-                                </div>
-                                <section className={styles.offerWriteActions} aria-label={t.decision}>
-                                    <div className={styles.offerDecisionSectionHeading}><div><h3>{t.decision}</h3><p>{t.reinstateOnlyHidden}</p></div></div>
-                                    <div className={styles.offerActionRow}>
-                                        <button type="button" data-action="suspend" aria-pressed={offerAction==="suspend"} className={offerAction==="suspend"?styles.offerActionActive:styles.offerAction} onClick={()=>setOfferAction("suspend")}><EyeOff size={18}/>{selectedOffer.status==="SUSPENDED"?t.keepHidden:t.hide}</button>
-                                        <button type="button" data-action="request-edit" aria-pressed={offerAction==="request-edit"} className={offerAction==="request-edit"?styles.offerActionActive:styles.offerAction} onClick={()=>setOfferAction("request-edit")}><FileText size={18}/>{t.askEdit}</button>
-                                        <button type="button" data-action="reinstate" aria-pressed={offerAction==="reinstate"} className={offerAction==="reinstate"?styles.offerActionActive:styles.offerAction} disabled={selectedOffer.status!=="SUSPENDED"} onClick={()=>setOfferAction("reinstate")}><CheckCircle2 size={18}/>{t.putLive}</button>
-                                    </div>
-                                </section>
-                                <section className={styles.offerWriteReason} data-testid="offer-decision-reason">
-                                    <div className={styles.offerDecisionSectionHeading}><div><h3>{t.reason}</h3><p>{offerUi.decisionLead}</p></div><span>{locale==="fr"?"OBLIGATOIRE":locale==="ar"?"مطلوب":"REQUIRED"}</span></div>
-                                    <div className={styles.reasonChips}>{[t.reasonMisleading,t.reasonAllergens,t.reasonPhoto,t.reasonOther].map(label=><button key={label} type="button" className={reason.startsWith(label)?styles.reasonChipActive:styles.reasonChip} onClick={()=>setReason(label+": ")}>{label}</button>)}</div>
-                                    <label className={styles.field+" "+styles.offerReasonField}><span>{t.reason}</span><textarea rows={4} value={reason} onChange={event=>setReason(event.target.value)} placeholder={offerUi.reasonPlaceholder} maxLength={500}/></label>
-                                </section>
-                                <footer className={styles.offerWriteFooter} data-testid="offer-moderation-footer">
-                                    <p><ShieldCheck size={16} aria-hidden="true"/>{t.auditRecorded}</p>
-                                    <button className={styles.primary} disabled={working||!reason.trim()||(offerAction==="reinstate"&&selectedOffer.status!=="SUSPENDED")} onClick={()=>void submitOffer()}><ShieldCheck size={16}/>{working?t.loading:offerUi.recordDecision}</button>
-                                </footer>
-                            </div>
-                        </div>
-                    </>}
-                </section>
-            </div>
-        </>}
-
-        {page==="support-cases"&&cases&&<>
-            <div className={styles.supportWorkspace} data-testid="support-workspace">
-                <section className={styles.casePicker} aria-label={t.casesTitle} data-testid="support-case-queue">
-                    <header className={styles.caseQueueHeader}>
-                        <div><span className={styles.caseQueueEyebrow}>{supportText.inbox}</span><h2>{supportText.queue}</h2><p>{supportText.queueHint}</p></div>
-                        <span className={styles.caseQueueCount}>{cases.total.toLocaleString(locale)} <small>{supportText.caseCount}</small></span>
-                        {queueSearch}
-                        <div className={styles.supportStatusBar} role="tablist" aria-label={t.casesTitle}>
-                            {([ ["OPEN",t.open,caseCounts.open,<Inbox key="case-status-open-icon" size={15}/>], ["ESCALATED",t.escalated,caseCounts.escalated,<ShieldAlert key="case-status-escalated-icon" size={15}/>], ["WAITING_REPLY",t.waiting,caseCounts.waiting,<MessageSquare key="case-status-waiting-icon" size={15}/>], ["RESOLVED",t.resolved,caseCounts.resolved,<CheckCircle2 key="case-status-resolved-icon" size={15}/>] ] as const).map(([value,label,count,icon])=><button key={value} type="button" role="tab" aria-selected={caseStatus===value} className={caseStatus===value?styles.supportStatusActive:styles.supportStatusTab} onClick={()=>switchTab(()=>{setCaseStatus(value);setCasePage(0);setSelectedCase(null);setReason("");setDraftMessage("");})}><span className={styles.supportStatusIcon}>{icon}</span><span>{label}</span><strong>{typeof count==="number"?count:"—"}</strong></button>)}
-                        </div>
-                    </header>
-                    <div className={styles.caseList} data-testid="support-case-list">
-                        {caseItems.map(item=>{
-                            const isFood=isFoodSafetyCase(item.category,item.subject,item.description);
-                            const selected=selectedCase?.summary.reference===item.reference;
-                            return <button key={item.reference} type="button" data-testid="support-case-row" className={`${styles.caseItemV20} ${selected?styles.caseSelectedV20:""} ${isFood?styles.caseFoodSafetyV20:""}`} aria-pressed={selected} onClick={()=>void loadCase(item.reference)}>
-                                <span className={styles.caseItemMeta}><span>{item.reference} · {item.category}</span><em className={styles.pill+" "+priorityTone(item.priority)}>{priorityLabel(item.priority)}</em></span>
-                                <strong className={styles.caseItemSubject}>{item.subject}</strong>
-                                <span className={styles.caseItemContext}><Building2 size={14}/>{item.merchantName||t.shop}<span>·</span>{item.reservationReference||item.offerTitle||supportText.noReservation}</span>
-                                <span className={styles.caseItemFoot}>{isFood?<span className={styles.caseFoodFlag}><AlertTriangle size={13}/>{supportText.foodSafetyFlag}</span>:<span>{item.reference}</span>}<time dateTime={item.updatedAt}>{shortDateTime(item.updatedAt,locale)}</time></span>
-                            </button>;
-                        })}
-                        {!caseItems.length&&<div className={styles.caseQueueEmpty}><Inbox size={28}/><strong>{supportText.emptyQueue}</strong><span>{supportText.emptyQueueHint}</span></div>}
-                    </div>
-                    <AdminPagination page={casePage} pageCount={casePageCount} total={cases.total} size={cases.size||CASE_PAGE_SIZE} labels={pagerLabels} loading={loading} onChange={next=>{setLoading(true);setCasePage(next);setSelectedCase(null);}} />
-                </section>
-                <section className={styles.caseDetailV20} data-testid="support-case-detail">
-                    {!selectedCase?<div className={styles.caseEmptyState}><span><LifeBuoy size={30}/></span><h2>{supportText.selectTitle}</h2><p>{supportText.selectHint}</p></div>:<>
-                        <header className={styles.caseDetailHeaderV20}>
-                            <div className={styles.caseDetailTitleBlock}>
-                                <div className={styles.caseDetailEyebrow}><span>{supportText.reference} {selectedCase.summary.reference}</span><span>·</span><span>{selectedCase.summary.category}</span><span>·</span><span>{supportText.updated} {shortDateTime(selectedCase.summary.updatedAt,locale)}</span></div>
-                                <h2>{selectedCase.summary.subject}</h2>
-                                <div className={styles.caseDetailBadges}>
-                                    <span className={styles.pill+" "+caseStatusTone(selectedCase.summary.status)}>{caseStatusLabel(selectedCase.summary.status)}</span>
-                                    <span className={styles.pill+" "+priorityTone(selectedCase.summary.priority)}>{priorityLabel(selectedCase.summary.priority)}</span>
-                                    {isFoodSafetyCase(selectedCase.summary.category,selectedCase.summary.subject,selectedCase.summary.description)&&<span className={styles.caseFoodFlag}><AlertTriangle size={13}/>{supportText.foodSafetyFlag}</span>}
-                                </div>
-                            </div>
-                            <div className={styles.caseHeaderReference}><small>{supportText.created}</small><strong>{shortDateTime(selectedCase.summary.createdAt,locale)}</strong></div>
-                        </header>
-                        <div className={styles.caseDetailGridV20}>
-                            <section className={styles.caseConversationV20} aria-label={supportText.conversation}>
-                                <div className={styles.caseSectionHeader}><div><span className={styles.caseSectionIcon}><MessageSquare size={17}/></span><div><h3>{supportText.conversation}</h3><p>{selectedCase.timeline.length.toLocaleString(locale)} {supportText.messages}</p></div></div><span className={styles.caseSectionReference}>{selectedCase.summary.reference}</span></div>
-                                <div className={styles.caseHistoryV20} data-testid="support-case-history">
-                                    {selectedCase.summary.description?.trim()&&<article className={styles.caseInitialMessage}>
-                                        <div className={styles.caseMessageMeta}><strong>{supportText.initialMessage}</strong><time dateTime={selectedCase.summary.createdAt}>{dateTime(selectedCase.summary.createdAt,locale)}</time></div>
-                                        <p>{selectedCase.summary.description}</p>
-                                    </article>}
-                                    <div className={styles.caseTimelineV20} data-testid="support-case-timeline">
-                                        {selectedCase.timeline.filter(item=>!selectedCase.summary.description?.trim()||item.message.trim()!==selectedCase.summary.description.trim()).map(item=><article key={item.id} className={`${styles.caseMessageV20} ${item.visibility==="INTERNAL"?styles.caseMessageInternalV20:item.authorType==="CUSTOMER"?styles.caseMessageCustomerV20:styles.caseMessageAgentV20}`}>
-                                            <div className={styles.caseMessageMeta}><strong>{item.visibility==="INTERNAL"?supportText.internalNote:item.authorType==="CUSTOMER"?supportText.customerMessage:item.authorLabel||supportText.teamMessage}</strong><time dateTime={item.createdAt}>{dateTime(item.createdAt,locale)}</time></div>
-                                            <p>{item.message}</p>
-                                        </article>)}
-                                        {!selectedCase.timeline.length&&!selectedCase.summary.description?.trim()&&<p className={styles.caseNoMessages}>{supportText.noMessages}</p>}
-                                    </div>
-                                </div>
-                                <section className={styles.messageComposerV20} data-testid="support-message-composer">
-                                    <div className={styles.messageComposerHeader}><div><span className={styles.caseSectionIcon}><Send size={16}/></span><div><h3>{supportText.replyComposer}</h3><p>{sendToCustomer?supportText.replyHint:supportText.noteHint}</p></div></div>
-                                        <div className={styles.messageModesV20} role="group" aria-label={t.replyNote}>
-                                            <button type="button" aria-pressed={sendToCustomer} className={sendToCustomer?styles.messageModeActiveV20:styles.messageModeV20} onClick={()=>setSendToCustomer(true)}><MessageSquare size={14}/>{supportText.replyMode}</button>
-                                            <button type="button" aria-pressed={!sendToCustomer} className={!sendToCustomer?styles.messageModeInternalV20:styles.messageModeV20} onClick={()=>setSendToCustomer(false)}><StickyNote size={14}/>{supportText.noteMode}</button>
-                                        </div>
-                                    </div>
-                                    <form onSubmit={sendMessage} className={styles.messageFormV20}>
-                                        <label className={styles.caseComposerField}><span className="sr-only">{supportText.replyComposer}</span><textarea rows={3} value={draftMessage} onChange={e=>setDraftMessage(e.target.value)} placeholder={sendToCustomer?supportText.replyPlaceholder:supportText.notePlaceholder} required/></label>
-                                        <div className={styles.composerFootV20}><p className={sendToCustomer?styles.replyVisibility:styles.internalVisibility}>{sendToCustomer?<><Eye size={14}/>{supportText.replyHint}</>:<><Lock size={14}/>{supportText.noteHint}</>}</p><button type="submit" className={styles.primary} disabled={working||!draftMessage.trim()}>{sendToCustomer?<><Send size={15}/>{supportText.sendReply}</>:<><StickyNote size={15}/>{supportText.saveInternal}</>}</button></div>
-                                    </form>
-                                </section>
-                            </section>
-                            <aside className={styles.caseContextPanelV20} aria-label={supportText.context}>
-                                <section className={styles.caseContextSection}>
-                                    <div className={styles.caseContextHeading}><span><ClipboardList size={16}/></span><h3>{supportText.linkedRecords}</h3></div>
-                                    <div className={styles.caseLinkedListV20}>
-                                        <article><span><CalendarDays size={15}/>{t.caseReservation}</span><strong>{selectedCase.summary.reservationReference||supportText.noReservation}</strong></article>
-                                        <article><span><Tag size={15}/>{t.caseOffer}</span><strong>{selectedCase.summary.offerTitle||supportText.noOffer}</strong></article>
-                                        <article><span><Store size={15}/>{t.caseShop}</span><strong>{selectedCase.summary.merchantName||supportText.noShop}</strong></article>
-                                    </div>
-                                </section>
-                                <section className={styles.caseContextSection}>
-                                    <div className={styles.caseContextHeading}><span><UserCheck size={16}/></span><h3>{supportText.management}</h3></div>
-                                    <div className={styles.caseAssigneeV20}><div><small>{supportText.assignee}</small><strong>{selectedCase.summary.assigneeName||supportText.unassigned}</strong></div><button type="button" className={styles.caseAssignButtonV20} disabled={working||!actorId||selectedCase.summary.assignedTo===actorId||isSupportOnly&&!!selectedCase.summary.assignedTo&&selectedCase.summary.assignedTo!==actorId} onClick={()=>void assignToMe()}><UserCheck size={14}/>{t.assign}</button></div>
-                                </section>
-                                <section className={styles.caseContextSection}>
-                                    <div className={styles.caseContextHeading}><span><Lock size={16}/></span><h3>{supportText.customerDetails}</h3></div>
-                                    <div className={styles.caseCustomerCardV20}><strong>{revealed?revealed.fullName:selectedCase.summary.customerLabel}</strong>{revealed?<span>{revealed.email} · {revealed.phone||"—"}</span>:<span>{supportText.customerMaskedBody}</span>}</div>
-                                    {!revealed&&canRevealSupportCustomerDetails(roles,actorId,selectedCase.summary.assignedTo)&&<div className={styles.caseRevealFormV20}>
-                                        <label className={styles.caseReasonFieldV20}><span>{t.disclosureReason}</span><input value={disclosureReason} maxLength={SUPPORT_DISCLOSURE_REASON_MAX_LENGTH} onChange={event=>setDisclosureReason(event.target.value)} placeholder={supportText.reasonPlaceholder} required/></label>
-                                        <button type="button" className={styles.caseRevealButtonV20} disabled={working||!disclosureReason.trim()} onClick={()=>void revealCustomer()}><Eye size={14}/>{t.reveal}</button>
-                                        <small><ShieldCheck size={13}/>{supportText.privacyAudit}</small>
-                                    </div>}
-                                </section>
-                                <section className={styles.caseContextSection+" "+styles.caseManagementV20}>
-                                    <div className={styles.caseContextHeading}><span><ShieldCheck size={16}/></span><h3>{supportText.management}</h3></div>
-                                    <label className={styles.caseReasonFieldV20}><span>{t.actionReason}</span><input value={reason} onChange={e=>setReason(e.target.value)} placeholder={supportText.reasonPlaceholder} /></label>
-                                    <div className={styles.caseManagementActionsV20}>
-                                        <button type="button" className={styles.caseContactButtonV20} disabled={working||!reason.trim()} onClick={()=>void caseAction("CONTACT_SHOP")}><PhoneCall size={15}/>{t.contactShop}</button>
-                                        <button type="button" className={styles.caseEscalateButtonV20} disabled={working||!reason.trim()} onClick={()=>void caseAction("ESCALATE")}><AlertTriangle size={15}/>{t.escalate}</button>
-                                        <button type="button" className={styles.caseResolveButtonV20} disabled={working||!reason.trim()||selectedCase.summary.status==="RESOLVED"} onClick={()=>void caseAction("RESOLVE")}><CheckCircle2 size={15}/>{t.resolve}</button>
-                                        {!isSupportOnly&&selectedCase.summary.offerId&&<button type="button" className={styles.caseHideOfferButtonV20} disabled={working||!reason.trim()||selectedCase.summary.hiddenOffer} onClick={()=>void caseAction("KEEP_OFFER_HIDDEN")}><EyeOff size={15}/>{t.keepOffer}</button>}
-                                    </div>
-                                    <p className={styles.caseAuditHintV20}><ShieldCheck size={13}/>{supportText.caseReasonHint}</p>
-                                </section>
-                            </aside>
-                        </div>
-                    </>}
-                </section>
-            </div>
-        </>}
-        {page==="audit-log"&&audit&&<>
+    /* ---------------------------------------------------------------- Audit */
+    const renderAudit=()=>{
+        if(!audit)return null;
+        const selected=auditItems.find(item=>item.id===selectedAuditId)??null;
+        const hasFilters=Boolean(query||auditSearch||auditFrom||auditTo||auditAction||auditResult);
+        const resultLabel=(result:string)=>result==="SUCCESS"?t.success:result==="DENIED"?t.denied:result==="FAILED"?auditUi.failed:result;
+        const resultPill=(result:string)=>pill(resultLabel(result),result==="SUCCESS"?"ok":result==="DENIED"?"bad":result==="FAILED"?"warn":"muted");
+        const choose=locale==="fr"?"Choisir":locale==="ar"?"اختر":"Choose";
+        const ranges:["today"|"7"|"30",string][]=[["today",todayLabel],["7",locale==="fr"?"7 jours":locale==="ar"?"7 أيام":"7 days"],["30",locale==="fr"?"30 jours":locale==="ar"?"30 يوماً":"30 days"]];
+        return <div className={styles.auditPage}>
+            <header className={styles.topbar} data-testid="admin-console-topbar">{searchField("admin-console-search","admin-global-search")}</header>
+            <header className={styles.pageHeading} data-testid="admin-page-heading">
+                <div><h1>{t.auditTitle}</h1><p>{t.auditLead}</p></div>
+                <button type="button" className={styles.button} disabled={working} onClick={exportAudit}><Download size={15} aria-hidden="true"/>{t.export}</button>
+            </header>
             <section className={styles.auditFilters} aria-label={t.filter}>
-                <div className={styles.auditFilterTopRow}>
-                    <div className={styles.auditQuickRanges} role="group" aria-label={locale==="fr"?"Période rapide":locale==="ar"?"الفترة السريعة":"Quick date range"}>
-                        <button type="button" aria-pressed={auditQuickRange==="today"} className={auditQuickRange==="today"?styles.auditRangeActive:styles.auditRangeButton} onClick={()=>applyAuditRange("today")}>{locale==="fr"?"Aujourd’hui":locale==="ar"?"اليوم":"Today"}</button>
-                        <button type="button" aria-pressed={auditQuickRange==="7"} className={auditQuickRange==="7"?styles.auditRangeActive:styles.auditRangeButton} onClick={()=>applyAuditRange("7")}>{locale==="fr"?"7 jours":locale==="ar"?"7 أيام":"7 days"}</button>
-                        <button type="button" aria-pressed={auditQuickRange==="30"} className={auditQuickRange==="30"?styles.auditRangeActive:styles.auditRangeButton} onClick={()=>applyAuditRange("30")}>{locale==="fr"?"30 jours":locale==="ar"?"30 يوماً":"30 days"}</button>
-                    </div>
-                    <button type="button" className={`${styles.auditAdvancedToggle} ${auditFiltersExpanded?styles.auditAdvancedToggleActive:""}`} aria-expanded={auditFiltersExpanded} aria-controls="audit-advanced-filters" onClick={()=>setAuditFiltersExpanded(value=>!value)}>
-                        <SlidersHorizontal size={16} aria-hidden="true"/>
-                        <span>{locale==="fr"?"Filtres avancés":locale==="ar"?"عوامل تصفية متقدمة":"Advanced filters"}</span>
-                        {activeAuditAdvancedCount>0&&<em>{activeAuditAdvancedCount}</em>}
-                        <ChevronDown size={15} className={styles.auditAdvancedChevron} aria-hidden="true"/>
-                    </button>
-                    {hasAuditFilters&&<button type="button" className={styles.auditClearFilters} onClick={()=>{setQuery("");setAuditSearch("");setAuditFrom("");setAuditTo("");setAuditAction("");setAuditResult("");setAuditQuickRange(null);setAuditPage(0);setAuditFiltersExpanded(false);}}><X size={15} aria-hidden="true"/>{locale==="fr"?"Effacer":locale==="ar"?"مسح":"Clear"}</button>}
+                <div className={styles.chips} role="group" aria-label={t.filter}>
+                    {ranges.map(([value,label])=><button key={value} type="button" className={styles.chip} aria-pressed={auditQuickRange===value} onClick={()=>applyAuditRange(value)}>{label}</button>)}
                 </div>
-                {auditFiltersExpanded&&<div className={styles.auditFilterBottomRow} id="audit-advanced-filters">
-                    <div className={styles.auditDateRange} role="group" aria-label={locale==="fr"?"Période personnalisée":locale==="ar"?"فترة مخصصة":"Custom date range"}>
-                        <AuditDatePicker label={t.from} value={auditFrom} onChange={value=>{setAuditFrom(value);setAuditQuickRange(null);setAuditPage(0);}} locale={locale} max={auditTo||undefined} placeholder={locale==="fr"?"Choisir":locale==="ar"?"اختر":"Choose"}/>
-                        <AuditDatePicker label={t.to} value={auditTo} onChange={value=>{setAuditTo(value);setAuditQuickRange(null);setAuditPage(0);}} locale={locale} min={auditFrom||undefined} placeholder={locale==="fr"?"Choisir":locale==="ar"?"اختر":"Choose"}/>
-                    </div>
-                    <AuditSelect label={t.action} value={auditAction} icon={<Filter size={17}/>} options={[
-                        {value:"",label:locale==="fr"?"Toutes les actions":locale==="ar"?"كل الإجراءات":"All actions"},
-                        ...Object.keys(auditActionNames[locale]).map(action=>({value:action,label:auditActionLabel(action,locale),description:action}))
-                    ]} onChange={value=>{setAuditAction(value);setAuditPage(0);}}/>
-                    <AuditSelect label={t.result} value={auditResult} icon={<ShieldCheck size={17}/>} options={[
-                        {value:"",label:t.allResults},
-                        {value:"SUCCESS",label:t.success},
-                        {value:"DENIED",label:t.denied},
-                        {value:"FAILED",label:auditUi.failed}
-                    ]} onChange={value=>{setAuditResult(value);setAuditPage(0);}}/>
-                </div>}
+                <AuditDatePicker label={t.from} value={auditFrom} onChange={value=>{setAuditFrom(value);setAuditQuickRange(null);setAuditPage(0);}} locale={locale} max={auditTo||undefined} placeholder={choose}/>
+                <AuditDatePicker label={t.to} value={auditTo} onChange={value=>{setAuditTo(value);setAuditQuickRange(null);setAuditPage(0);}} locale={locale} min={auditFrom||undefined} placeholder={choose}/>
+                <AuditSelect label={t.action} value={auditAction} options={[{value:"",label:locale==="fr"?"Toutes les actions":locale==="ar"?"كل الإجراءات":"All actions"},...Object.keys(auditActionNames[locale]).map(action=>({value:action,label:auditActionLabel(action,locale),description:action}))]} onChange={value=>{setAuditAction(value);setAuditPage(0);}}/>
+                <AuditSelect label={t.result} value={auditResult} options={[{value:"",label:t.allResults},{value:"SUCCESS",label:t.success},{value:"DENIED",label:t.denied},{value:"FAILED",label:auditUi.failed}]} onChange={value=>{setAuditResult(value);setAuditPage(0);}}/>
+                {hasFilters&&<button type="button" className={styles.linkButton} onClick={()=>{setQuery("");setAuditSearch("");setAuditFrom("");setAuditTo("");setAuditAction("");setAuditResult("");setAuditQuickRange(null);setAuditPage(0);}}><X size={14} aria-hidden="true"/>{locale==="fr"?"Effacer":locale==="ar"?"مسح":"Clear"}</button>}
             </section>
             <section className={styles.auditExplorer} aria-label={auditUi.history} data-testid="audit-explorer">
-                <section className={styles.auditTableCard} data-testid="audit-table-card">
-                    <div className={styles.auditExplorerHeading}>
-                        <div><h2>{auditUi.history}</h2><p>{auditUi.latest}</p></div>
-                        <span>{audit.total.toLocaleString(loc(locale))} · {t.audit}</span>
-                    </div>
+                <div className={styles.auditTableCard} data-testid="audit-table-card">
                     <div className={styles.auditTableScroll}>
                         <table className={styles.auditTable} aria-label={auditUi.history}>
-                            <thead><tr>
-                                <th>{locale==="fr"?"DATE ET HEURE":locale==="ar"?"التاريخ والوقت":"DATE & TIME"}</th>
-                                <th>{t.person}</th>
-                                <th>{t.action}</th>
-                                <th>{t.record}</th>
-                                <th>{t.result}</th>
-                            </tr></thead>
+                            <thead><tr><th>{auditUi.dateTime}</th><th>{t.person}</th><th>{t.action}</th><th>{t.record}</th><th>{t.result}</th></tr></thead>
                             <tbody>
-                                {auditItems.map(item=><tr key={item.id} data-testid="audit-record-row" tabIndex={0} aria-selected={selectedAuditId===item.id} className={selectedAuditId===item.id?styles.auditTableRowSelected:styles.auditTableRow} onClick={()=>setSelectedAuditId(item.id)} onKeyDown={event=>{if(event.key==="Enter"||event.key===" "){event.preventDefault();setSelectedAuditId(item.id);}}}>
+                                {auditItems.map(item=><tr key={item.id} data-testid="audit-record-row" tabIndex={0} aria-selected={selectedAuditId===item.id} onClick={()=>setSelectedAuditId(item.id)} onKeyDown={event=>{if(event.key==="Enter"||event.key===" "){event.preventDefault();setSelectedAuditId(item.id);}}}>
                                     <td><time dateTime={item.createdAt}>{shortDateTime(item.createdAt,locale)}</time></td>
-                                    <td><strong>{item.actorName}</strong></td>
+                                    <td>{item.actorName}</td>
                                     <td>{auditActionLabel(item.action,locale)}</td>
-                                    <td><strong>{item.targetType}</strong><small>{item.targetId}</small></td>
+                                    <td><span className={styles.record}>{item.targetType}<small title={item.targetId}>{item.targetId}</small></span></td>
                                     <td>{resultPill(item.result)}</td>
                                 </tr>)}
                             </tbody>
                         </table>
+                        {!auditItems.length&&<div className={styles.empty}><p>{auditSearch?auditUi.noMatches:t.empty}</p></div>}
                     </div>
-                    {!auditItems.length&&<p className={styles.empty}>{auditSearch||query?auditUi.noMatches:t.empty}</p>}
-                    <div className={styles.auditPaginationBar}>
-                        <AuditSelect label={auditUi.pageSize} value={String(auditPageSize)} className={styles.auditPageSizeCustom} menuPlacement="top" options={[{value:"10",label:"10"},{value:"20",label:"20"},{value:"50",label:"50"}]} onChange={value=>{setAuditPageSize(Number(value));setAuditPage(0);}}/>
-                        <AdminPagination page={auditPage} pageCount={auditPageCount} total={audit.total} size={audit.size||auditPageSize} labels={pagerLabels} loading={loading} onChange={next=>{setLoading(true);setAuditPage(next);setSelectedAuditId(null);}} />
-                    </div>
-                </section>
-                {audit&&<section className={styles.auditRecordCard} aria-label={auditUi.eventDetails} data-testid="audit-record-detail">
-                    {!selectedAudit?<div className={styles.auditRecordEmpty}><ShieldCheck size={22} aria-hidden="true"/><strong>{auditUi.eventDetails}</strong><p>{locale==="fr"?"Sélectionnez un événement pour consulter ses détails.":locale==="ar"?"اختر حدثاً لعرض تفاصيله.":"Select an event to inspect its details."}</p></div>:<>
-                        <header className={styles.auditRecordHeader} data-testid="audit-record-header">
-                            <div className={styles.auditRecordTitleGroup}>
-                                <span className={styles.auditRecordHeroIcon}>{selectedAudit.action.startsWith("merchant")?<Store size={21} aria-hidden="true"/>:selectedAudit.action.startsWith("offer")?<Tag size={21} aria-hidden="true"/>:selectedAudit.action.startsWith("support")?<LifeBuoy size={21} aria-hidden="true"/>:<ShieldCheck size={21} aria-hidden="true"/>}</span>
-                                <div><small>{auditUi.eventDetails}</small><h2>{auditActionLabel(selectedAudit.action,locale)}</h2><code>{selectedAudit.action}</code></div>
-                            </div>
-                            {resultPill(selectedAudit.result)}
-                        </header>
-                        <section className={styles.auditRecordSection}>
-                            <h3>{auditUi.adminAction}</h3>
-                            <dl className={styles.auditRecordFacts}>
-                                <div><dt>{t.person}</dt><dd>{selectedAudit.actorName}</dd></div>
-                                <div><dt>{auditUi.identifier}</dt><dd>{selectedAudit.actorUserId}</dd></div>
-                                <div><dt>{auditUi.dateTime}</dt><dd>{dateTime(selectedAudit.createdAt,locale)}</dd></div>
-                                <div><dt>{auditUi.category}</dt><dd>{auditCategoryLabel(selectedAudit.action,locale)}</dd></div>
-                                <div><dt>{t.result}</dt><dd>{resultPill(selectedAudit.result)}</dd></div>
-                            </dl>
-                        </section>
-                        <section className={styles.auditRecordSection}>
-                            <h3>{auditUi.affected}</h3>
-                            <dl className={styles.auditRecordFacts}>
-                                <div><dt>{auditUi.entityType}</dt><dd>{selectedAudit.targetType}</dd></div>
-                                <div><dt>{auditUi.identifier}</dt><dd>{selectedAudit.targetId}</dd></div>
-                                <div><dt>{t.reason}</dt><dd>{selectedAudit.reason||"—"}</dd></div>
-                                {selectedAudit.correlationId&&<div><dt>{auditUi.correlationId}</dt><dd><code>{selectedAudit.correlationId}</code></dd></div>}
-                                <div><dt>{auditUi.eventId}</dt><dd><code>{selectedAudit.id}</code></dd></div>
-                            </dl>
-                        </section>
-                        <p className={styles.auditRecordNotice}><Lock size={14} aria-hidden="true"/>{auditUi.immutableNotice}</p>
+                    <footer className={styles.auditFooter}>
+                        <AuditSelect label={auditUi.pageSize} value={String(auditPageSize)} className={styles.pageSize} menuPlacement="top" options={[{value:"10",label:"10"},{value:"20",label:"20"},{value:"50",label:"50"}]} onChange={value=>{setAuditPageSize(Number(value));setAuditPage(0);}}/>
+                        <span>{auditUi.latest}</span>
+                        <AdminPagination page={auditPage} pageCount={pageCountOf(audit,auditPageSize)} total={audit.total} size={audit.size||auditPageSize} labels={pagerLabels} loading={loading} onChange={next=>{setLoading(true);setAuditPage(next);setSelectedAuditId(null);}}/>
+                    </footer>
+                </div>
+                <aside className={styles.auditRecord} aria-label={auditUi.eventDetails} data-testid="audit-record-detail">
+                    {!selected?<div className={styles.empty}><ShieldCheck size={22} aria-hidden="true"/><p>{s.noRecord}</p></div>:<>
+                        <header data-testid="audit-record-header"><h2 className={styles.label}>{auditUi.eventDetails}</h2>{resultPill(selected.result)}</header>
+                        <dl className={styles.stack}>
+                            <div><dt>{auditUi.adminAction}</dt><dd>{auditActionLabel(selected.action,locale)}</dd></div>
+                            <div><dt>{auditUi.affected}</dt><dd>{selected.targetType}<code>{selected.targetId}</code></dd></div>
+                            <div><dt>{t.person}</dt><dd>{selected.actorName}<code>{selected.actorUserId}</code></dd></div>
+                            <div><dt>{auditUi.dateTime}</dt><dd>{dateTime(selected.createdAt,locale)}</dd></div>
+                            <div><dt>{auditUi.category}</dt><dd>{auditCategoryLabel(selected.action,locale)}</dd></div>
+                            <div><dt>{s.reason}</dt><dd>{selected.reason||"—"}</dd></div>
+                            <div><dt>{auditUi.technicalAction}</dt><dd><code>{selected.action}</code></dd></div>
+                            <div><dt>{auditUi.eventId}</dt><dd><code>{selected.id}</code></dd></div>
+                            {selected.correlationId&&<div><dt>{auditUi.correlationId}</dt><dd><code>{selected.correlationId}</code></dd></div>}
+                        </dl>
+                        <p className={styles.hint}><Lock size={13} aria-hidden="true"/>{auditUi.immutableNotice}</p>
                     </>}
-                </section>}
+                </aside>
             </section>
-        </>}
+        </div>;
+    };
 
-    </>);
+    return frame(page==="overview"?renderOverview():page==="merchant-review"?renderMerchants():page==="offer-moderation"?renderOffers():page==="support-cases"?renderSupport():renderAudit());
 }
