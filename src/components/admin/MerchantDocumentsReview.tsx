@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
+import Image from "next/image";
 import { AlertCircle, CalendarClock, Check, ExternalLink, FileText, Plus, RotateCcw, X } from "lucide-react";
 import { api } from "@/lib/api/client";
 import { describeError } from "@/lib/api/errors";
@@ -309,12 +310,12 @@ export function MerchantDocumentsReview({
     const generatedNotes = useRef<Record<string, string>>({});
 
     const refresh = useCallback(async () => {
-        setError(null);
         try {
             const [result, currentMessage] = await Promise.all([
                 api.get<Requirement[]>("/admin/merchants/" + merchantId + "/documents"),
                 api.get<TeamMessage | undefined>("/admin/merchants/" + merchantId + "/document-message").catch(() => undefined),
             ]);
+            setError(null);
             setItems(result);
             setLoadFailed(false);
             setTeamMessage(currentMessage ?? null);
@@ -330,7 +331,6 @@ export function MerchantDocumentsReview({
     }, [merchantId, onRequiredDocumentsReady, onItemsChange, t.load]);
 
     useEffect(() => {
-        setLoading(true);
         /* Never carry an earlier "ready" answer into a fresh load. */
         onRequiredDocumentsReady?.(false);
         void refresh();
@@ -503,7 +503,7 @@ export function MerchantDocumentsReview({
                             )}
                         </header>
                         {!selected.fileName ? <div className={styles.placeholder}><FileText size={28} /><p>{t.noFile}</p></div>
-                            : selected.contentType?.startsWith("image/") ? <div className={styles.preview}><img src={fileUrl} alt={selected.title} /></div>
+                            : selected.contentType?.startsWith("image/") ? <div className={styles.preview}><Image src={fileUrl} alt={selected.title} width={1200} height={900} unoptimized /></div>
                                 : selected.contentType === "application/pdf" ? <div className={styles.preview}><iframe src={fileUrl} title={selected.title} /></div>
                                     : <div className={styles.placeholder}><FileText size={28} /><p>{extra.noPreview}</p></div>}
                         {(selected.requestMessage || selected.instructions) && <p className={styles.instruction}><strong>{extra.teamNote}</strong>{selected.requestMessage || selected.instructions}</p>}

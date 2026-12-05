@@ -97,16 +97,18 @@ export function useDocumentRequests() {
     const [attempt, setAttempt] = useState(0);
 
     const refresh = useCallback(async () => {
-        const [list, message] = await Promise.all([fetchRequests(), fetchTeamMessage()]);
-        setRequests(list);
-        setTeamMessage(message);
-        setFailed(false);
+        try {
+            const [list, message] = await Promise.all([fetchRequests(), fetchTeamMessage()]);
+            setRequests(list);
+            setTeamMessage(message);
+            setFailed(false);
+        } catch {
+            setFailed(true);
+        }
     }, []);
 
     useEffect(() => {
-        let active = true;
-        refresh().catch(() => { if (active) setFailed(true); });
-        return () => { active = false; };
+        void refresh();
     }, [attempt, refresh]);
 
     const retry = useCallback(() => {

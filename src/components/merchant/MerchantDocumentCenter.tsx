@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useState, type ChangeEvent } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { AlertCircle, CalendarDays, CheckCircle2, Clock3, FileText, Paperclip, Upload, X } from "lucide-react";
 import { api } from "@/lib/api/client";
 import { describeError } from "@/lib/api/errors";
@@ -62,7 +62,8 @@ export function MerchantTeamMessageCard({ message, locale }: { message: Merchant
 export function MerchantDocumentCenter({ locale, embedded = false, onWorkflowStatusChange, onTeamMessageChange }: { locale: SiteLocale; embedded?: boolean; onWorkflowStatusChange?: (status: "LOADING" | "ERROR" | "ACTION_REQUIRED" | "RECEIVED" | "ACCEPTED") => void; onTeamMessageChange?: (message: MerchantTeamMessage | null) => void }) {
   const t=text[locale], [documents,setDocuments]=useState<Requirement[]>([]), [selection,setSelection]=useState<Record<string,Selection>>({});
   const [loading,setLoading]=useState(true), [error,setError]=useState(""), [sending,setSending]=useState(false), [notice,setNotice]=useState("");
-  const refresh=useCallback(async()=>{setError("");setLoading(true);try{const [items,message]=await Promise.all([api.get<Requirement[]>("/merchants/me/documents"),api.get<MerchantTeamMessage|undefined>("/merchants/me/document-message").catch(()=>undefined)]);setDocuments(items);onTeamMessageChange?.(message??null);}catch(e){setError(describeError(e)||t.error);}finally{setLoading(false);}},[onTeamMessageChange,t.error]);
+  const refresh=useCallback(async()=>{try{const [items,message]=await Promise.all([api.get<Requirement[]>("/merchants/me/documents"),api.get<MerchantTeamMessage|undefined>("/merchants/me/document-message").catch(()=>undefined)]);setDocuments(items);setError("");onTeamMessageChange?.(message??null);}catch(e){setError(describeError(e)||t.error);}finally{setLoading(false);}},[onTeamMessageChange,t.error]);
+  const retryRefresh=()=>{setError("");setLoading(true);void refresh();};
   useEffect(()=>{void refresh();},[refresh]);
   const actionable=documents.filter(d=>d.status==="REQUESTED" && d.code!=="PATENT");
   const received=documents.filter(d=>d.code!=="PATENT" && (d.status==="SUBMITTED" || d.status==="ACCEPTED")).length;
@@ -93,7 +94,7 @@ export function MerchantDocumentCenter({ locale, embedded = false, onWorkflowSta
   const lastUpdated=documents.flatMap(d=>[d.reviewedAt,d.uploadedAt,d.requestedAt]).filter((v):v is string=>Boolean(v)).sort((a,b)=>new Date(b).getTime()-new Date(a).getTime())[0]??null;
   return <section className={styles.panel+" "+styles.rebuiltCenter+(embedded?" "+styles.embedded:"")} dir={locale==="ar"?"rtl":"ltr"} aria-label={t.heading}>
     {loading&&<div className={styles.loading} aria-busy="true"><span/><span/></div>}
-    {error&&<div className={styles.errorState} role="alert"><AlertCircle size={18}/>{error}<button type="button" onClick={()=>void refresh()}>{locale==="fr"?"Réessayer":locale==="ar"?"إعادة المحاولة":"Try again"}</button></div>}
+    {error&&<div className={styles.errorState} role="alert"><AlertCircle size={18}/>{error}<button type="button" onClick={retryRefresh}>{locale==="fr"?"Réessayer":locale==="ar"?"إعادة المحاولة":"Try again"}</button></div>}
     {!loading&&!error&&actionable.length===0&&<div className={styles.emptyStateWrap}><div className={styles.emptyStats}><div><span>{t.requestedCount}</span><strong>{actionable.length}</strong></div><div><span>{t.lastUpdate}</span><strong>{lastUpdated?date(lastUpdated,locale):t.noUpdate}</strong></div></div><div className={styles.noRequests}><span className={styles.stateIcon}><CheckCircle2 size={26}/></span><div><p className={styles.stateEyebrow}>{t.stateLabel}</p><h2>{t.none}</h2><p>{t.noneBody}</p></div></div></div>}
     {!loading&&!error&&actionable.length>0&&<>
       <header className={styles.requestListHeader}><div><p className={styles.stateEyebrow}>{t.heading}</p><h2>{actionable.length? t.heading : t.complete}</h2></div><span className={styles.requestCount}>{received} / {total} {t.count}</span></header>

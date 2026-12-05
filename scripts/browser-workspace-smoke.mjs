@@ -1,9 +1,9 @@
 import {createServer} from "node:http";
 import {createServer as createNetServer} from "node:net";
 import {spawn, spawnSync} from "node:child_process";
-import {mkdirSync, realpathSync} from "node:fs";
-import {dirname, join} from "node:path";
-import {pathToFileURL} from "node:url";
+import {mkdirSync} from "node:fs";
+import {join} from "node:path";
+
 
 // Pick a free port for the Next.js app so a stale `next start` on 3000 can never be tested by accident.
 // Set SMOKE_APP_PORT to force a specific port.
@@ -568,7 +568,7 @@ async function openMerchantVerifyMode(page) {
     await page.getByTestId("merchant-review-decision").waitFor({ state: "visible" });
     return panel;
 }
-async function setOfferViewMode(page, mode) {
+async function setOfferViewMode(page) {
     // The offer panel no longer toggles between read and write: facts, evidence and the decision form are always shown.
     const panel = page.getByTestId("offer-detail-panel");
     await panel.waitFor({ state: "visible" });
@@ -649,7 +649,7 @@ async function assertOfferDecisionAccessible(page, width, height) {
     const fmt = value => Number.isFinite(value) ? value.toFixed(1) : String(value);
 
     // ---- Read mode: offer facts, food safety and evidence scroll independently.
-    await setOfferViewMode(page, "read");
+    await setOfferViewMode(page);
     const read = await page.evaluate(() => {
         const q = id => document.querySelector(`[data-testid="${id}"]`);
         const box = element => {
@@ -704,7 +704,7 @@ async function assertOfferDecisionAccessible(page, width, height) {
     }
 
     // ---- Write mode: reason + decision controls must be legible and reachable.
-    await setOfferViewMode(page, "write");
+    await setOfferViewMode(page);
     const write = await page.evaluate(() => {
         const q = id => document.querySelector(`[data-testid="${id}"]`);
         const font = element => element ? Number.parseFloat(getComputedStyle(element).fontSize) : null;
@@ -747,7 +747,7 @@ async function assertOfferDecisionAccessible(page, width, height) {
         await page.screenshot({ path: `artifacts/browser-screenshots/FAIL-offer-${width}x${height}.png`, animations: "disabled" });
         throw new Error(`Offer decision failed at ${width}x${height}:\n- ${failures.join("\n- ")}`);
     }
-    await setOfferViewMode(page, "read");
+    await setOfferViewMode(page);
     process.stdout.write(`PASS offer read + write layout ${width}x${height}\n`);
 }
 async function assertSupportTimelineVisible(page, width, height) {
@@ -1230,7 +1230,7 @@ try {
         const context = await loginContext(browser, "admin-token", { width: 1366, height: 768 });
         const page = await context.newPage();
         await page.goto(origin + "/en/admin/offer-moderation", { waitUntil: "networkidle" });
-        await setOfferViewMode(page, "write");
+        await setOfferViewMode(page);
         const inlineOffer = page.getByTestId("offer-write-pane");
         await inlineOffer.locator('[data-action="suspend"]').click();
         await inlineOffer.getByLabel("Reason (required)").fill("Allergen information needs verification.");

@@ -1,5 +1,5 @@
 "use client";
-import { useCallback, useEffect, useRef, useState, type ReactNode, type RefObject, type SyntheticEvent } from "react";
+import { useCallback, useEffect, useRef, useState, useSyncExternalStore, type ReactNode, type RefObject, type SyntheticEvent } from "react";
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { api } from "@/lib/api/client";
@@ -226,12 +226,38 @@ async function loadDocumentSummaries(ids:string[]){
     return summaries;
 }
 
+
+const minuteClockListeners = new Set<() => void>();
+let minuteClockInterval: number | null = null;
+function subscribeToMinuteClock(listener: () => void) {
+    minuteClockListeners.add(listener);
+    if (minuteClockInterval === null) {
+        minuteClockInterval = window.setInterval(() => {
+            for (const subscriber of minuteClockListeners) subscriber();
+        }, 60_000);
+    }
+    return () => {
+        minuteClockListeners.delete(listener);
+        if (minuteClockListeners.size === 0 && minuteClockInterval !== null) {
+            window.clearInterval(minuteClockInterval);
+            minuteClockInterval = null;
+        }
+    };
+}
+function getMinuteClockSnapshot() {
+    return Math.floor(Date.now() / 60_000);
+}
+function getServerMinuteClockSnapshot() {
+    return 0;
+}
+
 export function AdminConsole({locale,page}:{locale:SiteLocale;page:PageKey}){
     const pathname=usePathname();const router=useRouter();const searchParams=useSearchParams();const searchInputRef=useRef<HTMLInputElement>(null);
     const t={...words[locale],...more[locale]};
     const s=ui[locale];
     const supportText=supportCopy[locale];
     const auditUi=auditText[locale];
+    const now = useSyncExternalStore(subscribeToMinuteClock, getMinuteClockSnapshot, getServerMinuteClockSnapshot) * 60_000;
     const {state,signOut}=useSession();
     const actorId=state.status==="authenticated"?state.user.id:"";
     const roles=state.status==="authenticated"?state.user.roles:[];
@@ -272,9 +298,8 @@ export function AdminConsole({locale,page}:{locale:SiteLocale;page:PageKey}){
 
     function resetMerchantDecision(){setMerchantAction(null);setChecks([false,false,false]);setReason("");setInternalNote("");}
 
-    /* Drafts and disclosed details must never follow the operator from one case to another. */
+    /* Drafts and disclosed details are cleared when a case is selected or reloaded. */
     const selectedReference=selectedCase?.summary.reference??null;
-    useEffect(()=>{setDisclosure(null);setDisclosureReason("");setDraftMessage("");setSendToCustomer(true);if(page==="support-cases")setReason("");},[selectedReference,page]);
 
     useEffect(()=>{if(page!=="audit-log")return;const timeout=window.setTimeout(()=>setAuditSearch(query.trim()),280);return()=>window.clearTimeout(timeout);},[page,query]);
     useEffect(()=>{const onShortcut=(event:KeyboardEvent)=>{if((event.metaKey||event.ctrlKey)&&event.key.toLowerCase()==="k"){event.preventDefault();searchInputRef.current?.focus();}};window.addEventListener("keydown",onShortcut);return()=>window.removeEventListener("keydown",onShortcut);},[]);
@@ -337,7 +362,7 @@ export function AdminConsole({locale,page}:{locale:SiteLocale;page:PageKey}){
                 setCaseCounts(Object.fromEntries(caseStatuses.map((status,index)=>{const result=stats[index];return[status,result.status==="fulfilled"?result.value.total:null];})));
                 const chosen=data.items.find(item=>item.reference===requestedCaseReference.current)??data.items[0];requestedCaseReference.current=null;
                 const sequence=++caseRequest.current;
-                if(chosen){const detail=await api.get<CaseDetail>("/admin/support-cases/"+chosen.reference);if(active&&sequence===caseRequest.current)setSelectedCase(detail);}
+                if(chosen){const detail=await api.get<CaseDetail>("/admin/support-cases/"+chosen.reference);if(active&&sequence===caseRequest.current){setDisclosure(null);setDisclosureReason("");setDraftMessage("");setSendToCustomer(true);setReason("");setSelectedCase(detail);}}
                 else setSelectedCase(null);
             }
             if(page==="audit-log"){const q=new URLSearchParams();if(auditFrom)q.set("from",auditFrom);if(auditTo)q.set("to",auditTo);if(auditAction)q.set("action",auditAction);if(auditResult)q.set("result",auditResult);if(auditSearch)q.set("q",auditSearch);q.set("page",String(auditPage));q.set("size",String(auditPageSize));const data=await api.get<AuditPage>("/admin/audit-log?"+q.toString());if(active){setAudit(data);setSelectedAuditId(data.items[0]?.id??null);setFailed(false);}}
@@ -365,7 +390,7 @@ export function AdminConsole({locale,page}:{locale:SiteLocale;page:PageKey}){
     const discount=(offer:Offer)=>offer.originalPriceMinor&&offer.originalPriceMinor>offer.priceMinor?Math.round((1-offer.priceMinor/offer.originalPriceMinor)*100):null;
     const docTag=(summary?:DocumentSummary):{label:string;tone:Tone}|null=>!summary?null:summary.state==="review"?{label:s.docsTag,tone:"warn"}:summary.state==="complete"?{label:s.readyTag,tone:"ok"}:summary.state==="waiting"?{label:s.waitingTag,tone:"info"}:{label:s.newTag,tone:"muted"};
     const pill=(label:ReactNode,tone:Tone)=><span className={styles.pill} data-tone={tone}>{label}</span>;
-    const age=(value?:string)=>{if(!value)return "";const minutes=Math.max(0,Math.floor((Date.now()-Date.parse(value))/60000));if(!Number.isFinite(minutes))return "";return minutes<60?minutes+" "+s.min:minutes<1440?Math.floor(minutes/60)+" "+s.hour:Math.floor(minutes/1440)+" "+s.day;};
+    const age=(value?:string)=>{if(!value||!now)return "";const minutes=Math.max(0,Math.floor((now-Date.parse(value))/60000));if(!Number.isFinite(minutes))return "";return minutes<60?minutes+" "+s.min:minutes<1440?Math.floor(minutes/60)+" "+s.hour:Math.floor(minutes/1440)+" "+s.day;};
     const shortDate=(value:string)=>new Intl.DateTimeFormat(loc(locale),{timeZone:"Africa/Casablanca",day:"numeric",month:"short"}).format(new Date(value));
     const clock=(value:string)=>new Intl.DateTimeFormat(loc(locale),{timeZone:"Africa/Casablanca",hour:"2-digit",minute:"2-digit"}).format(new Date(value));
 
@@ -377,7 +402,7 @@ export function AdminConsole({locale,page}:{locale:SiteLocale;page:PageKey}){
     /* The audit search is server-side; filtering again here would hide valid matches. */
     const auditItems=audit?.items??[];
 
-    async function loadMerchant(id:string){const sequence=++merchantRequest.current;setWorking(true);setToast(null);try{const data=await api.get<Merchant>("/admin/merchants/"+id);if(sequence!==merchantRequest.current)return;setSelectedMerchant(data);resetMerchantDecision();}catch{warn(t.error);}finally{setWorking(false);}}
+    async function handleLoadMerchant(id:string){const sequence=++merchantRequest.current;setWorking(true);setToast(null);try{const data=await api.get<Merchant>("/admin/merchants/"+id);if(sequence!==merchantRequest.current)return;setSelectedMerchant(data);resetMerchantDecision();}catch{warn(t.error);}finally{setWorking(false);}}
     async function submitMerchant(){
         if(!selectedMerchant)return;if(!merchantAction||!reason.trim()){warn(t.needsReason);return;}if(merchantAction==="approve"&&!merchantDocumentsReady){warn(locale==="fr"?"Toutes les pièces obligatoires doivent être validées.":locale==="ar"?"يجب قبول جميع الوثائق الإلزامية أولاً.":"All required documents must be accepted first.");return;}if(merchantAction==="approve"&&checks.some(value=>!value)){warn(t.approveUnlocks);return;}setWorking(true);setToast(null);
         try{await api.post("/admin/merchants/"+selectedMerchant.id+"/"+merchantAction,{reason:reason.trim(),internalNote:internalNote.trim()});notify(s.saved);setReload(v=>v+1);setSelectedMerchant(null);resetMerchantDecision();}
@@ -389,11 +414,11 @@ export function AdminConsole({locale,page}:{locale:SiteLocale;page:PageKey}){
         try{await api.post("/admin/offers/"+selectedOffer.id+"/"+offerAction,{reason:reason.trim()});notify(s.saved);setReload(v=>v+1);setSelectedOffer(null);setReason("");}
         catch{warn(t.error);}finally{setWorking(false);}
     }
-    async function loadCase(reference:string){const sequence=++caseRequest.current;setWorking(true);setDisclosure(null);setDisclosureReason("");setDraftMessage("");setSendToCustomer(true);try{const detail=await api.get<CaseDetail>("/admin/support-cases/"+reference);if(sequence!==caseRequest.current)return;setSelectedCase(detail);setReason("");}catch{warn(t.error);}finally{setWorking(false);}}
-    async function caseAction(action:string){if(!selectedCase)return;if(!reason.trim()){warn(t.saveReason);return;}setWorking(true);try{const reference=selectedCase.summary.reference;await api.post("/admin/support-cases/"+reference+"/actions",{action,reason:reason.trim()});notify(s.saved);await loadCase(reference);requestedCaseReference.current=reference;setReload(v=>v+1);}catch{warn(t.error);}finally{setWorking(false);}}
-    async function sendMessage(event:SyntheticEvent<HTMLFormElement>){event.preventDefault();if(!selectedCase||!draftMessage.trim())return;setWorking(true);try{await api.post("/admin/support-cases/"+selectedCase.summary.reference+"/messages",{message:draftMessage.trim(),sendToCustomer});setDraftMessage("");await loadCase(selectedCase.summary.reference);notify(s.messageSaved);}catch{warn(t.error);}finally{setWorking(false);}}
+    async function handleLoadCase(reference:string){const sequence=++caseRequest.current;setWorking(true);setDisclosure(null);setDisclosureReason("");setDraftMessage("");setSendToCustomer(true);try{const detail=await api.get<CaseDetail>("/admin/support-cases/"+reference);if(sequence!==caseRequest.current)return;setSelectedCase(detail);setReason("");}catch{warn(t.error);}finally{setWorking(false);}}
+    async function caseAction(action:string){if(!selectedCase)return;if(!reason.trim()){warn(t.saveReason);return;}setWorking(true);try{const reference=selectedCase.summary.reference;await api.post("/admin/support-cases/"+reference+"/actions",{action,reason:reason.trim()});notify(s.saved);await handleLoadCase(reference);requestedCaseReference.current=reference;setReload(v=>v+1);}catch{warn(t.error);}finally{setWorking(false);}}
+    async function sendMessage(event:SyntheticEvent<HTMLFormElement>){event.preventDefault();if(!selectedCase||!draftMessage.trim())return;setWorking(true);try{await api.post("/admin/support-cases/"+selectedCase.summary.reference+"/messages",{message:draftMessage.trim(),sendToCustomer});setDraftMessage("");await handleLoadCase(selectedCase.summary.reference);notify(s.messageSaved);}catch{warn(t.error);}finally{setWorking(false);}}
     async function revealCustomer(){if(!selectedCase)return;if(!disclosureReason.trim()){warn(t.saveReason);return;}setWorking(true);try{const reference=selectedCase.summary.reference;const customer=await api.post<Customer>("/admin/support-cases/"+reference+"/reveal-customer",{reason:disclosureReason.trim()});setDisclosure({reference,customer});setDisclosureReason("");}catch{warn(t.error);}finally{setWorking(false);}}
-    async function assignToMe(){if(!selectedCase||!actorId)return;setWorking(true);try{await api.put("/admin/support-cases/"+selectedCase.summary.reference+"/assignee",{assignedTo:actorId});await loadCase(selectedCase.summary.reference);notify(s.saved);}catch{warn(t.error);}finally{setWorking(false);}}
+    async function assignToMe(){if(!selectedCase||!actorId)return;setWorking(true);try{await api.put("/admin/support-cases/"+selectedCase.summary.reference+"/assignee",{assignedTo:actorId});await handleLoadCase(selectedCase.summary.reference);notify(s.saved);}catch{warn(t.error);}finally{setWorking(false);}}
     function exportAudit(){const p=new URLSearchParams();if(auditFrom)p.set("from",auditFrom);if(auditTo)p.set("to",auditTo);if(auditAction)p.set("action",auditAction);if(auditResult)p.set("result",auditResult);if(auditSearch)p.set("q",auditSearch);const a=document.createElement("a");a.href="/api/bff/admin/audit-log/export?"+p.toString();a.download="kulha-audit-log.csv";a.click();}
     function applyAuditRange(range:"today"|"7"|"30"){
         const days=range==="today"?1:Number(range);
@@ -407,9 +432,9 @@ export function AdminConsole({locale,page}:{locale:SiteLocale;page:PageKey}){
     const moveRef=useRef<(step:number)=>void>(()=>{});
     useEffect(()=>{moveRef.current=(step:number)=>{
         const next=<T,>(items:T[],current:number):T|undefined=>items[Math.min(items.length-1,Math.max(0,current+step))];
-        if(page==="merchant-review"){const item=next(merchantItems,merchantItems.findIndex(m=>m.id===selectedMerchant?.id));if(item&&item.id!==selectedMerchant?.id)void loadMerchant(item.id);}
+        if(page==="merchant-review"){const item=next(merchantItems,merchantItems.findIndex(m=>m.id===selectedMerchant?.id));if(item&&item.id!==selectedMerchant?.id)void handleLoadMerchant(item.id);}
         if(page==="offer-moderation"){const item=next(offerItems,offerItems.findIndex(o=>o.id===selectedOffer?.id));if(item&&item.id!==selectedOffer?.id)chooseOffer(item);}
-        if(page==="support-cases"){const item=next(caseItems,caseItems.findIndex(c=>c.reference===selectedReference));if(item&&item.reference!==selectedReference)void loadCase(item.reference);}
+        if(page==="support-cases"){const item=next(caseItems,caseItems.findIndex(c=>c.reference===selectedReference));if(item&&item.reference!==selectedReference)void handleLoadCase(item.reference);}
     };});
     useEffect(()=>{const onKey=(event:KeyboardEvent)=>{
         const target=event.target as HTMLElement|null;
@@ -618,7 +643,7 @@ export function AdminConsole({locale,page}:{locale:SiteLocale;page:PageKey}){
                     </div>
                 </header>
                 <div className={styles.queueList} data-testid="merchant-review-list">
-                    {merchantItems.map(item=>{const open=item.status==="PENDING"||item.status==="INFO_REQUIRED";const tag=open?docTag(docSummaries[item.id]):null;return <button key={item.id} type="button" className={styles.queueItem} aria-pressed={merchant?.id===item.id} onClick={()=>void loadMerchant(item.id)}>
+                    {merchantItems.map(item=>{const open=item.status==="PENDING"||item.status==="INFO_REQUIRED";const tag=open?docTag(docSummaries[item.id]):null;return <button key={item.id} type="button" className={styles.queueItem} aria-pressed={merchant?.id===item.id} onClick={()=>void handleLoadMerchant(item.id)}>
                         <strong>{item.name}</strong>
                         <small>{item.businessType} · {item.city} · {shortDate(item.createdAt)}</small>
                         <span className={styles.queueItemFoot}>{tag?pill(tag.label,tag.tone):pill(merchantLabel(item.status),merchantTone(item.status))}<span>{age(item.createdAt)}</span></span>
@@ -803,7 +828,7 @@ export function AdminConsole({locale,page}:{locale:SiteLocale;page:PageKey}){
                     </div>
                 </header>
                 <div className={styles.queueList} data-testid="support-case-list">
-                    {caseItems.map(item=>{const isFood=isFoodSafetyCase(item.category,item.subject,item.description);return <button key={item.reference} type="button" data-testid="support-case-row" className={styles.queueItem} data-urgent={isFood||undefined} aria-pressed={selectedReference===item.reference} onClick={()=>void loadCase(item.reference)}>
+                    {caseItems.map(item=>{const isFood=isFoodSafetyCase(item.category,item.subject,item.description);return <button key={item.reference} type="button" data-testid="support-case-row" className={styles.queueItem} data-urgent={isFood||undefined} aria-pressed={selectedReference===item.reference} onClick={()=>void handleLoadCase(item.reference)}>
                         <strong>{item.subject}</strong>
                         <small>{item.reference} · {item.merchantName||item.reservationReference||item.offerTitle||item.category}</small>
                         <span className={styles.queueItemFoot}>{isFood?pill(supportText.foodSafety,"bad"):item.priority==="HIGH"?pill(priorityLabel(item.priority),priorityTone(item.priority)):pill(caseStatusLabel(item.status),caseStatusTone(item.status))}<time dateTime={item.updatedAt}>{age(item.updatedAt)}</time></span>

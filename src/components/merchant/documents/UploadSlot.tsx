@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState, type DragEvent } from "react";
+import Image from "next/image";
 import type { SiteLocale } from "@/lib/i18n/site-copy";
 import type { DocumentsCopy } from "./documents-copy";
 import { formatSize } from "./format";
@@ -25,17 +26,21 @@ type Props = {
 };
 
 function Thumb({ file }: { file: File }) {
-    const [url, setUrl] = useState<string | null>(null);
+    const [preview, setPreview] = useState<{ file: File; url: string } | null>(null);
     const isImage = file.type.startsWith("image/");
     useEffect(() => {
         if (!isImage) return;
         const next = URL.createObjectURL(file);
-        setUrl(next);
-        return () => { URL.revokeObjectURL(next); setUrl(null); };
+        const commit = window.setTimeout(() => setPreview({ file, url: next }), 0);
+        return () => {
+            window.clearTimeout(commit);
+            URL.revokeObjectURL(next);
+        };
     }, [file, isImage]);
+    const currentPreview = preview?.file === file ? preview.url : null;
     return (
         <span className={styles.thumb} aria-hidden="true">
-            {isImage && url ? /* eslint-disable-next-line @next/next/no-img-element */ <img src={url} alt="" /> : "PDF"}
+            {isImage && currentPreview ? <Image src={currentPreview} alt="" width={38} height={38} unoptimized /> : isImage ? null : "PDF"}
         </span>
     );
 }
