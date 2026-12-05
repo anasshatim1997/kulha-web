@@ -309,12 +309,14 @@ export function MerchantDocumentsReview({
     const generatedMessage = useRef("");
     const generatedNotes = useRef<Record<string, string>>({});
 
+    const fetchDocuments = useCallback(() => Promise.all([
+        api.get<Requirement[]>("/admin/merchants/" + merchantId + "/documents"),
+        api.get<TeamMessage | undefined>("/admin/merchants/" + merchantId + "/document-message").catch(() => undefined),
+    ]), [merchantId]);
+
     const refresh = useCallback(async () => {
         try {
-            const [result, currentMessage] = await Promise.all([
-                api.get<Requirement[]>("/admin/merchants/" + merchantId + "/documents"),
-                api.get<TeamMessage | undefined>("/admin/merchants/" + merchantId + "/document-message").catch(() => undefined),
-            ]);
+            const [result, currentMessage] = await fetchDocuments();
             setError(null);
             setItems(result);
             setLoadFailed(false);
@@ -328,13 +330,28 @@ export function MerchantDocumentsReview({
         } finally {
             setLoading(false);
         }
-    }, [merchantId, onRequiredDocumentsReady, onItemsChange, t.load]);
+    }, [fetchDocuments, onRequiredDocumentsReady, onItemsChange, t.load]);
 
     useEffect(() => {
-        /* Never carry an earlier "ready" answer into a fresh load. */
-        onRequiredDocumentsReady?.(false);
-        void refresh();
-    }, [refresh, onRequiredDocumentsReady]);
+        let active = true;
+        fetchDocuments().then(([result, currentMessage]) => {
+            if (!active) return;
+            setError(null);
+            setItems(result);
+            setLoadFailed(false);
+            setTeamMessage(currentMessage ?? null);
+            onRequiredDocumentsReady?.(result.filter((item) => item.required).every((item) => item.status === "ACCEPTED"));
+            onItemsChange?.(result);
+        }).catch((cause) => {
+            if (!active) return;
+            setLoadFailed(true);
+            onRequiredDocumentsReady?.(false);
+            setError(describeError(cause) || t.load);
+        }).finally(() => {
+            if (active) setLoading(false);
+        });
+        return () => { active = false; };
+    }, [fetchDocuments, onRequiredDocumentsReady, onItemsChange, t.load]);
 
     function toIsoDate(value: string) {
         return value ? new Date(value + "T23:59:59").toISOString() : null;

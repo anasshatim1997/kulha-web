@@ -277,7 +277,7 @@ export function AdminConsole({locale,page}:{locale:SiteLocale;page:PageKey}){
     const [overview,setOverview]=useState<OverviewData|null>(null);const [queueFilter,setQueueFilter]=useState<QueueFilter>("all");
     const [docSummaries,setDocSummaries]=useState<Record<string,DocumentSummary>>({});
 
-    const [merchants,setMerchants]=useState<Page<Merchant>|null>(null);const [merchantStatus,setMerchantStatus]=useState("PENDING");const [merchantPage,setMerchantPage]=useState(()=>Math.max(0,Number(searchParams.get("page"))||0));const requestedMerchantId=useRef(page==="merchant-review"?searchParams.get("selected"):null);const [selectedMerchant,setSelectedMerchant]=useState<Merchant|null>(null);const [merchantAction,setMerchantAction]=useState<MerchantAction|null>(null);const [checks,setChecks]=useState([false,false,false]);const [documentsReady,setDocumentsReady]=useState<Record<string,boolean>>({});const [tabCounts,setTabCounts]=useState<Record<string,number|null>>({});const merchantRequest=useRef(0);
+    const [merchants,setMerchants]=useState<Page<Merchant>|null>(null);const [merchantStatus,setMerchantStatus]=useState("PENDING");const [merchantPage,setMerchantPage]=useState(()=>Math.max(0,Number(searchParams.get("page"))||0));const requestedMerchantId=useRef(page==="merchant-review"?searchParams.get("selected"):null);const [selectedMerchant,setSelectedMerchant]=useState<Merchant|null>(null);const [merchantAction,setMerchantAction]=useState<MerchantAction|null>(null);const [checks,setChecks]=useState([false,false,false]);const [documentsReady,setDocumentsReady]=useState<Record<string,boolean>>({});const [tabCounts,setTabCounts]=useState<Record<string,number|null>>({});
 
     const [offers,setOffers]=useState<Page<Offer>|null>(null);const [offerStatus,setOfferStatus]=useState("");const [offerPage,setOfferPage]=useState(()=>Math.max(0,Number(searchParams.get("page"))||0));const requestedOfferId=useRef(page==="offer-moderation"?searchParams.get("selected"):null);const [selectedOffer,setSelectedOffer]=useState<Offer|null>(null);const [offerAction,setOfferAction]=useState<OfferAction>("suspend");
 
@@ -338,8 +338,9 @@ export function AdminConsole({locale,page}:{locale:SiteLocale;page:PageKey}){
                 if(!active)return;
                 const lastPage=Math.max(0,Math.ceil(data.total/Math.max(1,data.size))-1);if(merchantPage>lastPage){setMerchantPage(lastPage);return;}
                 setMerchants(data);setFailed(false);
-                merchantRequest.current+=1;
-                setSelectedMerchant(data.items.find(item=>item.id===requestedMerchantId.current)??data.items[0]??null);requestedMerchantId.current=null;resetMerchantDecision();setLoading(false);
+                const chosenMerchant=data.items.find(item=>item.id===requestedMerchantId.current)??data.items[0]??null;
+                if(chosenMerchant)setDocumentsReady(current=>({...current,[chosenMerchant.id]:false}));
+                setSelectedMerchant(chosenMerchant);requestedMerchantId.current=null;resetMerchantDecision();setLoading(false);
                 const stats=await Promise.allSettled(merchantStatuses.map(status=>status===merchantStatus?Promise.resolve(data):api.get<Page<Merchant>>("/admin/merchants?status="+status+"&page=0&size=1")));
                 if(active)setTabCounts(Object.fromEntries(merchantStatuses.map((status,index)=>{const result=stats[index];return[status,result.status==="fulfilled"?result.value.total:null];})));
                 if(merchantStatus==="PENDING"||merchantStatus==="INFO_REQUIRED"){const summaries=await loadDocumentSummaries(data.items.map(item=>item.id));if(active)setDocSummaries(current=>({...current,...summaries}));}
@@ -402,7 +403,7 @@ export function AdminConsole({locale,page}:{locale:SiteLocale;page:PageKey}){
     /* The audit search is server-side; filtering again here would hide valid matches. */
     const auditItems=audit?.items??[];
 
-    async function handleLoadMerchant(id:string){const sequence=++merchantRequest.current;setWorking(true);setToast(null);try{const data=await api.get<Merchant>("/admin/merchants/"+id);if(sequence!==merchantRequest.current)return;setSelectedMerchant(data);resetMerchantDecision();}catch{warn(t.error);}finally{setWorking(false);}}
+    async function handleLoadMerchant(id:string){setWorking(true);setToast(null);setDocumentsReady(current=>({...current,[id]:false}));try{const data=await api.get<Merchant>("/admin/merchants/"+id);setSelectedMerchant(data);resetMerchantDecision();}catch{warn(t.error);}finally{setWorking(false);}}
     async function submitMerchant(){
         if(!selectedMerchant)return;if(!merchantAction||!reason.trim()){warn(t.needsReason);return;}if(merchantAction==="approve"&&!merchantDocumentsReady){warn(locale==="fr"?"Toutes les pièces obligatoires doivent être validées.":locale==="ar"?"يجب قبول جميع الوثائق الإلزامية أولاً.":"All required documents must be accepted first.");return;}if(merchantAction==="approve"&&checks.some(value=>!value)){warn(t.approveUnlocks);return;}setWorking(true);setToast(null);
         try{await api.post("/admin/merchants/"+selectedMerchant.id+"/"+merchantAction,{reason:reason.trim(),internalNote:internalNote.trim()});notify(s.saved);setReload(v=>v+1);setSelectedMerchant(null);resetMerchantDecision();}
@@ -414,7 +415,7 @@ export function AdminConsole({locale,page}:{locale:SiteLocale;page:PageKey}){
         try{await api.post("/admin/offers/"+selectedOffer.id+"/"+offerAction,{reason:reason.trim()});notify(s.saved);setReload(v=>v+1);setSelectedOffer(null);setReason("");}
         catch{warn(t.error);}finally{setWorking(false);}
     }
-    async function handleLoadCase(reference:string){const sequence=++caseRequest.current;setWorking(true);setDisclosure(null);setDisclosureReason("");setDraftMessage("");setSendToCustomer(true);try{const detail=await api.get<CaseDetail>("/admin/support-cases/"+reference);if(sequence!==caseRequest.current)return;setSelectedCase(detail);setReason("");}catch{warn(t.error);}finally{setWorking(false);}}
+    async function handleLoadCase(reference:string){setWorking(true);setDisclosure(null);setDisclosureReason("");setDraftMessage("");setSendToCustomer(true);try{const detail=await api.get<CaseDetail>("/admin/support-cases/"+reference);setSelectedCase(detail);setReason("");}catch{warn(t.error);}finally{setWorking(false);}}
     async function caseAction(action:string){if(!selectedCase)return;if(!reason.trim()){warn(t.saveReason);return;}setWorking(true);try{const reference=selectedCase.summary.reference;await api.post("/admin/support-cases/"+reference+"/actions",{action,reason:reason.trim()});notify(s.saved);await handleLoadCase(reference);requestedCaseReference.current=reference;setReload(v=>v+1);}catch{warn(t.error);}finally{setWorking(false);}}
     async function sendMessage(event:SyntheticEvent<HTMLFormElement>){event.preventDefault();if(!selectedCase||!draftMessage.trim())return;setWorking(true);try{await api.post("/admin/support-cases/"+selectedCase.summary.reference+"/messages",{message:draftMessage.trim(),sendToCustomer});setDraftMessage("");await handleLoadCase(selectedCase.summary.reference);notify(s.messageSaved);}catch{warn(t.error);}finally{setWorking(false);}}
     async function revealCustomer(){if(!selectedCase)return;if(!disclosureReason.trim()){warn(t.saveReason);return;}setWorking(true);try{const reference=selectedCase.summary.reference;const customer=await api.post<Customer>("/admin/support-cases/"+reference+"/reveal-customer",{reason:disclosureReason.trim()});setDisclosure({reference,customer});setDisclosureReason("");}catch{warn(t.error);}finally{setWorking(false);}}
@@ -643,7 +644,7 @@ export function AdminConsole({locale,page}:{locale:SiteLocale;page:PageKey}){
                     </div>
                 </header>
                 <div className={styles.queueList} data-testid="merchant-review-list">
-                    {merchantItems.map(item=>{const open=item.status==="PENDING"||item.status==="INFO_REQUIRED";const tag=open?docTag(docSummaries[item.id]):null;return <button key={item.id} type="button" className={styles.queueItem} aria-pressed={merchant?.id===item.id} onClick={()=>void handleLoadMerchant(item.id)}>
+                    {merchantItems.map(item=>{const open=item.status==="PENDING"||item.status==="INFO_REQUIRED";const tag=open?docTag(docSummaries[item.id]):null;return <button key={item.id} type="button" className={styles.queueItem} disabled={loading||working} aria-pressed={merchant?.id===item.id} onClick={()=>void handleLoadMerchant(item.id)}>
                         <strong>{item.name}</strong>
                         <small>{item.businessType} · {item.city} · {shortDate(item.createdAt)}</small>
                         <span className={styles.queueItemFoot}>{tag?pill(tag.label,tag.tone):pill(merchantLabel(item.status),merchantTone(item.status))}<span>{age(item.createdAt)}</span></span>
@@ -828,7 +829,7 @@ export function AdminConsole({locale,page}:{locale:SiteLocale;page:PageKey}){
                     </div>
                 </header>
                 <div className={styles.queueList} data-testid="support-case-list">
-                    {caseItems.map(item=>{const isFood=isFoodSafetyCase(item.category,item.subject,item.description);return <button key={item.reference} type="button" data-testid="support-case-row" className={styles.queueItem} data-urgent={isFood||undefined} aria-pressed={selectedReference===item.reference} onClick={()=>void handleLoadCase(item.reference)}>
+                    {caseItems.map(item=>{const isFood=isFoodSafetyCase(item.category,item.subject,item.description);return <button key={item.reference} type="button" data-testid="support-case-row" className={styles.queueItem} disabled={loading||working} data-urgent={isFood||undefined} aria-pressed={selectedReference===item.reference} onClick={()=>void handleLoadCase(item.reference)}>
                         <strong>{item.subject}</strong>
                         <small>{item.reference} · {item.merchantName||item.reservationReference||item.offerTitle||item.category}</small>
                         <span className={styles.queueItemFoot}>{isFood?pill(supportText.foodSafety,"bad"):item.priority==="HIGH"?pill(priorityLabel(item.priority),priorityTone(item.priority)):pill(caseStatusLabel(item.status),caseStatusTone(item.status))}<time dateTime={item.updatedAt}>{age(item.updatedAt)}</time></span>

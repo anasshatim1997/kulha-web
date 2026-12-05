@@ -62,9 +62,17 @@ export function MerchantTeamMessageCard({ message, locale }: { message: Merchant
 export function MerchantDocumentCenter({ locale, embedded = false, onWorkflowStatusChange, onTeamMessageChange }: { locale: SiteLocale; embedded?: boolean; onWorkflowStatusChange?: (status: "LOADING" | "ERROR" | "ACTION_REQUIRED" | "RECEIVED" | "ACCEPTED") => void; onTeamMessageChange?: (message: MerchantTeamMessage | null) => void }) {
   const t=text[locale], [documents,setDocuments]=useState<Requirement[]>([]), [selection,setSelection]=useState<Record<string,Selection>>({});
   const [loading,setLoading]=useState(true), [error,setError]=useState(""), [sending,setSending]=useState(false), [notice,setNotice]=useState("");
-  const refresh=useCallback(async()=>{try{const [items,message]=await Promise.all([api.get<Requirement[]>("/merchants/me/documents"),api.get<MerchantTeamMessage|undefined>("/merchants/me/document-message").catch(()=>undefined)]);setDocuments(items);setError("");onTeamMessageChange?.(message??null);}catch(e){setError(describeError(e)||t.error);}finally{setLoading(false);}},[onTeamMessageChange,t.error]);
+  const fetchDocumentData=useCallback(()=>Promise.all([api.get<Requirement[]>("/merchants/me/documents"),api.get<MerchantTeamMessage|undefined>("/merchants/me/document-message").catch(()=>undefined)]),[]);
+  const refresh=useCallback(async()=>{try{const [items,message]=await fetchDocumentData();setDocuments(items);setError("");onTeamMessageChange?.(message??null);}catch(e){setError(describeError(e)||t.error);}finally{setLoading(false);}},[fetchDocumentData,onTeamMessageChange,t.error]);
   const retryRefresh=()=>{setError("");setLoading(true);void refresh();};
-  useEffect(()=>{void refresh();},[refresh]);
+  useEffect(()=>{
+    let active=true;
+    fetchDocumentData().then(([items,message])=>{
+      if(!active)return;
+      setDocuments(items);setError("");onTeamMessageChange?.(message??null);
+    }).catch(e=>{if(active)setError(describeError(e)||t.error);}).finally(()=>{if(active)setLoading(false);});
+    return()=>{active=false;};
+  },[fetchDocumentData,onTeamMessageChange,t.error]);
   const actionable=documents.filter(d=>d.status==="REQUESTED" && d.code!=="PATENT");
   const received=documents.filter(d=>d.code!=="PATENT" && (d.status==="SUBMITTED" || d.status==="ACCEPTED")).length;
   const completeIds=useMemo(()=>actionable.filter(d=>d.code==="CNIE"?(Boolean(selection[d.id]?.file&&mime(selection[d.id]!.file! )==="application/pdf")||Boolean(selection[d.id]?.front&&selection[d.id]?.back)):Boolean(selection[d.id]?.file)).map(d=>d.id),[actionable,selection]);
