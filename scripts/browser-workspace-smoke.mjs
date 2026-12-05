@@ -1,9 +1,9 @@
 import {createServer} from "node:http";
 import {createServer as createNetServer} from "node:net";
 import {spawn, spawnSync} from "node:child_process";
-import {mkdirSync} from "node:fs";
-import {join} from "node:path";
-
+import {mkdirSync, realpathSync} from "node:fs";
+import {dirname, join} from "node:path";
+import {pathToFileURL} from "node:url";
 
 // Pick a free port for the Next.js app so a stale `next start` on 3000 can never be tested by accident.
 // Set SMOKE_APP_PORT to force a specific port.
@@ -405,6 +405,14 @@ async function loginContext(browser, token, viewport = { width: 390, height: 844
     await page.close();
     return context;
 }
+// Queue pages show the sidebar as an icon rail that opens over the page (258px) while the pointer is over it. A pointer
+// left at (0, 0), which is where a fresh headless Chromium page starts and which sits on the sidebar, keeps it open, and the
+// open sidebar covers the first queue column. Playwright checks what is under the click point BEFORE it moves the mouse,
+// so such a click would wait forever with "<nav> intercepts pointer events". Park the pointer over the middle of the
+// content (clear of the sidebar in both LTR and RTL) before interacting with admin pages.
+async function parkPointerAwayFromSidebar(page, size) {
+    await page.mouse.move(Math.round(size.width / 2), Math.round(size.height / 2));
+}
 // Today page deep links. The urgent food-safety spotlight renders "Open case" / "Review offer" buttons that point at the
 // same ?page= URLs as the queue rows but have no title <strong>, and they come first in the DOM. Only queue rows (and the
 // aside "Review" buttons next to a <strong>) carry the record title, so pick the first link that actually contains one.
@@ -568,7 +576,7 @@ async function openMerchantVerifyMode(page) {
     await page.getByTestId("merchant-review-decision").waitFor({ state: "visible" });
     return panel;
 }
-async function setOfferViewMode(page) {
+async function setOfferViewMode(page, mode) {
     // The offer panel no longer toggles between read and write: facts, evidence and the decision form are always shown.
     const panel = page.getByTestId("offer-detail-panel");
     await panel.waitFor({ state: "visible" });
@@ -649,7 +657,7 @@ async function assertOfferDecisionAccessible(page, width, height) {
     const fmt = value => Number.isFinite(value) ? value.toFixed(1) : String(value);
 
     // ---- Read mode: offer facts, food safety and evidence scroll independently.
-    await setOfferViewMode(page);
+    await setOfferViewMode(page, "read");
     const read = await page.evaluate(() => {
         const q = id => document.querySelector(`[data-testid="${id}"]`);
         const box = element => {
@@ -704,7 +712,7 @@ async function assertOfferDecisionAccessible(page, width, height) {
     }
 
     // ---- Write mode: reason + decision controls must be legible and reachable.
-    await setOfferViewMode(page);
+    await setOfferViewMode(page, "write");
     const write = await page.evaluate(() => {
         const q = id => document.querySelector(`[data-testid="${id}"]`);
         const font = element => element ? Number.parseFloat(getComputedStyle(element).fontSize) : null;
@@ -747,7 +755,7 @@ async function assertOfferDecisionAccessible(page, width, height) {
         await page.screenshot({ path: `artifacts/browser-screenshots/FAIL-offer-${width}x${height}.png`, animations: "disabled" });
         throw new Error(`Offer decision failed at ${width}x${height}:\n- ${failures.join("\n- ")}`);
     }
-    await setOfferViewMode(page);
+    await setOfferViewMode(page, "read");
     process.stdout.write(`PASS offer read + write layout ${width}x${height}\n`);
 }
 async function assertSupportTimelineVisible(page, width, height) {
@@ -968,6 +976,7 @@ try {
             await page.setViewportSize(size);
             const reservationRequestCount = requests.filter(item => item.path === "/reservations").length;
             await page.goto(origin + route.path, { waitUntil: "networkidle", timeout: 30000 });
+            if (route.adminPage) await parkPointerAwayFromSidebar(page, size);
             try {
                 const headingLocator = route.adminPage
                     ? page.getByRole("heading", { level: 1, name: route.heading, exact: true }).first()
@@ -1230,7 +1239,7 @@ try {
         const context = await loginContext(browser, "admin-token", { width: 1366, height: 768 });
         const page = await context.newPage();
         await page.goto(origin + "/en/admin/offer-moderation", { waitUntil: "networkidle" });
-        await setOfferViewMode(page);
+        await setOfferViewMode(page, "write");
         const inlineOffer = page.getByTestId("offer-write-pane");
         await inlineOffer.locator('[data-action="suspend"]').click();
         await inlineOffer.getByLabel("Reason (required)").fill("Allergen information needs verification.");
