@@ -1,8 +1,7 @@
 "use client";
 
-import Link from "next/link";
-import { usePathname } from "next/navigation";
-import { useEffect, useState, type FormEvent, type ReactNode } from "react";
+import { usePathname, useRouter } from "next/navigation";
+import { useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
 import { useSession } from "@/components/session/SessionProvider";
 import { useToast } from "@/components/feedback/ToastProvider";
 import { Alert } from "@/components/ui/Alert";
@@ -11,14 +10,16 @@ import { ApiError, api } from "@/lib/api/client";
 import { describeError } from "@/lib/api/errors";
 import { CustomerPreview, formatPreviewHours } from "@/components/merchant/shop-setup/CustomerPreview";
 import { MerchantConsole } from "@/components/merchant/MerchantConsole";
+import { PendingReview } from "@/components/merchant/shop-setup/PendingReview";
 import { SetupStepper } from "@/components/merchant/shop-setup/SetupStepper";
 import { WeekHoursEditor } from "@/components/merchant/shop-setup/WeekHoursEditor";
 import styles from "@/components/merchant/shop-setup/ShopSetup.module.css";
 import { merchantCopy } from "@/lib/i18n/merchant-copy";
 import { shopSetupCopy } from "@/lib/i18n/shop-setup-copy";
-import { defaultWeek, describeStoredHours, parseWeek, serializeWeek, validateWeek, type DayKey, type WeekSchedule } from "@/lib/merchant/opening-hours";
+import { defaultWeek, parseWeek, serializeWeek, validateWeek, type DayKey, type WeekSchedule } from "@/lib/merchant/opening-hours";
 import { localeFromPath, localePath } from "@/lib/navigation";
 import type { SiteLocale } from "@/lib/i18n/site-copy";
+import { isValidMoroccanPhone } from "@/lib/validation/phone";
 
 type BusinessType = "BAKERY" | "CAFE" | "RESTAURANT" | "SUPERMARKET" | "OTHER";
 type MerchantStatus = "PENDING" | "APPROVED" | "REJECTED" | "INFO_REQUIRED" | "SUSPENDED";
@@ -49,7 +50,7 @@ const businessTypes: BusinessType[] = ["BAKERY", "CAFE", "RESTAURANT", "SUPERMAR
 const fieldIds: Record<FieldKey, string> = {
     name: "merchant-name", address: "merchant-address", city: "merchant-city", district: "merchant-district", phone: "merchant-phone", openingHours: "merchant-hours",
 };
-const STEP_FIELDS: FieldKey[][] = [["name"], ["address", "city", "phone"], ["openingHours"]];
+const STEP_FIELDS: FieldKey[][] = [["name"], ["address", "city", "phone"], ["openingHours"], []];
 const LAST_STEP = STEP_FIELDS.length - 1;
 
 function validate(values: MerchantFormValues, t: Copy): { errors: FormErrors; hoursDay?: DayKey } {
@@ -60,7 +61,7 @@ function validate(values: MerchantFormValues, t: Copy): { errors: FormErrors; ho
     if (!values.city.trim() || values.city.length > 80) errors.city = t.required;
     if (values.district.length > 80) errors.district = t.required;
     if (!values.phone.trim() || values.phone.length > 30) errors.phone = t.required;
-    else if (!/^[+0-9 ()-]{6,30}$/.test(values.phone.trim())) errors.phone = t.phoneError;
+    else if (!isValidMoroccanPhone(values.phone)) errors.phone = t.phoneError;
     const problem = validateWeek(values.hours);
     if (problem) {
         if (problem.code === "none") errors.openingHours = t.hoursNone;
@@ -102,77 +103,29 @@ function Shell({ locale, children }: { locale: SiteLocale; children: ReactNode }
     return <div className="mw-shell" dir={locale === "ar" ? "rtl" : "ltr"}>{children}</div>;
 }
 
-function CheckIcon() {
-    return (
-        <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-            <path d="m5 12.5 4.5 4.5L19 7.5" />
-        </svg>
-    );
-}
-
-function Tracker({ t, current, alert = false, detail }: { t: Copy; current: 1 | 2 | 3; alert?: boolean; detail?: ReactNode }) {
-    const steps = [
-        [t.trackSend, t.trackSendBody],
-        [t.trackReview, t.trackReviewBody],
-        [t.trackPublish, t.trackPublishBody],
-    ] as const;
-    return (
-        <ol className="mw-tracker" aria-label={t.trackerLabel}>
-            {steps.map(([title, body], index) => {
-                const number = index + 1;
-                const done = number < current;
-                const active = number === current;
-                const stateClass = done ? "mw-step-done" : active ? (alert ? "mw-step-alert" : "mw-step-current") : "";
-                return (
-                    <li key={title} className={`mw-step ${stateClass}`} aria-current={active ? "step" : undefined}>
-                        <span className="mw-step-mark" aria-hidden="true">{done ? <CheckIcon /> : active && alert ? "!" : number}</span>
-                        <div className="mw-step-text"><strong>{title}</strong>{active && detail ? detail : <span>{body}</span>}</div>
-                    </li>
-                );
-            })}
-        </ol>
-    );
-}
-
-function Aside({ title, body, children }: { title: string; body?: string; children: ReactNode }) {
-    return (
-        <aside className="mw-aside">
-            <div className="mw-aside-top">
-                <h2 className="mw-aside-title">{title}</h2>
-            </div>
-            {body && <p className="mw-aside-body">{body}</p>}
-            {children}
-        </aside>
-    );
-}
-
 function describedBy(id: string, hint?: string, error?: string) {
     return [error ? `${id}-error` : hint ? `${id}-hint` : null].filter(Boolean).join(" ") || undefined;
 }
 
-function Details({ merchant, t, wide = false }: { merchant: MerchantRecord; t: Copy; wide?: boolean }) {
-    return (
-        <dl className={`mw-details${wide ? " mw-details-row" : ""}`}>
-            <div><dt>{t.type}</dt><dd>{t.types[merchant.businessType]}</dd></div>
-            <div><dt>{t.city}</dt><dd>{merchant.city}</dd></div>
-            {merchant.district && <div><dt>{t.district}</dt><dd>{merchant.district}</dd></div>}
-            <div className="mw-details-wide"><dt>{t.address}</dt><dd>{merchant.address}</dd></div>
-            <div><dt>{t.phone}</dt><dd>{merchant.phone}</dd></div>
-            <div className="mw-details-hours"><dt>{t.openingHours}</dt><dd>{describeStoredHours(merchant.openingHours, t.daysShort, t.hoursClosed)}</dd></div>
-        </dl>
-    );
-}
-
 export function MerchantApplicationPanel() {
     const pathname = usePathname();
+    const router = useRouter();
     const locale = localeFromPath(pathname) as SiteLocale;
     const t: Copy = merchantCopy[locale];
-    const { state } = useSession();
+    const { state, reload } = useSession();
     const toast = useToast();
     const user = state.status === "authenticated" ? state.user : null;
     const [merchant, setMerchant] = useState<MerchantRecord | null>(null);
     const [values, setValues] = useState<MerchantFormValues>(emptyValues);
     const [step, setStep] = useState(0);
+    // The tracking screen is the default for an existing application; the form comes back when the owner asks to edit details.
+    const [editingInfo, setEditingInfo] = useState(false);
+    const stepHeadingRef = useRef<HTMLHeadingElement>(null);
+    const previousStepRef = useRef(step);
+    const approvalRefreshRef = useRef<string | null>(null);
+    const approvalTransitionRef = useRef(false);
+    const approvalRedirectTimerRef = useRef<number | null>(null);
+    const [approvalTransition, setApprovalTransition] = useState(false);
     const [direction, setDirection] = useState<"forward" | "back">("forward");
     const [hoursTouched, setHoursTouched] = useState(false);
     const [hoursErrorDay, setHoursErrorDay] = useState<DayKey | undefined>(undefined);
@@ -180,6 +133,7 @@ export function MerchantApplicationPanel() {
     const [settledKey, setSettledKey] = useState<string | null>(null);
     const [loadFailure, setLoadFailure] = useState<{ key: string; message: string } | null>(null);
     const [submitting, setSubmitting] = useState(false);
+    const [identityDocument, setIdentityDocument] = useState<File | null>(null);
     const [resending, setResending] = useState(false);
     const [fieldError, setFieldError] = useState<string | null>(null);
     const [errors, setErrors] = useState<FormErrors>({});
@@ -190,11 +144,32 @@ export function MerchantApplicationPanel() {
     // Loading state is derived from "which request has settled" instead of being toggled inside the
     // effect, so a retry (reloadKey) or a different user automatically counts as loading again.
     const userId = user?.id ?? null;
+    const merchantId = merchant?.id ?? null;
+    const merchantStatus = merchant?.status ?? null;
+    const userHasMerchantRole = user?.roles.some(role => ["MERCHANT", "MERCHANT_OWNER"].includes(role)) ?? false;
     const emailVerified = Boolean(user?.emailVerified);
     const canLoad = state.status !== "loading" && userId !== null && emailVerified;
     const requestKey = canLoad ? `${userId}:${reloadKey}` : null;
     const loading = requestKey !== null && settledKey !== requestKey;
     const loadError = requestKey !== null && loadFailure?.key === requestKey ? loadFailure.message : null;
+
+    useEffect(() => () => {
+        if (approvalRedirectTimerRef.current !== null) window.clearTimeout(approvalRedirectTimerRef.current);
+    }, []);
+
+    useEffect(() => {
+        if (previousStepRef.current === step) return;
+        previousStepRef.current = step;
+        stepHeadingRef.current?.focus();
+    }, [step]);
+
+    useEffect(() => {
+        if (!merchantId || merchantStatus !== "APPROVED" || !userId || approvalTransitionRef.current) return;
+        if (userHasMerchantRole) return;
+        if (approvalRefreshRef.current === merchantId) return;
+        approvalRefreshRef.current = merchantId;
+        void reload();
+    }, [merchantId, merchantStatus, userId, userHasMerchantRole, reload]);
 
     useEffect(() => {
         if (requestKey === null) return;
@@ -230,6 +205,47 @@ export function MerchantApplicationPanel() {
             .finally(() => { if (active) setSettledKey(requestKey); });
         return () => { active = false; };
     }, [requestKey]);
+
+    useEffect(() => {
+        if (!merchantId || merchantStatus !== "PENDING" || !userId) return;
+        const stream = new EventSource("/api/bff/merchants/me/events");
+        const onStatus = (event: Event) => {
+            const payload = JSON.parse((event as MessageEvent<string>).data) as { status?: string };
+            if (payload.status !== "APPROVED" || approvalTransitionRef.current) return;
+            approvalTransitionRef.current = true;
+            void (async () => {
+                try {
+                    const latest = await api.get<MerchantRecord>("/merchants/me");
+                    if (latest.status !== "APPROVED") {
+                        setMerchant(latest);
+                        approvalTransitionRef.current = false;
+                        return;
+                    }
+                    setApprovalTransition(true);
+                    setMerchant(latest);
+                    await reload();
+                    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+                    approvalRedirectTimerRef.current = window.setTimeout(() => {
+                        const dashboard = localePath(locale, "/merchant/dashboard");
+                        if (window.location.pathname.replace(/\/+$/, "") === dashboard) {
+                            // Already on the workspace route: a same-URL replace would not remount this panel.
+                            setApprovalTransition(false);
+                            return;
+                        }
+                        window.dispatchEvent(new Event("kulha:navigation-start"));
+                        router.replace(dashboard);
+                    }, reducedMotion ? 0 : 1800);
+                } catch {
+                    approvalTransitionRef.current = false;
+                }
+            })();
+        };
+        stream.addEventListener("merchant-status", onStatus);
+        return () => {
+            stream.removeEventListener("merchant-status", onStatus);
+            stream.close();
+        };
+    }, [merchantId, merchantStatus, userId, locale, reload, router]);
 
     async function resendVerification() {
         if (!user) return;
@@ -308,12 +324,16 @@ export function MerchantApplicationPanel() {
         if (typeof window !== "undefined") window.scrollTo({ top: 0, behavior: "smooth" });
     }
 
+    // While correcting details the documents are handled on their own screen, so the form stops before the identity step.
+    const detailsOnly = merchant !== null && merchant.status !== "REJECTED";
+    const lastStep = detailsOnly ? LAST_STEP - 1 : LAST_STEP;
+
     function checkStep(index: number): boolean {
         const { errors: found, hoursDay } = validate(values, t);
         const stepErrors: FormErrors = {};
         for (const key of STEP_FIELDS[index]) if (found[key]) stepErrors[key] = found[key];
         setErrors(stepErrors);
-        setHoursErrorDay(index === LAST_STEP ? hoursDay : undefined);
+        setHoursErrorDay(STEP_FIELDS[index].includes("openingHours") ? hoursDay : undefined);
         const firstInvalid = STEP_FIELDS[index].find((key) => stepErrors[key]);
         if (firstInvalid) {
             document.getElementById(fieldIds[firstInvalid])?.focus();
@@ -326,13 +346,27 @@ export function MerchantApplicationPanel() {
         event.preventDefault();
         setFieldError(null);
         if (!checkStep(step)) return;
-        if (step < LAST_STEP) {
+        if (step === LAST_STEP && !detailsOnly && identityDocument && (!["image/jpeg", "image/png", "application/pdf"].includes(identityDocument.type) || identityDocument.size > 10 * 1024 * 1024)) {
+            setFieldError(pick(locale, "Choose a JPG, PNG or PDF file no larger than 10 MB.", "Choisissez un fichier JPG, PNG ou PDF de 10 Mo maximum.", "اختر ملف JPG أو PNG أو PDF لا يتجاوز 10 ميغابايت."));
+            return;
+        }
+        if (step < lastStep) {
             goTo(step + 1);
             return;
         }
 
         setSubmitting(true);
         try {
+            let identityRequest: { id: string; documentType: string; status: string } | undefined;
+            if (merchant && !detailsOnly) {
+                const requests = await api.get<Array<{ id: string; documentType: string; status: string }>>("/merchants/me/document-requests");
+                identityRequest = requests.find(item => item.documentType === "CNIE" && ["REQUESTED", "REUPLOAD_REQUIRED", "SUBMITTED", "VERIFIED"].includes(item.status));
+            }
+            const requiresIdentityUpload = !detailsOnly && (!identityRequest || ["REQUESTED", "REUPLOAD_REQUIRED"].includes(identityRequest.status));
+            if (requiresIdentityUpload && !identityDocument) {
+                setFieldError(pick(locale, "Please upload a clear copy of your valid national identity card.", "Veuillez joindre une copie nette et valide de votre carte nationale d’identité.", "يرجى إرفاق نسخة واضحة وسارية من بطاقتك الوطنية."));
+                return;
+            }
             const payload = {
                 name: values.name.trim(),
                 businessType: values.businessType,
@@ -349,8 +383,25 @@ export function MerchantApplicationPanel() {
                 ? await api.put<MerchantRecord>("/merchants/me", payload)
                 : await api.post<MerchantRecord>("/merchants/apply", payload);
             setMerchant(saved);
+            if (!detailsOnly && !identityRequest) {
+                identityRequest = await api.post<{ id: string; documentType: string; status: string }>("/merchants/me/document-requests", {
+                    documentType: "CNIE",
+                    description: pick(locale, "Please provide a clear, valid copy of both sides of your national identity card (CNIE). Make sure your photo, full name and card number are readable.", "Merci de transmettre une copie recto-verso, nette et en cours de validité de votre carte nationale d’identité (CNIE). Veillez à ce que votre photo, votre nom complet et le numéro de la carte soient parfaitement lisibles.", "يرجى إرسال نسخة واضحة وسارية من وجهي البطاقة الوطنية للتعريف (CNIE)، مع التأكد من وضوح الصورة والاسم الكامل ورقم البطاقة.")
+                });
+            }
+            if (identityRequest && ["REQUESTED", "REUPLOAD_REQUIRED"].includes(identityRequest.status)) {
+                const body = new FormData();
+                body.append("file", identityDocument as File);
+                const upload = await fetch("/api/bff/merchants/me/document-requests/" + identityRequest.id + "/documents", { method: "POST", body });
+                if (!upload.ok) throw new Error(pick(locale, "Your application was saved, but the identity document could not be uploaded. You can retry it from your review page.", "Votre dossier a été enregistré, mais la pièce d’identité n’a pas pu être envoyée. Vous pourrez réessayer depuis la page de suivi.", "تم حفظ طلبك، لكن تعذر إرسال وثيقة الهوية. يمكنك إعادة المحاولة من صفحة متابعة الطلب."));
+            }
             setFieldError(null);
             toast.success({ title: t.sentTitle, description: t.sentBody });
+            if (detailsOnly) {
+                // Back to the documents screen, which shows whatever status the team has now.
+                setEditingInfo(false);
+                setStep(0);
+            }
         } catch (error) {
             const detail = describeError(error, { 403: t.verifyBody, 409: t.loadError });
             setFieldError(detail);
@@ -408,56 +459,54 @@ export function MerchantApplicationPanel() {
         );
     }
 
-    if (merchant && merchant.status === "APPROVED") {
-        return <MerchantConsole locale={locale} page="dashboard" shop={{ name: merchant.name, city: merchant.city }} />;
-    }
-
-    if (merchant && merchant.status !== "REJECTED" && merchant.status !== "INFO_REQUIRED") {
-        const suspended = merchant.status === "SUSPENDED";
+    // The live approval hand-off must be checked first: the event handler sets
+    // approvalTransition and merchant (status APPROVED) together, so testing the
+    // APPROVED status first would skip this screen and jump straight to the console.
+    if (approvalTransition) {
         return (
-            <Shell key="pending" locale={locale}>
-                <header className={`mw-head mw-rise`}>
-                    <h1 className="mw-title">{suspended ? t.suspendedTitle : t.pendingTitle}</h1>
-                    <p className="mw-lead">{suspended ? t.suspendedBody : t.pendingBody}</p>
-                </header>
-                <div className="mw-grid">
-                    <div className={`mw-aside-slot mw-slide-in`}>
-                        <Aside title={t.trackerLabel}>
-                            <Tracker t={t} current={2} alert={suspended} />
-                        </Aside>
-                    </div>
-                    <section className={`mw-card mw-rise`} style={{ animationDelay: "120ms" }}>
-                        <div className="mw-card-head-row">
-                            <h2 className="mw-card-title">{merchant.name}</h2>
-                            <span className="mw-pill">{t.statuses[merchant.status]}</span>
-                        </div>
-                        {merchant.decisionReason && <p className="mw-reason"><strong>{t.reason}:</strong> {merchant.decisionReason}</p>}
-                        <Details merchant={merchant} t={t} />
-                        <Link href={localePath(locale, "/account")} className="mw-back-link">{t.workspaceBack}</Link>
-                    </section>
-                </div>
+            <Shell key="approved" locale={locale}>
+                <section className={`mw-card mw-card-centered ${styles.approvalState}`} role="status" aria-live="polite">
+                    <span className={styles.approvalMark} aria-hidden="true">
+                        <svg viewBox="0 0 64 64" fill="none"><circle cx="32" cy="32" r="29" /><path d="m17 33 10 10 21-23" /></svg>
+                    </span>
+                    <h1 className="mw-card-title">{pick(locale, "Your shop is approved", "Votre commerce est approuvé", "تمت الموافقة على متجرك")}</h1>
+                    <p className="mw-card-lead">{pick(locale, "Everything is ready. Opening your merchant workspace…", "Tout est prêt. Ouverture de votre espace commerçant…", "كل شيء جاهز. جارٍ فتح مساحة التاجر…")}</p>
+                </section>
             </Shell>
         );
     }
 
+    if (merchant && merchant.status === "APPROVED") {
+        return <MerchantConsole locale={locale} page="dashboard" shop={{ name: merchant.name, city: merchant.city }} />;
+    }
+
+    const showDocuments = merchant && (merchant.status === "SUSPENDED" || ((merchant.status === "PENDING" || merchant.status === "INFO_REQUIRED") && !editingInfo));
+    if (merchant && showDocuments) {
+        const edit = merchant.status === "SUSPENDED" ? undefined : () => { setStep(0); setEditingInfo(true); window.scrollTo({ top: 0 }); };
+        return <PendingReview key="pending" locale={locale} merchant={merchant} t={t} onEdit={edit} />;
+    }
+
     const copy = shopSetupCopy[locale];
-    const isLast = step === LAST_STEP;
+    const isLast = step === lastStep;
+    const identityStepTitle = pick(locale, "Identity document", "Pièce d’identité", "وثيقة الهوية");
+    const identityStepLead = pick(locale, "Send a clear, valid copy of your national identity card before submitting your application.", "Transmettez une copie nette et en cours de validité de votre carte nationale d’identité avant l’envoi du dossier.", "أرسل نسخة واضحة وسارية من بطاقتك الوطنية قبل تقديم الطلب.");
     const stepHeadings = [
         [copy.shopTitle, copy.shopLead],
         [copy.locationTitle, copy.locationLead],
         [copy.hoursTitle, copy.hoursLead],
+        [identityStepTitle, identityStepLead],
     ] as const;
     const previewMeta = [copy.types[values.businessType], values.city.trim()].filter(Boolean).join(" · ");
     const previewHours = hoursTouched || isLast ? formatPreviewHours(values.hours, t.daysShort, t.hoursClosed) : null;
 
     return (
-        <div key="form" className={styles.page} dir={locale === "ar" ? "rtl" : "ltr"}>
+        <div key="form" className={styles.page} dir={locale === "ar" ? "rtl" : "ltr"} data-testid="merchant-application">
             <header className={styles.head}>
                 <h1>{copy.title}</h1>
                 <p>{copy.lead}</p>
             </header>
 
-            <SetupStepper label={copy.stepperLabel} steps={copy.steps} current={step} onGoTo={goTo} />
+            <SetupStepper label={copy.stepperLabel} steps={detailsOnly ? [...copy.steps] : [...copy.steps, identityStepTitle]} current={step} onGoTo={goTo} />
 
             <div className={styles.layout}>
                 <section className={styles.card} aria-labelledby="merchant-form-title">
@@ -467,11 +516,17 @@ export function MerchantApplicationPanel() {
                         </Alert>
                     )}
                     {fieldError && <Alert tone="error">{fieldError}</Alert>}
+                    {detailsOnly && (
+                        <button type="button" className={styles.back} onClick={() => { setEditingInfo(false); setFieldError(null); }}>
+                            <svg className={styles.backIcon} viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m15 5-7 7 7 7" /></svg>
+                            {pick(locale, "Back to my application", "Retour à mon dossier", "العودة إلى ملفي")}
+                        </button>
+                    )}
 
-                    <form onSubmit={onSubmit} noValidate className={styles.form}>
+                    <form onSubmit={onSubmit} noValidate className={styles.form} data-testid="merchant-application-form">
                         <div key={step} className={`${styles.pane}${direction === "back" ? ` ${styles.paneBack}` : ""}`}>
                             <div className={styles.cardHead}>
-                                <h2 id="merchant-form-title">{stepHeadings[step][0]}</h2>
+                                <h2 id="merchant-form-title" ref={stepHeadingRef} tabIndex={-1}>{stepHeadings[step][0]}</h2>
                                 <p>{stepHeadings[step][1]}</p>
                             </div>
 
@@ -486,7 +541,30 @@ export function MerchantApplicationPanel() {
                                         <span id="merchant-type-label" className={styles.label}>{copy.businessType}</span>
                                         <div className={styles.chips}>
                                             {businessTypes.map((type) => (
-                                                <button key={type} type="button" role="radio" aria-checked={values.businessType === type} className={styles.chip} onClick={() => setValues((current) => ({ ...current, businessType: type }))}>
+                                                <button
+                                                    key={type}
+                                                    id={`merchant-type-${type}`}
+                                                    type="button"
+                                                    role="radio"
+                                                    aria-checked={values.businessType === type}
+                                                    tabIndex={values.businessType === type ? 0 : -1}
+                                                    className={styles.chip}
+                                                    onClick={() => setValues((current) => ({ ...current, businessType: type }))}
+                                                    onKeyDown={(event) => {
+                                                        const currentIndex = businessTypes.indexOf(type);
+                                                        let nextIndex: number | null = null;
+                                                        if (event.key === "Home") nextIndex = 0;
+                                                        else if (event.key === "End") nextIndex = businessTypes.length - 1;
+                                                        else if (event.key === "ArrowRight") nextIndex = (currentIndex + (locale === "ar" ? -1 : 1) + businessTypes.length) % businessTypes.length;
+                                                        else if (event.key === "ArrowLeft") nextIndex = (currentIndex + (locale === "ar" ? 1 : -1) + businessTypes.length) % businessTypes.length;
+                                                        if (nextIndex !== null) {
+                                                            event.preventDefault();
+                                                            const nextType = businessTypes[nextIndex];
+                                                            setValues((current) => ({ ...current, businessType: nextType }));
+                                                            document.getElementById(`merchant-type-${nextType}`)?.focus();
+                                                        }
+                                                    }}
+                                                >
                                                     {copy.types[type]}
                                                 </button>
                                             ))}
@@ -526,6 +604,56 @@ export function MerchantApplicationPanel() {
                                         </div>
                                     </div>
                                 </>
+                            )}
+
+                            {step === 3 && (
+                                <div className={styles.field}>
+                                    <div className={styles.uploadHeading}>
+                                        <div>
+                                            <label htmlFor="merchant-cnie" className={styles.label}>{pick(locale, "National identity card (CNIE)", "Carte nationale d’identité (CNIE)", "البطاقة الوطنية للتعريف (CNIE)")}</label>
+                                            <p className={styles.uploadLead}>{pick(locale, "One clear, valid document. Your photo, full name and card number must be readable.", "Un document net et en cours de validité. Votre photo, votre nom complet et le numéro de la carte doivent être lisibles.", "وثيقة واضحة وسارية. يجب أن تكون الصورة والاسم الكامل ورقم البطاقة مقروءة.")}</p>
+                                        </div>
+                                        <span className={styles.uploadRequired}>{pick(locale, "Required", "Obligatoire", "مطلوب")}</span>
+                                    </div>
+                                    <div className={styles.uploadZone}>
+                                        <div className={styles.uploadSymbol} aria-hidden="true">
+                                            <svg viewBox="0 0 32 32" width="30" height="30" fill="none">
+                                                <path d="M16 21V5m0 0-6 6m6-6 6 6M6 20v6h20v-6" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"/>
+                                            </svg>
+                                        </div>
+                                        <strong>{identityDocument ? identityDocument.name : pick(locale, "Choose your CNIE file", "Choisissez votre fichier CNIE", "اختر ملف بطاقتك الوطنية")}</strong>
+                                        <p>{pick(locale, "PDF or image · maximum 10 MB", "PDF ou image · 10 Mo maximum", "PDF أو صورة · 10 ميغابايت كحد أقصى")}</p>
+                                        <input
+                                            id="merchant-cnie"
+                                            name="identityDocument"
+                                            type="file"
+                                            accept="image/jpeg,image/png,application/pdf"
+                                            className={styles.uploadInput}
+                                            onChange={event => {
+                                                const file = event.target.files?.[0] ?? null;
+                                                if (file && file.size > 10 * 1024 * 1024) {
+                                                    setIdentityDocument(null);
+                                                    setFieldError(pick(locale, "The file must be 10 MB or smaller.", "Le fichier ne doit pas dépasser 10 Mo.", "يجب ألا يتجاوز حجم الملف 10 ميغابايت."));
+                                                    event.target.value = "";
+                                                    return;
+                                                }
+                                                setIdentityDocument(file);
+                                                setFieldError(null);
+                                            }}
+                                            aria-describedby="merchant-cnie-hint"
+                                        />
+                                        {identityDocument && (
+                                            <div className={styles.uploadFileMeta}>
+                                                <span>{identityDocument.type === "application/pdf" ? "PDF" : "IMG"}</span>
+                                                <div><strong>{identityDocument.name}</strong><small>{(identityDocument.size / (1024 * 1024)).toFixed(1)} MB</small></div>
+                                                <button type="button" onClick={() => { setIdentityDocument(null); const input = document.getElementById("merchant-cnie") as HTMLInputElement | null; if (input) input.value = ""; }}>{pick(locale, "Remove", "Retirer", "إزالة")}</button>
+                                            </div>
+                                        )}
+                                    </div>
+                                    <p id="merchant-cnie-hint" className={styles.uploadHint}>{pick(locale, "For both sides, upload one PDF containing the front and back, or a clear scan showing both sides. JPG, PNG or PDF · 10 MB maximum.", "Pour les deux faces, transmettez un seul PDF contenant le recto et le verso, ou un scan net montrant les deux faces. JPG, PNG ou PDF · 10 Mo maximum.", "لإرسال الوجهين، حمّل ملف PDF واحداً يتضمن الوجهين أو نسخة ممسوحة ضوئياً واضحة لكليهما. JPG أو PNG أو PDF · 10 ميغابايت كحد أقصى.")}</p>
+                                    <p className={styles.uploadPrivacy}>{pick(locale, "Your document is encrypted in storage and visible only to authorized verification staff.", "Votre document est stocké de manière sécurisée et visible uniquement par l’équipe habilitée à la vérification.", "يتم تخزين وثيقتك بشكل آمن ولا يطلع عليها إلا فريق التحقق المخوّل.")}</p>
+                                    <p className={styles.uploadHint}>{pick(locale, "If your CNIE is already submitted and no new copy was requested, you do not need to upload it again.", "Si votre CNIE a déjà été transmise et qu’aucun nouvel envoi n’a été demandé, vous n’avez pas besoin de la joindre à nouveau.", "إذا سبق لك إرسال بطاقتك ولم يُطلب منك إرسال نسخة جديدة، فلا حاجة إلى إعادة رفعها.")}</p>
+                                </div>
                             )}
 
                             {step === 2 && (

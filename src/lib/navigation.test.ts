@@ -95,10 +95,10 @@ describe("locale navigation", () => {
 });
 describe("canonical French auth routes", () => {
   it("keeps root auth routes out of the /fr rewrite", () => {
-    for (const path of ["/login", "/register", "/register/merchant", "/forgot-password", "/reset-password", "/verify-email"]) {
+    for (const path of ["/login", "/register", "/register/merchant", "/forgot-password", "/reset-password", "/verify-email", "/merchant/apply"]) {
       expect(isCanonicalFrenchAuthPath(path)).toBe(true);
     }
-    for (const path of ["/", "/offers", "/en/login", "/ar/register", "/fr/login", "/login-extra"]) {
+    for (const path of ["/", "/offers", "/en/login", "/ar/register", "/fr/login", "/login-extra", "/merchant/apply/review"]) {
       expect(isCanonicalFrenchAuthPath(path)).toBe(false);
     }
   });

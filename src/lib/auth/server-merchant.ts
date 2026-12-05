@@ -1,7 +1,7 @@
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { ACCESS_COOKIE } from "./cookies";
-import { localePath } from "@/lib/navigation";
+import { defaultSignedInPath, localePath } from "@/lib/navigation";
 import { backendRequest } from "./backend";
 
 type CurrentUser = { roles?: string[] };
@@ -18,6 +18,6 @@ export async function requireMerchantPage(locale: string): Promise<boolean> {
     user = null;
   }
   if (!user) redirect(localePath(locale as "fr" | "en" | "ar", "/login"));
-  if (!user.roles?.some(role => ["MERCHANT", "MERCHANT_OWNER", "MERCHANT_STAFF"].includes(role))) redirect(localePath(locale as "fr" | "en" | "ar", "/merchant/dashboard"));
+  if (!user.roles?.some(role => ["MERCHANT", "MERCHANT_OWNER", "MERCHANT_STAFF"].includes(role))) redirect(defaultSignedInPath(locale as "fr" | "en" | "ar", user.roles ?? []));
   return user.roles.some(role => ["MERCHANT", "MERCHANT_OWNER"].includes(role));
 }

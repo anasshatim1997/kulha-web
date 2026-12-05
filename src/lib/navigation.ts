@@ -20,9 +20,10 @@ export function localePath(locale: SiteLocale, path: string): string {
   if (locale === "fr") return withoutPrefix;
   return `/${locale}${withoutPrefix === "/" ? "" : withoutPrefix}`;
 }
-/** Root-level French auth pages are defined in src/app/(auth), not under [locale]. */
+/** Root-level French auth pages and merchant application are outside [locale]. */
 export function isCanonicalFrenchAuthPath(pathname: string): boolean {
-  return /^\/(?:login|admin\/login|register|forgot-password|reset-password|verify-email)(?:\/|$)/.test(pathname);
+  return /^\/(?:login|admin\/login|register|forgot-password|reset-password|verify-email)(?:\/|$)/.test(pathname)
+    || /^\/merchant\/apply\/?$/.test(pathname);
 }
 
 export function switchLocalePath(pathname: string, locale: SiteLocale): string {
