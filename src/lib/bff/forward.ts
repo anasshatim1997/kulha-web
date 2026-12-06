@@ -56,8 +56,36 @@ async function readLimitedBody(request: Request, maximumBytes: number): Promise<
   return { body: new TextDecoder().decode(buffer), contentType };
 }
 
-/** Browser calls stay on this origin; access and refresh tokens remain in HttpOnly cookies. */
+let activeDocumentUploads = 0;
+const MAX_CONCURRENT_DOCUMENT_UPLOADS = 2;
+
+function isDocumentUploadRoute(segments: string[], method: string) {
+  return method === "POST"
+    && segments.length === 5
+    && segments[0] === "merchants"
+    && segments[1] === "me"
+    && segments[2] === "document-requests"
+    && segments[4] === "documents";
+}
+
+function isMerchantDocumentUpload(request: NextRequest, segments: string[]) {
+  return isDocumentUploadRoute(segments, request.method);
+}
+
 export async function forwardToBackend(request: NextRequest, segments: string[]): Promise<NextResponse> {
+  const isDocumentUpload = isMerchantDocumentUpload(request, segments);
+  if (isDocumentUpload && activeDocumentUploads >= MAX_CONCURRENT_DOCUMENT_UPLOADS) {
+    return problemResponse(503, "Uploads temporarily busy", "Try again shortly.", { "Retry-After": "3" });
+  }
+  if (isDocumentUpload) activeDocumentUploads += 1;
+  try {
+    return await forwardToBackendInternal(request, segments);
+  } finally {
+    if (isDocumentUpload) activeDocumentUploads -= 1;
+  }
+}
+
+async function forwardToBackendInternal(request: NextRequest, segments: string[]): Promise<NextResponse> {
   const config = getConfig();
   const clientIp = trustedProxyClientIp(request.headers);
   const path = resolveBackendPath(segments);
@@ -72,13 +100,7 @@ export async function forwardToBackend(request: NextRequest, segments: string[])
   let body: BodyInit | undefined;
   let bodyContentType: string | undefined;
   if (mutating) {
-    const isDocumentUpload = request.method === "POST"
-      && segments.length === 5
-      && segments[0] === "merchants"
-      && segments[1] === "me"
-      && segments[2] === "document-requests"
-      && segments[4] === "documents";
-    const maxBodyBytes = isDocumentUpload ? MAX_DOCUMENT_BODY_BYTES : MAX_BODY_BYTES;
+    const maxBodyBytes = isDocumentUploadRoute(segments, request.method) ? MAX_DOCUMENT_BODY_BYTES : MAX_BODY_BYTES;
     const limited = await readLimitedBody(request, maxBodyBytes);
     if ("tooLarge" in limited) return problemResponse(413, "Request too large");
     body = limited.body;

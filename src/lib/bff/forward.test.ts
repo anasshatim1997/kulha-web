@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { resetRefreshCache } from "@/lib/auth/refresh";
 import { APP_ORIGIN, authorizationOf, jsonResponse, problem, request, setCookies, stubFetch } from "@/test/helpers";
+import { NextRequest } from "next/server";
 import { forwardToBackend } from "./forward";
 
 const NEW_TOKENS = { accessToken: "fresh-access", refreshToken: "fresh-refresh", tokenType: "Bearer", expiresIn: 600 };
@@ -210,6 +211,38 @@ describe("forwardToBackend", () => {
     expect(init.body).toBeInstanceOf(Blob);
     expect((init.body as Blob).size).toBeGreaterThan(10 * 1024 * 1024);
     expect((init.body as Blob).size).toBeLessThan(14_500_000);
+  });
+
+  it("caps concurrent merchant document uploads and sheds excess work before reading", async () => {
+    const fetchMock = stubFetch();
+    let release!: () => void;
+    const upstreamGate = new Promise<void>((resolve) => { release = resolve; });
+    fetchMock.mockImplementation(async () => {
+      await upstreamGate;
+      return jsonResponse({ accepted: true });
+    });
+    const createUpload = () => {
+      const form = new FormData();
+      form.append("file", new Blob(["%PDF-1.7"], { type: "application/pdf" }), "identity.pdf");
+      const raw = new Request("http://localhost:3000/api/bff/merchants/me/document-requests/request-1/documents", {
+        method: "POST",
+        headers: { origin: APP_ORIGIN },
+        body: form,
+      });
+      return new NextRequest(raw);
+    };
+    const first = forwardToBackend(createUpload(), ["merchants", "me", "document-requests", "request-1", "documents"]);
+    const second = forwardToBackend(createUpload(), ["merchants", "me", "document-requests", "request-2", "documents"]);
+    await vi.waitFor(() => expect(fetchMock).toHaveBeenCalledTimes(2));
+    const rejected = await forwardToBackend(createUpload(), ["merchants", "me", "document-requests", "request-3", "documents"]);
+
+    expect(rejected.status).toBe(503);
+    expect(rejected.headers.get("retry-after")).toBe("3");
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+    release();
+    const [firstResponse, secondResponse] = await Promise.all([first, second]);
+    expect(firstResponse.status).toBe(200);
+    expect(secondResponse.status).toBe(200);
   });
 
   it("refreshes first when only the refresh cookie is left, and stores the new cookies", async () => {
