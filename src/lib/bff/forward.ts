@@ -40,7 +40,12 @@ async function readLimitedBody(request: Request, maximumBytes: number): Promise<
   }
   const contentType = request.headers.get("content-type") ?? undefined;
   if (contentType?.toLowerCase().startsWith("multipart/form-data")) {
-    return { body: new Blob(chunks, { type: contentType }), contentType };
+    const parts: ArrayBuffer[] = chunks.map((chunk) => {
+      const part = new ArrayBuffer(chunk.byteLength);
+      new Uint8Array(part).set(chunk);
+      return part;
+    });
+    return { body: new Blob(parts, { type: contentType }), contentType };
   }
   const buffer = new Uint8Array(totalBytes);
   let offset = 0;
