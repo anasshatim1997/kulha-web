@@ -5,6 +5,7 @@ import {
   cacheGeocodeLocation,
   createGeocodeCacheKey,
   getCachedGeocode,
+  GeocodeOverloadedError,
   type GeocodeLocation,
 } from "@/lib/bff/geocode-cache";
 
@@ -25,12 +26,6 @@ type NominatimResult = {
   addresstype?: string;
 };
 
-export class GeocodeOverloadedError extends Error {
-  constructor() {
-    super("Geocoding capacity is temporarily full");
-    this.name = "GeocodeOverloadedError";
-  }
-}
 
 function clean(value: unknown, maximum: number): string {
   return typeof value === "string" ? value.replace(/[\u0000-\u001f\u007f]/g, " ").replace(/\s+/g, " ").trim().slice(0, maximum) : "";
@@ -120,9 +115,6 @@ async function lookup(query: string, locale: string): Promise<GeocodeLocation | 
   });
 }
 
-export function geocodeStateForTests() {
-  return { cacheEntries: geocodeCache.size, queued: requestQueue.length, active: activeLookups };
-}
 
 export async function POST(request: NextRequest) {
   const config = getConfig();

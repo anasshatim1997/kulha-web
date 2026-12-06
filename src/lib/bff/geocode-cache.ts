@@ -45,3 +45,10 @@ export function geocodeStateForTests() {
 export function resetGeocodeStateForTests() {
   geocodeCache.clear();
 }
+
+export class GeocodeOverloadedError extends Error {
+  constructor() {
+    super("Geocoding capacity is temporarily full");
+    this.name = "GeocodeOverloadedError";
+  }
+}
