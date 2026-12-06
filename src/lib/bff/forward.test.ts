@@ -170,12 +170,14 @@ describe("forwardToBackend", () => {
         cancelled = true;
       },
     });
-    const incoming = new (await import("next/server")).NextRequest("http://localhost:3000/api/bff/merchants/apply", {
+    const { NextRequest } = await import("next/server");
+    const raw = new globalThis.Request("http://localhost:3000/api/bff/merchants/apply", {
       method: "POST",
       headers: { origin: APP_ORIGIN, "content-type": "application/json" },
       body: stream,
       duplex: "half",
-    } as unknown as RequestInit);
+    } as RequestInit & { duplex: "half" });
+    const incoming = new NextRequest(raw);
 
     const response = await forwardToBackend(incoming, ["merchants", "apply"]);
 
