@@ -9,11 +9,19 @@ import styles from "./MerchantDocumentCenter.module.css";
 
 type Requirement = {
   id: string; code: string; title: string; instructions: string | null; required: boolean;
-  status: "REQUESTED" | "SUBMITTED" | "ACCEPTED"; requestMessage: string | null;
+  status: "REQUESTED" | "SUBMITTED" | "ACCEPTED" | "REJECTED"; requestMessage: string | null;
   dueAt: string | null; requestedAt: string | null; uploadedAt: string | null;
   reviewedAt: string | null; fileName: string | null; contentType: string | null; fileSize: number | null;
 };
 type Selection = { file?: File; front?: File; back?: File; error?: string };
+type ApiDocumentRequest = {
+  id: string;
+  documentType: string;
+  description: string;
+  dueAt: string | null;
+  status: "REQUESTED" | "SUBMITTED" | "VERIFIED" | "REJECTED" | "REUPLOAD_REQUIRED";
+  createdAt: string;
+};
 export type MerchantTeamMessage = { message: string; authorFirstName: string; createdAt: string };
 const text = {
   fr: { heading:"Documents à transmettre", stateLabel:"SUIVI DU DOSSIER", requestedCount:"Documents demandés", lastUpdate:"Dernière mise à jour", noUpdate:"Aucune mise à jour", teamTitle:"Message de l’équipe", teamLabel:"équipe KULHA!", none:"Aucun document demandé", noneBody:"Aucune action n’est requise de votre part pour le moment. Lorsqu’une pièce sera nécessaire, elle apparaîtra ici avec les consignes de l’équipe.", count:"pièces reçues", front:"Recto", back:"Verso", pdf:"Ou joindre un PDF recto-verso", take:"Choisir un fichier", change:"Changer", remove:"Retirer", send:"Envoyer à l’équipe", sending:"Envoi en cours…", missing:"Ajoutez les deux faces pour envoyer la CNIE.", formats:"JPG, PNG ou PDF · 10 Mo maximum", due:"À transmettre avant le", requested:"Demandé le", sent:"Envoyé", received:"Reçu", accepted:"Validé", optional:"Facultatif", error:"Impossible de charger les demandes.", uploadError:"Le fichier n’a pas pu être envoyé.", type:"Choisissez un fichier JPG, PNG ou PDF.", size:"Le fichier ne doit pas dépasser 10 Mo.", emptyFile:"Ajoutez au moins un document complet pour continuer.", updated:"Dernière mise à jour", noInstructions:"Consultez les indications de l’équipe KULHA! pour ce document.", requestTitle:"Demande de l’équipe KULHA!", complete:"Tous les documents envoyés", partial:"Les documents complets ont été envoyés. Les autres restent à transmettre.", },
@@ -24,9 +32,6 @@ const text = {
 function date(value: string | null, locale: SiteLocale) {
   if (!value) return "";
   return new Intl.DateTimeFormat(locale === "ar" ? "ar-MA" : locale === "en" ? "en-MA" : "fr-MA", { day:"numeric", month:"short", year:"numeric", timeZone:"Africa/Casablanca" }).format(new Date(value));
-}
-function encode(bytes: Uint8Array) {
-  let binary = ""; for (let i=0;i<bytes.length;i+=0x8000) binary += String.fromCharCode(...bytes.subarray(i,i+0x8000)); return btoa(binary);
 }
 function mime(file: File) {
   if (["application/pdf","image/jpeg","image/png"].includes(file.type)) return file.type;
@@ -62,7 +67,31 @@ export function MerchantTeamMessageCard({ message, locale }: { message: Merchant
 export function MerchantDocumentCenter({ locale, embedded = false, onWorkflowStatusChange, onTeamMessageChange }: { locale: SiteLocale; embedded?: boolean; onWorkflowStatusChange?: (status: "LOADING" | "ERROR" | "ACTION_REQUIRED" | "RECEIVED" | "ACCEPTED") => void; onTeamMessageChange?: (message: MerchantTeamMessage | null) => void }) {
   const t=text[locale], [documents,setDocuments]=useState<Requirement[]>([]), [selection,setSelection]=useState<Record<string,Selection>>({});
   const [loading,setLoading]=useState(true), [error,setError]=useState(""), [sending,setSending]=useState(false), [notice,setNotice]=useState("");
-  const fetchDocumentData=useCallback(()=>Promise.all([api.get<Requirement[]>("/merchants/me/documents"),api.get<MerchantTeamMessage|undefined>("/merchants/me/document-message").catch(()=>undefined)]),[]);
+  const fetchDocumentData=useCallback(async()=>{
+    let requests=await api.get<ApiDocumentRequest[]>("/merchants/me/document-requests");
+    if(requests.length===0){
+      const description=locale==="ar"?"يرجى إرسال وجهي بطاقة التعريف الوطنية أو ملف PDF واحد.":locale==="en"?"Please submit both sides of your national identity card or one PDF file.":"Veuillez transmettre les deux faces de votre CNIE ou un seul fichier PDF.";
+      const created=await api.post<ApiDocumentRequest>("/merchants/me/document-requests",{documentType:"CNIE",description});
+      requests=[created];
+    }
+    const items:Requirement[]=requests.map(request=>({
+      id:request.id,
+      code:request.documentType,
+      title:request.documentType==="CNIE"?"Carte nationale d’identité / CNIE":request.documentType,
+      instructions:request.description,
+      required:true,
+      status:request.status==="VERIFIED"?"ACCEPTED":request.status==="SUBMITTED"?"SUBMITTED":request.status==="REJECTED"?"REJECTED":"REQUESTED",
+      requestMessage:request.description,
+      dueAt:request.dueAt,
+      requestedAt:request.createdAt,
+      uploadedAt:request.status==="SUBMITTED"||request.status==="VERIFIED"||request.status==="REJECTED"?request.createdAt:null,
+      reviewedAt:request.status==="VERIFIED"||request.status==="REJECTED"?request.createdAt:null,
+      fileName:null,
+      contentType:null,
+      fileSize:null,
+    }));
+    return [items,undefined] as const;
+  },[locale]);
   const refresh=useCallback(async()=>{try{const [items,message]=await fetchDocumentData();setDocuments(items);setError("");onTeamMessageChange?.(message??null);}catch(e){setError(describeError(e)||t.error);}finally{setLoading(false);}},[fetchDocumentData,onTeamMessageChange,t.error]);
   const retryRefresh=()=>{setError("");setLoading(true);void refresh();};
   useEffect(()=>{
@@ -92,7 +121,9 @@ export function MerchantDocumentCenter({ locale, embedded = false, onWorkflowSta
         if(doc.code==="CNIE" && !file && chosen?.front && chosen?.back) file=await combineSides(chosen.front,chosen.back);
         if(!file)continue;
         const issue=valid(file,t); if(issue){failed=true;setSelection(prev=>({...prev,[doc.id]:{...prev[doc.id],error:issue}}));continue;}
-        await api.post("/merchants/me/documents/"+doc.id+"/upload",{fileName:file.name,contentType:mime(file),contentBase64:encode(new Uint8Array(await file.arrayBuffer()))},{timeoutMs:60000});
+        const form=new FormData();
+        form.append("file",file,file.name);
+        await api.post("/merchants/me/document-requests/"+doc.id+"/documents",form,{timeoutMs:60000});
         setSelection(prev=>({...prev,[doc.id]:{}}));
       }catch{failed=true;setSelection(prev=>({...prev,[doc.id]:{...prev[doc.id],error:t.uploadError}}));}
     }
