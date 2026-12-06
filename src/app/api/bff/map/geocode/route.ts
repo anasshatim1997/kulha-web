@@ -1,25 +1,21 @@
 import type { NextRequest } from "next/server";
 import { getConfig } from "@/lib/config";
 import { isTrustedMutation } from "@/lib/security/origin";
+import {
+  cacheGeocodeLocation,
+  createGeocodeCacheKey,
+  getCachedGeocode,
+  type GeocodeLocation,
+} from "@/lib/bff/geocode-cache";
 
 export const runtime = "nodejs";
 
-const CACHE_TTL = 30 * 24 * 60 * 60 * 1000;
-const MAX_CACHE_ENTRIES = 2000;
 const MAX_ACTIVE_LOOKUPS = 2;
 const MAX_PENDING_LOOKUPS = 20;
 const UPSTREAM_INTERVAL_MS = process.env.NODE_ENV === "test" ? 0 : 1100;
-const geocodeCache = new Map<string, { expiresAt: number; location: GeocodeLocation | null }>();
 const requestQueue: Array<() => void> = [];
 let activeLookups = 0;
 let nextUpstreamStartAt = 0;
-
-type GeocodeLocation = {
-  latitude: number;
-  longitude: number;
-  displayName: string;
-  accuracy: "address" | "street" | "area";
-};
 
 type NominatimResult = {
   lat?: string;
@@ -45,31 +41,6 @@ function accuracyOf(result: NominatimResult): GeocodeLocation["accuracy"] {
   if (["house", "building", "amenity", "shop", "office"].includes(type)) return "address";
   if (["road", "residential", "neighbourhood", "suburb", "quarter"].includes(type)) return "street";
   return "area";
-}
-
-function cacheKey(query: string, locale: string) {
-  return locale + "\u0000" + query.normalize("NFKC").toLocaleLowerCase("und");
-}
-
-function getCached(key: string): GeocodeLocation | null | undefined {
-  const entry = geocodeCache.get(key);
-  if (!entry) return undefined;
-  if (entry.expiresAt <= Date.now()) {
-    geocodeCache.delete(key);
-    return undefined;
-  }
-  geocodeCache.delete(key);
-  geocodeCache.set(key, entry);
-  return entry.location;
-}
-
-function cacheLocation(key: string, location: GeocodeLocation | null) {
-  geocodeCache.delete(key);
-  geocodeCache.set(key, { expiresAt: Date.now() + CACHE_TTL, location });
-  if (geocodeCache.size > MAX_CACHE_ENTRIES) {
-    const oldest = geocodeCache.keys().next().value;
-    if (oldest !== undefined) geocodeCache.delete(oldest);
-  }
 }
 
 function pumpQueue() {
@@ -107,12 +78,12 @@ function enqueueLookup<T>(work: () => Promise<T>): Promise<T> {
 }
 
 async function lookup(query: string, locale: string): Promise<GeocodeLocation | null> {
-  const key = cacheKey(query, locale);
-  const cached = getCached(key);
+  const key = createGeocodeCacheKey(query, locale);
+  const cached = getCachedGeocode(key);
   if (cached !== undefined) return cached;
 
   return enqueueLookup(async () => {
-    const secondCache = getCached(key);
+    const secondCache = getCachedGeocode(key);
     if (secondCache !== undefined) return secondCache;
 
     const config = getConfig();
@@ -144,24 +115,13 @@ async function lookup(query: string, locale: string): Promise<GeocodeLocation | 
           accuracy: accuracyOf(first),
         }
       : null;
-    cacheLocation(key, location);
+    cacheGeocodeLocation(key, location);
     return location;
   });
 }
 
 export function geocodeStateForTests() {
   return { cacheEntries: geocodeCache.size, queued: requestQueue.length, active: activeLookups };
-}
-
-export function cacheGeocodeResultForTests(query: string, locale: string, location: GeocodeLocation | null) {
-  cacheLocation(cacheKey(query, locale), location);
-}
-
-export function resetGeocodeStateForTests() {
-  geocodeCache.clear();
-  requestQueue.splice(0, requestQueue.length);
-  activeLookups = 0;
-  nextUpstreamStartAt = 0;
 }
 
 export async function POST(request: NextRequest) {

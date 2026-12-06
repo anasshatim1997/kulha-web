@@ -1,6 +1,7 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { APP_ORIGIN, jsonResponse, request, stubFetch } from "@/test/helpers";
-import { POST as postMapGeocode, cacheGeocodeResultForTests, geocodeStateForTests, resetGeocodeStateForTests } from "@/app/api/bff/map/geocode/route";
+import { POST as postMapGeocode } from "@/app/api/bff/map/geocode/route";
+import { cacheGeocodeResultForTests, geocodeStateForTests, resetGeocodeStateForTests } from "@/lib/bff/geocode-cache";
 
 describe("public map geocoding", () => {
   afterEach(() => {
