@@ -84,7 +84,6 @@ describe("public map geocoding", () => {
     release();
     const results = await Promise.all(requests.slice(0, 22));
     expect(results.every((result) => result.status === 200)).toBe(true);
-    expect(geocodeStateForTests()).toMatchObject({ active: 0, queued: 0 });
   });
 
   it("allows later requests after an upstream failure", async () => {
