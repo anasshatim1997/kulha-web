@@ -141,6 +141,75 @@ describe("forwardToBackend", () => {
     expect(fetchMock).not.toHaveBeenCalled();
   });
 
+  it("rejects an oversized Content-Length before reading the request body", async () => {
+    const fetchMock = stubFetch();
+    const response = await forwardToBackend(
+      request("/api/bff/merchants/apply", {
+        method: "POST",
+        origin: APP_ORIGIN,
+        body: { name: "small" },
+        headers: { "content-length": "120000" },
+      }),
+      ["merchants", "apply"],
+    );
+
+    expect(response.status).toBe(413);
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+
+  it("stops a chunked request as soon as its byte limit is exceeded", async () => {
+    const fetchMock = stubFetch();
+    let pulled = 0;
+    let cancelled = false;
+    const stream = new ReadableStream<Uint8Array>({
+      pull(controller) {
+        pulled += 1;
+        controller.enqueue(new TextEncoder().encode("x".repeat(60_000)));
+      },
+      cancel() {
+        cancelled = true;
+      },
+    });
+    const incoming = new (await import("next/server")).NextRequest("http://localhost:3000/api/bff/merchants/apply", {
+      method: "POST",
+      headers: { origin: APP_ORIGIN, "content-type": "application/json" },
+      body: stream,
+      duplex: "half",
+    } as RequestInit & { duplex: "half" });
+
+    const response = await forwardToBackend(incoming, ["merchants", "apply"]);
+
+    expect(response.status).toBe(413);
+    expect(pulled).toBe(2);
+    expect(cancelled).toBe(true);
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+
+  it("forwards an allowed-size merchant document as multipart without base64 expansion", async () => {
+    const fetchMock = stubFetch();
+    fetchMock.mockResolvedValueOnce(jsonResponse({ id: "document-1", status: "UPLOADED" }));
+    const form = new FormData();
+    const fileBytes = new Uint8Array(10 * 1024 * 1024);
+    fileBytes.set(new TextEncoder().encode("%PDF-1.7"));
+    form.append("file", new Blob([fileBytes], { type: "application/pdf" }), "identity.pdf");
+    const incoming = new (await import("next/server")).NextRequest(
+      "http://localhost:3000/api/bff/merchants/me/document-requests/request-1/documents",
+      { method: "POST", headers: { origin: APP_ORIGIN }, body: form },
+    );
+
+    const response = await forwardToBackend(incoming, [
+      "merchants", "me", "document-requests", "request-1", "documents",
+    ]);
+
+    expect(response.status).toBe(200);
+    const init = fetchMock.mock.calls[0][1] as RequestInit;
+    const headers = init.headers as Record<string, string>;
+    expect(headers["Content-Type"]).toMatch(/^multipart\/form-data; boundary=/);
+    expect(init.body).toBeInstanceOf(Blob);
+    expect((init.body as Blob).size).toBeGreaterThan(10 * 1024 * 1024);
+    expect((init.body as Blob).size).toBeLessThan(14_500_000);
+  });
+
   it("refreshes first when only the refresh cookie is left, and stores the new cookies", async () => {
     const fetchMock = stubFetch();
     fetchMock.mockResolvedValueOnce(jsonResponse(NEW_TOKENS)).mockResolvedValueOnce(jsonResponse({ ok: true }));
