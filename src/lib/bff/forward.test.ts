@@ -175,7 +175,7 @@ describe("forwardToBackend", () => {
       headers: { origin: APP_ORIGIN, "content-type": "application/json" },
       body: stream,
       duplex: "half",
-    } as RequestInit & { duplex: "half" });
+    } as unknown as RequestInit);
 
     const response = await forwardToBackend(incoming, ["merchants", "apply"]);
 
