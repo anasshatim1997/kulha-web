@@ -903,6 +903,36 @@ try {
     const adminDesktopSizes = sizes.filter(size => size.width >= 1024);
     mkdirSync("artifacts/browser-screenshots", { recursive: true });
 
+    {
+        const landingLocales = [
+            { code: "fr", path: "/", direction: "ltr" },
+            { code: "en", path: "/en", direction: "ltr" },
+            { code: "ar", path: "/ar", direction: "rtl" }
+        ];
+        for (const locale of landingLocales) {
+            const page = await browser.newPage({ viewport: { width: 1366, height: 768 } });
+            const errors = [];
+            page.on("pageerror", error => errors.push(error.message));
+            for (const size of [{ width: 1366, height: 768 }, { width: 390, height: 844 }]) {
+                await page.setViewportSize(size);
+                await page.goto(origin + locale.path, { waitUntil: "networkidle", timeout: 30000 });
+                await page.locator("#hero-title").waitFor({ state: "visible" });
+                await page.locator("footer.site-footer").waitFor({ state: "visible" });
+                const direction = await page.locator(".landing").getAttribute("dir");
+                if (direction !== locale.direction) throw new Error("Landing " + locale.code + " expected dir=" + locale.direction + ", received " + direction + ".");
+                await assertNoHorizontalOverflow(page, locale.path, size.width);
+                await page.screenshot({
+                    path: join("artifacts/browser-screenshots", locale.code + "-landing-" + size.width + "x" + size.height + ".png"),
+                    fullPage: true,
+                    animations: "disabled"
+                });
+            }
+            if (errors.length) throw new Error("Landing " + locale.code + " raised browser errors: " + errors.join("; "));
+            await page.close();
+        }
+        process.stdout.write("PASS redesigned landing page, footer, locale direction and responsive widths in French, English and Arabic\n");
+    }
+
     // Admin login is public: cover the required viewport matrix in English and Arabic.
     {
         for (const locale of [
