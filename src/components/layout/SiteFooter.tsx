@@ -42,7 +42,7 @@ export function SiteFooter() {
         <div className={styles.invitationArt} aria-hidden="true">
           <span className={styles.invitationSun} />
           <span className={styles.invitationOrbit} />
-          <Image src="/brand/kulha-bag.png" alt="" width={220} height={255} priority={false} />
+          <Image src="/brand/kulha-bag.png" alt="" width={220} height={255} loading="eager" />
           <span className={styles.invitationSpark}>✳</span>
         </div>
       </section>

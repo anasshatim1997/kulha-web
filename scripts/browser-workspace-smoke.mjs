@@ -918,6 +918,8 @@ try {
                 await page.goto(origin + locale.path, { waitUntil: "networkidle", timeout: 30000 });
                 await page.locator("#hero-title").waitFor({ state: "visible" });
                 await page.locator("footer.site-footer").waitFor({ state: "visible" });
+                await page.locator(".landing-gate").waitFor({ state: "hidden", timeout: 10000 });
+                await page.waitForFunction(() => document.querySelector(".landing")?.getAttribute("data-landing-ready") === "true");
                 const direction = await page.locator(".landing").getAttribute("dir");
                 if (direction !== locale.direction) throw new Error("Landing " + locale.code + " expected dir=" + locale.direction + ", received " + direction + ".");
                 await assertNoHorizontalOverflow(page, locale.path, size.width);
