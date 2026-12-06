@@ -1,4 +1,4 @@
-import { backendRequest, BackendUnavailableError } from "./backend";
+import { getConfig } from "@/lib/config";
 import { parseTokens, type SessionTokens } from "./tokens";
 
 export type RefreshResult =
@@ -40,12 +40,15 @@ export function resetRefreshCache(): void {
   results.clear();
 }
 
-async function callRefreshEndpoint(refreshToken: string, clientIp?: string): Promise<RefreshResult> {
+async function callRefreshEndpoint(refreshToken: string, _clientIp?: string): Promise<RefreshResult> {
+  const config = getConfig();
   try {
-    const response = await backendRequest("/api/v1/auth/refresh", {
+    const response = await fetch(`${config.apiBaseUrl}/api/v1/auth/refresh`, {
       method: "POST",
+      headers: { Accept: "application/json", "Content-Type": "application/json" },
       body: JSON.stringify({ refreshToken }),
-      clientIp,
+      cache: "no-store",
+      signal: AbortSignal.timeout(10_000),
     });
     if (response.status === 200) {
       const tokens = parseTokens(await response.json().catch(() => null));
@@ -53,8 +56,7 @@ async function callRefreshEndpoint(refreshToken: string, clientIp?: string): Pro
     }
     if (response.status === 400 || response.status === 401) return { status: "invalid" };
     return { status: "unavailable" };
-  } catch (error) {
-    if (error instanceof BackendUnavailableError) return { status: "unavailable" };
+  } catch {
     return { status: "unavailable" };
   }
 }

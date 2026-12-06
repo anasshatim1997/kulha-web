@@ -2,8 +2,8 @@ import { NextResponse, type NextRequest } from "next/server";
 import { securityHeaders } from "@/lib/security/headers";
 import { isCanonicalFrenchAuthPath } from "@/lib/navigation";
 import { ACCESS_COOKIE, REFRESH_COOKIE, applySessionCookies, clearSessionCookies } from "@/lib/auth/cookies";
-import { parseTokens, type SessionTokens } from "@/lib/auth/tokens";
-import { getConfig } from "@/lib/config";
+import { type SessionTokens } from "@/lib/auth/tokens";
+import { refreshSession } from "@/lib/auth/refresh";
 
 type RefreshResult =
   | { status: "ok"; tokens: SessionTokens }
@@ -23,8 +23,8 @@ function secure(
   ))) {
     response.headers.set(name, value);
   }
-  if (refreshedTokens) applySessionCookies(response, refreshedTokens, getConfig().secureCookies);
-  else if (clearSession) clearSessionCookies(response, getConfig().secureCookies);
+  if (refreshedTokens) applySessionCookies(response, refreshedTokens, process.env.NODE_ENV === "production");
+  else if (clearSession) clearSessionCookies(response, process.env.NODE_ENV === "production");
   return response;
 }
 
@@ -38,25 +38,6 @@ function tokenNeedsRefresh(token?: string): boolean {
     return typeof claims.exp !== "number" || !Number.isFinite(claims.exp) || claims.exp * 1000 <= Date.now() + 30_000;
   } catch {
     return true;
-  }
-}
-
-async function refreshForProtectedPage(refreshToken: string): Promise<RefreshResult> {
-  const config = getConfig();
-  try {
-    const response = await fetch(`${config.apiBaseUrl}/api/v1/auth/refresh`, {
-      method: "POST",
-      headers: { Accept: "application/json", "Content-Type": "application/json" },
-      body: JSON.stringify({ refreshToken }),
-      cache: "no-store",
-      signal: AbortSignal.timeout(10_000),
-    });
-    if (response.status === 400 || response.status === 401) return { status: "invalid" };
-    if (response.status !== 200) return { status: "unavailable" };
-    const tokens = parseTokens(await response.json().catch(() => null));
-    return tokens ? { status: "ok", tokens } : { status: "unavailable" };
-  } catch {
-    return { status: "unavailable" };
   }
 }
 
@@ -100,7 +81,7 @@ export async function proxy(request: NextRequest) {
     }
 
     if (tokenNeedsRefresh(accessToken)) {
-      const result = await refreshForProtectedPage(refreshToken);
+      const result = await refreshSession(refreshToken);
       if (result.status === "invalid") {
         return secure(NextResponse.redirect(login), request, undefined, true);
       }
