@@ -4,6 +4,7 @@ import { isCanonicalFrenchAuthPath } from "@/lib/navigation";
 import { ACCESS_COOKIE, REFRESH_COOKIE, applySessionCookies, clearSessionCookies } from "@/lib/auth/cookies";
 import { type SessionTokens } from "@/lib/auth/tokens";
 import { refreshSession } from "@/lib/auth/refresh";
+import { trustedProxyClientIp } from "@/lib/security/client-ip";
 import { getConfig } from "@/lib/config";
 
 function secure(
@@ -77,7 +78,7 @@ export async function proxy(request: NextRequest) {
     }
 
     if (tokenNeedsRefresh(accessToken)) {
-      const result = await refreshSession(refreshToken);
+      const result = await refreshSession(refreshToken, Date.now(), trustedProxyClientIp(request.headers));
       if (result.status === "invalid") {
         return secure(NextResponse.redirect(login), request, undefined, true);
       }
