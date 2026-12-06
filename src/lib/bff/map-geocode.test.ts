@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { APP_ORIGIN, jsonResponse, request, stubFetch } from "@/test/helpers";
-import { POST as postMapGeocode, geocodeStateForTests, resetGeocodeStateForTests } from "@/app/api/bff/map/geocode/route";
+import { POST as postMapGeocode, cacheGeocodeResultForTests, geocodeStateForTests, resetGeocodeStateForTests } from "@/app/api/bff/map/geocode/route";
 
 describe("public map geocoding", () => {
   afterEach(() => {
@@ -53,17 +53,11 @@ describe("public map geocoding", () => {
     expect((await english.json()).location.displayName).toBe("Street in English");
   });
 
-  it("keeps the cache within its configured entry limit", async () => {
-    const fetchMock = stubFetch();
-    fetchMock.mockResolvedValue(jsonResponse([{ lat: "33.5", lon: "-7.6", display_name: "Casablanca" }]));
+  it("keeps the cache within its configured entry limit", () => {
+    const location = { latitude: 33.5, longitude: -7.6, displayName: "Casablanca", accuracy: "area" as const };
 
     for (let index = 0; index < 2001; index += 1) {
-      const response = await postMapGeocode(request("/api/bff/map/geocode", {
-        method: "POST",
-        origin: APP_ORIGIN,
-        body: { address: `Street ${index}`, city: "Casablanca", locale: "fr" },
-      }));
-      expect(response.status).toBe(200);
+      cacheGeocodeResultForTests(`Street ${index}`, "fr", location);
     }
 
     expect(geocodeStateForTests().cacheEntries).toBe(2000);

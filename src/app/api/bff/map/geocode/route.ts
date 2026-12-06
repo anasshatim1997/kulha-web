@@ -153,6 +153,10 @@ export function geocodeStateForTests() {
   return { cacheEntries: geocodeCache.size, queued: requestQueue.length, active: activeLookups };
 }
 
+export function cacheGeocodeResultForTests(query: string, locale: string, location: GeocodeLocation | null) {
+  cacheLocation(cacheKey(query, locale), location);
+}
+
 export function resetGeocodeStateForTests() {
   geocodeCache.clear();
   requestQueue.splice(0, requestQueue.length);

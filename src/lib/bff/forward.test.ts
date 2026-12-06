@@ -169,7 +169,7 @@ describe("forwardToBackend", () => {
       cancel() {
         cancelled = true;
       },
-    });
+    }, { highWaterMark: 0 });
     const { NextRequest } = await import("next/server");
     const raw = new globalThis.Request("http://localhost:3000/api/bff/merchants/apply", {
       method: "POST",

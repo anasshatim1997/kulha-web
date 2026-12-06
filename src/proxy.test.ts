@@ -2,6 +2,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { NextRequest } from "next/server";
 import { jsonResponse, problem, setCookies, stubFetch } from "@/test/helpers";
 import { proxy } from "./proxy";
+import { resetRefreshCache } from "@/lib/auth/refresh";
 
 const FRESH_TOKENS = {
   accessToken: "fresh-access",
@@ -23,6 +24,7 @@ function pageRequest(accessToken: string, refreshToken = "valid-refresh") {
 
 describe("protected page session refresh", () => {
   afterEach(() => {
+    resetRefreshCache();
     vi.unstubAllGlobals();
     vi.unstubAllEnvs();
   });
