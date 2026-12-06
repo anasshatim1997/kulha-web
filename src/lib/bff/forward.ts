@@ -38,18 +38,17 @@ async function readLimitedBody(request: Request, maximumBytes: number): Promise<
   } finally {
     reader.releaseLock();
   }
-  const buffer = new ArrayBuffer(totalBytes);
-  const bytes = new Uint8Array(buffer);
-  let offset = 0;
-  for (const chunk of chunks) {
-    bytes.set(chunk, offset);
-    offset += chunk.byteLength;
-  }
   const contentType = request.headers.get("content-type") ?? undefined;
   if (contentType?.toLowerCase().startsWith("multipart/form-data")) {
-    return { body: new Blob([buffer], { type: contentType }), contentType };
+    return { body: new Blob(chunks, { type: contentType }), contentType };
   }
-  return { body: new TextDecoder().decode(bytes), contentType };
+  const buffer = new Uint8Array(totalBytes);
+  let offset = 0;
+  for (const chunk of chunks) {
+    buffer.set(chunk, offset);
+    offset += chunk.byteLength;
+  }
+  return { body: new TextDecoder().decode(buffer), contentType };
 }
 
 /** Browser calls stay on this origin; access and refresh tokens remain in HttpOnly cookies. */
