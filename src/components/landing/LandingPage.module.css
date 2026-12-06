@@ -75,6 +75,34 @@
   place-items: center;
   isolation: isolate;
 }
+.newDirection[data-landing-ready="false"] :global(.hero-copy),
+.newDirection[data-landing-ready="false"] :global(.hero-mobile-art),
+.newDirection[data-landing-ready="false"] :global(.section-heading),
+.newDirection[data-landing-ready="false"] :global(.step-card),
+.newDirection[data-landing-ready="false"] :global(.basket-listing-card),
+.newDirection[data-landing-ready="false"] :global(.playground-shell),
+.newDirection[data-landing-ready="false"] :global(.faq-item) {
+  opacity: 0;
+  translate: 0 18px;
+}
+.newDirection[data-landing-ready="true"] :global(.hero-copy),
+.newDirection[data-landing-ready="true"] :global(.hero-mobile-art),
+.newDirection[data-landing-ready="true"] :global(.section-heading),
+.newDirection[data-landing-ready="true"] :global(.step-card),
+.newDirection[data-landing-ready="true"] :global(.basket-listing-card),
+.newDirection[data-landing-ready="true"] :global(.playground-shell),
+.newDirection[data-landing-ready="true"] :global(.faq-item) {
+  animation: revealRise .7s cubic-bezier(.2,.75,.25,1) both;
+}
+.newDirection[data-landing-ready="true"] :global(.hero-mobile-art) { animation-delay: .12s; }
+.newDirection[data-landing-ready="true"] :global(.step-card:nth-child(2)),
+.newDirection[data-landing-ready="true"] :global(.basket-listing-card:nth-child(2)),
+.newDirection[data-landing-ready="true"] :global(.faq-item:nth-child(2)) { animation-delay: .08s; }
+.newDirection[data-landing-ready="true"] :global(.step-card:nth-child(3)),
+.newDirection[data-landing-ready="true"] :global(.basket-listing-card:nth-child(3)),
+.newDirection[data-landing-ready="true"] :global(.faq-item:nth-child(3)) { animation-delay: .16s; }
+.newDirection[data-landing-ready="true"] :global(.basket-listing-card:nth-child(4)),
+.newDirection[data-landing-ready="true"] :global(.faq-item:nth-child(4)) { animation-delay: .24s; }
 .newDirection :global(.hero-bottomline) {
   padding: 15px clamp(20px, 6vw, 76px);
   border-top: 1px solid #e5d9c6;
@@ -327,6 +355,10 @@
 .newDirection :global(.faq-item p) { font-size: 12px; line-height: 1.65; }
 .newDirection :global(.text-link) { color: var(--forest); }
 
+@keyframes revealRise {
+  from { opacity: 0; translate: 0 18px; }
+  to { opacity: 1; translate: 0 0; }
+}
 @keyframes phoneFloat {
   0%, 100% { transform: translateY(0) rotate(5deg); }
   50% { transform: translateY(-13px) rotate(3deg); }
@@ -394,6 +426,13 @@
   .newDirection :global(.faq-item summary) { font-size: 12px; }
 }
 @media (prefers-reduced-motion: reduce) {
+  .newDirection[data-landing-ready="false"] :global(.hero-copy),
+  .newDirection[data-landing-ready="false"] :global(.hero-mobile-art),
+  .newDirection[data-landing-ready="false"] :global(.section-heading),
+  .newDirection[data-landing-ready="false"] :global(.step-card),
+  .newDirection[data-landing-ready="false"] :global(.basket-listing-card),
+  .newDirection[data-landing-ready="false"] :global(.playground-shell),
+  .newDirection[data-landing-ready="false"] :global(.faq-item) { opacity: 1; translate: none; }
   .newDirection :global(*), .newDirection :global(*::before), .newDirection :global(*::after) {
     animation-duration: .01ms !important;
     animation-iteration-count: 1 !important;

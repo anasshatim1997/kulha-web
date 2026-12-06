@@ -35,8 +35,10 @@ export async function requireSupportCasesPage(locale: string) {
   let user: CurrentUser | null = null;
   try {
     const response = await backendRequest("/api/v1/me", { method: "GET", accessToken });
+    if (response.status >= 500 || response.status === 429) throw new BackendUnavailableError();
     if (response.ok) user = await response.json() as CurrentUser;
-  } catch {
+  } catch (error) {
+    if (error instanceof BackendUnavailableError) throw error;
     user = null;
   }
   if (!user) redirect(localePath(locale as "fr" | "en" | "ar", "/login"));

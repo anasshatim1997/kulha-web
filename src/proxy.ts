@@ -4,11 +4,7 @@ import { isCanonicalFrenchAuthPath } from "@/lib/navigation";
 import { ACCESS_COOKIE, REFRESH_COOKIE, applySessionCookies, clearSessionCookies } from "@/lib/auth/cookies";
 import { type SessionTokens } from "@/lib/auth/tokens";
 import { refreshSession } from "@/lib/auth/refresh";
-
-type RefreshResult =
-  | { status: "ok"; tokens: SessionTokens }
-  | { status: "invalid" }
-  | { status: "unavailable" };
+import { getConfig } from "@/lib/config";
 
 function secure(
   response: NextResponse,
@@ -23,8 +19,8 @@ function secure(
   ))) {
     response.headers.set(name, value);
   }
-  if (refreshedTokens) applySessionCookies(response, refreshedTokens, process.env.NODE_ENV === "production");
-  else if (clearSession) clearSessionCookies(response, process.env.NODE_ENV === "production");
+  if (refreshedTokens) applySessionCookies(response, refreshedTokens, getConfig().secureCookies);
+  else if (clearSession) clearSessionCookies(response, getConfig().secureCookies);
   return response;
 }
 
