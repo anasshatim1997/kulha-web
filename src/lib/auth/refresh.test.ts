@@ -22,6 +22,20 @@ describe("refreshSession", () => {
     expect(body).toEqual({ refreshToken: "old-refresh" });
   });
 
+  it("forwards only the trusted proxy address with the server-side BFF secret", async () => {
+    vi.stubEnv("KULHA_BFF_SHARED_SECRET", "server-only-secret");
+    const fetchMock = stubFetch();
+    fetchMock.mockResolvedValueOnce(jsonResponse(TOKENS));
+
+    const result = await refreshSession("old-refresh", Date.now(), "203.0.113.42");
+
+    expect(result.status).toBe("ok");
+    expect(fetchMock.mock.calls[0][1]?.headers).toMatchObject({
+      "X-Kulha-Client-IP": "203.0.113.42",
+      "X-Kulha-Bff-Secret": "server-only-secret",
+    });
+  });
+
   it("shares one call between simultaneous requests (a reused refresh token would end the session)", async () => {
     const fetchMock = stubFetch();
     fetchMock.mockResolvedValue(jsonResponse(TOKENS));

@@ -40,12 +40,18 @@ export function resetRefreshCache(): void {
   results.clear();
 }
 
-async function callRefreshEndpoint(refreshToken: string, _clientIp?: string): Promise<RefreshResult> {
+async function callRefreshEndpoint(refreshToken: string, clientIp?: string): Promise<RefreshResult> {
   const config = getConfig();
   try {
     const response = await fetch(`${config.apiBaseUrl}/api/v1/auth/refresh`, {
       method: "POST",
-      headers: { Accept: "application/json", "Content-Type": "application/json" },
+      headers: {
+        Accept: "application/json",
+        "Content-Type": "application/json",
+        ...(clientIp && config.bffSharedSecret
+          ? { "X-Kulha-Client-IP": clientIp, "X-Kulha-Bff-Secret": config.bffSharedSecret }
+          : {}),
+      },
       body: JSON.stringify({ refreshToken }),
       cache: "no-store",
       signal: AbortSignal.timeout(10_000),
