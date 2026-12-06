@@ -75,7 +75,9 @@ function isMerchantDocumentUpload(request: NextRequest, segments: string[]) {
 export async function forwardToBackend(request: NextRequest, segments: string[]): Promise<NextResponse> {
   const isDocumentUpload = isMerchantDocumentUpload(request, segments);
   if (isDocumentUpload && activeDocumentUploads >= MAX_CONCURRENT_DOCUMENT_UPLOADS) {
-    return problemResponse(503, "Uploads temporarily busy", "Try again shortly.", { "Retry-After": "3" });
+    const response = problemResponse(503, "Uploads temporarily busy");
+    response.headers.set("Retry-After", "3");
+    return response;
   }
   if (isDocumentUpload) activeDocumentUploads += 1;
   try {
