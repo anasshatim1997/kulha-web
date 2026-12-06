@@ -65,7 +65,7 @@ export async function proxy(request: NextRequest) {
 
   const isAdminLoginPath = /^\/(?:(?:en|ar)\/)?admin\/login\/?$/.test(pathname);
   const protectedPath = !isAdminLoginPath && (/^\/(?:account|merchant|admin|reservations)(?:\/|$)/.test(pathname)
-    || /^\/(?:en|ar)\/(?:account|merchant|reservations)(?:\/|$)/.test(pathname));
+    || /^\/(?:en|ar)\/(?:account|merchant|admin|reservations)(?:\/|$)/.test(pathname));
   const forwardedHeaders = new Headers(request.headers);
   let refreshedTokens: SessionTokens | undefined;
 

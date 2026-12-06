@@ -27,6 +27,22 @@ describe("protected page session refresh", () => {
     vi.unstubAllEnvs();
   });
 
+  it("refreshes an expired access token on a localized admin route", async () => {
+    const fetchMock = stubFetch();
+    fetchMock.mockResolvedValueOnce(jsonResponse(FRESH_TOKENS));
+    const token = jwtWithExpiry(Math.floor(Date.now() / 1000) - 30);
+    const request = new NextRequest("http://localhost:3000/en/admin/dashboard", {
+      headers: { cookie: `kulha_at=${token}; kulha_rt=valid-refresh` },
+    });
+
+    const response = await proxy(request);
+
+    expect(response.status).toBe(200);
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+    expect(String(fetchMock.mock.calls[0][0])).toContain("/api/v1/auth/refresh");
+    expect(setCookies(response).join("\\n")).toContain("kulha_at=fresh-access");
+  });
+
   it("refreshes an expired access token before the protected page is rendered", async () => {
     const fetchMock = stubFetch();
     fetchMock.mockResolvedValueOnce(jsonResponse(FRESH_TOKENS));
