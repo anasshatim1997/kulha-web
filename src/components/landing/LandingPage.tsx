@@ -1,136 +1,105 @@
+"use client";
+
 import Link from "next/link";
-import { siteCopy, type SiteLocale } from "@/lib/i18n/site-copy";
-import { AnimatedHeroTitle } from "@/components/landing/AnimatedHeroTitle";
-import { MarketplacePlayground } from "@/components/landing/MarketplacePlayground";
-import { LandingLoadGate } from "@/components/landing/LandingLoadGate";
-import { BasketDiscovery } from "@/components/landing/BasketDiscovery";
-import { localePath } from "@/lib/navigation";
+import Image from "next/image";
+import { useState } from "react";
 import styles from "./LandingPage.module.css";
 
-const LOADING_COPY: Record<SiteLocale, { message: string; label: string }> = {
-    fr: { message: "On prépare votre page…", label: "Chargement de la page" },
-    en: { message: "Getting your page ready…", label: "Loading page" },
-    ar: { message: "نحضّر صفحتك…", label: "جارٍ تحميل الصفحة" },
-};
+const categories = [
+  { name: "Bread & pastry", art: "/offer-art/baguette.webp", color: "bread" },
+  { name: "Cooked meals", art: "/offer-art/produce.webp", color: "meals" },
+  { name: "Drinks", art: "/offer-art/leaf.webp", color: "drinks" },
+  { name: "Fruit & veg", art: "/offer-art/greens.webp", color: "fruit" },
+  { name: "Groceries", art: "/offer-art/produce.webp", color: "grocery" },
+  { name: "Surprise basket", art: "/logo.png", color: "surprise" },
+];
 
-const HERO_ART_COPY = {
-    fr: {
-        brand: "KULHA!",
-        eyebrow: "Aujourd’hui, près de vous",
-        headline: "De bonnes choses. À prix doux.",
-        location: "Votre quartier · Casablanca",
-        bakery: "Panier boulangerie",
-        bakeryDetail: "Pain frais · douceurs du jour",
-        meal: "Panier gourmand",
-        mealDetail: "Une surprise préparée pour vous",
-        pickup: "Retrait aujourd’hui",
-        available: "Encore quelques paniers",
-        discount: "Jusqu’à -47%",
-        sticker: "Une belle trouvaille",
-    },
-    en: {
-        brand: "KULHA!",
-        eyebrow: "Today, around you",
-        headline: "Good food. Better prices.",
-        location: "Your neighbourhood · Casablanca",
-        bakery: "Bakery basket",
-        bakeryDetail: "Fresh bread · daily treats",
-        meal: "Surprise basket",
-        mealDetail: "A little something made for you",
-        pickup: "Collect today",
-        available: "A few baskets left",
-        discount: "Up to -47%",
-        sticker: "A lovely local find",
-    },
-    ar: {
-        brand: "KULHA!",
-        eyebrow: "اليوم بالقرب منك",
-        headline: "خيرات لذيذة. بأسعار ألطف.",
-        location: "حيّك · الدار البيضاء",
-        bakery: "سلة المخبوزات",
-        bakeryDetail: "خبز طازج · حلويات اليوم",
-        meal: "سلة مفاجآت",
-        mealDetail: "اختيارات أُعدّت لك",
-        pickup: "استلام اليوم",
-        available: "بضعة سلال متبقية",
-        discount: "حتى ‎-47%",
-        sticker: "اكتشاف جميل من الحي",
-    },
-} as const;
+const offers = [
+  { shop: "La mie dorée", name: "Evening bread basket", detail: "Freshly baked · assorted breads", old: "55", price: "30", art: "/offer-art/baguette.webp", tag: "−45%" },
+  { shop: "Dar Tajine", name: "Today's tajine box", detail: "A warm meal, ready to enjoy", old: "60", price: "35", art: "/offer-art/produce.webp", tag: "−42%" },
+  { shop: "Green Market", name: "Vegetable crate", detail: "Seasonal fruit and vegetables", old: "45", price: "25", art: "/offer-art/greens.webp", tag: "−44%" },
+  { shop: "Panier Bio", name: "Pantry bag", detail: "Everyday grocery essentials", old: "70", price: "40", art: "/offer-art/leaf.webp", tag: "−43%" },
+];
 
-export function LandingPage({ locale = "fr" }: { locale?: SiteLocale }) {
-    const t = siteCopy[locale];
-    const art = HERO_ART_COPY[locale];
-    const href = (path: string) => localePath(locale, path);
+const faqs = [
+  ["What is Kulha?", "Kulha connects you with nearby shops offering good food that is still fresh and delicious at a reduced price."],
+  ["How do reservations work?", "Choose a basket, reserve it online, and pay when you collect it from the shop during the pickup window."],
+  ["How does pickup work?", "Show your reservation code at the shop. The merchant confirms your collection and hands over your basket."],
+  ["Are the baskets surprise?", "Some baskets are curated surprises. Each listing explains the category, quantity, price and pickup details."],
+  ["What happens after I reserve?", "Your reservation is confirmed in your account. You can check its status and pickup details before visiting the shop."],
+];
 
-    return (
-        <>
-        <noscript><style>{".landing-gate{display:none!important}.landing[data-landing-ready=false] *{animation-play-state:running!important}"}</style></noscript>
-        <LandingLoadGate message={LOADING_COPY[locale].message} label={LOADING_COPY[locale].label} />
-        <div className={`landing locale-${locale} ${styles.newDirection}`} dir={t.dir} lang={t.localeTag} data-landing-ready="false">
-            <section className="hero-section" aria-labelledby="hero-title">
-                <div className="hero-inner">
-                    <div className="hero-copy" dir={t.dir}>
-                        <p className="eyebrow"><span className="eyebrow-dot" aria-hidden="true" />{t.hero.kicker}</p>
-                        <h1 id="hero-title"><AnimatedHeroTitle phrases={t.hero.rotatingTitles} /></h1>
-                        <p className="hero-lead">{t.hero.lead}</p>
-                        <div className="hero-actions">
-                            <Link href={href("/register")} className="button button-yellow">{t.hero.primary}<span aria-hidden="true">↗</span></Link>
-                            <Link href="#how" className="button button-outline">{t.hero.secondary}<span aria-hidden="true">↓</span></Link>
-                        </div>
-                        <div className="hero-proof" aria-label="Kulha pickup model">
-                            <span><i aria-hidden="true">✓</i>{locale === "ar" ? "حجز بسيط" : locale === "en" ? "Easy reservation" : "Réservation simple"}</span>
-                            <span><i aria-hidden="true">✓</i>{locale === "ar" ? "أسعار مخفضة" : locale === "en" ? "Reduced prices" : "Prix réduits"}</span>
-                            <span><i aria-hidden="true">✓</i>{locale === "ar" ? "الاستلام من المتجر" : locale === "en" ? "Collect in store" : "Retrait en boutique"}</span>
-                        </div>
-                        <p className="hero-note"><span aria-hidden="true">✳</span>{t.hero.note}</p>
-                    </div>
-                    <div className="hero-mobile-art" aria-hidden="true">
-                        <div className="landing-phone-orbit landing-orbit-one" />
-                        <div className="landing-phone-orbit landing-orbit-two" />
-                        <div className="landing-phone-shell">
-                            <div className="landing-phone-camera" />
-                            <div className="landing-phone-screen" dir={locale === "ar" ? "rtl" : "ltr"}>
-                                <div className="landing-phone-top"><strong>{art.brand}</strong><span>● ● ●</span></div>
-                                <div className="landing-phone-greeting">{art.eyebrow}</div>
-                                <h2>{art.headline}</h2>
-                                <div className="landing-phone-location"><span>⌖</span>{art.location}</div>
-                                <div className="landing-phone-offer landing-offer-bakery">
-                                    <span className="landing-phone-food" aria-hidden="true">🥐</span>
-                                    <span className="landing-phone-offer-copy"><strong>{art.bakery}</strong><small>{art.bakeryDetail}</small><b>29 DH</b></span>
-                                    <span className="landing-phone-discount">−47%</span>
-                                </div>
-                                <div className="landing-phone-offer landing-offer-meal">
-                                    <span className="landing-phone-food" aria-hidden="true">🥗</span>
-                                    <span className="landing-phone-offer-copy"><strong>{art.meal}</strong><small>{art.mealDetail}</small><b>39 DH</b></span>
-                                </div>
-                                <div className="landing-phone-pickup"><span>◷</span><strong>{art.pickup}</strong><small>{art.available}</small></div>
-                                <div className="landing-phone-tabs"><span>⌂</span><span>⌕</span><span>♡</span><span>●</span></div>
-                            </div>
-                        </div>
-                        <span className="landing-phone-price-sticker">{art.discount}</span>
-                        <span className="landing-phone-find-sticker"><b aria-hidden="true">✳</b>{art.sticker}</span>
-                        <span className="landing-phone-spark landing-spark-one" aria-hidden="true">✳</span>
-                        <span className="landing-phone-spark landing-spark-two" aria-hidden="true">✦</span>
-                    </div>
-                </div>
-                <div className="hero-bottomline"><span>{locale === "ar" ? "اكتشافات من متاجر الحي · أسعار ألطف · هدر أقل" : locale === "en" ? "Local food finds · better prices · less waste" : "Les bonnes trouvailles du quartier · des prix doux · moins de gaspillage"}</span><a href="#how" className="scroll-cue">{locale === "ar" ? "اكتشف كيف تعمل" : locale === "en" ? "DISCOVER HOW IT WORKS" : "DÉCOUVRIR LE CONCEPT"} <b aria-hidden="true">↓</b></a></div>
-            </section>
+export function LandingPage() {
+  const [activeCategory, setActiveCategory] = useState("All");
+  const [openFaq, setOpenFaq] = useState(0);
+  const visibleOffers = activeCategory === "All" ? offers : offers.filter((offer) => {
+    const map: Record<string, string> = { "Bread & pastry": "bread", "Cooked meals": "meals", Drinks: "drinks", "Fruit & veg": "fruit", Groceries: "grocery", "Surprise basket": "surprise" };
+    return offer.art.includes(map[activeCategory] ?? "none");
+  });
 
-            <section id="how" className="section section-how">
-                <div className="section-heading"><p className="section-kicker">{locale === "ar" ? "بكل سهولة" : locale === "en" ? "HOW IT WORKS" : "COMMENT ÇA MARCHE"}</p><h2>{t.how.title}</h2><p>{t.how.lead}</p></div>
-                <div className="steps-grid">{t.how.steps.map((step, i) => <article className="step-card" key={step[0]}><div className="step-top"><span className="step-number">{["18:30", "18:45", "19:10"][i]}</span><span className="step-symbol" aria-hidden="true">{["⌕", "＋", "↗"][i]}</span></div><h3>{step[0]}</h3><p>{step[1]}</p><div className="step-line" /></article>)}</div>
-            </section>
-
-            <BasketDiscovery locale={locale} />
-
-            <MarketplacePlayground locale={locale} />
-
-            <section className="section faq-section" id="faq">
-                <div className="faq-intro" dir={t.dir}><p className="section-kicker">FAQ</p><h2>{t.faq.title}</h2><p>{t.faq.lead}</p><Link href={href("/faq")} className="text-link">{locale === "ar" ? "جميع الأسئلة" : locale === "en" ? "All questions" : "Toutes les questions"} <b aria-hidden="true">↗</b></Link></div>
-                <div className="faq-list">{t.faq.items.slice(0, 5).map((item, i) => <details className="faq-item" key={item[0]} open={i === 0}><summary>{item[0]}<b aria-hidden="true">＋</b></summary><p>{item[1]}</p></details>)}</div>
-            </section>
+  return (
+    <div className={styles.page}>
+      <section className={styles.hero}>
+        <div className={styles.heroInner}>
+          <div className={styles.heroCopy}>
+            <p className={styles.eyebrow}>GOOD FOOD. LESS WASTE.</p>
+            <h1>Don’t<br />bin it.<br /><span>Kulha!</span></h1>
+            <p className={styles.heroText}>Fresh, safe, and delicious food deserves a second chance. Discover great baskets at special prices from your local shops, and help cut food waste.</p>
+            <form className={styles.search} action="/offers">
+              <span>⌕</span><input aria-label="Search your neighbourhood" name="q" placeholder="Your neighbourhood or city..." /><button type="submit">Show baskets</button>
+            </form>
+            <p className={styles.heroLinks}><Link href="/offers">View baskets</Link><span>·</span><Link href="/shops">For shops</Link></p>
+          </div>
+          <div className={styles.heroArt}>
+            <div className={styles.priceSticker}>30 DH</div>
+            <div className={styles.bag}><div className={styles.bagProduce}>🍅 🥬 🥕 🍊</div><strong>KULHA!</strong><span>GOOD FOOD, SAVED.</span></div>
+            <span className={styles.spark}>✳</span>
+          </div>
         </div>
-        </>
-    );
+        <div className={styles.scallop} />
+      </section>
+
+      <section className={styles.categories} id="categories">
+        <div className={styles.sectionHead}><h2>What could be<br />in your basket?</h2><p>Good things from the shops around you.</p></div>
+        <div className={styles.categoryGrid}>
+          {categories.map((category) => <Link href="/offers" key={category.name} className={`${styles.category} ${styles[category.color]}`}><strong>{category.name}</strong><Image src={category.art} alt="" width={180} height={125} />{category.name === "Surprise basket" && <span>✳</span>}</Link>)}
+        </div>
+      </section>
+
+      <section className={styles.offers} id="offers">
+        <div className={styles.offersHead}><div><p className={styles.kicker}>GOOD FOOD, GREAT FINDS</p><h2>Still good. Still<br />here tonight.</h2></div><div className={styles.filters}>{["All", ...categories.map((item) => item.name)].map((item) => <button key={item} className={activeCategory === item ? styles.selected : ""} onClick={() => setActiveCategory(item)}>{item}</button>)}</div></div>
+        <div className={styles.offerGrid}>{(visibleOffers.length ? visibleOffers : offers).map((offer) => <article className={styles.offer} key={offer.name}><div className={styles.offerImage}><Image src={offer.art} alt="" fill sizes="(max-width: 650px) 45vw, 240px" /><span>{offer.tag}</span></div><div className={styles.offerBody}><small>{offer.shop}</small><h3>{offer.name}</h3><p>{offer.detail}</p><div className={styles.price}><strong>{offer.price} DH</strong><del>{offer.old} DH</del></div><Link href="/offers">Reserve</Link></div></article>)}</div>
+        <p className={styles.finePrint}>Limited baskets · Available while stocks last <Link href="/offers">See all baskets ↗</Link></p>
+      </section>
+
+      <section className={styles.pickup} id="pickup">
+        <div className={styles.sectionHead}><p className={styles.kicker}>SIMPLE FROM START TO FINISH</p><h2>Closing time<br />to your table</h2></div>
+        <div className={styles.pickupGrid}>
+          <article><div className={styles.miniMap}><span>●</span><span>●</span><span>●</span><span>●</span><span>●</span></div><b>1. Find</b><p>Find great baskets from shops near you.</p></article>
+          <article><div className={styles.miniBasket}><Image src="/offer-art/baguette.webp" alt="" width={150} height={100}/><b>Evening bread basket</b><strong>30 DH</strong></div><b>2. Reserve</b><p>Choose your basket and reserve it online.</p></article>
+          <article><div className={styles.qrCard}><small>Reserved!</small><div className={styles.qr}>▦</div><strong>482 916</strong><span>Show this code</span></div><b>3. Show your code</b><p>Show your reservation code in store.</p></article>
+          <article><div className={styles.picked}><Image src="/logo.png" alt="" width={74} height={74}/><b>Picked up.<br/>Enjoy!</b></div><b>4. Pay and collect</b><p>Pay at the shop and enjoy your food.</p></article>
+        </div>
+      </section>
+
+      <section className={styles.bread}>
+        <div><p className={styles.kicker}>FRESH FINDS, EVERY DAY</p><h2>This morning’s<br/>bread is still<br/>good tonight.</h2><p>Every basket you pick up is food that gets another moment to be enjoyed instead of going to waste.</p></div>
+        <div className={styles.breadArt}><Image src="/offer-art/baguette.webp" alt="Fresh bakery bread" width={260} height={190}/><Image src="/offer-art/leaf.webp" alt="" width={110} height={90}/></div>
+        <div className={styles.breadFacts}><article><b>Pay at the shop</b><span>Pick up and pay when you collect.</span></article><article><b>Changed your mind?</b><span>Check the reservation details.</span></article><article><b>Allergens, told straight</b><span>Check the basket information before reserving.</span></article><article><b>Shops checked first</b><span>Discover participating local businesses.</span></article></div>
+      </section>
+
+      <section className={styles.merchant}>
+        <div><p className={styles.kicker}>FOR LOCAL SHOPS</p><h2>Closing soon,<br/>shelves still full?</h2><p>Put today’s fresh food in a basket. You set the price, the quantity and the pickup time. Give good food another chance and welcome new customers.</p><Link href="/shops/register">Register your shop</Link><small>Join the fight against food waste.</small></div>
+        <div className={styles.receipt}><div className={styles.receiptTop}><Image src="/offer-art/baguette.webp" alt="" width={55} height={45}/><b>Evening bread basket</b><strong>30 DH</strong></div><p>Fresh bread and pastries</p><p>Pickup today · 19:00–20:00</p><p>Original value <del>55 DH</del></p><Link href="/shops/register">Publish a basket</Link></div>
+        <div className={styles.merchantSteps}><span>1. Create your account</span><span>2. Send your shop file</span><span>3. We review it</span><span>4. Publish baskets</span></div>
+      </section>
+
+      <section className={styles.faq}>
+        <div><p className={styles.kicker}>NEED TO KNOW?</p><h2>Good<br/>questions</h2></div>
+        <div className={styles.faqList}>{faqs.map(([question, answer], index) => <article key={question} className={styles.faqItem}><button onClick={() => setOpenFaq(openFaq === index ? -1 : index)} aria-expanded={openFaq === index}>{question}<span>{openFaq === index ? "−" : "+"}</span></button>{openFaq === index && <p>{answer}</p>}</article>)}</div>
+      </section>
+
+      <section className={styles.finalCta}><Image src="/logo.png" alt="" width={78} height={78}/><h2>Hungry? Kulha!</h2><div><Link href="/offers">Find baskets near me</Link><Link href="/shops/register">Register your shop</Link></div></section>
+    </div>
+  );
 }
