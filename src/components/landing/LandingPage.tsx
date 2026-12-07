@@ -15,10 +15,10 @@ const categories = [
 ];
 
 const offers = [
-  { shop: "La mie dorée", name: "Evening bread basket", detail: "Freshly baked · assorted breads", old: "55", price: "30", art: "/offer-art/baguette.webp", tag: "−45%" },
-  { shop: "Dar Tajine", name: "Today's tajine box", detail: "A warm meal, ready to enjoy", old: "60", price: "35", art: "/offer-art/produce.webp", tag: "−42%" },
-  { shop: "Green Market", name: "Vegetable crate", detail: "Seasonal fruit and vegetables", old: "45", price: "25", art: "/offer-art/greens.webp", tag: "−44%" },
-  { shop: "Panier Bio", name: "Pantry bag", detail: "Everyday grocery essentials", old: "70", price: "40", art: "/offer-art/leaf.webp", tag: "−43%" },
+  { shop: "La mie dorée", name: "Evening bread basket", detail: "Freshly baked · assorted breads", old: "55", price: "30", art: "/offer-art/baguette.webp", tag: "−45%", kind: "Bread & pastry" },
+  { shop: "Dar Tajine", name: "Today's tajine box", detail: "A warm meal, ready to enjoy", old: "60", price: "35", art: "/offer-art/produce.webp", tag: "−42%", kind: "Cooked meals" },
+  { shop: "Green Market", name: "Vegetable crate", detail: "Seasonal fruit and vegetables", old: "45", price: "25", art: "/offer-art/greens.webp", tag: "−44%", kind: "Fruit & veg" },
+  { shop: "Panier Bio", name: "Pantry bag", detail: "Everyday grocery essentials", old: "70", price: "40", art: "/offer-art/leaf.webp", tag: "−43%", kind: "Groceries" },
 ];
 
 const faqs = [
@@ -32,10 +32,7 @@ const faqs = [
 export function LandingPage({ locale: _locale = "fr" }: { locale?: "fr" | "en" | "ar" }) {
   const [activeCategory, setActiveCategory] = useState("All");
   const [openFaq, setOpenFaq] = useState(0);
-  const visibleOffers = activeCategory === "All" ? offers : offers.filter((offer) => {
-    const map: Record<string, string> = { "Bread & pastry": "bread", "Cooked meals": "meals", Drinks: "drinks", "Fruit & veg": "fruit", Groceries: "grocery", "Surprise basket": "surprise" };
-    return offer.art.includes(map[activeCategory] ?? "none");
-  });
+  const visibleOffers = activeCategory === "All" ? offers : offers.filter((offer) => offer.kind === activeCategory);
 
   return (
     <div className={styles.page}>
@@ -52,7 +49,7 @@ export function LandingPage({ locale: _locale = "fr" }: { locale?: "fr" | "en" |
           </div>
           <div className={styles.heroArt}>
             <div className={styles.priceSticker}>30 DH</div>
-            <div className={styles.bag}><div className={styles.bagProduce}>🍅 🥬 🥕 🍊</div><strong>KULHA!</strong><span>GOOD FOOD, SAVED.</span></div>
+            <Image className={styles.heroBag} src="/brand/kulha-bag.png" alt="Kulha surprise food basket" width={460} height={430} priority />
             <span className={styles.spark}>✳</span>
           </div>
         </div>
