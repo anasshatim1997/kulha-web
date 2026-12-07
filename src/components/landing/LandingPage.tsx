@@ -29,7 +29,7 @@ const faqs = [
   ["What happens after I reserve?", "Your reservation is confirmed in your account. You can check its status and pickup details before visiting the shop."],
 ];
 
-export function LandingPage() {
+export function LandingPage({ locale: _locale = "fr" }: { locale?: "fr" | "en" | "ar" }) {
   const [activeCategory, setActiveCategory] = useState("All");
   const [openFaq, setOpenFaq] = useState(0);
   const visibleOffers = activeCategory === "All" ? offers : offers.filter((offer) => {
