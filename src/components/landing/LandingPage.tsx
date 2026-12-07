@@ -6,7 +6,7 @@ import { useState } from "react";
 import styles from "./LandingPage.module.css";
 
 const categories = [
-  { name: "Bread & pastry", art: "/offer-art/baguette.webp", color: "bread" },
+  { name: "Bread & pastry", art: "/offer-art/baguette.webp", color: "bakeryCat" },
   { name: "Cooked meals", art: "/offer-art/produce.webp", color: "meals" },
   { name: "Drinks", art: "/offer-art/leaf.webp", color: "drinks" },
   { name: "Fruit & veg", art: "/offer-art/greens.webp", color: "fruit" },
