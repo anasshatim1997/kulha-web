@@ -17,6 +17,7 @@ export function SiteFooter() {
   const locale = localeFromPath(pathname) as SiteLocale;
   const t = siteCopy[locale].footer;
   const cta = siteCopy[locale].cta;
+  const isLandingPage = /^\/(?:en|ar)?\/?$/.test(pathname);
   const isAuthPage = /\/(login|register|forgot-password|reset-password|verify-email)(\/|$)/.test(pathname);
   const isCustomerWorkspace = state.status === "authenticated" && shouldUseCustomerWorkspace(pathname, state.user.roles);
   if (isAuthPage || isMerchantWorkspacePath(pathname) || isAdminWorkspacePath(pathname) || isCustomerAccountPath(pathname) || isCustomerWorkspace) return null;
@@ -29,23 +30,25 @@ export function SiteFooter() {
   ] as const;
 
   return (
-    <footer className={`site-footer ${styles.footer}`} dir={locale === "ar" ? "rtl" : "ltr"}>
-      <section className={styles.footerInvitation}>
-        <div className={styles.invitationCopy}>
-          <span className={styles.invitationKicker}>KULHA! · MAROC</span>
-          <h2>{cta.title}</h2>
-          <p>{cta.lead}</p>
-          <Link href={localePath(locale, "/register")} className={styles.invitationButton}>
-            {cta.primary}<span aria-hidden="true">↗</span>
-          </Link>
-        </div>
-        <div className={styles.invitationArt} aria-hidden="true">
-          <span className={styles.invitationSun} />
-          <span className={styles.invitationOrbit} />
-          <Image src="/brand/kulha-bag.png" alt="" width={220} height={255} loading="eager" />
-          <span className={styles.invitationSpark}>✳</span>
-        </div>
-      </section>
+    <footer className={\`site-footer \${styles.footer}\`} dir={locale === "ar" ? "rtl" : "ltr"}>
+      {!isLandingPage && (
+        <section className={styles.footerInvitation}>
+          <div className={styles.invitationCopy}>
+            <span className={styles.invitationKicker}>KULHA! · MAROC</span>
+            <h2>{cta.title}</h2>
+            <p>{cta.lead}</p>
+            <Link href={localePath(locale, "/register")} className={styles.invitationButton}>
+              {cta.primary}<span aria-hidden="true">↗</span>
+            </Link>
+          </div>
+          <div className={styles.invitationArt} aria-hidden="true">
+            <span className={styles.invitationSun} />
+            <span className={styles.invitationOrbit} />
+            <Image src="/brand/kulha-bag.png" alt="" width={220} height={255} loading="eager" />
+            <span className={styles.invitationSpark}>✳</span>
+          </div>
+        </section>
+      )}
       <div className={styles.footerMain}>
         <div className={styles.footerBrand}>
           <Link href={localePath(locale, "/")} aria-label="Kulha! accueil"><Logo light size={38} /></Link>
