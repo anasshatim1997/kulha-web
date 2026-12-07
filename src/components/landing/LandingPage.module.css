@@ -65,3 +65,15 @@
 @media(max-width:850px){.hero{padding:40px 6vw 35px}.heroInner{grid-template-columns:1fr 1fr;gap:10px}.heroArt{min-height:330px}.bag{height:220px}.bagProduce{font-size:35px}.categoryGrid{grid-template-columns:repeat(3,1fr);grid-template-rows:130px 130px}.offerGrid{grid-template-columns:repeat(2,1fr)}.filters{max-width:360px}.pickupGrid{grid-template-columns:repeat(2,1fr)}.faq{gap:25px}.merchant{gap:20px}}
 @media(max-width:600px){.hero{padding:35px 20px 30px}.heroInner{grid-template-columns:1fr;gap:4px}.hero h1{font-size:64px}.heroText{font-size:12px}.heroArt{min-height:270px}.bag{width:75%;height:190px}.bag strong{font-size:49px}.bagProduce{font-size:32px}.priceSticker{top:8%;left:10%}.categories,.offers,.pickup,.faq{padding:48px 18px}.categoryGrid{grid-template-columns:repeat(2,1fr);grid-template-rows:repeat(3,125px);gap:9px}.category{grid-column:span 1;padding:11px}.category strong{font-size:11px}.category img{width:80%;height:75%}.offersHead{display:block}.filters{justify-content:flex-start;margin-top:15px;max-width:none}.filters button{font-size:8px;padding:6px 8px}.offerGrid{gap:9px}.offerImage{height:105px}.offerBody{padding:9px}.offerBody h3{font-size:12px}.finePrint{line-height:1.7}.finePrint a{float:none;display:block}.pickupGrid{gap:12px}.miniMap,.miniBasket,.qrCard,.picked{height:145px;border-radius:15px}.bread{padding:48px 18px;grid-template-columns:1fr;gap:0}.breadArt{min-height:130px}.breadArt img:first-child{width:190px}.breadFacts{grid-template-columns:repeat(2,1fr);gap:15px}.merchant{padding:48px 18px;grid-template-columns:1fr;gap:23px}.merchantSteps{grid-template-columns:repeat(2,1fr)}.faq{grid-template-columns:1fr;gap:17px}.faq h2{font-size:34px}.finalCta{padding:36px 16px 42px}.finalCta>div{flex-wrap:wrap;justify-content:center}}
 @media(prefers-reduced-motion:reduce){.page *{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
+
+.page :global(.site-header){background:var(--green);border:0;color:white;backdrop-filter:none}
+.page :global(.site-header) .brand-word,.page :global(.site-header) .desktop-nav a,.page :global(.site-header) .nav-login,.page :global(.site-header) .language-select-label select{color:#fff8e9!important}
+.page :global(.site-header) .nav-cta{background:var(--yellow)!important;color:var(--green)!important}
+.page :global(.site-footer)>section:first-child{display:none}
+.page :global(.site-footer){background:var(--green);color:#fff8e9}
+.page :global(.site-footer) h3,.page :global(.site-footer) a,.page :global(.site-footer) p,.page :global(.site-footer) span{color:inherit}
+.page :global(.site-footer) a:hover{color:var(--yellow)}
+.page :global(.site-footer) .footerMain{padding-top:35px;padding-bottom:30px}
+.page :global(.site-footer) .footerBottom{border-color:#ffffff25}
+.page *{transition:none!important;animation:none!important;scroll-behavior:auto!important}
+.page .offer:hover,.page .category:hover,.page .filters button:hover{transform:none!important}
