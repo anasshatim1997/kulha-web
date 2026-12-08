@@ -9,6 +9,29 @@ import styles from "./LandingPage.module.css";
 
 type StageCard = { title: string; image: string; x: number; y: number; rotation: number; at: number };
 
+const qrCells = (() => {
+  let seed = 7;
+  const cells: { x: number; y: number; index: number }[] = [];
+  const finders = [[0, 0], [14, 0], [0, 14]];
+  let index = 0;
+  for (let y = 0; y < 21; y += 1) {
+    for (let x = 0; x < 21; x += 1) {
+      const finder = finders.find(([fx, fy]) => x >= fx && x < fx + 7 && y >= fy && y < fy + 7);
+      let dark = false;
+      if (finder) {
+        const dx = x - finder[0];
+        const dy = y - finder[1];
+        dark = dx === 0 || dy === 0 || dx === 6 || dy === 6 || (dx >= 2 && dx <= 4 && dy >= 2 && dy <= 4);
+      } else {
+        seed = (seed * 16807) % 2147483647;
+        dark = seed / 2147483647 < 0.48;
+      }
+      if (dark) cells.push({ x, y, index: index++ });
+    }
+  }
+  return cells;
+})();
+
 function clamp(value: number, min = 0, max = 1) {
   return Math.min(max, Math.max(min, value));
 }
@@ -115,17 +138,79 @@ function HowSection({ locale }: { locale: SiteLocale }) {
   const sectionRef = useRef<HTMLElement>(null);
   const [activeStep, setActiveStep] = useState(0);
   const copy = siteCopy[locale];
-  const codeStep = locale === "ar"
-    ? ["أظهر رمز الاستلام", "قدم الرمز الخاص بك للمتجر لتأكيد الحجز."]
+  const steps = locale === "ar"
+    ? [
+        ["اكتشف", "تصفح القائمة أو الخريطة. لا تحتاج إلى حساب."],
+        ["احجز", "سجّل الدخول وحدد الكمية وموعد الاستلام."],
+        ["أظهر الرمز", "رمز QR أو أرقام. يُستخدم مرة واحدة."],
+        ["ادفع واستلم", "عند المتجر، خلال موعد الاستلام المحدد."],
+      ]
     : locale === "fr"
-      ? ["Présentez votre code", "Montrez votre code de retrait au commerçant."]
-      : ["Show your code", "Show your pickup code to the shopkeeper."];
-  const steps = [copy.how.steps[0], copy.how.steps[1], codeStep, copy.how.steps[2]];
+      ? [
+          ["Trouvez", "Parcourez la liste ou la carte. Aucun compte nécessaire."],
+          ["Réservez", "Connectez-vous, choisissez la quantité et l’horaire."],
+          ["Présentez le code", "QR ou chiffres. Il ne fonctionne qu’une fois."],
+          ["Payez et récupérez", "Au comptoir, pendant votre créneau de retrait."],
+        ]
+      : [
+          ["Find", "Browse the list or map. No account needed."],
+          ["Reserve", "Sign in, pick a quantity and collection time."],
+          ["Show your code", "QR or digits. It works once."],
+          ["Pay and collect", "At the counter, in your pickup window."],
+        ];
   const screenText = locale === "ar"
-    ? { title: "سلال قريبة منك", basket: "سلة المساء", reserve: "تأكيد الحجز", reserved: "تم تأكيد الحجز", picked: "تم الاستلام", pay: "الدفع عند المتجر" }
+    ? {
+        near: "بالقرب من المعاريف",
+        bread: "سلة خبز المساء",
+        veg: "سلة الخضار",
+        meal: "علبة الطاجين",
+        location: "المعاريف · المغرب",
+        reserve: "تأكيد الحجز",
+        quantity: "الكمية",
+        pickup: "الاستلام",
+        pay: "الدفع عند الاستلام",
+        reserved: "تم الحجز!",
+        show: "أظهر هذا الرمز في المتجر",
+        baskets: "سلتان · 18:30 – 20:00",
+        directions: "الاتجاهات",
+        picked: "تم الاستلام. بالهناء!",
+        paid: "60 درهمًا تم دفعها في المتجر",
+      }
     : locale === "fr"
-      ? { title: "Des paniers près de vous", basket: "Panier du soir", reserve: "Confirmer", reserved: "Réservation confirmée", picked: "Bien récupéré", pay: "Paiement en boutique" }
-      : { title: "Baskets near you", basket: "Evening bread basket", reserve: "Confirm reservation", reserved: "Reservation confirmed", picked: "Picked up. Enjoy!", pay: "Pay at the shop" };
+      ? {
+          near: "Près de Maârif",
+          bread: "Panier de pain du soir",
+          veg: "Cagette de légumes",
+          meal: "Boîte tajine",
+          location: "Maârif · Maroc",
+          reserve: "Confirmer la réservation",
+          quantity: "Quantité",
+          pickup: "Retrait",
+          pay: "Paiement au retrait",
+          reserved: "Réservé !",
+          show: "Présentez ce code au commerce",
+          baskets: "2 paniers · 18:30 – 20:00",
+          directions: "Itinéraire",
+          picked: "Bien récupéré. Bon appétit !",
+          paid: "60 DH payés au comptoir",
+        }
+      : {
+          near: "Near Maârif",
+          bread: "Evening bread basket",
+          veg: "Veg crate",
+          meal: "Tagine box",
+          location: "Maârif · Morocco",
+          reserve: "Confirm reservation",
+          quantity: "Quantity",
+          pickup: "Pickup",
+          pay: "Pay at pickup",
+          reserved: "Reserved!",
+          show: "Show this at the shop",
+          baskets: "2 baskets · 18:30 – 20:00",
+          directions: "Get directions",
+          picked: "Picked up. Enjoy!",
+          paid: "60 DH paid at the counter",
+        };
 
   useEffect(() => {
     let frame = 0;
@@ -137,7 +222,7 @@ function HowSection({ locale }: { locale: SiteLocale }) {
         const bounds = element.getBoundingClientRect();
         const range = element.offsetHeight - window.innerHeight;
         const progress = clamp(range > 0 ? -bounds.top / range : 0);
-        const next = Math.min(3, Math.floor(progress * 4));
+        const next = Math.min(3, Math.floor(progress * 4 + 0.0001));
         setActiveStep((current) => current === next ? current : next);
       });
     };
@@ -151,20 +236,32 @@ function HowSection({ locale }: { locale: SiteLocale }) {
     };
   }, []);
 
+  const goToStep = (index: number) => {
+    const element = sectionRef.current;
+    if (!element) return;
+    const range = element.offsetHeight - window.innerHeight;
+    const top = window.scrollY + element.getBoundingClientRect().top + range * ((index + 0.5) / 4);
+    window.scrollTo({
+      top,
+      behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth",
+    });
+  };
+
+  const title = locale === "ar" ? "من وقت الإغلاق إلى مائدتك" : locale === "fr" ? "De la fermeture à votre table" : "Closing time to your table";
+
   return (
-    <section className={styles.how} id="how" ref={sectionRef} aria-label={copy.how.title}>
+    <section className={styles.how} id="how" ref={sectionRef} aria-label={title}>
       <div className={styles.howSticky}>
         <div className={styles.howInner}>
           <div className={styles.howCopy}>
             <p className={styles.kicker}>{locale === "ar" ? "بكل بساطة" : locale === "fr" ? "EN TOUTE SIMPLICITÉ" : "SIMPLE FROM START TO FINISH"}</p>
-            <h2>{copy.how.title}</h2>
-            <p className={styles.sectionLead}>{copy.how.lead}</p>
+            <h2 className={styles.howTitle}>{title}</h2>
             <div className={styles.stepList}>
               <span className={styles.stepRail}><i style={{ height: ((activeStep + 1) * 25) + "%" }} /></span>
-              {steps.map(([title, body], index) => (
-                <button type="button" className={activeStep === index ? styles.stepActive : styles.step} onClick={() => setActiveStep(index)} key={title} aria-current={activeStep === index ? "step" : undefined}>
+              {steps.map(([stepTitle, body], index) => (
+                <button type="button" className={activeStep === index ? styles.stepActive : styles.step} onClick={() => goToStep(index)} key={stepTitle} aria-current={activeStep === index ? "step" : undefined}>
                   <span className={styles.stepNumber}>0{index + 1}</span>
-                  <span className={styles.stepText}><strong>{title}</strong><small>{body}</small></span>
+                  <span className={styles.stepText}><strong>{stepTitle}</strong><small>{body}</small></span>
                 </button>
               ))}
             </div>
@@ -173,46 +270,60 @@ function HowSection({ locale }: { locale: SiteLocale }) {
             <div className={styles.phone}>
               <div className={styles.phoneNotch} />
               <div className={styles.phoneScreen}>
-                <div className={styles.phoneStatus}><b>KULHA<span>!</span></b><span>9:41</span></div>
-                {activeStep === 0 && (
-                  <div className={styles.phonePanel}>
-                    <small>{locale === "ar" ? "مرحباً بك" : locale === "fr" ? "BONJOUR" : "GOOD EVENING"}</small>
-                    <h3>{screenText.title}</h3>
-                    <div className={styles.phoneSearch}>⌕ <span>{locale === "ar" ? "مدينتك أو حيك" : locale === "fr" ? "Votre ville ou quartier" : "Your city or neighbourhood"}</span></div>
-                    <div className={styles.phoneCategoryRow}><span>🥖</span><span>🥘</span><span>🥬</span><span>🛒</span></div>
-                    <div className={styles.phoneBasket}><Image src="/landing/art-bakery.webp" alt="" width={78} height={70} /><span><b>{screenText.basket}</b><small>30 MAD · 50% off</small></span></div>
-                    <span className={styles.phoneNav}>⌂　　 ◉　　 ♡　　 ☻</span>
+                <div className={styles.phoneScreenStage} data-active={activeStep === 0} data-past={activeStep > 0} aria-hidden={activeStep !== 0}>
+                  <svg className={styles.phoneMap} viewBox="0 0 244 150" aria-hidden="true">
+                    <path d="M0 40L244 90M0 120L244 100M70 0L110 150M180 0L160 150" />
+                    <circle cx="60" cy="60" r="11" /><circle cx="150" cy="95" r="11" /><circle cx="190" cy="45" r="11" />
+                  </svg>
+                  <div className={styles.phoneScreenPad}>
+                    <strong className={styles.phoneScreenTitle}>{screenText.near}</strong>
+                    {[
+                      { name: screenText.bread, meta: "18:30 · 400 m", price: "30 DH", image: "/landing/art-bakery.webp" },
+                      { name: screenText.veg, meta: "19:00 · 900 m", price: "25 DH", image: "/landing/art-produce.webp" },
+                      { name: screenText.meal, meta: "20:00 · 1.2 km", price: "35 DH", image: "/landing/art-meals.webp" },
+                    ].map((item) => (
+                      <div className={styles.phoneOfferRow} key={item.name}>
+                        <Image src={item.image} alt="" width={54} height={54} />
+                        <span><b>{item.name}</b><small>{item.meta}</small></span>
+                        <strong>{item.price}</strong>
+                      </div>
+                    ))}
                   </div>
-                )}
-                {activeStep === 1 && (
-                  <div className={styles.phonePanel}>
-                    <small>{locale === "ar" ? "تفاصيل السلة" : locale === "fr" ? "DÉTAILS DU PANIER" : "BASKET DETAILS"}</small>
-                    <div className={styles.phoneFoodImage}><Image src="/landing/art-bakery.webp" alt="" width={180} height={130} /></div>
-                    <h3>{screenText.basket}</h3>
-                    <p>{locale === "ar" ? "منتجات المخبز المتاحة اليوم." : locale === "fr" ? "Une sélection de produits de boulangerie disponibles aujourd’hui." : "A selection of bakery items available today."}</p>
-                    <div className={styles.phonePrice}><del>60 MAD</del><b>30 MAD</b></div>
+                </div>
+                <div className={styles.phoneScreenStage} data-active={activeStep === 1} data-past={activeStep > 1} aria-hidden={activeStep !== 1}>
+                  <Image className={styles.phoneDetailHero} src="/landing/art-bakery.webp" alt="" width={330} height={210} />
+                  <div className={styles.phoneScreenPad}>
+                    <strong className={styles.phoneScreenTitle}>{screenText.bread}</strong>
+                    <div className={styles.phoneKeyValue}><span>{screenText.quantity}</span><b>− 2 +</b></div>
+                    <div className={styles.phoneKeyValue}><span>{screenText.pickup}</span><b>18:30 – 20:00</b></div>
+                    <div className={styles.phonePayLine}><span>{screenText.pay}</span><b>60 DH</b></div>
                     <div className={styles.phonePrimary}>{screenText.reserve}</div>
                   </div>
-                )}
-                {activeStep === 2 && (
-                  <div className={styles.phonePanel + " " + styles.phoneQrPanel}>
-                    <small>{screenText.reserved}</small>
-                    <h3>{locale === "ar" ? "رمز الاستلام" : locale === "fr" ? "CODE DE RETRAIT" : "YOUR PICKUP CODE"}</h3>
-                    <div className={styles.qrMock} role="img" aria-label={locale === "ar" ? "رمز استلام تجريبي" : locale === "fr" ? "Code de retrait de démonstration" : "Example pickup code"} />
-                    <b className={styles.pickupCode}>482 916</b>
-                    <p>{locale === "ar" ? "اعرض هذا الرمز في المتجر." : locale === "fr" ? "Présentez ce code au commerce." : "Show this code at the shop."}</p>
+                </div>
+                <div className={styles.phoneScreenStage} data-active={activeStep === 2} data-past={activeStep > 2} aria-hidden={activeStep !== 2}>
+                  <div className={styles.phoneReservedHead}>
+                    <strong>{screenText.reserved}</strong>
+                    <span>{screenText.show}</span>
                   </div>
-                )}
-                {activeStep === 3 && (
-                  <div className={styles.phoneDone}>
-                    <span className={styles.doneMark}>✓</span>
-                    <h3>{screenText.picked}</h3>
-                    <p>{screenText.pay}</p>
-                    <Image src="/brand/kulha-app-icon.png" alt="" width={92} height={92} />
-                    <strong>30 MAD</strong>
-                    <small>{locale === "ar" ? "شكراً لاختيارك KULHA!" : locale === "fr" ? "Merci d’avoir choisi KULHA!" : "Thanks for choosing KULHA!"}</small>
+                  <div className={styles.phoneQrCard}>
+                    <svg className={styles.phoneQr} viewBox="0 0 21 21" shapeRendering="crispEdges" role="img" aria-label={locale === "ar" ? "رمز QR تجريبي" : locale === "fr" ? "Code QR de démonstration" : "Example QR code"}>
+                      {qrCells.map((cell) => <rect key={cell.index} style={{ "--qr-index": cell.index } as CSSProperties} x={cell.x} y={cell.y} width="1" height="1" />)}
+                    </svg>
+                    <strong>482 916</strong>
+                    <span>{screenText.baskets}</span>
                   </div>
-                )}
+                  <div className={styles.phoneDirections}>{screenText.directions}</div>
+                </div>
+                <div className={styles.phoneScreenStage + " " + styles.phoneDoneScreen} data-active={activeStep === 3} data-past={activeStep > 3} aria-hidden={activeStep !== 3}>
+                  <div className={styles.phoneDoneSun} />
+                  <div className={styles.phoneDoneMark}>
+                    <span className={styles.phoneDoneSunburst} />
+                    <Image src="/brand/kulha-bag.png" alt="" width={190} height={190} />
+                    <span className={styles.phoneDoneShine} />
+                  </div>
+                  <strong>{screenText.picked}</strong>
+                  <span>{screenText.paid}</span>
+                </div>
               </div>
             </div>
             <span className={styles.phoneOrbit}>{activeStep === 2 ? "✓" : "✳"}</span>
