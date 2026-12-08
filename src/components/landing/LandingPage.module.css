@@ -1169,3 +1169,35 @@
   .offerLeft { top: 9px; right: 9px; min-height: 23px; padding-inline: 8px; font-size: 9px; }
   .offerPickup { font-size: 9px; }
 }
+
+
+.stageBagWrap {
+  position: relative;
+  isolation: isolate;
+}
+
+.stageBagWrap::before {
+  position: absolute;
+  z-index: -1;
+  inset: -26%;
+  border-radius: 50%;
+  background: repeating-conic-gradient(rgb(253 190 46 / .34) 0 5deg, transparent 5deg 15deg);
+  -webkit-mask: radial-gradient(circle, #000 18%, transparent 66%);
+  mask: radial-gradient(circle, #000 18%, transparent 66%);
+  animation: sunSpin 80s linear infinite;
+  content: "";
+}
+
+.stageBagWrap img {
+  position: relative;
+  z-index: 1;
+}
+
+.heroPopOne { animation-delay: 3.9s, 5s; }
+.heroPopTwo { animation-delay: 4.1s, 5.2s; }
+.heroPopThree { animation-delay: 4.3s, 5.4s; }
+
+@media (prefers-reduced-motion: reduce) {
+  .stageBagWrap::before { animation: none; }
+  .heroPopOne, .heroPopTwo, .heroPopThree { animation: none; opacity: 1; transform: none; }
+}
