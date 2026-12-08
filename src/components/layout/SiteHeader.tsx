@@ -298,6 +298,8 @@ export function SiteHeader() {
         );
     }
 
+    if (isHomePath) return null;
+
     return (
         <header className={`site-header${isAuthPage ? " site-header-auth" : ""}`} dir={copy.dir}>
             <div className="nav-shell">
