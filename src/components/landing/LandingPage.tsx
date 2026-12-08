@@ -123,13 +123,7 @@ function ScrollRevealStage({ locale }: { locale: SiteLocale }) {
         <div className={styles.stageBagWrap} style={{ transform: "translate(-50%, -50%) scale(" + (1 + 0.16 * progress) + ") rotate(" + (-4 * Math.sin(Math.PI * clamp((progress - 0.1) / 0.5))) + "deg)" }}>
           <span className={styles.stageBagSun} style={{ opacity: sunProgress, transform: "scale(" + (0.3 + 0.8 * sunProgress + 0.5 * progress) + ")" }} />
           <PreviewBag className={styles.stageBagArt} priority />
-          <span
-            className={styles.stageBagShine}
-            style={{
-              opacity: clamp((progress - 0.06) / 0.1) * (1 - clamp((progress - 0.17) / 0.08)),
-              backgroundPosition: (160 - 250 * clamp((progress - 0.06) / 0.18)) + "% 0",
-            }}
-          />
+
         </div>
         {cards.map((card, index) => {
           const visible = ease((progress - card.at) / 0.26);
@@ -756,8 +750,8 @@ export function LandingPage({ locale = "fr" }: { locale?: SiteLocale }) {
           <p>{copy.categories.lead}</p>
         </div>
         <div className={styles.categoryGrid}>
-          {categories.map((category) => (
-            <Link href={localePath(locale, "/offers")} className={styles.category + " " + styles[category.tone] + (category.wide ? " " + styles.categoryWide : "")} data-landing-reveal key={category.key}>
+          {categories.map((category, index) => (
+            <Link href={localePath(locale, "/offers")} className={styles.category + " " + styles[category.tone] + (category.wide ? " " + styles.categoryWide : "")} data-landing-reveal style={{ "--card-index": index } as CSSProperties} key={category.key}>
               <strong>{category.name}</strong>
               <Image src={category.image} alt="" width={340} height={230} />
               <span aria-hidden="true">↗</span>
