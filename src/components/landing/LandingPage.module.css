@@ -1135,3 +1135,37 @@
     transition: none;
   }
 }
+
+
+.offerLeft {
+  position: absolute;
+  top: 13px;
+  right: 13px;
+  display: inline-flex;
+  min-height: 26px;
+  align-items: center;
+  padding: 3px 12px;
+  border-radius: 99px;
+  background: #fff;
+  color: var(--forest);
+  font-size: 11px;
+  font-weight: 900;
+}
+
+.offerPickup {
+  display: block;
+  margin-top: 5px;
+  color: #526b5a;
+  font-size: 11px;
+  font-weight: 850;
+  line-height: 1.4;
+}
+
+.offerBody > a {
+  margin-top: auto;
+}
+
+@media (max-width: 760px) {
+  .offerLeft { top: 9px; right: 9px; min-height: 23px; padding-inline: 8px; font-size: 9px; }
+  .offerPickup { font-size: 9px; }
+}
