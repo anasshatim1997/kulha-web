@@ -1276,3 +1276,7 @@
   background: var(--forest);
   color: var(--cream);
 }
+
+.offerCard[data-landing-reveal] {
+  animation: none;
+}
