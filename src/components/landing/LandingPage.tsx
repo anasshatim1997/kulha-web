@@ -561,7 +561,7 @@ function ShopPreview({ locale }: { locale: SiteLocale }) {
       }, 3500));
       timers.current.push(window.setTimeout(() => setToastVisible(false), 5400));
       timers.current.push(window.setTimeout(() => setNotificationVisible(true), 5000));
-    }, { threshold: 0.25 });
+    }, { threshold: 0.55 });
     observer.observe(element);
     return () => {
       observer.disconnect();
@@ -653,7 +653,7 @@ export function LandingPage({ locale = "fr" }: { locale?: SiteLocale }) {
       <button type="button" className={styles.introReplay} onClick={() => setIntroReplay((value) => value + 1)}>
         {locale === "ar" ? "إعادة المقدمة" : locale === "fr" ? "Revoir l’intro" : "Replay intro"}
       </button>
-      <section className={styles.hero} id="top">
+      <section className={styles.hero} id="top" key={introReplay}>
         <div className={styles.heroGrid}>
           <div className={styles.heroCopy}>
             <p className={styles.eyebrow}><span />{copy.hero.kicker}</p>
