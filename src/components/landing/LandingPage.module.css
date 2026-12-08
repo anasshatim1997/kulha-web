@@ -2055,3 +2055,153 @@
   .promiseDraw { stroke-dashoffset: 0; animation: none !important; }
   .promiseHand { animation: none !important; }
 }
+
+
+.heroLine {
+  display: block;
+  overflow: hidden;
+  padding-bottom: .1em;
+  margin-bottom: -.1em;
+}
+
+.heroLineInner {
+  display: block;
+  transform: translateY(108%);
+  animation: landingLineRise 1s calc(2.7s + var(--line-index) * .12s) cubic-bezier(.2, .75, .1, 1) both;
+}
+
+@keyframes landingLineRise {
+  to { transform: none; }
+}
+
+[data-landing-reveal-heading] {
+  opacity: 0;
+  transform: translateY(28px);
+  transition: opacity .8s cubic-bezier(.2, .75, .1, 1), transform .8s cubic-bezier(.2, .75, .1, 1);
+}
+
+[data-landing-reveal-heading][data-revealed="true"] {
+  opacity: 1;
+  transform: none;
+}
+
+.introReplay {
+  position: fixed;
+  bottom: 14px;
+  left: 14px;
+  z-index: 70;
+  min-height: 40px;
+  padding: 0 16px;
+  border: 1px solid rgb(255 255 255 / .14);
+  border-radius: 99px;
+  background: rgb(4 37 26 / .85);
+  color: var(--cream);
+  font-family: var(--font-nunito), sans-serif;
+  font-size: 12px;
+  font-weight: 900;
+  box-shadow: 0 8px 24px rgb(0 0 0 / .14);
+  backdrop-filter: blur(8px);
+  cursor: pointer;
+  transition: transform .2s ease, background .2s ease;
+}
+
+.introReplay:hover {
+  transform: translateY(-2px);
+  background: var(--forest);
+}
+
+.finalBagMark {
+  position: relative;
+  width: min(360px, 72vw);
+  aspect-ratio: 1;
+  margin-bottom: 6px;
+  isolation: isolate;
+}
+
+.finalBagMark > img {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  opacity: 0;
+  transform: translateY(34%) scale(.5) rotate(-10deg);
+  filter: drop-shadow(0 14px 19px rgb(7 51 36 / .15));
+}
+
+.finalBagMark[data-visible="true"] > img {
+  animation: landingLogoPop 1s cubic-bezier(.2, 1.3, .4, 1) both, landingBagFloat 6s 1s ease-in-out infinite alternate;
+}
+
+.finalBagSun {
+  position: absolute;
+  inset: -25%;
+  z-index: 0;
+  border-radius: 50%;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.finalBagSun::before {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: repeating-conic-gradient(rgb(255 255 255 / .45) 0 5deg, transparent 5deg 15deg);
+  -webkit-mask: radial-gradient(circle, #000 18%, transparent 66%);
+  mask: radial-gradient(circle, #000 18%, transparent 66%);
+  content: "";
+}
+
+.finalBagMark[data-visible="true"] .finalBagSun {
+  animation: landingSunIn 1.4s .2s cubic-bezier(.2, .8, .2, 1) both;
+}
+
+.finalBagSun::before {
+  animation: landingSunSpin 80s linear infinite;
+}
+
+.finalBagShine {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  background: linear-gradient(105deg, transparent 40%, rgb(255 255 255 / .86) 50%, transparent 60%) 160% 0 / 260% 100% no-repeat;
+  -webkit-mask: url("/brand/kulha-bag.png") center / contain no-repeat;
+  mask: url("/brand/kulha-bag.png") center / contain no-repeat;
+}
+
+.finalBagMark[data-visible="true"] .finalBagShine {
+  animation: landingShine .9s 1.4s ease-in-out both, landingShineLoop 9s 2.5s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .heroLineInner {
+    transform: none;
+    animation: none;
+  }
+
+  [data-landing-reveal-heading] {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+
+  .finalBagMark > img {
+    opacity: 1;
+    transform: none;
+    animation: none;
+  }
+
+  .finalBagMark .finalBagSun {
+    opacity: 1;
+    animation: none;
+  }
+
+  .finalBagSun::before {
+    animation: none;
+  }
+
+  .finalBagShine {
+    animation: none !important;
+  }
+}
