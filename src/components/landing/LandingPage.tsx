@@ -780,20 +780,22 @@ export function LandingPage({ locale = "fr" }: { locale?: SiteLocale }) {
 
       <section className={styles.promise}>
         <div className={styles.promiseInner}>
-          <div className={styles.promiseCopy}>
-            <p className={styles.kicker}>{copy.trust.eyebrow}</p>
-            <h2 data-landing-reveal-heading>{copy.trust.title}</h2>
-            <p className={styles.sectionLead}>{copy.trust.lead}</p>
-            <div className={styles.promiseList}>
-              {copy.trust.items.slice(0, 4).map(([title, body], index) => (
-                <article className={styles.promiseItem} data-landing-reveal key={title}>
-                  <PromiseIcon index={index} />
-                  <div><strong>{title}</strong><small>{body}</small></div>
-                </article>
-              ))}
+          <div className={styles.promiseTop}>
+            <div className={styles.promiseCopy}>
+              <p className={styles.kicker}>{copy.trust.eyebrow}</p>
+              <h2 data-landing-reveal-heading>{copy.trust.title}</h2>
+              <p className={styles.sectionLead}>{copy.trust.lead}</p>
             </div>
+            <ParallaxFoodArt />
           </div>
-          <ParallaxFoodArt />
+          <div className={styles.promiseList}>
+            {copy.trust.items.slice(0, 4).map(([title, body], index) => (
+              <article className={styles.promiseItem} data-landing-reveal key={title}>
+                <PromiseIcon index={index} />
+                <div><strong>{title}</strong><small>{body}</small></div>
+              </article>
+            ))}
+          </div>
         </div>
       </section>
 
