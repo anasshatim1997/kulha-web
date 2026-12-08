@@ -9,6 +9,25 @@ import styles from "./LandingPage.module.css";
 
 type StageCard = { title: string; image: string; x: number; y: number; rotation: number; at: number };
 
+function PreviewBag({ className = "", label = "KULHA! food basket", priority = false }: { className?: string; label?: string; priority?: boolean }) {
+  return (
+    <span className={styles.previewBagArt + (className ? " " + className : "")} role="img" aria-label={label}>
+      {[1, 2, 3, 4].map((slice) => (
+        <Image
+          key={slice}
+          className={styles.previewBagSlice}
+          src={"/landing/kulha-bag-slice-" + slice + ".webp"}
+          alt=""
+          width={400}
+          height={100}
+          priority={priority}
+          style={{ "--slice-index": slice - 1 } as CSSProperties}
+        />
+      ))}
+    </span>
+  );
+}
+
 const qrCells = (() => {
   let seed = 7;
   const cells: { x: number; y: number; index: number }[] = [];
@@ -103,7 +122,7 @@ function ScrollRevealStage({ locale }: { locale: SiteLocale }) {
         <div className={styles.stageSun} style={{ opacity: floodOpacity, transform: "scale(" + (0.1 + 3 * floodProgress) + ")" }} />
         <div className={styles.stageBagWrap} style={{ transform: "translate(-50%, -50%) scale(" + (1 + 0.16 * progress) + ") rotate(" + (-4 * Math.sin(Math.PI * clamp((progress - 0.1) / 0.5))) + "deg)" }}>
           <span className={styles.stageBagSun} style={{ opacity: sunProgress, transform: "scale(" + (0.3 + 0.8 * sunProgress + 0.5 * progress) + ")" }} />
-          <Image src="/brand/kulha-bag.png" alt="KULHA! food basket" width={560} height={560} priority />
+          <PreviewBag className={styles.stageBagArt} priority />
           <span className={styles.stageBagShine} />
         </div>
         {cards.map((card, index) => {
@@ -318,7 +337,7 @@ function HowSection({ locale }: { locale: SiteLocale }) {
                   <div className={styles.phoneDoneSun} />
                   <div className={styles.phoneDoneMark}>
                     <span className={styles.phoneDoneSunburst} />
-                    <Image src="/brand/kulha-bag.png" alt="" width={190} height={190} />
+                    <PreviewBag className={styles.phoneDoneBag} />
                     <span className={styles.phoneDoneShine} />
                   </div>
                   <strong>{screenText.picked}</strong>
@@ -359,7 +378,7 @@ function FinalMark() {
   return (
     <div ref={ref} className={styles.finalBagMark} data-visible={visible}>
       <span className={styles.finalBagSun} />
-      <Image src="/brand/kulha-bag.png" alt="" width={360} height={360} />
+      <PreviewBag className={styles.finalPreviewBag} />
       <span className={styles.finalBagShine} />
     </div>
   );
@@ -389,7 +408,7 @@ function IntroReveal() {
     <div className={styles.introLoader + " landing-gate"} data-wipe={wiping} aria-hidden="true">
       <div className={styles.introMark}>
         <div className={styles.introSun} />
-        <Image src="/brand/kulha-bag.png" alt="" width={420} height={420} priority />
+        <PreviewBag className={styles.introPreviewBag} priority />
         <span className={styles.introShine} />
       </div>
     </div>
@@ -695,7 +714,7 @@ export function LandingPage({ locale = "fr" }: { locale?: SiteLocale }) {
             <div className={styles.heroTilt} ref={heroTiltRef}>
               <div className={styles.heroBagWrap}>
                 <span className={styles.heroBagSun} />
-                <Image className={styles.heroBag} src="/brand/kulha-bag.png" alt="KULHA! food basket" width={560} height={560} priority />
+                <PreviewBag className={styles.heroBag} priority />
                 <span className={styles.heroBagShine} />
               </div>
               {[
