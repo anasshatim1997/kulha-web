@@ -7,27 +7,34 @@ import { localePath } from "@/lib/navigation";
 import { siteCopy, type SiteLocale } from "@/lib/i18n/site-copy";
 import styles from "./LandingPage.module.css";
 
-type StageCard = { title: string; image: string; x: number; y: number; rotation: number };
+type StageCard = { title: string; image: string; x: number; y: number; rotation: number; at: number };
 
 function clamp(value: number, min = 0, max = 1) {
   return Math.min(max, Math.max(min, value));
 }
 
+function ease(value: number) {
+  const t = clamp(value);
+  return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+}
+
 function ScrollRevealStage({ locale }: { locale: SiteLocale }) {
   const sectionRef = useRef<HTMLElement>(null);
   const [progress, setProgress] = useState(0);
+  const [viewport, setViewport] = useState({ width: 1280, height: 800 });
   const copy = siteCopy[locale];
   const cards: StageCard[] = [
-    { title: copy.categories.items[0][0], image: "/offer-art/baguette.webp", x: -33, y: -12, rotation: -8 },
-    { title: copy.categories.items[1][0], image: "/offer-art/produce.webp", x: 32, y: -15, rotation: 7 },
-    { title: copy.categories.items[2][0], image: "/offer-art/greens.webp", x: -32, y: 22, rotation: 6 },
-    { title: copy.categories.items[3][0], image: "/offer-art/leaf.webp", x: 32, y: 21, rotation: -7 },
+    { title: copy.categories.items[0][0], image: "/landing/art-bakery.webp", x: -0.35, y: -0.08, rotation: -9, at: 0.30 },
+    { title: copy.categories.items[1][0], image: "/landing/art-meals.webp", x: 0.35, y: -0.12, rotation: 8, at: 0.37 },
+    { title: copy.categories.items[2][0], image: "/landing/art-produce.webp", x: -0.36, y: 0.20, rotation: 6, at: 0.44 },
+    { title: copy.categories.items[3][0], image: "/landing/art-grocery.webp", x: 0.36, y: 0.18, rotation: -7, at: 0.51 },
   ];
   const captions = locale === "ar"
-    ? ["هناك شيء جيد في السلة.", "المتجر يجهزها، وأنت تستلمها.", "مفاجأة لذيذة، من دون هدر."]
+    ? ["هناك شيء جيد في السلة.", "المتجر يجهزها، وأنت تستلمها.", "مفاجأة. إنها وجبتك."]
     : locale === "fr"
-      ? ["Il reste de bonnes choses dans le panier.", "Le commerce prépare. Vous récupérez.", "Une surprise à savourer, pas à jeter."]
-      : ["Something good is left in the bag.", "The shop packs it. You pick it up.", "Surprise. It’s dinner."];
+      ? ["Il reste de bonnes choses dans le panier.", "Le commerce prépare. Vous récupérez.", "Surprise. C'est le dîner."]
+      : ["Something good is left in the bag.", "The shop packs it. You pick it up.", "Surprise. It's dinner."];
+  const captionWindows = [[0.02, 0.1, 0.24, 0.32], [0.34, 0.42, 0.62, 0.7], [0.78, 0.88, 1.2, 1.3]];
 
   useEffect(() => {
     let frame = 0;
@@ -39,7 +46,10 @@ function ScrollRevealStage({ locale }: { locale: SiteLocale }) {
         const bounds = element.getBoundingClientRect();
         const range = element.offsetHeight - window.innerHeight;
         const next = clamp(range > 0 ? -bounds.top / range : 0);
-        setProgress((current) => Math.abs(current - next) > 0.012 ? next : current);
+        setProgress((current) => Math.abs(current - next) > 0.004 ? next : current);
+        setViewport((current) => current.width === window.innerWidth && current.height === window.innerHeight
+          ? current
+          : { width: window.innerWidth, height: window.innerHeight });
       });
     };
     update();
@@ -52,30 +62,43 @@ function ScrollRevealStage({ locale }: { locale: SiteLocale }) {
     };
   }, []);
 
-  const captionIndex = progress < 0.36 ? 0 : progress < 0.72 ? 1 : 2;
+  const mobile = viewport.width < 700;
+  const stageSize = mobile
+    ? Math.min(viewport.height * 0.55, viewport.width * 0.72)
+    : Math.min(viewport.height * 0.66, viewport.width * 0.88, 600);
+  const originY = -0.27 * stageSize;
+  const mobileTargets = [[-0.26, -0.27], [0.26, -0.3], [-0.25, 0.3], [0.25, 0.33]];
   const stageStyle = { "--stage-progress": progress } as CSSProperties;
 
   return (
     <section ref={sectionRef} className={styles.stage} style={stageStyle} aria-label={copy.categories.title}>
       <div className={styles.stageSticky}>
         <div className={styles.stageSun} />
-        <div className={styles.stageBagWrap}>
+        <div className={styles.stageBagWrap} style={{ transform: "translate(-50%, -50%) scale(" + (1 + 0.16 * progress) + ") rotate(" + (-4 * Math.sin(Math.PI * clamp((progress - 0.1) / 0.5))) + "deg)" }}>
           <Image src="/brand/kulha-bag.png" alt="KULHA! food basket" width={560} height={560} priority />
         </div>
         {cards.map((card, index) => {
-          const visible = clamp((progress - (0.2 + index * 0.085)) / 0.19);
+          const visible = ease((progress - card.at) / 0.26);
+          const target = mobile ? mobileTargets[index] : [card.x, card.y];
+          const x = target[0] * viewport.width * visible;
+          const y = originY + (target[1] * viewport.height - originY) * visible;
           const cardStyle: CSSProperties = {
-            opacity: visible,
-            transform: "translate(" + (card.x * visible) + "vw, " + (card.y * visible) + "vh) rotate(" + (card.rotation * visible) + "deg) scale(" + (0.55 + visible * 0.45) + ")",
+            opacity: clamp(visible * 3),
+            transform: "translate(-50%, -50%) translate(" + x + "px, " + y + "px) rotate(" + (card.rotation * visible) + "deg) scale(" + (0.25 + 0.75 * visible) + ")",
           };
           return (
             <article className={styles.stageCard} style={cardStyle} key={card.title}>
-              <Image src={card.image} alt="" width={220} height={145} />
+              <Image src={card.image} alt="" width={440} height={275} />
               <strong>{card.title}</strong>
             </article>
           );
         })}
-        <p className={styles.stageCaption} key={captionIndex}>{captions[captionIndex]}</p>
+        {captions.map((caption, index) => {
+          const [a0, a1, b0, b1] = captionWindows[index];
+          const enter = clamp((progress - a0) / (a1 - a0));
+          const leave = 1 - clamp((progress - b0) / (b1 - b0));
+          return <p className={styles.stageCaption + (index === 2 ? " " + styles.stageCaptionDark : "")} style={{ opacity: enter * leave, transform: "translateY(" + ((1 - enter) * 22) + "px" }} key={caption}>{caption}</p>;
+        })}
         <span className={styles.stageHint}>{locale === "ar" ? "تابع التمرير" : locale === "fr" ? "Continuez à défiler" : "Keep scrolling"} <i /></span>
       </div>
     </section>
@@ -195,6 +218,116 @@ function HowSection({ locale }: { locale: SiteLocale }) {
   );
 }
 
+function IntroReveal() {
+  const [visible, setVisible] = useState(true);
+  const [wiping, setWiping] = useState(false);
+
+  useEffect(() => {
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      setVisible(false);
+      return;
+    }
+    const wipe = window.setTimeout(() => setWiping(true), 2700);
+    const remove = window.setTimeout(() => setVisible(false), 3850);
+    document.body.style.overflow = "hidden";
+    return () => {
+      window.clearTimeout(wipe);
+      window.clearTimeout(remove);
+      document.body.style.overflow = "";
+    };
+  }, []);
+
+  if (!visible) return null;
+  return (
+    <div className={styles.introLoader} data-wipe={wiping} aria-hidden="true">
+      <div className={styles.introMark}>
+        <div className={styles.introSun} />
+        <Image src="/brand/kulha-bag.png" alt="" width={420} height={420} priority />
+      </div>
+    </div>
+  );
+}
+
+function LandingNav({ locale }: { locale: SiteLocale }) {
+  const [hidden, setHidden] = useState(false);
+  const navText = locale === "ar"
+    ? { baskets: "اكتشف السلال", how: "كيف تعمل", shops: "للمتاجر", faq: "أسئلة", action: "اكتشف" }
+    : locale === "fr"
+      ? { baskets: "Les paniers", how: "Comment ça marche", shops: "Pour les commerces", faq: "Questions", action: "Découvrir" }
+      : { baskets: "Find baskets", how: "How it works", shops: "For shops", faq: "Questions", action: "Explore" };
+
+  useEffect(() => {
+    let previous = window.scrollY;
+    let frame = 0;
+    const update = () => {
+      if (frame) window.cancelAnimationFrame(frame);
+      frame = window.requestAnimationFrame(() => {
+        const current = window.scrollY;
+        setHidden(current > previous && current > 500);
+        previous = current;
+      });
+    };
+    window.addEventListener("scroll", update, { passive: true });
+    return () => {
+      if (frame) window.cancelAnimationFrame(frame);
+      window.removeEventListener("scroll", update);
+    };
+  }, []);
+
+  return (
+    <nav className={styles.landingNav} data-hidden={hidden} aria-label={locale === "ar" ? "التنقل الرئيسي" : "Main navigation"}>
+      <Link className={styles.landingBrand} href={localePath(locale, "/")} aria-label="KULHA!">
+        <Image src="/brand/kulha-app-icon.png" alt="" width={38} height={38} priority />
+        <span>Kulha<span>!</span></span>
+      </Link>
+      <div className={styles.landingNavLinks}>
+        <a href="#baskets">{navText.baskets}</a>
+        <a href="#how">{navText.how}</a>
+        <a href="#shops">{navText.shops}</a>
+        <a href="#faq">{navText.faq}</a>
+      </div>
+      <Link className={styles.landingNavAction} href={localePath(locale, "/offers")}>{navText.action}<span aria-hidden="true">↗</span></Link>
+    </nav>
+  );
+}
+
+function ParallaxFoodArt() {
+  const ref = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    let frame = 0;
+    const update = () => {
+      if (frame) window.cancelAnimationFrame(frame);
+      frame = window.requestAnimationFrame(() => {
+        const root = ref.current;
+        if (!root) return;
+        const bounds = root.getBoundingClientRect();
+        root.querySelectorAll<HTMLElement>("[data-speed]").forEach((element) => {
+          const speed = Number(element.dataset.speed || 0);
+          const offset = (bounds.top + bounds.height / 2 - window.innerHeight / 2) * speed;
+          element.style.transform = "translate3d(0," + offset.toFixed(1) + "px,0) rotate(" + (element.dataset.rotation || "0deg") + ")";
+        });
+      });
+    };
+    update();
+    window.addEventListener("scroll", update, { passive: true });
+    window.addEventListener("resize", update);
+    return () => {
+      if (frame) window.cancelAnimationFrame(frame);
+      window.removeEventListener("scroll", update);
+      window.removeEventListener("resize", update);
+    };
+  }, []);
+
+  return (
+    <div className={styles.promiseArt} ref={ref} aria-hidden="true">
+      <Image src="/landing/khobz.svg" alt="" width={280} height={280} data-speed="0.06" data-rotation="-10deg" />
+      <Image src="/landing/croissant.svg" alt="" width={220} height={220} data-speed="-0.08" data-rotation="18deg" />
+      <Image src="/landing/orange.svg" alt="" width={190} height={190} data-speed="0.12" data-rotation="0deg" />
+    </div>
+  );
+}
+
 function ShopPreview({ locale }: { locale: SiteLocale }) {
   const sectionRef = useRef<HTMLDivElement>(null);
   const [visible, setVisible] = useState(false);
@@ -245,6 +378,16 @@ function ShopPreview({ locale }: { locale: SiteLocale }) {
 export function LandingPage({ locale = "fr" }: { locale?: SiteLocale }) {
   const copy = siteCopy[locale];
   const [activeCategory, setActiveCategory] = useState("all");
+  const heroLead = locale === "ar"
+    ? "تملأ المخابز والمقاهي والمتاجر السلال بما لم يُبع اليوم، بسعر أقل. احجز سلتك واستلمها وادفع في المتجر."
+    : locale === "fr"
+      ? "Les boulangeries, cafés et épiceries réunissent les invendus du jour dans des paniers à prix réduit. Réservez, récupérez et payez en boutique."
+      : "Bakeries, cafés and grocers fill baskets with what hasn’t sold today, at a lower price. Reserve yours, pick it up, pay at the shop.";
+  const shopSteps = locale === "ar"
+    ? [["أنشئ حساب متجرك", "أكد عنوان بريدك الإلكتروني."], ["أرسل ملف متجرك", "التفاصيل والمواعيد والوثائق."], ["نراجع طلبك", "نرسل لك القرار عبر البريد."], ["انشر سلالك", "بعد اعتماد متجرك مباشرة."]]
+    : locale === "fr"
+      ? [["Créez votre compte", "Confirmez votre adresse e-mail."], ["Envoyez votre dossier", "Coordonnées, horaires et documents."], ["Nous l’examinons", "Vous recevez notre réponse par e-mail."], ["Publiez vos paniers", "Dès que votre commerce est approuvé."]]
+      : [["Create your account", "Confirm your email address."], ["Send your shop file", "Details, opening hours and documents."], ["We review it", "You receive the decision by email."], ["Publish your baskets", "As soon as your shop is approved."]];
   const isArabic = locale === "ar";
   const labels = locale === "ar"
     ? { all: "الكل", examples: "أمثلة توضيحية", shop: "متجر محلي", explore: "استكشف السلال", find: "اكتشف السلال", shops: "للمتاجر", question: "أسئلة شائعة", location: "مدينتك أو حيك", trust: "الثقة والوضوح", footer: "اكتشف عروض الحي", register: "سجّل متجرك", saving: "السعر التوضيحي", details: "محتوى توضيحي؛ راجع تفاصيل كل عرض قبل الحجز." }
@@ -253,23 +396,25 @@ export function LandingPage({ locale = "fr" }: { locale?: SiteLocale }) {
       : { all: "All", examples: "ILLUSTRATIVE EXAMPLES", shop: "Local shop", explore: "Explore baskets", find: "Find baskets", shops: "For shops", question: "Questions", location: "Your city or neighbourhood", trust: "Trust and clarity", footer: "Discover neighbourhood baskets", register: "Register your shop", saving: "Example price", details: "Visual examples only. Check each offer for its actual details." };
 
   const categories = [
-    { key: "bread", name: copy.categories.items[0][0], image: "/offer-art/baguette.webp", tone: "breadTile", wide: true },
-    { key: "meals", name: copy.categories.items[1][0], image: "/offer-art/produce.webp", tone: "mealTile", wide: false },
-    { key: "produce", name: copy.categories.items[2][0], image: "/offer-art/greens.webp", tone: "produceTile", wide: false },
-    { key: "grocery", name: copy.categories.items[3][0], image: "/offer-art/leaf.webp", tone: "groceryTile", wide: false },
+    { key: "bread", name: copy.categories.items[0][0], image: "/landing/art-bakery.webp", tone: "breadTile", wide: true },
+    { key: "meals", name: copy.categories.items[1][0], image: "/landing/art-meals.webp", tone: "mealTile", wide: false },
+    { key: "produce", name: copy.categories.items[2][0], image: "/landing/art-produce.webp", tone: "produceTile", wide: false },
+    { key: "grocery", name: copy.categories.items[3][0], image: "/landing/art-grocery.webp", tone: "groceryTile", wide: false },
   ];
 
   const samples = [
-    { key: "bread", category: "bread", title: locale === "ar" ? "سلة المخبوزات" : locale === "fr" ? "Panier de boulangerie" : "Bakery basket", detail: locale === "ar" ? "خبز ومعجنات متنوعة" : locale === "fr" ? "Pains et viennoiseries assortis" : "Assorted breads and pastries", current: "30 MAD", usual: "55 MAD", image: "/offer-art/baguette.webp" },
-    { key: "meals", category: "meals", title: locale === "ar" ? "وجبة اليوم" : locale === "fr" ? "Panier du jour" : "Meal of the day", detail: locale === "ar" ? "منتجات غذائية يعلن عنها المتجر" : locale === "fr" ? "Sélection annoncée par le commerce" : "A shop-declared selection", current: "35 MAD", usual: "65 MAD", image: "/offer-art/produce.webp" },
-    { key: "produce", category: "produce", title: locale === "ar" ? "سلة الفواكه والخضار" : locale === "fr" ? "Panier fruits & légumes" : "Fruit & veg basket", detail: locale === "ar" ? "اختيارات حسب المتوفر" : locale === "fr" ? "Sélection selon les disponibilités" : "A selection based on availability", current: "25 MAD", usual: "45 MAD", image: "/offer-art/greens.webp" },
-    { key: "grocery", category: "grocery", title: locale === "ar" ? "سلة البقالة" : locale === "fr" ? "Panier d’épicerie" : "Grocery basket", detail: locale === "ar" ? "منتجات غذائية متنوعة" : locale === "fr" ? "Produits alimentaires variés" : "A mix of everyday groceries", current: "40 MAD", usual: "70 MAD", image: "/offer-art/leaf.webp" },
+    { key: "bread", category: "bread", title: locale === "ar" ? "سلة المخبوزات" : locale === "fr" ? "Panier de boulangerie" : "Bakery basket", detail: locale === "ar" ? "خبز ومعجنات متنوعة" : locale === "fr" ? "Pains et viennoiseries assortis" : "Assorted breads and pastries", current: "30 MAD", usual: "55 MAD", image: "/landing/art-bakery.webp" },
+    { key: "meals", category: "meals", title: locale === "ar" ? "وجبة اليوم" : locale === "fr" ? "Panier du jour" : "Meal of the day", detail: locale === "ar" ? "منتجات غذائية يعلن عنها المتجر" : locale === "fr" ? "Sélection annoncée par le commerce" : "A shop-declared selection", current: "35 MAD", usual: "65 MAD", image: "/landing/art-meals.webp" },
+    { key: "produce", category: "produce", title: locale === "ar" ? "سلة الفواكه والخضار" : locale === "fr" ? "Panier fruits & légumes" : "Fruit & veg basket", detail: locale === "ar" ? "اختيارات حسب المتوفر" : locale === "fr" ? "Sélection selon les disponibilités" : "A selection based on availability", current: "25 MAD", usual: "45 MAD", image: "/landing/art-produce.webp" },
+    { key: "grocery", category: "grocery", title: locale === "ar" ? "سلة البقالة" : locale === "fr" ? "Panier d’épicerie" : "Grocery basket", detail: locale === "ar" ? "منتجات غذائية متنوعة" : locale === "fr" ? "Produits alimentaires variés" : "A mix of everyday groceries", current: "40 MAD", usual: "70 MAD", image: "/landing/art-grocery.webp" },
   ];
 
   const visibleSamples = samples.filter((sample) => activeCategory === "all" || sample.category === activeCategory);
 
   return (
     <div className={styles.page} dir={copy.dir}>
+      <IntroReveal />
+      <LandingNav locale={locale} />
       <section className={styles.hero} id="top">
         <div className={styles.heroGrid}>
           <div className={styles.heroCopy}>
@@ -277,7 +422,7 @@ export function LandingPage({ locale = "fr" }: { locale?: SiteLocale }) {
             <h1>
               {locale === "ar" ? <>لا ترمِ<br />الطعام.<br /><em>KULHA!</em></> : locale === "fr" ? <>Ne jetez<br />plus.<br /><em>Kulha!</em></> : <>Don’t<br />bin it.<br /><em>Kulha!</em></>}
             </h1>
-            <p className={styles.heroLead}>{copy.hero.lead}</p>
+            <p className={styles.heroLead}>{heroLead}</p>
             <form className={styles.search} action={localePath(locale, "/offers")}>
               <label><span aria-hidden="true">⌖</span><input name="q" aria-label={labels.location} placeholder={labels.location} /></label>
               <button type="submit">{labels.find}<span aria-hidden="true">↗</span></button>
@@ -382,11 +527,7 @@ export function LandingPage({ locale = "fr" }: { locale?: SiteLocale }) {
               ))}
             </div>
           </div>
-          <div className={styles.promiseArt}>
-            <span className={styles.promiseOrbit} />
-            <Image src="/brand/kulha-bag.png" alt="" width={500} height={500} />
-            <span className={styles.promiseStamp}>KULHA!<small>{locale === "ar" ? "هدر أقل" : locale === "fr" ? "MOINS DE GÂCHIS" : "LESS WASTE"}</small></span>
-          </div>
+          <ParallaxFoodArt />
         </div>
       </section>
 
@@ -402,7 +543,7 @@ export function LandingPage({ locale = "fr" }: { locale?: SiteLocale }) {
           <ShopPreview locale={locale} />
         </div>
         <div className={styles.shopSteps}>
-          {copy.shops.items.map(([title, body], index) => (
+          {shopSteps.map(([title, body], index) => (
             <article key={title}><span>0{index + 1}</span><strong>{title}</strong><small>{body}</small></article>
           ))}
         </div>
