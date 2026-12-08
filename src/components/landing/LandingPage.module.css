@@ -1201,3 +1201,9 @@
   .stageBagWrap::before { animation: none; }
   .heroPopOne, .heroPopTwo, .heroPopThree { animation: none; opacity: 1; transform: none; }
 }
+
+.stageBagWrap {
+  position: absolute;
+  top: 58%;
+  left: 50%;
+}
