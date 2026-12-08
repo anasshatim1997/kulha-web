@@ -174,14 +174,14 @@ function HowSection({ locale }: { locale: SiteLocale }) {
                     <h3>{screenText.title}</h3>
                     <div className={styles.phoneSearch}>⌕ <span>{locale === "ar" ? "مدينتك أو حيك" : locale === "fr" ? "Votre ville ou quartier" : "Your city or neighbourhood"}</span></div>
                     <div className={styles.phoneCategoryRow}><span>🥖</span><span>🥘</span><span>🥬</span><span>🛒</span></div>
-                    <div className={styles.phoneBasket}><Image src="/offer-art/baguette.webp" alt="" width={78} height={70} /><span><b>{screenText.basket}</b><small>30 MAD · 50% off</small></span></div>
+                    <div className={styles.phoneBasket}><Image src="/landing/art-bakery.webp" alt="" width={78} height={70} /><span><b>{screenText.basket}</b><small>30 MAD · 50% off</small></span></div>
                     <span className={styles.phoneNav}>⌂　　 ◉　　 ♡　　 ☻</span>
                   </div>
                 )}
                 {activeStep === 1 && (
                   <div className={styles.phonePanel}>
                     <small>{locale === "ar" ? "تفاصيل السلة" : locale === "fr" ? "DÉTAILS DU PANIER" : "BASKET DETAILS"}</small>
-                    <div className={styles.phoneFoodImage}><Image src="/offer-art/baguette.webp" alt="" width={180} height={130} /></div>
+                    <div className={styles.phoneFoodImage}><Image src="/landing/art-bakery.webp" alt="" width={180} height={130} /></div>
                     <h3>{screenText.basket}</h3>
                     <p>{locale === "ar" ? "منتجات المخبز المتاحة اليوم." : locale === "fr" ? "Une sélection de produits de boulangerie disponibles aujourd’hui." : "A selection of bakery items available today."}</p>
                     <div className={styles.phonePrice}><del>60 MAD</del><b>30 MAD</b></div>
@@ -228,7 +228,10 @@ function IntroReveal() {
       return;
     }
     const wipe = window.setTimeout(() => setWiping(true), 2700);
-    const remove = window.setTimeout(() => setVisible(false), 3850);
+    const remove = window.setTimeout(() => {
+      setVisible(false);
+      document.body.style.overflow = "";
+    }, 3850);
     document.body.style.overflow = "hidden";
     return () => {
       window.clearTimeout(wipe);
@@ -360,7 +363,7 @@ function ShopPreview({ locale }: { locale: SiteLocale }) {
       <div className={styles.shopDashboard}>
         <div className={styles.shopToast}><span>✓</span>{texts.success}</div>
         <div className={styles.shopDashHead}>
-          <Image src="/offer-art/baguette.webp" alt="" width={82} height={72} />
+          <Image src="/landing/art-bakery.webp" alt="" width={82} height={72} />
           <span><small>{texts.sample}</small><strong>{texts.title}</strong></span>
         </div>
         <div className={styles.shopRow}><span>{texts.price}</span><b>30 MAD</b></div>
@@ -437,17 +440,17 @@ export function LandingPage({ locale = "fr" }: { locale?: SiteLocale }) {
             <div className={styles.heroDisc} />
             <div className={styles.heroSun} />
             <div className={styles.heroPop + " " + styles.heroPopOne}>
-              <Image src="/offer-art/baguette.webp" alt="" width={190} height={135} />
+              <Image src="/landing/art-bakery.webp" alt="" width={190} height={135} />
               <strong>{locale === "ar" ? "سلة المساء" : locale === "fr" ? "Panier du soir" : "Evening bread"}</strong>
               <b>30 MAD</b>
             </div>
             <div className={styles.heroPop + " " + styles.heroPopTwo}>
-              <Image src="/offer-art/produce.webp" alt="" width={190} height={135} />
+              <Image src="/landing/art-meals.webp" alt="" width={190} height={135} />
               <strong>{locale === "ar" ? "وجبة اليوم" : locale === "fr" ? "Panier du jour" : "Meal box"}</strong>
               <b>35 MAD</b>
             </div>
             <div className={styles.heroPop + " " + styles.heroPopThree}>
-              <Image src="/offer-art/greens.webp" alt="" width={190} height={135} />
+              <Image src="/landing/art-produce.webp" alt="" width={190} height={135} />
               <strong>{locale === "ar" ? "سلة الخضار" : locale === "fr" ? "Panier de saison" : "Veg crate"}</strong>
               <b>25 MAD</b>
             </div>
