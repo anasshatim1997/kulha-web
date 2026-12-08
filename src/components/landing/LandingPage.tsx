@@ -386,7 +386,7 @@ function IntroReveal() {
 
   if (!visible) return null;
   return (
-    <div className={styles.introLoader} data-wipe={wiping} aria-hidden="true">
+    <div className={styles.introLoader + " landing-gate"} data-wipe={wiping} aria-hidden="true">
       <div className={styles.introMark}>
         <div className={styles.introSun} />
         <Image src="/brand/kulha-bag.png" alt="" width={420} height={420} priority />
@@ -647,7 +647,7 @@ export function LandingPage({ locale = "fr" }: { locale?: SiteLocale }) {
   }, [activeCategory, locale]);
 
   return (
-    <div className={styles.page} dir={copy.dir}>
+    <div className={styles.page + " landing"} dir={copy.dir} data-landing-ready="true">
       <IntroReveal key={introReplay} />
       <LandingNav locale={locale} />
       <button type="button" className={styles.introReplay} onClick={() => setIntroReplay((value) => value + 1)}>
@@ -657,7 +657,7 @@ export function LandingPage({ locale = "fr" }: { locale?: SiteLocale }) {
         <div className={styles.heroGrid}>
           <div className={styles.heroCopy}>
             <p className={styles.eyebrow}><span />{copy.hero.kicker}</p>
-            <h1>
+            <h1 id="hero-title">
               {(locale === "ar" ? ["لا ترمِ", "الطعام.", "KULHA!"] : locale === "fr" ? ["Ne jetez", "plus.", "Kulha!"] : ["Don’t", "bin it.", "Kulha!"]).map((line, index) => (
                 <span className={styles.heroLine} key={line}>
                   <span className={styles.heroLineInner} style={{ "--line-index": index } as CSSProperties}>{index === 2 ? <em>{line}</em> : line}</span>
