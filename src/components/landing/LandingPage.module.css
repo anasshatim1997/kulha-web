@@ -1207,3 +1207,28 @@
   top: 58%;
   left: 50%;
 }
+
+
+.heroCopy {
+  opacity: 0;
+  transform: translateY(18px);
+  animation: landingHeroCopyIn .85s 2.65s cubic-bezier(.2, .75, .1, 1) forwards;
+}
+
+.heroArt {
+  opacity: 0;
+  transform: scale(.96);
+  animation: landingHeroArtIn 1s 2.8s cubic-bezier(.2, .8, .2, 1) forwards;
+}
+
+@keyframes landingHeroCopyIn {
+  to { opacity: 1; transform: none; }
+}
+
+@keyframes landingHeroArtIn {
+  to { opacity: 1; transform: scale(1); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .heroCopy, .heroArt { opacity: 1; transform: none; animation: none; }
+}
