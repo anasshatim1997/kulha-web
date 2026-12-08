@@ -2075,13 +2075,13 @@
   to { transform: none; }
 }
 
-[data-landing-reveal-heading] {
+.page [data-landing-reveal-heading] {
   opacity: 0;
   transform: translateY(28px);
   transition: opacity .8s cubic-bezier(.2, .75, .1, 1), transform .8s cubic-bezier(.2, .75, .1, 1);
 }
 
-[data-landing-reveal-heading][data-revealed="true"] {
+.page [data-landing-reveal-heading][data-revealed="true"] {
   opacity: 1;
   transform: none;
 }
@@ -2181,7 +2181,7 @@
     animation: none;
   }
 
-  [data-landing-reveal-heading] {
+  .page [data-landing-reveal-heading] {
     opacity: 1;
     transform: none;
     transition: none;
