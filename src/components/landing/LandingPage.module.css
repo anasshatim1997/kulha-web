@@ -1563,3 +1563,423 @@
     transform: translate(calc(-50% + var(--x) * var(--hero-k, 1) * 1cqw), calc(-50% + var(--y) * var(--hero-k, 1) * 1cqw)) rotate(var(--rot));
   }
 }
+
+
+.howTitle {
+  max-width: 640px;
+  margin: 0;
+  color: var(--forest);
+  font-family: var(--font-bricolage), var(--font-nunito), sans-serif;
+  font-size: clamp(42px, 6.2vw, 84px);
+  font-weight: 800;
+  letter-spacing: -.035em;
+  line-height: .96;
+  text-wrap: balance;
+  animation: landingTitleRise .8s .25s both cubic-bezier(.2, .75, .1, 1);
+}
+
+@keyframes landingTitleRise {
+  from { opacity: 0; transform: translateY(25px); }
+  to { opacity: 1; transform: none; }
+}
+
+.stepText small {
+  max-height: 0;
+  overflow: hidden;
+  opacity: 0;
+  transition: max-height .5s ease, opacity .5s ease, margin .5s ease;
+}
+
+.stepActive .stepText small {
+  max-height: 70px;
+  margin-top: 4px;
+  opacity: 1;
+}
+
+.phoneScreen {
+  isolation: isolate;
+}
+
+.phoneScreenStage {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  background: var(--cream);
+  color: var(--forest);
+  opacity: 0;
+  transform: translateY(40px);
+  transition: opacity .55s ease, transform .65s cubic-bezier(.2, .8, .2, 1);
+  pointer-events: none;
+}
+
+.phoneScreenStage[data-active="true"] {
+  z-index: 1;
+  opacity: 1;
+  transform: none;
+}
+
+.phoneScreenStage[data-past="true"] {
+  transform: translateY(-40px);
+}
+
+.phoneMap {
+  display: block;
+  width: 100%;
+  height: 150px;
+  flex: 0 0 150px;
+  background: #dfe9cf;
+}
+
+.phoneMap path {
+  fill: none;
+  stroke: #fff;
+  stroke-width: 12;
+}
+
+.phoneMap circle {
+  fill: var(--sun);
+  stroke: #fff;
+  stroke-width: 3;
+}
+
+.phoneMap circle:nth-of-type(2) {
+  fill: var(--forest);
+}
+
+.phoneScreenPad {
+  display: flex;
+  min-height: 0;
+  flex: 1;
+  flex-direction: column;
+  gap: 8px;
+  padding: 14px;
+}
+
+.phoneScreenTitle {
+  color: var(--forest);
+  font-family: var(--font-bricolage), var(--font-nunito), sans-serif;
+  font-size: 22px;
+  font-weight: 800;
+  line-height: 1.1;
+}
+
+.phoneOfferRow {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 8px;
+  margin-top: 3px;
+  padding: 7px;
+  border-radius: 14px;
+  background: #fff;
+}
+
+.phoneOfferRow img {
+  width: 48px;
+  height: 48px;
+  flex: 0 0 auto;
+  border-radius: 10px;
+  object-fit: cover;
+}
+
+.phoneOfferRow > span {
+  display: flex;
+  min-width: 0;
+  flex: 1;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.phoneOfferRow b {
+  color: var(--forest);
+  font-size: 10px;
+  line-height: 1.2;
+}
+
+.phoneOfferRow small {
+  color: var(--muted);
+  font-size: 8px;
+}
+
+.phoneOfferRow > strong {
+  color: var(--forest);
+  font-size: 10px;
+  white-space: nowrap;
+}
+
+.phoneDetailHero {
+  display: block;
+  width: 100%;
+  height: 150px;
+  flex: 0 0 150px;
+  object-fit: cover;
+}
+
+.phoneKeyValue {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 11px 12px;
+  border-radius: 12px;
+  background: #fff;
+  font-size: 12px;
+}
+
+.phoneKeyValue span {
+  color: var(--muted);
+}
+
+.phoneKeyValue b {
+  color: var(--forest);
+  font-size: 12px;
+}
+
+.phonePayLine {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: auto;
+  padding: 0;
+  background: none;
+  font-size: 11px;
+}
+
+.phonePayLine b {
+  color: var(--forest);
+  font-family: var(--font-bricolage), var(--font-nunito), sans-serif;
+  font-size: 22px;
+}
+
+.phonePrimary {
+  padding: 12px;
+  border-radius: 99px;
+  background: var(--forest);
+  color: var(--cream);
+  font-size: 12px;
+  font-weight: 900;
+  text-align: center;
+}
+
+.phoneReservedHead {
+  padding: 26px 14px 62px;
+  background: var(--forest);
+  color: var(--cream);
+  text-align: center;
+}
+
+.phoneReservedHead strong {
+  display: block;
+  font-family: var(--font-bricolage), var(--font-nunito), sans-serif;
+  font-size: 24px;
+  font-weight: 800;
+}
+
+.phoneReservedHead span {
+  display: block;
+  margin-top: 4px;
+  color: #cfe0d5;
+  font-size: 11px;
+}
+
+.phoneQrCard {
+  display: flex;
+  align-items: center;
+  flex-direction: column;
+  gap: 8px;
+  margin: -44px 14px 0;
+  padding: 14px;
+  border-radius: 20px;
+  background: #fff;
+  box-shadow: 0 10px 24px rgb(7 51 36 / .15);
+}
+
+.phoneQr {
+  width: 112px;
+  height: 112px;
+  overflow: visible;
+}
+
+.phoneQr rect {
+  fill: var(--forest);
+  opacity: 0;
+  transform: scale(0);
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+.phoneScreenStage[data-active="true"] .phoneQr rect {
+  animation: phoneQrCell .35s calc(var(--qr-index) * 3ms) both;
+}
+
+@keyframes phoneQrCell {
+  from { opacity: 0; transform: scale(0); }
+  to { opacity: 1; transform: none; }
+}
+
+.phoneQrCard > strong {
+  color: var(--forest);
+  font-family: var(--font-bricolage), var(--font-nunito), sans-serif;
+  font-size: 28px;
+  font-weight: 800;
+  letter-spacing: .14em;
+}
+
+.phoneQrCard > span {
+  width: 100%;
+  padding-top: 8px;
+  border-top: 2px dashed #ddd0b6;
+  color: var(--muted);
+  font-size: 10px;
+  text-align: center;
+}
+
+.phoneDirections {
+  margin: auto 14px 14px;
+  padding: 12px;
+  border-radius: 99px;
+  background: var(--sun);
+  color: var(--forest);
+  font-size: 12px;
+  font-weight: 900;
+  text-align: center;
+}
+
+.phoneDoneScreen {
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 16px;
+  background: var(--sun);
+  text-align: center;
+}
+
+.phoneDoneSun {
+  position: absolute;
+  z-index: -1;
+  width: 150%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: radial-gradient(circle, #fff3d6, rgb(255 243 214 / 0) 68%);
+  animation: landingSunIn .8s both;
+}
+
+.phoneDoneMark {
+  position: relative;
+  width: 190px;
+  max-width: 80%;
+  aspect-ratio: 1;
+  margin-bottom: 3px;
+}
+
+.phoneDoneMark img {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  opacity: 0;
+  transform: translateY(30%) scale(.5) rotate(-10deg);
+}
+
+.phoneScreenStage[data-active="true"] .phoneDoneMark img {
+  animation: landingLogoPop 1s cubic-bezier(.2, 1.3, .4, 1) both, landingBagFloat 6s 1s ease-in-out infinite alternate;
+}
+
+.phoneDoneSunburst {
+  position: absolute;
+  inset: -26%;
+  border-radius: 50%;
+  background: repeating-conic-gradient(rgb(255 255 255 / .45) 0 5deg, transparent 5deg 15deg);
+  -webkit-mask: radial-gradient(circle, #000 18%, transparent 66%);
+  mask: radial-gradient(circle, #000 18%, transparent 66%);
+  animation: landingSunIn 1.4s .2s cubic-bezier(.2, .8, .2, 1) both, landingSunSpin 80s 1.8s linear infinite;
+}
+
+.phoneDoneShine {
+  position: absolute;
+  z-index: 2;
+  inset: 0;
+  background: linear-gradient(105deg, transparent 40%, rgb(255 255 255 / .86) 50%, transparent 60%) 160% 0 / 260% 100% no-repeat;
+  -webkit-mask: url("/brand/kulha-bag.png") center / contain no-repeat;
+  mask: url("/brand/kulha-bag.png") center / contain no-repeat;
+}
+
+.phoneScreenStage[data-active="true"] .phoneDoneShine {
+  animation: landingShine .9s 1.4s ease-in-out both;
+}
+
+.phoneDoneScreen > strong {
+  color: var(--forest);
+  font-family: var(--font-bricolage), var(--font-nunito), sans-serif;
+  font-size: 28px;
+  font-weight: 800;
+  line-height: 1.05;
+}
+
+.phoneDoneScreen > span:not(.phoneDoneSun) {
+  color: #3c5a44;
+  font-size: 12px;
+}
+
+@media (max-width: 860px) {
+  .howTitle { font-size: 36px; }
+  .phoneScreenPad { gap: 6px; padding: 9px; }
+  .phoneMap { height: 115px; flex-basis: 115px; }
+  .phoneOfferRow { gap: 5px; padding: 5px; }
+  .phoneOfferRow img { width: 38px; height: 38px; }
+  .phoneOfferRow b, .phoneOfferRow > strong { font-size: 8px; }
+  .phoneOfferRow small { font-size: 7px; }
+  .phoneScreenTitle { font-size: 17px; }
+  .phoneKeyValue { padding: 8px; font-size: 10px; }
+  .phoneKeyValue b { font-size: 10px; }
+  .phoneDetailHero { height: 110px; flex-basis: 110px; }
+  .phonePrimary, .phoneDirections { padding: 8px; font-size: 10px; }
+  .phoneQr { width: 90px; height: 90px; }
+  .phoneQrCard { margin-inline: 10px; padding: 10px; }
+  .phoneQrCard > strong { font-size: 22px; }
+  .phoneReservedHead { padding: 20px 10px 58px; }
+  .phoneReservedHead strong { font-size: 19px; }
+  .phoneDoneMark { width: 145px; }
+  .phoneDoneScreen > strong { font-size: 22px; }
+  .phoneDoneScreen > span:not(.phoneDoneSun) { font-size: 10px; }
+}
+
+@media (max-width: 560px) {
+  .phoneMap { height: 100px; flex-basis: 100px; }
+  .phoneOfferRow img { width: 34px; height: 34px; }
+  .phoneOfferRow b, .phoneOfferRow > strong { font-size: 7px; }
+  .phoneOfferRow small { font-size: 6px; }
+  .phoneScreenTitle { font-size: 14px; }
+  .phoneKeyValue { padding: 6px; font-size: 8px; }
+  .phoneKeyValue b { font-size: 8px; }
+  .phoneDetailHero { height: 90px; flex-basis: 90px; }
+  .phoneQr { width: 78px; height: 78px; }
+  .phoneQrCard { gap: 5px; margin-top: -38px; padding: 8px; }
+  .phoneQrCard > strong { font-size: 18px; }
+  .phoneQrCard > span { font-size: 8px; }
+  .phoneDirections { margin: auto 10px 10px; }
+  .phoneDoneMark { width: 115px; }
+  .phoneDoneScreen > strong { font-size: 17px; }
+  .phoneDoneScreen > span:not(.phoneDoneSun) { font-size: 8px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .howTitle,
+  .phoneDoneSunburst,
+  .phoneScreenStage[data-active="true"] .phoneQr rect,
+  .phoneScreenStage[data-active="true"] .phoneDoneMark img,
+  .phoneScreenStage[data-active="true"] .phoneDoneShine {
+    animation: none !important;
+  }
+  .phoneScreenStage {
+    transition: none;
+  }
+  .phoneScreenStage[data-active="true"] .phoneQr rect {
+    opacity: 1;
+    transform: none;
+  }
+}
