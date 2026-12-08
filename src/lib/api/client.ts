@@ -62,13 +62,19 @@ export async function requestJson<T = void>(url: string, options: RequestOptions
   const timeoutMs = options.timeoutMs ?? 30000;
   const timeout = setTimeout(() => controller.abort(), timeoutMs);
   try {
+    const isFormData = typeof FormData !== "undefined" && options.body instanceof FormData;
+    const requestBody = options.body === undefined
+      ? undefined
+      : isFormData
+        ? options.body as FormData
+        : JSON.stringify(options.body);
     const response = await fetch(url, {
       method: options.method ?? "GET",
       headers: {
-        ...(options.body !== undefined ? { "Content-Type": "application/json" } : {}),
+        ...(options.body !== undefined && !isFormData ? { "Content-Type": "application/json" } : {}),
         ...options.headers,
       },
-      body: options.body !== undefined ? JSON.stringify(options.body) : undefined,
+      body: requestBody,
       credentials: "same-origin",
       cache: "no-store",
       signal: controller.signal,

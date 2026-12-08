@@ -1,7 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Suspense } from "react";
 import { headers } from "next/headers";
-import { Nunito } from "next/font/google";
+import { Bricolage_Grotesque, Nunito } from "next/font/google";
 import localFont from "next/font/local";
 import "./globals.css";
 import "maplibre-gl/dist/maplibre-gl.css";
@@ -13,6 +13,7 @@ import { ToastProvider } from "@/components/feedback/ToastProvider";
 import { siteCopy } from "@/lib/i18n/site-copy";
 
 const nunito = Nunito({ subsets: ["latin", "latin-ext"], variable: "--font-nunito", display: "swap" });
+const bricolage = Bricolage_Grotesque({ subsets: ["latin"], variable: "--font-bricolage", display: "swap" });
 const notoArabic = localFont({
   src: [
     { path: "./fonts/NotoSansArabic-Regular.ttf", weight: "400", style: "normal" },
@@ -37,7 +38,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   const localeHeader = requestHeaders.get("x-kulha-locale");
   const htmlLang = localeHeader === "ar" || localeHeader === "en" ? localeHeader : "fr";
   return (
-    <html lang={htmlLang} dir={htmlLang === "ar" ? "rtl" : "ltr"} className={`${nunito.variable} ${notoArabic.variable}`}>
+    <html lang={htmlLang} dir={htmlLang === "ar" ? "rtl" : "ltr"} className={`${nunito.variable} ${bricolage.variable} ${notoArabic.variable}`}>
       <body className={`flex min-h-dvh flex-col antialiased${htmlLang === "ar" ? " font-arabic" : ""}`}>
         <a href="#contenu" className="sr-only focus:not-sr-only focus:fixed focus:left-3 focus:top-3 focus:z-50 focus:rounded-xl focus:bg-sun-500 focus:px-4 focus:py-2 focus:font-bold focus:text-forest-900">{siteCopy[htmlLang].nav.skipToContent}</a>
         <ToastProvider>

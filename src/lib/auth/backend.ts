@@ -9,7 +9,8 @@ export class BackendUnavailableError extends Error {
 
 export type BackendRequestInit = {
   method: string;
-  body?: string;
+  body?: BodyInit;
+  contentType?: string;
   accessToken?: string;
   clientIp?: string;
   bffAuthenticated?: boolean;
@@ -20,7 +21,7 @@ export type BackendRequestInit = {
 export async function backendRequest(path: string, init: BackendRequestInit): Promise<Response> {
   const config = getConfig();
   const headers: Record<string, string> = { Accept: "application/json" };
-  if (init.body !== undefined) headers["Content-Type"] = "application/json";
+  if (init.body !== undefined) headers["Content-Type"] = init.contentType ?? "application/json";
   if (init.accessToken) headers["Authorization"] = `Bearer ${init.accessToken}`;
   if (init.forwardedHeaders) Object.assign(headers, init.forwardedHeaders);
   if (init.clientIp && isIP(init.clientIp) !== 0 && config.bffSharedSecret) {
@@ -35,7 +36,7 @@ export async function backendRequest(path: string, init: BackendRequestInit): Pr
       headers,
       body: init.body,
       cache: "no-store",
-      signal: AbortSignal.timeout(path.includes("/merchants/me/documents/") && path.endsWith("/upload") ? 45_000 : 10_000),
+      signal: AbortSignal.timeout(path.includes("/merchants/me/document-requests/") && path.endsWith("/documents") ? 45_000 : 10_000),
     });
   } catch {
     throw new BackendUnavailableError();

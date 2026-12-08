@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { resetRefreshCache } from "@/lib/auth/refresh";
 import { APP_ORIGIN, authorizationOf, jsonResponse, problem, request, setCookies, stubFetch } from "@/test/helpers";
+import { NextRequest } from "next/server";
 import { forwardToBackend } from "./forward";
 
 const NEW_TOKENS = { accessToken: "fresh-access", refreshToken: "fresh-refresh", tokenType: "Bearer", expiresIn: 600 };
@@ -139,6 +140,109 @@ describe("forwardToBackend", () => {
 
     expect(response.status).toBe(413);
     expect(fetchMock).not.toHaveBeenCalled();
+  });
+
+  it("rejects an oversized Content-Length before reading the request body", async () => {
+    const fetchMock = stubFetch();
+    const response = await forwardToBackend(
+      request("/api/bff/merchants/apply", {
+        method: "POST",
+        origin: APP_ORIGIN,
+        body: { name: "small" },
+        headers: { "content-length": "120000" },
+      }),
+      ["merchants", "apply"],
+    );
+
+    expect(response.status).toBe(413);
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+
+  it("stops a chunked request as soon as its byte limit is exceeded", async () => {
+    const fetchMock = stubFetch();
+    let pulled = 0;
+    let cancelled = false;
+    const stream = new ReadableStream<Uint8Array>({
+      pull(controller) {
+        pulled += 1;
+        controller.enqueue(new TextEncoder().encode("x".repeat(60_000)));
+      },
+      cancel() {
+        cancelled = true;
+      },
+    }, { highWaterMark: 0 });
+    const { NextRequest } = await import("next/server");
+    const raw = new globalThis.Request("http://localhost:3000/api/bff/merchants/apply", {
+      method: "POST",
+      headers: { origin: APP_ORIGIN, "content-type": "application/json" },
+      body: stream,
+      duplex: "half",
+    } as RequestInit & { duplex: "half" });
+    const incoming = new NextRequest(raw);
+
+    const response = await forwardToBackend(incoming, ["merchants", "apply"]);
+
+    expect(response.status).toBe(413);
+    expect(pulled).toBe(2);
+    expect(cancelled).toBe(true);
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+
+  it("forwards an allowed-size merchant document as multipart without base64 expansion", async () => {
+    const fetchMock = stubFetch();
+    fetchMock.mockResolvedValueOnce(jsonResponse({ id: "document-1", status: "UPLOADED" }));
+    const form = new FormData();
+    const fileBytes = new Uint8Array(10 * 1024 * 1024);
+    fileBytes.set(new TextEncoder().encode("%PDF-1.7"));
+    form.append("file", new Blob([fileBytes], { type: "application/pdf" }), "identity.pdf");
+    const incoming = new (await import("next/server")).NextRequest(
+      "http://localhost:3000/api/bff/merchants/me/document-requests/request-1/documents",
+      { method: "POST", headers: { origin: APP_ORIGIN }, body: form },
+    );
+
+    const response = await forwardToBackend(incoming, [
+      "merchants", "me", "document-requests", "request-1", "documents",
+    ]);
+
+    expect(response.status).toBe(200);
+    const init = fetchMock.mock.calls[0][1] as RequestInit;
+    const headers = init.headers as Record<string, string>;
+    expect(headers["Content-Type"]).toMatch(/^multipart\/form-data; boundary=/);
+    expect(init.body).toBeInstanceOf(Blob);
+    expect((init.body as Blob).size).toBeGreaterThan(10 * 1024 * 1024);
+    expect((init.body as Blob).size).toBeLessThan(14_500_000);
+  });
+
+  it("caps concurrent merchant document uploads and sheds excess work before reading", async () => {
+    const fetchMock = stubFetch();
+    let release!: () => void;
+    const upstreamGate = new Promise<void>((resolve) => { release = resolve; });
+    fetchMock.mockImplementation(async () => {
+      await upstreamGate;
+      return jsonResponse({ accepted: true });
+    });
+    const createUpload = () => {
+      const form = new FormData();
+      form.append("file", new Blob(["%PDF-1.7"], { type: "application/pdf" }), "identity.pdf");
+      const raw = new Request("http://localhost:3000/api/bff/merchants/me/document-requests/request-1/documents", {
+        method: "POST",
+        headers: { origin: APP_ORIGIN },
+        body: form,
+      });
+      return new NextRequest(raw);
+    };
+    const first = forwardToBackend(createUpload(), ["merchants", "me", "document-requests", "request-1", "documents"]);
+    const second = forwardToBackend(createUpload(), ["merchants", "me", "document-requests", "request-2", "documents"]);
+    await vi.waitFor(() => expect(fetchMock).toHaveBeenCalledTimes(2));
+    const rejected = await forwardToBackend(createUpload(), ["merchants", "me", "document-requests", "request-3", "documents"]);
+
+    expect(rejected.status).toBe(503);
+    expect(rejected.headers.get("retry-after")).toBe("3");
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+    release();
+    const [firstResponse, secondResponse] = await Promise.all([first, second]);
+    expect(firstResponse.status).toBe(200);
+    expect(secondResponse.status).toBe(200);
   });
 
   it("refreshes first when only the refresh cookie is left, and stores the new cookies", async () => {

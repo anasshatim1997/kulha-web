@@ -1,9 +1,11 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { APP_ORIGIN, jsonResponse, request, stubFetch } from "@/test/helpers";
 import { POST as postMapGeocode } from "@/app/api/bff/map/geocode/route";
+import { cacheGeocodeResultForTests, geocodeStateForTests, resetGeocodeStateForTests } from "@/lib/bff/geocode-cache";
 
 describe("public map geocoding", () => {
   afterEach(() => {
+    resetGeocodeStateForTests();
     vi.unstubAllGlobals();
     vi.unstubAllEnvs();
   });
@@ -31,6 +33,72 @@ describe("public map geocoding", () => {
     expect(String(fetchMock.mock.calls[0][0])).toContain("countrycodes=ma");
     expect(init.headers).toMatchObject({ "Accept-Language": "fr" });
     expect(String((init.headers as Record<string, string>)["User-Agent"])).toContain("KULHA!");
+  });
+
+  it("keeps localized names in separate cache entries", async () => {
+    const fetchMock = stubFetch();
+    fetchMock
+      .mockResolvedValueOnce(jsonResponse([{ lat: "33.5", lon: "-7.6", display_name: "Rue en français" }]))
+      .mockResolvedValueOnce(jsonResponse([{ lat: "33.5", lon: "-7.6", display_name: "Street in English" }]));
+
+    const send = (locale: string) => postMapGeocode(request("/api/bff/map/geocode", {
+      method: "POST",
+      origin: APP_ORIGIN,
+      body: { address: "Rue Locale", city: "Casablanca", locale },
+    }));
+    const french = await send("fr");
+    const english = await send("en");
+
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+    expect((await french.json()).location.displayName).toBe("Rue en français");
+    expect((await english.json()).location.displayName).toBe("Street in English");
+  });
+
+  it("keeps the cache within its configured entry limit", () => {
+    const location = { latitude: 33.5, longitude: -7.6, displayName: "Casablanca", accuracy: "area" as const };
+
+    for (let index = 0; index < 2001; index += 1) {
+      cacheGeocodeResultForTests(`Street ${index}`, "fr", location);
+    }
+
+    expect(geocodeStateForTests().cacheEntries).toBe(2000);
+  });
+
+  it("sheds requests when both active lookups and the waiting queue are full", async () => {
+    const fetchMock = stubFetch();
+    let release!: () => void;
+    const upstreamGate = new Promise<void>((resolve) => { release = resolve; });
+    fetchMock.mockImplementation(async () => {
+      await upstreamGate;
+      return jsonResponse([{ lat: "33.5", lon: "-7.6", display_name: "Casablanca" }]);
+    });
+
+    const requests = Array.from({ length: 23 }, (_, index) => postMapGeocode(request("/api/bff/map/geocode", {
+      method: "POST",
+      origin: APP_ORIGIN,
+      body: { address: `Queue ${index}`, city: "Casablanca", locale: "fr" },
+    })));
+    const overloaded = await requests[22];
+    expect(overloaded.status).toBe(503);
+    expect(overloaded.headers.get("retry-after")).toBe("2");
+    release();
+    const results = await Promise.all(requests.slice(0, 22));
+    expect(results.every((result) => result.status === 200)).toBe(true);
+  });
+
+  it("allows later requests after an upstream failure", async () => {
+    const fetchMock = stubFetch();
+    fetchMock.mockRejectedValueOnce(new Error("provider unavailable"))
+      .mockResolvedValueOnce(jsonResponse([{ lat: "33.5", lon: "-7.6", display_name: "Casablanca" }]));
+
+    const send = (address: string) => postMapGeocode(request("/api/bff/map/geocode", {
+      method: "POST",
+      origin: APP_ORIGIN,
+      body: { address, city: "Casablanca", locale: "fr" },
+    }));
+    expect((await send("First street")).status).toBe(503);
+    expect((await send("Second street")).status).toBe(200);
+    expect(fetchMock).toHaveBeenCalledTimes(2);
   });
 
   it("rejects cross-origin map geocoding requests", async () => {

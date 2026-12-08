@@ -1,0 +1,129 @@
+.footer {
+  position: relative;
+  display: block;
+  overflow: hidden;
+  padding: 0 clamp(18px, 6vw, 78px) 22px;
+  background: #062f23;
+  color: #f7f3e7;
+}
+.footerInvitation {
+  position: relative;
+  display: grid;
+  width: min(1240px, 100%);
+  min-height: 270px;
+  grid-template-columns: minmax(0, 1.2fr) minmax(240px, .8fr);
+  align-items: center;
+  gap: 40px;
+  overflow: hidden;
+  margin: -1px auto 52px;
+  padding: 38px clamp(24px, 5vw, 64px);
+  border: 1px solid rgb(255 255 255 / .16);
+  border-top: 0;
+  border-radius: 0 0 28px 28px;
+  background: #ffc12b;
+  color: #073b2b;
+}
+.invitationCopy { position: relative; z-index: 2; max-width: 650px; }
+.invitationKicker {
+  display: inline-flex;
+  padding: 7px 11px;
+  border: 1px solid rgb(7 59 43 / .27);
+  border-radius: 999px;
+  color: #234c34;
+  font-size: 9px;
+  font-weight: 1000;
+  letter-spacing: .12em;
+}
+.invitationCopy h2 {
+  max-width: 600px;
+  margin: 14px 0 8px;
+  color: #073b2b;
+  font-size: clamp(31px, 4vw, 48px);
+  font-weight: 1000;
+  line-height: 1.02;
+  letter-spacing: -.055em;
+}
+.invitationCopy p { max-width: 520px; margin: 0; color: #385e43; font-size: 14px; line-height: 1.7; }
+.invitationButton {
+  display: inline-flex;
+  min-height: 43px;
+  align-items: center;
+  gap: 17px;
+  margin-top: 20px;
+  padding: 11px 18px;
+  border-radius: 999px;
+  background: #073b2b;
+  color: #fff8e9;
+  font-size: 12px;
+  font-weight: 950;
+  text-decoration: none;
+  transition: transform .2s ease, box-shadow .2s ease;
+}
+.invitationButton:hover { transform: translateY(-3px); box-shadow: 0 8px 0 rgb(7 59 43 / .15); }
+.invitationButton span { font-size: 16px; }
+.invitationArt { position: relative; display: grid; min-height: 190px; place-items: center; isolation: isolate; }
+.invitationArt img { position: relative; z-index: 1; width: min(62%, 185px); height: auto; object-fit: contain; filter: drop-shadow(0 18px 19px rgb(7 59 43 / .2)); animation: bagBob 4.8s ease-in-out infinite; }
+.invitationSun { position: absolute; z-index: -2; width: 190px; aspect-ratio: 1; border-radius: 50%; background: #fff2c4; }
+.invitationOrbit { position: absolute; z-index: -1; width: 230px; aspect-ratio: 1; border: 1px solid rgb(7 59 43 / .3); border-radius: 50%; }
+.invitationSpark { position: absolute; right: 12%; top: 12%; color: #e84d3b; font-size: 35px; animation: spark 3s ease-in-out infinite; }
+.footerMain {
+  display: grid;
+  width: min(1240px, 100%);
+  grid-template-columns: minmax(220px, 1.5fr) repeat(4, minmax(0, 1fr));
+  gap: clamp(18px, 3.2vw, 46px);
+  margin: 0 auto;
+  padding-bottom: 36px;
+}
+.footerBrand { max-width: 260px; }
+.footerBrand > a { display: inline-flex; text-decoration: none; }
+.footerBrand p { margin: 13px 0 8px; color: #d4e2d6; font-size: 14px; line-height: 1.65; }
+.footerMotto { display: block; color: #9db9a6; font-size: 10px; line-height: 1.5; }
+.footerColumn { display: flex; flex-direction: column; align-items: flex-start; gap: 10px; }
+.footerColumn h3 { margin: 2px 0 8px; color: #ffd56c; font-size: 11px; font-weight: 950; }
+.footerColumn a { display: inline-flex; align-items: center; gap: 7px; color: #d4e2d6; font-size: 11px; line-height: 1.5; text-decoration: none; transition: color .2s, transform .2s; }
+.footerColumn a span { opacity: 0; font-size: 12px; transition: opacity .2s, transform .2s; }
+.footerColumn a:hover { color: #ffd56c; transform: translateX(2px); }
+.footerColumn a:hover span { opacity: 1; transform: translate(2px, -2px); }
+.footerBottom {
+  display: flex;
+  width: min(1240px, 100%);
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+  margin: 0 auto;
+  padding-top: 17px;
+  border-top: 1px solid rgb(255 255 255 / .14);
+  color: #a9c2b1;
+  font-size: 10px;
+}
+.footerLanguages { display: flex; align-items: center; gap: 7px; }
+.footerLanguages a { display: grid; min-width: 31px; min-height: 27px; place-items: center; border: 1px solid rgb(255 255 255 / .16); border-radius: 999px; color: #d9e7db; font-weight: 900; text-decoration: none; }
+.footerLanguages a[aria-current="page"] { border-color: #ffc12b; background: #ffc12b; color: #073b2b; }
+.footerMade b { margin-inline-start: 5px; color: #ffc12b; }
+@keyframes bagBob { 0%,100% { transform: translateY(0) rotate(-3deg); } 50% { transform: translateY(-10px) rotate(2deg); } }
+@keyframes spark { 0%,100% { transform: scale(.85) rotate(-12deg); opacity: .65; } 50% { transform: scale(1.12) rotate(14deg); opacity: 1; } }
+@media (max-width: 1050px) {
+  .footerMain { grid-template-columns: minmax(220px, 1.4fr) repeat(2, minmax(0, 1fr)); row-gap: 29px; }
+}
+@media (max-width: 640px) {
+  .footer { padding-inline: 18px; padding-bottom: 17px; }
+  .footerInvitation { min-height: 0; grid-template-columns: minmax(0, 1fr) 110px; gap: 4px; margin-bottom: 38px; padding: 28px 18px; border-radius: 0 0 20px 20px; }
+  .invitationCopy h2 { font-size: 27px; }
+  .invitationCopy p { font-size: 11px; }
+  .invitationButton { min-height: 38px; margin-top: 14px; padding: 9px 13px; font-size: 10px; }
+  .invitationArt { min-height: 140px; }
+  .invitationArt img { width: 100%; }
+  .invitationSun { width: 100px; }
+  .invitationOrbit { width: 130px; }
+  .invitationSpark { right: 0; top: 5%; font-size: 24px; }
+  .footerMain { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 25px 16px; padding-bottom: 27px; }
+  .footerBrand { grid-column: 1 / -1; max-width: 320px; }
+  .footerColumn { gap: 8px; }
+  .footerColumn h3 { margin-bottom: 5px; }
+  .footerBottom { flex-wrap: wrap; font-size: 9px; }
+  .footerMade { width: 100%; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .invitationArt img, .invitationSpark { animation: none; }
+  .invitationButton, .footerColumn a { transition: none; }
+}

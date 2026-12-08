@@ -1,20 +1,22 @@
 import type { NextRequest } from "next/server";
 import { getConfig } from "@/lib/config";
 import { isTrustedMutation } from "@/lib/security/origin";
+import {
+  cacheGeocodeLocation,
+  createGeocodeCacheKey,
+  getCachedGeocode,
+  GeocodeOverloadedError,
+  type GeocodeLocation,
+} from "@/lib/bff/geocode-cache";
 
 export const runtime = "nodejs";
 
-const CACHE_TTL = 30 * 24 * 60 * 60 * 1000;
-const geocodeCache = new Map<string, { expiresAt: number; location: GeocodeLocation | null }>();
-let requestQueue: Promise<unknown> = Promise.resolve();
-let lastUpstreamRequestAt = 0;
-
-type GeocodeLocation = {
-  latitude: number;
-  longitude: number;
-  displayName: string;
-  accuracy: "address" | "street" | "area";
-};
+const MAX_ACTIVE_LOOKUPS = 2;
+const MAX_PENDING_LOOKUPS = 20;
+const UPSTREAM_INTERVAL_MS = process.env.NODE_ENV === "test" ? 0 : 1100;
+const requestQueue: Array<() => void> = [];
+let activeLookups = 0;
+let nextUpstreamStartAt = 0;
 
 type NominatimResult = {
   lat?: string;
@@ -23,6 +25,7 @@ type NominatimResult = {
   type?: string;
   addresstype?: string;
 };
+
 
 function clean(value: unknown, maximum: number): string {
   return typeof value === "string" ? value.replace(/[\u0000-\u001f\u007f]/g, " ").replace(/\s+/g, " ").trim().slice(0, maximum) : "";
@@ -35,17 +38,48 @@ function accuracyOf(result: NominatimResult): GeocodeLocation["accuracy"] {
   return "area";
 }
 
+function pumpQueue() {
+  while (activeLookups < MAX_ACTIVE_LOOKUPS && requestQueue.length > 0) {
+    const run = requestQueue.shift();
+    if (run) run();
+  }
+}
+
+function enqueueLookup<T>(work: () => Promise<T>): Promise<T> {
+  if (activeLookups >= MAX_ACTIVE_LOOKUPS && requestQueue.length >= MAX_PENDING_LOOKUPS) {
+    return Promise.reject(new GeocodeOverloadedError());
+  }
+  return new Promise<T>((resolve, reject) => {
+    requestQueue.push(() => {
+      activeLookups += 1;
+      const now = performance.now();
+      const startAt = Math.max(now, nextUpstreamStartAt);
+      nextUpstreamStartAt = startAt + UPSTREAM_INTERVAL_MS;
+      const delay = Math.max(0, startAt - now);
+      void (async () => {
+        try {
+          if (delay > 0) await new Promise((done) => setTimeout(done, delay));
+          resolve(await work());
+        } catch (error) {
+          reject(error);
+        } finally {
+          activeLookups -= 1;
+          pumpQueue();
+        }
+      })();
+    });
+    pumpQueue();
+  });
+}
+
 async function lookup(query: string, locale: string): Promise<GeocodeLocation | null> {
-  const key = query.toLocaleLowerCase();
-  const cached = geocodeCache.get(key);
-  if (cached && cached.expiresAt > Date.now()) return cached.location;
+  const key = createGeocodeCacheKey(query, locale);
+  const cached = getCachedGeocode(key);
+  if (cached !== undefined) return cached;
 
-  const task = requestQueue.then(async () => {
-    const secondCache = geocodeCache.get(key);
-    if (secondCache && secondCache.expiresAt > Date.now()) return secondCache.location;
-
-    const delay = Math.max(0, 1_100 - (Date.now() - lastUpstreamRequestAt));
-    if (delay > 0) await new Promise((resolve) => setTimeout(resolve, delay));
+  return enqueueLookup(async () => {
+    const secondCache = getCachedGeocode(key);
+    if (secondCache !== undefined) return secondCache;
 
     const config = getConfig();
     const endpoint = (process.env.KULHA_OSM_GEOCODER_URL ?? "https://nominatim.openstreetmap.org/search").replace(/\/+$/, "");
@@ -55,13 +89,11 @@ async function lookup(query: string, locale: string): Promise<GeocodeLocation | 
     url.searchParams.set("countrycodes", "ma");
     url.searchParams.set("q", query);
 
-    lastUpstreamRequestAt = Date.now();
     const contact = clean(process.env.KULHA_GEOCODING_CONTACT, 160);
     const userAgent = `KULHA! public shop map (${config.appOrigin}${contact ? `; ${contact}` : ""})`;
     const response = await fetch(url, {
       headers: { Accept: "application/json", "Accept-Language": locale, "User-Agent": userAgent, Referer: config.appOrigin },
-      cache: "force-cache",
-      next: { revalidate: 60 * 60 * 24 * 30 },
+      cache: "no-store",
       signal: AbortSignal.timeout(9_000),
     });
     if (!response.ok) throw new Error(`OSM_GEOCODER_${response.status}`);
@@ -78,13 +110,11 @@ async function lookup(query: string, locale: string): Promise<GeocodeLocation | 
           accuracy: accuracyOf(first),
         }
       : null;
-    geocodeCache.set(key, { expiresAt: Date.now() + CACHE_TTL, location });
+    cacheGeocodeLocation(key, location);
     return location;
   });
-
-  requestQueue = task.then(() => undefined, () => undefined);
-  return await task;
 }
+
 
 export async function POST(request: NextRequest) {
   const config = getConfig();
@@ -93,7 +123,7 @@ export async function POST(request: NextRequest) {
   }
 
   const raw = await request.text();
-  if (!raw || raw.length > 2_048) {
+  if (!raw || new TextEncoder().encode(raw).byteLength > 2_048) {
     return Response.json({ error: "INVALID_REQUEST" }, { status: raw ? 413 : 400, headers: { "Cache-Control": "no-store" } });
   }
 
@@ -121,7 +151,13 @@ export async function POST(request: NextRequest) {
   try {
     const location = await lookup(query, locale);
     return Response.json({ location }, { headers: { "Cache-Control": "no-store" } });
-  } catch {
+  } catch (error) {
+    if (error instanceof GeocodeOverloadedError) {
+      return Response.json({ error: "GEOCODING_BUSY" }, {
+        status: 503,
+        headers: { "Cache-Control": "no-store", "Retry-After": "2" },
+      });
+    }
     return Response.json({ error: "GEOCODING_UNAVAILABLE" }, { status: 503, headers: { "Cache-Control": "no-store" } });
   }
 }
