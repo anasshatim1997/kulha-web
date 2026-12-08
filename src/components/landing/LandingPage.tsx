@@ -427,6 +427,7 @@ function ShopPreview({ locale }: { locale: SiteLocale }) {
 
 export function LandingPage({ locale = "fr" }: { locale?: SiteLocale }) {
   const copy = siteCopy[locale];
+  const heroTiltRef = useRef<HTMLDivElement>(null);
   const [activeCategory, setActiveCategory] = useState("all");
   const heroLead = locale === "ar"
     ? "تملأ المخابز والمقاهي والمتاجر السلال بما لم يُبع اليوم، بسعر أقل. احجز سلتك واستلمها وادفع في المتجر."
@@ -501,25 +502,47 @@ export function LandingPage({ locale = "fr" }: { locale?: SiteLocale }) {
             </div>
             <p className={styles.heroNote}><span>✳</span>{copy.hero.note}</p>
           </div>
-          <div className={styles.heroArt} aria-label={copy.hero.visualLabel}>
+          <div
+            className={styles.heroArt}
+            aria-label={copy.hero.visualLabel}
+            onPointerMove={(event) => {
+              if (window.matchMedia("(hover: hover)").matches && !window.matchMedia("(prefers-reduced-motion: reduce)").matches && heroTiltRef.current) {
+                const bounds = event.currentTarget.getBoundingClientRect();
+                heroTiltRef.current.style.setProperty("--rx", clamp((event.clientX - bounds.left) / bounds.width - 0.5, -0.8, 0.8).toFixed(2));
+                heroTiltRef.current.style.setProperty("--ry", clamp((event.clientY - bounds.top) / bounds.height - 0.5, -0.8, 0.8).toFixed(2));
+              }
+            }}
+            onPointerLeave={() => {
+              heroTiltRef.current?.style.setProperty("--rx", "0");
+              heroTiltRef.current?.style.setProperty("--ry", "0");
+            }}
+          >
             <div className={styles.heroDisc} />
             <div className={styles.heroSun} />
-            <div className={styles.heroPop + " " + styles.heroPopOne}>
-              <Image src="/landing/art-bakery.webp" alt="" width={190} height={135} />
-              <strong>{locale === "ar" ? "سلة المساء" : locale === "fr" ? "Panier du soir" : "Evening bread"}</strong>
-              <b>30 MAD</b>
+            <div className={styles.heroTilt} ref={heroTiltRef}>
+              <div className={styles.heroBagWrap}>
+                <span className={styles.heroBagSun} />
+                <Image className={styles.heroBag} src="/brand/kulha-bag.png" alt="KULHA! food basket" width={560} height={560} priority />
+                <span className={styles.heroBagShine} />
+              </div>
+              {[
+                { image: "/landing/art-bakery.webp", title: locale === "ar" ? "سلة المساء" : locale === "fr" ? "Panier du soir" : "Evening bread", current: "30 MAD", usual: "60 MAD", x: -42, y: -2, rotation: "-9deg" },
+                { image: "/landing/art-meals.webp", title: locale === "ar" ? "وجبة اليوم" : locale === "fr" ? "Panier du jour" : "Meal box", current: "35 MAD", usual: "70 MAD", x: 42, y: -10, rotation: "8deg" },
+                { image: "/landing/art-produce.webp", title: locale === "ar" ? "سلة الخضار" : locale === "fr" ? "Panier de saison" : "Veg crate", current: "25 MAD", usual: "50 MAD", x: -4, y: -31, rotation: "-4deg" },
+              ].map((item, index) => (
+                <div
+                  className={styles.heroPop}
+                  key={item.title}
+                  style={{ "--x": item.x, "--y": item.y, "--rot": item.rotation, "--d": index } as CSSProperties}
+                >
+                  <div className={styles.heroPopInner}>
+                    <Image src={item.image} alt="" width={190} height={135} />
+                    <strong>{item.title}</strong>
+                  </div>
+                  <b className={styles.heroPopPrice}><small>{item.usual}</small>{item.current}</b>
+                </div>
+              ))}
             </div>
-            <div className={styles.heroPop + " " + styles.heroPopTwo}>
-              <Image src="/landing/art-meals.webp" alt="" width={190} height={135} />
-              <strong>{locale === "ar" ? "وجبة اليوم" : locale === "fr" ? "Panier du jour" : "Meal box"}</strong>
-              <b>35 MAD</b>
-            </div>
-            <div className={styles.heroPop + " " + styles.heroPopThree}>
-              <Image src="/landing/art-produce.webp" alt="" width={190} height={135} />
-              <strong>{locale === "ar" ? "سلة الخضار" : locale === "fr" ? "Panier de saison" : "Veg crate"}</strong>
-              <b>25 MAD</b>
-            </div>
-            <Image className={styles.heroBag} src="/brand/kulha-bag.png" alt="KULHA! food basket" width={560} height={560} priority />
             <span className={styles.heroSpark}>✳</span>
             <span className={styles.heroVisualLabel}>{copy.hero.visualLabel} · {copy.hero.visualNote}</span>
           </div>
