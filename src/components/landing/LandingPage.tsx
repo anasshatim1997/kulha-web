@@ -446,6 +446,29 @@ function ParallaxFoodArt() {
   );
 }
 
+function PromiseIcon({ index }: { index: number }) {
+  return (
+    <svg className={styles.promiseIcon} viewBox="0 0 48 48" aria-hidden="true">
+      {index === 0 && <>
+        <circle className={styles.promiseDraw} pathLength={1} style={{ "--draw-index": 0 } as CSSProperties} cx="24" cy="24" r="19" />
+        <path className={styles.promiseDraw} pathLength={1} style={{ "--draw-index": 3 } as CSSProperties} d="M15 25l6 6 12-14" />
+      </>}
+      {index === 1 && <>
+        <circle className={styles.promiseDraw} pathLength={1} style={{ "--draw-index": 1 } as CSSProperties} cx="24" cy="24" r="19" />
+        <g className={styles.promiseHand}><path d="M24 24V11M24 24l9 5" /></g>
+      </>}
+      {index === 2 && <>
+        <path className={styles.promiseDraw} pathLength={1} style={{ "--draw-index": 2 } as CSSProperties} d="M8 40C8 20 20 8 40 8c0 20-12 32-32 32Z" />
+        <path className={styles.promiseDraw} pathLength={1} style={{ "--draw-index": 4 } as CSSProperties} d="M8 40L28 20" />
+      </>}
+      {index === 3 && <>
+        <path className={styles.promiseDraw} pathLength={1} style={{ "--draw-index": 3 } as CSSProperties} d="M24 4l17 6v13c0 10-7 17-17 21C14 40 7 33 7 23V10Z" />
+        <path className={styles.promiseDraw} pathLength={1} style={{ "--draw-index": 5 } as CSSProperties} d="M16 24l6 6 11-12" />
+      </>}
+    </svg>
+  );
+}
+
 function ShopPreview({ locale }: { locale: SiteLocale }) {
   const sectionRef = useRef<HTMLDivElement>(null);
   const [visible, setVisible] = useState(false);
@@ -726,7 +749,7 @@ export function LandingPage({ locale = "fr" }: { locale?: SiteLocale }) {
             <div className={styles.promiseList}>
               {copy.trust.items.slice(0, 4).map(([title, body], index) => (
                 <article className={styles.promiseItem} data-landing-reveal key={title}>
-                  <span>{["✓", "✳", "↗", "◌"][index]}</span>
+                  <PromiseIcon index={index} />
                   <div><strong>{title}</strong><small>{body}</small></div>
                 </article>
               ))}
