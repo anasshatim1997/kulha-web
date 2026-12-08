@@ -1983,3 +1983,75 @@
     transform: none;
   }
 }
+
+
+.introShine,
+.heroBagShine,
+.stageBagShine {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(105deg, transparent 40%, rgb(255 255 255 / .86) 50%, transparent 60%) 160% 0 / 260% 100% no-repeat;
+  -webkit-mask: url("/brand/kulha-bag.png") center / contain no-repeat;
+  mask: url("/brand/kulha-bag.png") center / contain no-repeat;
+}
+
+.stageBagSun {
+  opacity: 0;
+}
+
+.stageBagSun::before {
+  animation: landingSunSpin 80s linear infinite;
+}
+
+.promiseItem > .promiseIcon {
+  display: block;
+  width: 52px;
+  height: 52px;
+  margin-bottom: 0;
+  overflow: visible;
+}
+
+.promiseIcon * {
+  fill: none;
+  stroke: var(--sun);
+  stroke-width: 2.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.promiseDraw {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+}
+
+.promiseItem[data-revealed="true"] .promiseDraw {
+  animation: promiseDraw 1s calc(var(--draw-index) * .18s + .3s) ease-out forwards;
+}
+
+@keyframes promiseDraw {
+  to { stroke-dashoffset: 0; }
+}
+
+.promiseHand {
+  transform-box: view-box;
+  transform-origin: 24px 24px;
+}
+
+.promiseItem[data-revealed="true"] .promiseHand {
+  animation: promiseHandSweep 1.4s .6s cubic-bezier(.5, 0, .2, 1) both;
+}
+
+@keyframes promiseHandSweep {
+  from { transform: rotate(-300deg); }
+  to { transform: none; }
+}
+
+@media (max-width: 860px) {
+  .promiseItem > .promiseIcon { width: 44px; height: 44px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .promiseDraw { stroke-dashoffset: 0; animation: none !important; }
+  .promiseHand { animation: none !important; }
+}
