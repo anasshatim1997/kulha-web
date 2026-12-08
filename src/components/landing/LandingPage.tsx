@@ -390,10 +390,10 @@ export function LandingPage({ locale = "fr" }: { locale?: SiteLocale }) {
       : [["Create your account", "Confirm your email address."], ["Send your shop file", "Details, opening hours and documents."], ["We review it", "You receive the decision by email."], ["Publish your baskets", "As soon as your shop is approved."]];
   const isArabic = locale === "ar";
   const labels = locale === "ar"
-    ? { all: "الكل", examples: "أمثلة توضيحية", shop: "متجر محلي", explore: "استكشف السلال", find: "اكتشف السلال", shops: "للمتاجر", question: "أسئلة شائعة", location: "مدينتك أو حيك", trust: "الثقة والوضوح", footer: "اكتشف عروض الحي", register: "سجّل متجرك", saving: "السعر التوضيحي", details: "محتوى توضيحي؛ راجع تفاصيل كل عرض قبل الحجز." }
+    ? { all: "الكل", examples: "أمثلة توضيحية", shop: "متجر محلي", explore: "استكشف السلال", reserve: "احجز", find: "اكتشف السلال", shops: "للمتاجر", question: "أسئلة شائعة", location: "مدينتك أو حيك", trust: "الثقة والوضوح", footer: "اكتشف عروض الحي", register: "سجّل متجرك", saving: "السعر التوضيحي", details: "محتوى توضيحي؛ راجع تفاصيل كل عرض قبل الحجز." }
     : locale === "fr"
-      ? { all: "Tout", examples: "EXEMPLES ILLUSTRATIFS", shop: "Commerce local", explore: "Découvrir les paniers", find: "Voir les paniers", shops: "Pour les commerces", question: "Questions", location: "Votre ville ou quartier", trust: "Clarté et confiance", footer: "Découvrez les paniers du quartier", register: "Inscrire mon commerce", saving: "Prix indicatif", details: "Exemples visuels uniquement. Consultez chaque offre pour connaître ses détails." }
-      : { all: "All", examples: "ILLUSTRATIVE EXAMPLES", shop: "Local shop", explore: "Explore baskets", find: "Find baskets", shops: "For shops", question: "Questions", location: "Your city or neighbourhood", trust: "Trust and clarity", footer: "Discover neighbourhood baskets", register: "Register your shop", saving: "Example price", details: "Visual examples only. Check each offer for its actual details." };
+      ? { all: "Tout", examples: "EXEMPLES ILLUSTRATIFS", shop: "Commerce local", explore: "Découvrir les paniers", reserve: "Réserver", find: "Voir les paniers", shops: "Pour les commerces", question: "Questions", location: "Votre ville ou quartier", trust: "Clarté et confiance", footer: "Découvrez les paniers du quartier", register: "Inscrire mon commerce", saving: "Prix indicatif", details: "Exemples visuels uniquement. Consultez chaque offre pour connaître ses détails." }
+      : { all: "All", examples: "ILLUSTRATIVE EXAMPLES", shop: "Local shop", explore: "Explore baskets", reserve: "Reserve", find: "Find baskets", shops: "For shops", question: "Questions", location: "Your city or neighbourhood", trust: "Trust and clarity", footer: "Discover neighbourhood baskets", register: "Register your shop", saving: "Example price", details: "Visual examples only. Check each offer for its actual details." };
 
   const categories = [
     { key: "bread", name: copy.categories.items[0][0], image: "/landing/art-bakery.webp", tone: "breadTile", wide: true },
@@ -403,10 +403,10 @@ export function LandingPage({ locale = "fr" }: { locale?: SiteLocale }) {
   ];
 
   const samples = [
-    { key: "bread", category: "bread", title: locale === "ar" ? "سلة المخبوزات" : locale === "fr" ? "Panier de boulangerie" : "Bakery basket", detail: locale === "ar" ? "خبز ومعجنات متنوعة" : locale === "fr" ? "Pains et viennoiseries assortis" : "Assorted breads and pastries", current: "30 MAD", usual: "55 MAD", image: "/landing/art-bakery.webp" },
-    { key: "meals", category: "meals", title: locale === "ar" ? "وجبة اليوم" : locale === "fr" ? "Panier du jour" : "Meal of the day", detail: locale === "ar" ? "منتجات غذائية يعلن عنها المتجر" : locale === "fr" ? "Sélection annoncée par le commerce" : "A shop-declared selection", current: "35 MAD", usual: "65 MAD", image: "/landing/art-meals.webp" },
-    { key: "produce", category: "produce", title: locale === "ar" ? "سلة الفواكه والخضار" : locale === "fr" ? "Panier fruits & légumes" : "Fruit & veg basket", detail: locale === "ar" ? "اختيارات حسب المتوفر" : locale === "fr" ? "Sélection selon les disponibilités" : "A selection based on availability", current: "25 MAD", usual: "45 MAD", image: "/landing/art-produce.webp" },
-    { key: "grocery", category: "grocery", title: locale === "ar" ? "سلة البقالة" : locale === "fr" ? "Panier d’épicerie" : "Grocery basket", detail: locale === "ar" ? "منتجات غذائية متنوعة" : locale === "fr" ? "Produits alimentaires variés" : "A mix of everyday groceries", current: "40 MAD", usual: "70 MAD", image: "/landing/art-grocery.webp" },
+    { key: "bread", category: "bread", title: locale === "ar" ? "سلة خبز المساء" : locale === "fr" ? "Panier de pain du soir" : "Evening bread basket", detail: locale === "ar" ? "مخبزة · المعاريف · 400 م" : locale === "fr" ? "Boulangerie · Maârif · 400 m" : "Bakery · Maârif · 400 m", pickup: locale === "ar" ? "18:30 – 20:00" : "18:30 – 20:00", left: locale === "ar" ? "3 متبقية" : locale === "fr" ? "3 restantes" : "3 left", current: "30 MAD", usual: "60 MAD", image: "/landing/art-bakery.webp" },
+    { key: "meals", category: "meals", title: locale === "ar" ? "علبة طاجين اليوم" : locale === "fr" ? "Boîte tajine du jour" : "Today’s tagine box", detail: locale === "ar" ? "مطعم · غوتييه · 1.2 كم" : locale === "fr" ? "Restaurant · Gauthier · 1,2 km" : "Restaurant · Gauthier · 1.2 km", pickup: "20:00 – 21:00", left: locale === "ar" ? "2 متبقيتان" : locale === "fr" ? "2 restantes" : "2 left", current: "35 MAD", usual: "70 MAD", image: "/landing/art-meals.webp" },
+    { key: "produce", category: "produce", title: locale === "ar" ? "سلة الخضار" : locale === "fr" ? "Cagette de légumes" : "Vegetable crate", detail: locale === "ar" ? "خضّار · بوركون · 900 م" : locale === "fr" ? "Primeur · Bourgogne · 900 m" : "Greengrocer · Bourgogne · 900 m", pickup: "19:00 – 20:30", left: locale === "ar" ? "5 متبقية" : locale === "fr" ? "5 restantes" : "5 left", current: "25 MAD", usual: "50 MAD", image: "/landing/art-produce.webp" },
+    { key: "grocery", category: "grocery", title: locale === "ar" ? "كيس المؤونة" : locale === "fr" ? "Sac d’épicerie" : "Pantry bag", detail: locale === "ar" ? "بقالة · المعاريف · 700 م" : locale === "fr" ? "Épicerie · Maârif · 700 m" : "Grocery · Maârif · 700 m", pickup: "19:30 – 21:00", left: locale === "ar" ? "4 متبقية" : locale === "fr" ? "4 restantes" : "4 left", current: "40 MAD", usual: "75 MAD", image: "/landing/art-grocery.webp" },
   ];
 
   const visibleSamples = samples.filter((sample) => activeCategory === "all" || sample.category === activeCategory);
@@ -514,13 +514,15 @@ export function LandingPage({ locale = "fr" }: { locale?: SiteLocale }) {
               <div className={styles.offerImage}>
                 <Image src={sample.image} alt="" width={440} height={300} />
                 <span className={styles.offerExample}>{labels.examples}</span>
+                <span className={styles.offerLeft}>{sample.left}</span>
                 <div className={styles.offerPrice}><del>{sample.usual}</del><strong>{sample.current}</strong></div>
               </div>
               <div className={styles.offerBody}>
                 <small>{labels.shop}</small>
                 <h3>{sample.title}</h3>
                 <p>{sample.detail}</p>
-                <Link href={localePath(locale, "/offers")}>{labels.explore} <span>↗</span></Link>
+                <span className={styles.offerPickup}>{locale === "ar" ? "الاستلام" : locale === "fr" ? "Retrait" : "Pick up"} · {sample.pickup}</span>
+                <Link href={localePath(locale, "/offers")}>{labels.reserve} <span>↗</span></Link>
               </div>
             </article>
           ))}
