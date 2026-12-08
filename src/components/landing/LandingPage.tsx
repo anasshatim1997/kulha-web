@@ -335,6 +335,36 @@ function HowSection({ locale }: { locale: SiteLocale }) {
   );
 }
 
+function FinalMark() {
+  const ref = useRef<HTMLDivElement>(null);
+  const [visible, setVisible] = useState(false);
+
+  useEffect(() => {
+    const element = ref.current;
+    if (!element) return;
+    if (!("IntersectionObserver" in window)) {
+      element.dataset.visible = "true";
+      return;
+    }
+    const observer = new IntersectionObserver((entries) => {
+      if (entries.some((entry) => entry.isIntersecting)) {
+        setVisible(true);
+        observer.disconnect();
+      }
+    }, { threshold: 0.4 });
+    observer.observe(element);
+    return () => observer.disconnect();
+  }, []);
+
+  return (
+    <div ref={ref} className={styles.finalBagMark} data-visible={visible}>
+      <span className={styles.finalBagSun} />
+      <Image src="/brand/kulha-bag.png" alt="" width={360} height={360} />
+      <span className={styles.finalBagShine} />
+    </div>
+  );
+}
+
 function IntroReveal() {
   const [visible, setVisible] = useState(true);
   const [wiping, setWiping] = useState(false);
@@ -564,6 +594,7 @@ export function LandingPage({ locale = "fr" }: { locale?: SiteLocale }) {
   const copy = siteCopy[locale];
   const heroTiltRef = useRef<HTMLDivElement>(null);
   const [activeCategory, setActiveCategory] = useState("all");
+  const [introReplay, setIntroReplay] = useState(0);
   const heroLead = locale === "ar"
     ? "تملأ المخابز والمقاهي والمتاجر السلال بما لم يُبع اليوم، بسعر أقل. احجز سلتك واستلمها وادفع في المتجر."
     : locale === "fr"
@@ -598,7 +629,7 @@ export function LandingPage({ locale = "fr" }: { locale?: SiteLocale }) {
   const visibleSamples = samples.filter((sample) => activeCategory === "all" || sample.category === activeCategory);
 
   useEffect(() => {
-    const elements = Array.from(document.querySelectorAll<HTMLElement>("[data-landing-reveal]"));
+    const elements = Array.from(document.querySelectorAll<HTMLElement>("[data-landing-reveal], [data-landing-reveal-heading]"));
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches || !("IntersectionObserver" in window)) {
       elements.forEach((element) => { element.dataset.revealed = "true"; });
       return;
@@ -617,14 +648,21 @@ export function LandingPage({ locale = "fr" }: { locale?: SiteLocale }) {
 
   return (
     <div className={styles.page} dir={copy.dir}>
-      <IntroReveal />
+      <IntroReveal key={introReplay} />
       <LandingNav locale={locale} />
+      <button type="button" className={styles.introReplay} onClick={() => setIntroReplay((value) => value + 1)}>
+        {locale === "ar" ? "إعادة المقدمة" : locale === "fr" ? "Revoir l’intro" : "Replay intro"}
+      </button>
       <section className={styles.hero} id="top">
         <div className={styles.heroGrid}>
           <div className={styles.heroCopy}>
             <p className={styles.eyebrow}><span />{copy.hero.kicker}</p>
             <h1>
-              {locale === "ar" ? <>لا ترمِ<br />الطعام.<br /><em>KULHA!</em></> : locale === "fr" ? <>Ne jetez<br />plus.<br /><em>Kulha!</em></> : <>Don’t<br />bin it.<br /><em>Kulha!</em></>}
+              {(locale === "ar" ? ["لا ترمِ", "الطعام.", "KULHA!"] : locale === "fr" ? ["Ne jetez", "plus.", "Kulha!"] : ["Don’t", "bin it.", "Kulha!"]).map((line, index) => (
+                <span className={styles.heroLine} key={line}>
+                  <span className={styles.heroLineInner} style={{ "--line-index": index } as CSSProperties}>{index === 2 ? <em>{line}</em> : line}</span>
+                </span>
+              ))}
             </h1>
             <p className={styles.heroLead}>{heroLead}</p>
             <form className={styles.search} action={localePath(locale, "/offers")}>
@@ -689,7 +727,7 @@ export function LandingPage({ locale = "fr" }: { locale?: SiteLocale }) {
 
       <section className={styles.categories} id="baskets">
         <div className={styles.sectionHead}>
-          <div><p className={styles.kicker}>{locale === "ar" ? "اكتشف السلال" : locale === "fr" ? "À DÉCOUVRIR" : "THE GOOD STUFF"}</p><h2>{copy.categories.title}</h2></div>
+          <div><p className={styles.kicker}>{locale === "ar" ? "اكتشف السلال" : locale === "fr" ? "À DÉCOUVRIR" : "THE GOOD STUFF"}</p><h2 data-landing-reveal-heading>{copy.categories.title}</h2></div>
           <p>{copy.categories.lead}</p>
         </div>
         <div className={styles.categoryGrid}>
@@ -710,7 +748,7 @@ export function LandingPage({ locale = "fr" }: { locale?: SiteLocale }) {
 
       <section className={styles.offers} id="offers">
         <div className={styles.offersHead}>
-          <div><p className={styles.kicker}>{locale === "ar" ? "اكتشافات مميزة" : locale === "fr" ? "DE BONNES TROUVAILLES" : "GOOD FOOD, GREAT FINDS"}</p><h2>{locale === "ar" ? "جيد اليوم. لذيذ الليلة." : locale === "fr" ? "Encore bon. À savourer ce soir." : "Still good. Still here tonight."}</h2></div>
+          <div><p className={styles.kicker}>{locale === "ar" ? "اكتشافات مميزة" : locale === "fr" ? "DE BONNES TROUVAILLES" : "GOOD FOOD, GREAT FINDS"}</p><h2 data-landing-reveal-heading>{locale === "ar" ? "جيد اليوم. لذيذ الليلة." : locale === "fr" ? "Encore bon. À savourer ce soir." : "Still good. Still here tonight."}</h2></div>
           <div className={styles.filters} role="group" aria-label={labels.explore}>
             <button type="button" aria-pressed={activeCategory === "all"} className={activeCategory === "all" ? styles.filterActive : ""} onClick={() => setActiveCategory("all")}>{labels.all}</button>
             {categories.map((category) => <button type="button" key={category.key} aria-pressed={activeCategory === category.key} className={activeCategory === category.key ? styles.filterActive : ""} onClick={() => setActiveCategory(category.key)}>{category.name}</button>)}
@@ -744,7 +782,7 @@ export function LandingPage({ locale = "fr" }: { locale?: SiteLocale }) {
         <div className={styles.promiseInner}>
           <div className={styles.promiseCopy}>
             <p className={styles.kicker}>{copy.trust.eyebrow}</p>
-            <h2>{copy.trust.title}</h2>
+            <h2 data-landing-reveal-heading>{copy.trust.title}</h2>
             <p className={styles.sectionLead}>{copy.trust.lead}</p>
             <div className={styles.promiseList}>
               {copy.trust.items.slice(0, 4).map(([title, body], index) => (
@@ -763,7 +801,7 @@ export function LandingPage({ locale = "fr" }: { locale?: SiteLocale }) {
         <div className={styles.shopsInner}>
           <div className={styles.shopsCopy}>
             <p className={styles.kicker}>{locale === "ar" ? "للمتاجر المحلية" : locale === "fr" ? "POUR LES COMMERCES" : "FOR LOCAL SHOPS"}</p>
-            <h2>{copy.shops.title}</h2>
+            <h2 data-landing-reveal-heading>{copy.shops.title}</h2>
             <p className={styles.sectionLead}>{copy.shops.lead}</p>
             <Link className={styles.shopCta} href={localePath(locale, "/register/merchant")}>{copy.shops.cta}<span>↗</span></Link>
             <p className={styles.shopFine}>{locale === "ar" ? "ابدأ بإنشاء حساب مهني." : locale === "fr" ? "Commencez par créer votre compte professionnel." : "Start by creating your shop account."}</p>
@@ -780,7 +818,7 @@ export function LandingPage({ locale = "fr" }: { locale?: SiteLocale }) {
       <section className={styles.faq} id="faq">
         <div className={styles.faqIntro}>
           <p className={styles.kicker}>{locale === "ar" ? "هل لديك أسئلة؟" : locale === "fr" ? "BESOIN DE SAVOIR ?" : "NEED TO KNOW?"}</p>
-          <h2>{copy.faq.title}</h2>
+          <h2 data-landing-reveal-heading>{copy.faq.title}</h2>
           <p className={styles.sectionLead}>{copy.faq.lead}</p>
           <Link href={localePath(locale, "/faq")}>{labels.question} <span>↗</span></Link>
         </div>
@@ -796,9 +834,9 @@ export function LandingPage({ locale = "fr" }: { locale?: SiteLocale }) {
 
       <section className={styles.final} id="final">
         <div className={styles.finalSun} />
-        <Image src="/brand/kulha-bag.png" alt="" width={260} height={260} />
+        <FinalMark />
         <p className={styles.finalKicker}>KULHA! · MAROC</p>
-        <h2>{copy.cta.title}</h2>
+        <h2 data-landing-reveal-heading>{copy.cta.title}</h2>
         <p>{copy.cta.lead}</p>
         <div className={styles.finalActions}>
           <Link href={localePath(locale, "/offers")}>{copy.cta.primary}<span>↗</span></Link>
