@@ -331,6 +331,15 @@ function ParallaxFoodArt() {
 function ShopPreview({ locale }: { locale: SiteLocale }) {
   const sectionRef = useRef<HTMLDivElement>(null);
   const [visible, setVisible] = useState(false);
+  const [activeRows, setActiveRows] = useState(0);
+  const [price, setPrice] = useState(0);
+  const [quantity, setQuantity] = useState(0);
+  const [pressed, setPressed] = useState(false);
+  const [published, setPublished] = useState(false);
+  const [toastVisible, setToastVisible] = useState(false);
+  const [notificationVisible, setNotificationVisible] = useState(false);
+  const timers = useRef<number[]>([]);
+  const intervals = useRef<number[]>([]);
   const copy = siteCopy[locale];
   const texts = locale === "ar"
     ? { sample: "معاينة توضيحية", title: "سلة خبز المساء", value: "القيمة المعتادة", price: "السعر المقترح", count: "سلال اليوم", pickup: "موعد الاستلام", action: "نشر السلة", success: "تم نشر السلة", note: "تجربة توضيحية للوحة المتجر" }
@@ -346,30 +355,64 @@ function ShopPreview({ locale }: { locale: SiteLocale }) {
       return;
     }
     const observer = new IntersectionObserver((entries) => {
-      if (entries.some((entry) => entry.isIntersecting)) {
-        setVisible(true);
-        observer.disconnect();
+      if (!entries.some((entry) => entry.isIntersecting)) return;
+      observer.disconnect();
+      setVisible(true);
+      if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+        setActiveRows(4);
+        setPrice(30);
+        setQuantity(6);
+        setPublished(true);
+        setToastVisible(true);
+        setNotificationVisible(true);
+        return;
       }
+      const priceCounter = window.setInterval(() => {
+        setPrice((value) => {
+          const nextValue = Math.min(30, value + 3);
+          if (nextValue === 30) window.clearInterval(priceCounter);
+          return nextValue;
+        });
+      }, 70);
+      intervals.current.push(priceCounter);
+      timers.current.push(window.setTimeout(() => setActiveRows(2), 900));
+      timers.current.push(window.setTimeout(() => setActiveRows(3), 1300));
+      for (let i = 1; i <= 6; i += 1) {
+        timers.current.push(window.setTimeout(() => setQuantity(i), 1700 + i * 170));
+      }
+      timers.current.push(window.setTimeout(() => setActiveRows(4), 2000));
+      timers.current.push(window.setTimeout(() => setPressed(true), 3300));
+      timers.current.push(window.setTimeout(() => {
+        setPressed(false);
+        setPublished(true);
+        setToastVisible(true);
+      }, 3500));
+      timers.current.push(window.setTimeout(() => setToastVisible(false), 5400));
+      timers.current.push(window.setTimeout(() => setNotificationVisible(true), 5000));
     }, { threshold: 0.25 });
     observer.observe(element);
-    return () => observer.disconnect();
+    return () => {
+      observer.disconnect();
+      timers.current.forEach((timer) => window.clearTimeout(timer));
+      intervals.current.forEach((timer) => window.clearInterval(timer));
+    };
   }, []);
 
   return (
     <div ref={sectionRef} className={styles.shopVisual} data-visible={visible}>
       <div className={styles.shopDashboard}>
-        <div className={styles.shopToast}><span>✓</span>{texts.success}</div>
+        <div className={styles.shopToast} data-visible={toastVisible}><span>✓</span>{texts.success}</div>
         <div className={styles.shopDashHead}>
           <Image src="/landing/art-bakery.webp" alt="" width={82} height={72} />
           <span><small>{texts.sample}</small><strong>{texts.title}</strong></span>
         </div>
-        <div className={styles.shopRow}><span>{texts.price}</span><b>30 MAD</b></div>
-        <div className={styles.shopRow}><span>{texts.value}</span><b>60 MAD</b></div>
-        <div className={styles.shopRow}><span>{texts.count}</span><b>04</b></div>
-        <div className={styles.shopRow}><span>{texts.pickup}</span><b>18:30 – 20:00</b></div>
-        <span className={styles.shopAction}>{texts.action} <span>↗</span></span>
+        <div className={styles.shopRow} data-active={activeRows >= 1}><span>{texts.price}</span><b>{price} MAD</b></div>
+        <div className={styles.shopRow} data-active={activeRows >= 2}><span>{texts.value}</span><b>60 MAD</b></div>
+        <div className={styles.shopRow} data-active={activeRows >= 3}><span>{texts.count}</span><b>− {quantity} +</b></div>
+        <div className={styles.shopRow} data-active={activeRows >= 4}><span>{texts.pickup}</span><b>18:30 – 20:00</b></div>
+        <span className={styles.shopAction} data-pressed={pressed} data-published={published}>{published ? texts.success : texts.action} <span>↗</span></span>
       </div>
-      <div className={styles.shopNotification}><span>✳</span><b>{locale === "ar" ? "حجز جديد" : locale === "fr" ? "Nouvelle réservation" : "New reservation"}</b><small>2 {locale === "ar" ? "سلال" : locale === "fr" ? "paniers" : "baskets"} · 18:30</small></div>
+      <div className={styles.shopNotification} data-visible={notificationVisible}><span>✳</span><b>{locale === "ar" ? "حجز جديد" : locale === "fr" ? "Nouvelle réservation" : "New reservation"}</b><small>2 {locale === "ar" ? "سلال" : locale === "fr" ? "paniers" : "baskets"} · 18:30</small></div>
       <p className={styles.shopCaption}>{texts.note}</p>
     </div>
   );
