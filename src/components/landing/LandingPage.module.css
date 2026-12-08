@@ -2206,3 +2206,86 @@
     animation: none !important;
   }
 }
+
+
+.promiseInner {
+  display: block;
+}
+
+.promiseTop {
+  display: grid;
+  width: 100%;
+  grid-template-columns: minmax(0, 1.35fr) minmax(260px, .9fr);
+  align-items: center;
+  gap: clamp(28px, 5vw, 76px);
+  margin-bottom: clamp(48px, 8vw, 92px);
+}
+
+.promiseCopy {
+  max-width: 720px;
+}
+
+.promiseArt {
+  width: 100%;
+  min-height: 360px;
+}
+
+.promiseList {
+  width: min(1240px, 100%);
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: clamp(16px, 2.5vw, 34px);
+  margin: 0 auto;
+}
+
+.promiseItem {
+  padding-top: 22px;
+  border-top-width: 1px;
+}
+
+.promiseItem > .promiseIcon {
+  width: 60px;
+  height: 60px;
+  margin-bottom: 12px;
+}
+
+.promiseItem strong {
+  margin: 8px 0 8px;
+  font-size: clamp(19px, 2vw, 26px);
+}
+
+.promiseItem small {
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+@media (max-width: 860px) {
+  .promiseTop {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 20px;
+    margin-bottom: 42px;
+  }
+
+  .promiseArt {
+    width: min(100%, 480px);
+    min-height: 250px;
+    height: 250px;
+    margin-inline: auto;
+  }
+
+  .promiseList {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 18px;
+  }
+}
+
+@media (max-width: 560px) {
+  .promiseList {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 18px;
+  }
+
+  .promiseArt {
+    min-height: 210px;
+    height: 210px;
+  }
+}
