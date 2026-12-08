@@ -1232,3 +1232,47 @@
 @media (prefers-reduced-motion: reduce) {
   .heroCopy, .heroArt { opacity: 1; transform: none; animation: none; }
 }
+
+
+.shopVisual[data-visible="true"] .shopRow[data-active="false"] {
+  opacity: .25;
+}
+
+.shopVisual[data-visible="true"] .shopRow[data-active="true"] {
+  opacity: 1;
+}
+
+.shopVisual[data-visible="true"] .shopToast[data-visible="false"] {
+  transform: translateY(-150%);
+  transition-delay: 0s;
+}
+
+.shopVisual[data-visible="true"] .shopToast[data-visible="true"] {
+  transform: translateY(0);
+  transition-delay: 0s;
+}
+
+.shopVisual[data-visible="true"] .shopNotification[data-visible="false"] {
+  transform: scale(.7) rotate(-4deg);
+  opacity: 0;
+  transition-delay: 0s;
+}
+
+.shopVisual[data-visible="true"] .shopNotification[data-visible="true"] {
+  transform: rotate(-4deg);
+  opacity: 1;
+  transition-delay: 0s;
+}
+
+.shopAction {
+  transition: transform .15s, background-color .3s, color .3s;
+}
+
+.shopAction[data-pressed="true"] {
+  transform: scale(.95);
+}
+
+.shopAction[data-published="true"] {
+  background: var(--forest);
+  color: var(--cream);
+}
