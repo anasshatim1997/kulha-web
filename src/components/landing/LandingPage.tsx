@@ -68,14 +68,20 @@ function ScrollRevealStage({ locale }: { locale: SiteLocale }) {
     : Math.min(viewport.height * 0.66, viewport.width * 0.88, 600);
   const originY = -0.27 * stageSize;
   const mobileTargets = [[-0.26, -0.27], [0.26, -0.3], [-0.25, 0.3], [0.25, 0.33]];
-  const stageStyle = { "--stage-progress": progress } as CSSProperties;
+  const sunProgress = ease((progress - 0.08) / 0.32);
+  const backgroundProgress = ease((progress - 0.7) / 0.2);
+  const floodProgress = ease((progress - 0.42) / 0.5);
+  const floodOpacity = clamp((progress - 0.36) / 0.2) * (1 - 0.5 * backgroundProgress);
+  const stageStyle = { "--stage-progress": progress, "--stage-background-progress": backgroundProgress } as CSSProperties;
 
   return (
     <section ref={sectionRef} className={styles.stage} style={stageStyle} aria-label={copy.categories.title}>
       <div className={styles.stageSticky}>
-        <div className={styles.stageSun} />
+        <div className={styles.stageSun} style={{ opacity: floodOpacity, transform: "scale(" + (0.1 + 3 * floodProgress) + ")" }} />
         <div className={styles.stageBagWrap} style={{ transform: "translate(-50%, -50%) scale(" + (1 + 0.16 * progress) + ") rotate(" + (-4 * Math.sin(Math.PI * clamp((progress - 0.1) / 0.5))) + "deg)" }}>
+          <span className={styles.stageBagSun} style={{ opacity: sunProgress, transform: "scale(" + (0.3 + 0.8 * sunProgress + 0.5 * progress) + ")" }} />
           <Image src="/brand/kulha-bag.png" alt="KULHA! food basket" width={560} height={560} priority />
+          <span className={styles.stageBagShine} />
         </div>
         {cards.map((card, index) => {
           const visible = ease((progress - card.at) / 0.26);
@@ -99,7 +105,7 @@ function ScrollRevealStage({ locale }: { locale: SiteLocale }) {
           const leave = 1 - clamp((progress - b0) / (b1 - b0));
           return <p className={styles.stageCaption + (index === 2 ? " " + styles.stageCaptionDark : "")} style={{ opacity: enter * leave, transform: "translateY(" + ((1 - enter) * 22) + "px" }} key={caption}>{caption}</p>;
         })}
-        <span className={styles.stageHint}>{locale === "ar" ? "تابع التمرير" : locale === "fr" ? "Continuez à défiler" : "Keep scrolling"} <i /></span>
+        <span className={styles.stageHint} style={{ opacity: progress < 0.03 ? 1 : 0 }}>{locale === "ar" ? "تابع التمرير" : locale === "fr" ? "Continuez à défiler" : "Keep scrolling"} <i /></span>
       </div>
     </section>
   );
