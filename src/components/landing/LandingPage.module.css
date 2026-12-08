@@ -2322,7 +2322,7 @@
 
 .introMark > .introPreviewBag .previewBagSlice,
 .heroBag .previewBagSlice,
-.stageBagWrap .stageBagImage .previewBagSlice,
+.stageBagWrap .stageBagArt .previewBagSlice,
 .finalBagMark > .finalPreviewBag .previewBagSlice,
 .phoneDoneMark > .phoneDoneBag .previewBagSlice {
   height: 25%;
@@ -2399,7 +2399,7 @@
     url("/landing/kulha-bag-slice-4.webp");
   -webkit-mask-size: 100% 25%, 100% 25%, 100% 25%, 100% 25%;
   mask-size: 100% 25%, 100% 25%, 100% 25%, 100% 25%;
-  -webkit-mask-position: 0 0, 0 25%, 0 50%, 0 75%;
+  -webkit-mask-position: 0 0, 0 33.333%, 0 66.667%, 0 100%;
   mask-position: 0 0, 0 25%, 0 50%, 0 75%;
   -webkit-mask-repeat: no-repeat;
   mask-repeat: no-repeat;
@@ -2412,5 +2412,67 @@
     animation: none !important;
     opacity: 1;
     transform: none;
+  }
+}
+
+
+.introMark > .introPreviewBag {
+  opacity: 0;
+  transform: translateY(34%) scale(.5) rotate(-10deg);
+  filter: drop-shadow(0 22px 26px rgb(0 0 0 / .22));
+  animation: landingLogoPop 1s cubic-bezier(.2, 1.3, .4, 1) both;
+}
+
+.introMark > .introPreviewBag .previewBagSlice {
+  position: absolute;
+  left: 0;
+  top: calc(var(--slice-index) * 25%);
+  width: 100%;
+  height: 25%;
+  object-fit: fill;
+  opacity: 1;
+  transform: none;
+  animation: none;
+}
+
+.stageBagWrap .stageBagArt .previewBagSlice {
+  position: absolute;
+  left: 0;
+  top: calc(var(--slice-index) * 25%);
+  width: 100%;
+  height: 25%;
+  filter: none;
+  object-fit: fill;
+}
+
+.phoneDoneMark > .phoneDoneBag .previewBagSlice {
+  position: absolute;
+  left: 0;
+  top: calc(var(--slice-index) * 25%);
+  width: 100%;
+  height: 25%;
+  opacity: 1;
+  transform: none;
+  animation: none;
+  object-fit: fill;
+}
+
+.finalBagMark > .finalPreviewBag .previewBagSlice {
+  position: absolute;
+  left: 0;
+  top: calc(var(--slice-index) * 25%);
+  width: 100%;
+  height: 25%;
+  opacity: 1;
+  transform: none;
+  animation: none;
+  object-fit: fill;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .introMark > .introPreviewBag {
+    opacity: 1;
+    transform: none;
+    animation: none;
   }
 }
