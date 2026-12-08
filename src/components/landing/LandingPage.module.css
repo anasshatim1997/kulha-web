@@ -2476,3 +2476,20 @@
     animation: none;
   }
 }
+
+
+.phoneScreenStage[data-active="true"] .phoneDoneMark .phoneDoneBag .previewBagSlice {
+  animation: none !important;
+  opacity: 1;
+  transform: none;
+}
+
+.previewBagShine,
+.introShine,
+.heroBagShine,
+.stageBagShine,
+.finalBagShine,
+.phoneDoneShine {
+  -webkit-mask-composite: source-over;
+  mask-composite: add;
+}
