@@ -1280,3 +1280,286 @@
 .offerCard[data-landing-reveal] {
   animation: none;
 }
+
+
+.introShine,
+.heroBagShine {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(105deg, transparent 40%, rgb(255 255 255 / .86) 50%, transparent 60%) 160% 0 / 260% 100% no-repeat;
+  -webkit-mask: url("/brand/kulha-bag.png") center / contain no-repeat;
+  mask: url("/brand/kulha-bag.png") center / contain no-repeat;
+}
+
+.introShine {
+  z-index: 2;
+  animation: landingShine .9s 1.4s ease-in-out both, landingShineLoop 9s 4.3s ease-in-out infinite;
+}
+
+@keyframes landingShine {
+  from { background-position: 160% 0; }
+  to { background-position: -60% 0; }
+}
+
+@keyframes landingShineLoop {
+  0% { background-position: 160% 0; }
+  22%, 100% { background-position: -60% 0; }
+}
+
+.heroCopy {
+  opacity: 1;
+  transform: none;
+  animation: none;
+}
+
+.heroLead {
+  opacity: 0;
+  transform: translateY(14px);
+  animation: landingHeroCopyIn .8s 3.2s cubic-bezier(.2, .75, .1, 1) forwards;
+}
+
+.search {
+  opacity: 0;
+  transform: translateY(14px);
+  animation: landingHeroCopyIn .8s 3.35s cubic-bezier(.2, .75, .1, 1) forwards;
+}
+
+.search button {
+  animation: landingCtaPulse 3s 3.6s ease-in-out infinite;
+}
+
+@keyframes landingCtaPulse {
+  0%, 100% { box-shadow: 0 0 0 0 rgb(253 190 46 / .55); }
+  50% { box-shadow: 0 0 0 12px rgb(253 190 46 / 0); }
+}
+
+.heroLinks {
+  opacity: 0;
+  transform: translateY(14px);
+  animation: landingHeroCopyIn .8s 3.5s cubic-bezier(.2, .75, .1, 1) forwards;
+}
+
+.heroArt {
+  position: relative;
+  opacity: 1;
+  transform: none;
+  animation: none;
+  container-type: inline-size;
+  isolation: isolate;
+}
+
+.heroTilt {
+  position: absolute;
+  inset: 0;
+  transform: perspective(900px) rotateY(calc(var(--rx, 0) * 9deg)) rotateX(calc(var(--ry, 0) * -7deg));
+  transition: transform .5s cubic-bezier(.2, .8, .2, 1);
+}
+
+.heroBagWrap {
+  position: absolute;
+  top: 9%;
+  left: 8%;
+  width: 84%;
+  opacity: 0;
+  animation: landingLogoPop 1s 2.7s cubic-bezier(.2, 1.3, .4, 1) both;
+}
+
+.heroBagSun,
+.stageBagSun {
+  position: absolute;
+  inset: -26%;
+  border-radius: 50%;
+  pointer-events: none;
+  transform: scale(.3);
+}
+
+.heroBagSun::before,
+.stageBagSun::before {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: repeating-conic-gradient(rgb(253 190 46 / .34) 0 5deg, transparent 5deg 15deg);
+  -webkit-mask: radial-gradient(circle, #000 18%, transparent 66%);
+  mask: radial-gradient(circle, #000 18%, transparent 66%);
+  animation: landingSunSpin 80s linear infinite;
+  content: "";
+}
+
+.heroBagSun {
+  animation: landingSunIn 1.4s 2.95s cubic-bezier(.2, .8, .2, 1) both;
+}
+
+.heroBag {
+  position: relative;
+  z-index: 1;
+  display: block;
+  width: 100%;
+  height: auto;
+  filter: drop-shadow(0 22px 26px rgb(0 0 0 / .26));
+  animation: landingBagFloat 6s 3.7s ease-in-out infinite alternate;
+}
+
+@keyframes landingBagFloat {
+  from { transform: none; }
+  to { transform: translateY(9px) rotate(1deg); }
+}
+
+.heroBagShine {
+  z-index: 2;
+  animation: landingShine .9s 4.1s ease-in-out both, landingShineLoop 9s 7.2s ease-in-out infinite;
+}
+
+.heroPop {
+  position: absolute;
+  z-index: 3;
+  top: 34%;
+  left: 50%;
+  width: 31cqw;
+  overflow: visible;
+  opacity: 0;
+  transform: translate(-50%, -50%) scale(.2);
+  animation: landingPopEmerge 1s calc(4.2s + var(--d) * .2s) cubic-bezier(.2, 1.2, .3, 1) both;
+}
+
+@keyframes landingPopEmerge {
+  from { opacity: 0; transform: translate(-50%, -50%) scale(.2) rotate(0); }
+  to {
+    opacity: 1;
+    transform: translate(calc(-50% + var(--x) * var(--hero-k, 1) * 1cqw), calc(-50% + var(--y) * var(--hero-k, 1) * 1cqw)) scale(1) rotate(var(--rot));
+  }
+}
+
+.heroPopInner {
+  overflow: hidden;
+  border-radius: 18px;
+  background: #fff;
+  color: var(--forest);
+  box-shadow: 0 18px 36px rgb(0 0 0 / .3);
+  animation: landingCardBob 4s calc(5.2s + var(--d) * .2s) ease-in-out infinite alternate;
+}
+
+.heroPopInner img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 10;
+  object-fit: cover;
+}
+
+.heroPopInner strong {
+  display: block;
+  padding: 8px 10px 10px;
+  font-family: var(--font-bricolage), var(--font-nunito), sans-serif;
+  font-size: clamp(11px, 2.2cqw, 16px);
+  font-weight: 800;
+  line-height: 1.1;
+}
+
+@keyframes landingCardBob {
+  from { transform: translateY(-5px) rotate(-.6deg); }
+  to { transform: translateY(7px) rotate(.8deg); }
+}
+
+.heroPopPrice {
+  position: absolute;
+  top: -10px;
+  right: -6px;
+  padding: 3px 9px;
+  transform: rotate(6deg);
+  border: 3px solid #fff;
+  border-radius: 14px;
+  background: var(--sun);
+  color: var(--forest);
+  font-family: var(--font-bricolage), var(--font-nunito), sans-serif;
+  font-size: clamp(12px, 3cqw, 22px);
+  font-weight: 800;
+  line-height: 1;
+  animation: landingPricePop .5s calc(5.7s + var(--d) * .2s) cubic-bezier(.2, 1.6, .4, 1) both;
+}
+
+.heroPopPrice small {
+  display: block;
+  opacity: .7;
+  font-family: var(--font-nunito), sans-serif;
+  font-size: 9px;
+  font-weight: 900;
+  text-decoration: line-through;
+}
+
+@keyframes landingPricePop {
+  from { transform: scale(0) rotate(-40deg); }
+  to { transform: rotate(6deg); }
+}
+
+.stageSticky {
+  background: color-mix(in srgb, var(--sun) calc(var(--stage-background-progress, 0) * 100%), var(--forest));
+}
+
+.stageSun {
+  position: absolute;
+  z-index: 0;
+  top: 55%;
+  left: 50%;
+  width: 60vmax;
+  height: 60vmax;
+  margin: -30vmax 0 0 -30vmax;
+  border-radius: 50%;
+  background: radial-gradient(circle, #ffe3a6 0%, var(--sun) 30%, rgb(253 190 46 / 0) 68%);
+  will-change: transform, opacity;
+}
+
+.stageBagWrap {
+  z-index: 1;
+}
+
+.stageBagSun {
+  z-index: -1;
+  opacity: 0;
+}
+
+.stageBagShine {
+  z-index: 2;
+}
+
+.stageBagWrap::before {
+  display: none;
+}
+
+.stageHint {
+  opacity: 0;
+  transition: opacity .4s;
+}
+
+@media (max-width: 860px) {
+  .heroArt { --hero-k: .74; }
+  .heroPop { width: 28cqw; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .introShine,
+  .heroBagSun,
+  .heroBagShine,
+  .heroBag,
+  .heroPop,
+  .heroPopInner,
+  .heroPopPrice {
+    animation: none !important;
+  }
+
+  .heroLead,
+  .search,
+  .heroLinks {
+    opacity: 1;
+    transform: none;
+  }
+
+  .heroBagWrap {
+    opacity: 1;
+    animation: none;
+  }
+
+  .heroPop {
+    opacity: 1;
+    transform: translate(calc(-50% + var(--x) * var(--hero-k, 1) * 1cqw), calc(-50% + var(--y) * var(--hero-k, 1) * 1cqw)) rotate(var(--rot));
+  }
+}
