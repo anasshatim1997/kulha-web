@@ -414,6 +414,24 @@ export function LandingPage({ locale = "fr" }: { locale?: SiteLocale }) {
 
   const visibleSamples = samples.filter((sample) => activeCategory === "all" || sample.category === activeCategory);
 
+  useEffect(() => {
+    const elements = Array.from(document.querySelectorAll<HTMLElement>("[data-landing-reveal]"));
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches || !("IntersectionObserver" in window)) {
+      elements.forEach((element) => { element.dataset.revealed = "true"; });
+      return;
+    }
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        if (entry.isIntersecting) {
+          (entry.target as HTMLElement).dataset.revealed = "true";
+          observer.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.18 });
+    elements.forEach((element) => observer.observe(element));
+    return () => observer.disconnect();
+  }, [activeCategory, locale]);
+
   return (
     <div className={styles.page} dir={copy.dir}>
       <IntroReveal />
@@ -471,7 +489,7 @@ export function LandingPage({ locale = "fr" }: { locale?: SiteLocale }) {
         </div>
         <div className={styles.categoryGrid}>
           {categories.map((category) => (
-            <Link href={localePath(locale, "/offers")} className={styles.category + " " + styles[category.tone] + (category.wide ? " " + styles.categoryWide : "")} key={category.key}>
+            <Link href={localePath(locale, "/offers")} className={styles.category + " " + styles[category.tone] + (category.wide ? " " + styles.categoryWide : "")} data-landing-reveal key={category.key}>
               <strong>{category.name}</strong>
               <Image src={category.image} alt="" width={340} height={230} />
               <span aria-hidden="true">↗</span>
@@ -495,7 +513,7 @@ export function LandingPage({ locale = "fr" }: { locale?: SiteLocale }) {
         </div>
         <div className={styles.offerGrid} aria-live="polite">
           {visibleSamples.map((sample, index) => (
-            <article className={styles.offerCard} key={sample.key} style={{ "--card-index": index } as CSSProperties}>
+            <article className={styles.offerCard} data-landing-reveal key={sample.key} style={{ "--card-index": index } as CSSProperties}>
               <div className={styles.offerImage}>
                 <Image src={sample.image} alt="" width={440} height={300} />
                 <span className={styles.offerExample}>{labels.examples}</span>
@@ -523,7 +541,7 @@ export function LandingPage({ locale = "fr" }: { locale?: SiteLocale }) {
             <p className={styles.sectionLead}>{copy.trust.lead}</p>
             <div className={styles.promiseList}>
               {copy.trust.items.slice(0, 4).map(([title, body], index) => (
-                <article className={styles.promiseItem} key={title}>
+                <article className={styles.promiseItem} data-landing-reveal key={title}>
                   <span>{["✓", "✳", "↗", "◌"][index]}</span>
                   <div><strong>{title}</strong><small>{body}</small></div>
                 </article>
@@ -547,7 +565,7 @@ export function LandingPage({ locale = "fr" }: { locale?: SiteLocale }) {
         </div>
         <div className={styles.shopSteps}>
           {shopSteps.map(([title, body], index) => (
-            <article key={title}><span>0{index + 1}</span><strong>{title}</strong><small>{body}</small></article>
+            <article data-landing-reveal key={title}><span>0{index + 1}</span><strong>{title}</strong><small>{body}</small></article>
           ))}
         </div>
       </section>
@@ -561,7 +579,7 @@ export function LandingPage({ locale = "fr" }: { locale?: SiteLocale }) {
         </div>
         <div className={styles.faqList}>
           {copy.faq.items.map(([question, answer], index) => (
-            <details className={styles.faqItem} key={question} open={index === 0}>
+            <details className={styles.faqItem} data-landing-reveal key={question} open={index === 0}>
               <summary>{question}<span aria-hidden="true">+</span></summary>
               <p>{answer}</p>
             </details>
