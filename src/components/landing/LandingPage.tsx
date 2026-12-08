@@ -223,10 +223,7 @@ function IntroReveal() {
   const [wiping, setWiping] = useState(false);
 
   useEffect(() => {
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-      setVisible(false);
-      return;
-    }
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     const wipe = window.setTimeout(() => setWiping(true), 2700);
     const remove = window.setTimeout(() => {
       setVisible(false);
@@ -345,7 +342,7 @@ function ShopPreview({ locale }: { locale: SiteLocale }) {
     const element = sectionRef.current;
     if (!element) return;
     if (!("IntersectionObserver" in window)) {
-      setVisible(true);
+      element.dataset.visible = "true";
       return;
     }
     const observer = new IntersectionObserver((entries) => {
