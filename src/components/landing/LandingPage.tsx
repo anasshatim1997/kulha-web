@@ -249,6 +249,7 @@ function IntroReveal() {
       <div className={styles.introMark}>
         <div className={styles.introSun} />
         <Image src="/brand/kulha-bag.png" alt="" width={420} height={420} priority />
+        <span className={styles.introShine} />
       </div>
     </div>
   );
