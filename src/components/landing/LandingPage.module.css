@@ -1387,7 +1387,7 @@
 }
 
 .heroBagSun {
-  animation: landingSunIn 1.4s 2.95s cubic-bezier(.2, .8, .2, 1) both;
+  animation: landingSunIn 1.4s 3.4s cubic-bezier(.2, .8, .2, 1) both;
 }
 
 .heroBag {
@@ -1397,7 +1397,7 @@
   width: 100%;
   height: auto;
   filter: drop-shadow(0 22px 26px rgb(0 0 0 / .26));
-  animation: landingBagFloat 6s 3.7s ease-in-out infinite alternate;
+  animation: landingBagFloat 6s 5.9s ease-in-out infinite alternate;
 }
 
 @keyframes landingBagFloat {
@@ -1407,7 +1407,7 @@
 
 .heroBagShine {
   z-index: 2;
-  animation: landingShine .9s 4.1s ease-in-out both, landingShineLoop 9s 7.2s ease-in-out infinite;
+  animation: landingShine .9s 4.1s ease-in-out both, landingShineLoop 9s 7.9s ease-in-out infinite;
 }
 
 .heroPop {
@@ -1474,7 +1474,7 @@
   font-size: clamp(12px, 3cqw, 22px);
   font-weight: 800;
   line-height: 1;
-  animation: landingPricePop .5s calc(5.7s + var(--d) * .2s) cubic-bezier(.2, 1.6, .4, 1) both;
+  animation: landingPricePop .5s calc(1.5s + var(--d) * .2s) cubic-bezier(.2, 1.6, .4, 1) both;
 }
 
 .heroPopPrice small {
@@ -1859,7 +1859,7 @@
 
 .phoneDoneSun {
   position: absolute;
-  z-index: -1;
+  z-index: 0;
   width: 150%;
   aspect-ratio: 1;
   border-radius: 50%;
@@ -1869,6 +1869,7 @@
 
 .phoneDoneMark {
   position: relative;
+  z-index: 1;
   width: 190px;
   max-width: 80%;
   aspect-ratio: 1;
@@ -2153,7 +2154,7 @@
 }
 
 .finalBagMark[data-visible="true"] .finalBagSun {
-  animation: landingSunIn 1.4s .2s cubic-bezier(.2, .8, .2, 1) both;
+  animation: landingSunIn 1.4s .7s cubic-bezier(.2, .8, .2, 1) both;
 }
 
 .finalBagSun::before {
