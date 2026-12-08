@@ -358,6 +358,7 @@ function ShopPreview({ locale }: { locale: SiteLocale }) {
       if (!entries.some((entry) => entry.isIntersecting)) return;
       observer.disconnect();
       setVisible(true);
+      setActiveRows(1);
       if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
         setActiveRows(4);
         setPrice(30);
