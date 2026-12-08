@@ -30,7 +30,7 @@ export function SiteFooter() {
   ] as const;
 
   return (
-    <footer className={\`site-footer \${styles.footer}\`} dir={locale === "ar" ? "rtl" : "ltr"}>
+    <footer className={`site-footer ${styles.footer}`} dir={locale === "ar" ? "rtl" : "ltr"}>
       {!isLandingPage && (
         <section className={styles.footerInvitation}>
           <div className={styles.invitationCopy}>
