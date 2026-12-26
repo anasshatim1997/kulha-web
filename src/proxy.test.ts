@@ -52,7 +52,8 @@ describe("protected page session refresh", () => {
     const response = await proxy(pageRequest(jwtWithExpiry(Math.floor(Date.now() / 1000) - 30)));
 
     expect(response.status).toBe(200);
-    expect(response.headers.get("x-middleware-rewrite")).toContain("/fr/admin/dashboard");
+    expect(response.headers.get("x-middleware-rewrite")).toBeNull();
+    expect(response.headers.get("x-middleware-next")).toBe("1");
     expect(fetchMock).toHaveBeenCalledTimes(1);
     expect(String(fetchMock.mock.calls[0][0])).toContain("/api/v1/auth/refresh");
     expect(setCookies(response).join("\n")).toContain("kulha_at=fresh-access");
