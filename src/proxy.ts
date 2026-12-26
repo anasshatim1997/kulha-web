@@ -1,6 +1,5 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { securityHeaders } from "@/lib/security/headers";
-import { isCanonicalFrenchAuthPath } from "@/lib/navigation";
 import { ACCESS_COOKIE, REFRESH_COOKIE, applySessionCookies, clearSessionCookies } from "@/lib/auth/cookies";
 import { type SessionTokens } from "@/lib/auth/tokens";
 import { refreshSession } from "@/lib/auth/refresh";
@@ -104,15 +103,6 @@ export async function proxy(request: NextRequest) {
       ? "en"
       : "fr");
   forwardedHeaders.set("x-kulha-locale", pageLocale);
-
-  const isLocalizedPath = /^\/(?:en|ar)(?:\/|$)/.test(pathname);
-  const isInternalPath = /^\/(?:api|_next|_vercel)(?:\/|$)/.test(pathname);
-  const isFilePath = /\.[^/]+$/.test(pathname);
-  if (pathname !== "/" && !isLocalizedPath && !isInternalPath && !isFilePath && !isCanonicalFrenchAuthPath(pathname)) {
-    const target = request.nextUrl.clone();
-    target.pathname = `/fr${pathname}`;
-    return secure(NextResponse.rewrite(target, { request: { headers: forwardedHeaders } }), request, refreshedTokens);
-  }
 
   return secure(NextResponse.next({ request: { headers: forwardedHeaders } }), request, refreshedTokens);
 }
