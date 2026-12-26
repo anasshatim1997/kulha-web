@@ -28,9 +28,9 @@ export function VerifyEmailPanel() {
       setError(null);
       try {
         const result = await authApi.verifyEmail(token);
+        window.localStorage.setItem("kulha:email-verified", String(Date.now()));
         if (result.signedIn) {
           setStatus("signedIn");
-          window.localStorage.setItem("kulha:email-verified", String(Date.now()));
           toast.success({ title: t.doneSignedIn });
           return;
         }
