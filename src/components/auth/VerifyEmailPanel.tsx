@@ -22,14 +22,12 @@ export function VerifyEmailPanel() {
   useEffect(() => {
     if (!ready || !token || attemptedToken.current === token) return;
     attemptedToken.current = token;
-    let cancelled = false;
 
     async function verify() {
       setStatus("pending");
       setError(null);
       try {
         const result = await authApi.verifyEmail(token);
-        if (cancelled) return;
         if (result.signedIn) {
           setStatus("signedIn");
           window.localStorage.setItem("kulha:email-verified", String(Date.now()));
@@ -39,7 +37,6 @@ export function VerifyEmailPanel() {
         setStatus("done");
         toast.success({ title: t.done });
       } catch (e) {
-        if (cancelled) return;
         if (e instanceof ApiError && e.status === 400) {
           setStatus("invalid");
         } else {
@@ -52,12 +49,9 @@ export function VerifyEmailPanel() {
     }
 
     void verify();
-    return () => {
-      cancelled = true;
-    };
   }, [ready, token, toast]);
 
-  if (!ready || (token && status === "idle")) {
+  if (!ready || (token && status === "idle" && !error)) {
     return <p className="text-sm text-forest-600">{messages.common.loading}</p>;
   }
 
