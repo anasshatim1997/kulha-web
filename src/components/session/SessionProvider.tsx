@@ -78,7 +78,7 @@ export function SessionProvider({ children }: { children: ReactNode }) {
       }
       const savedNext = window.localStorage.getItem("kulha:after-verification-path");
       window.localStorage.removeItem("kulha:after-verification-path");
-      const merchantDashboard = savedNext && /^\\/(?:en\\/|ar\\/)?merchant\\/dashboard$/.test(savedNext)
+      const merchantDashboard = savedNext && /^\/(?:en\/|ar\/)?merchant\/dashboard$/.test(savedNext)
         ? savedNext
         : null;
       const destination = merchantDashboard ?? (user.roles.includes("MERCHANT") ? "/merchant/dashboard" : "/offers");
