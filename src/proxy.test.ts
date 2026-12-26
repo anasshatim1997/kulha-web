@@ -29,6 +29,15 @@ describe("protected page session refresh", () => {
     vi.unstubAllEnvs();
   });
 
+  it("keeps default French public routes on their existing route paths", async () => {
+    const response = await proxy(new NextRequest("http://localhost:3000/for-shops"));
+
+    expect(response.status).toBe(200);
+    expect(response.headers.get("x-middleware-rewrite")).toBeNull();
+    expect(response.headers.get("x-middleware-next")).toBe("1");
+    expect(response.headers.get("x-kulha-locale")).toBe("fr");
+  });
+
   it("refreshes an expired access token on a localized admin route", async () => {
     const fetchMock = stubFetch();
     fetchMock.mockResolvedValueOnce(jsonResponse(FRESH_TOKENS));
