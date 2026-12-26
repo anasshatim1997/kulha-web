@@ -1,6 +1,5 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { securityHeaders } from "@/lib/security/headers";
-import { isCanonicalFrenchAuthPath } from "@/lib/navigation";
 import { ACCESS_COOKIE, REFRESH_COOKIE, applySessionCookies, clearSessionCookies } from "@/lib/auth/cookies";
 import { type SessionTokens } from "@/lib/auth/tokens";
 import { refreshSession } from "@/lib/auth/refresh";
