@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { Alert } from "@/components/ui/Alert";
-import { Button, LinkButton } from "@/components/ui/Button";
+import { LinkButton } from "@/components/ui/Button";
 import { ApiError, authApi } from "@/lib/api/client";
 import { describeError } from "@/lib/api/errors";
 import { messages } from "@/lib/i18n/messages";
@@ -105,9 +105,7 @@ export function VerifyEmailPanel() {
   return (
     <div className="space-y-5">
       {error && <Alert tone="error">{error}</Alert>}
-      <Button type="button" variant="accent" loading className="w-full">
-        {t.submitting}
-      </Button>
+      <ResendVerificationForm />
     </div>
   );
 }
