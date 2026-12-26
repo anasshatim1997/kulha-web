@@ -10,3 +10,6 @@ node_modules/
 .next/
 src.zip
 tsconfig.tsbuildinfo
+
+
+*.zip

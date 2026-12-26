@@ -1,7 +1,12 @@
 import type { SiteLocale } from "@/lib/i18n/site-copy";
 import { publicOfferCopy } from "@/lib/offers/public-copy";
+import { marketplaceCopy } from "@/lib/offers/marketplace-copy";
+import { CardSkeleton } from "@/components/offers/OfferCardSkeleton";
+import styles from "./OfferListPage.module.css";
+import loading from "./OfferLoading.module.css";
+import grid from "./OfferProgressiveGrid.module.css";
 
-export function OfferEmptyState({ locale, href, filtered = false, removeLastFilterHref, includeSoldOutHref }: {
+export function OfferEmptyState({ locale, href, filtered = false, includeSoldOutHref }: {
   locale: SiteLocale;
   href?: string;
   filtered?: boolean;
@@ -9,134 +14,99 @@ export function OfferEmptyState({ locale, href, filtered = false, removeLastFilt
   includeSoldOutHref?: string;
 }) {
   const t = publicOfferCopy(locale);
+  const market = marketplaceCopy(locale);
   const resetHref = href ?? (locale === "fr" ? "/offers" : `/${locale}/offers`);
   return (
-    <section className={`kulha-offers-empty is-compact${filtered ? " is-filtered" : ""}`} lang={locale} dir={locale === "ar" ? "rtl" : "ltr"}>
-      <div className="kulha-empty-art" aria-hidden="true">
-        <svg viewBox="0 0 48 48" fill="none">
-          <path d="M15 20v-5a9 9 0 0 1 18 0v5" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" />
-          <path d="M8 20h32l-3.3 20H11.3L8 20Z" fill="currentColor" fillOpacity=".1" stroke="currentColor" strokeWidth="2.2" strokeLinejoin="round" />
-          <path d="m16 23 3 14M24 22v15m8-14-3 14M10 27h28M11 33h26" stroke="currentColor" strokeOpacity=".65" strokeWidth="1.5" strokeLinecap="round" />
-        </svg>
-      </div>
-      <div className="kulha-empty-copy">
-        <p className="kulha-state-eyebrow">{t.kicker}</p>
-        <h3>{filtered ? t.noFilterResultsTitle : t.emptyTitle}</h3>
-        <p>{filtered ? t.noFilterResultsLead : t.emptyLead}</p>
-        {!filtered && <p className="kulha-empty-hint">{t.emptyHint}</p>}
-        {filtered && (
-          <div className="kulha-empty-actions">
-            <div className="kulha-empty-recovery">
-              {removeLastFilterHref && <a href={removeLastFilterHref}>{t.removeLastFilter}</a>}
-              {includeSoldOutHref && <a href={includeSoldOutHref}>{t.includeSoldOutRecovery}</a>}
-            </div>
-            {href && <a className="kulha-empty-primary" href={resetHref}>{t.clearFilters}<span aria-hidden="true"> ↗</span></a>}
-          </div>
-        )}
-        {!filtered && href && <a className="kulha-empty-primary" href={resetHref}>{t.clearFilters}<span aria-hidden="true"> ↗</span></a>}
+    <section className={styles.empty} lang={locale} dir={locale === "ar" ? "rtl" : "ltr"}>
+      <div className={styles.emptyMark} aria-hidden="true">{filtered ? "⌕" : "🧺"}</div>
+      <h2>{filtered ? t.noFilterResultsTitle : market.emptyTitle}</h2>
+      <p>{filtered ? t.noFilterResultsLead : market.emptyBody}</p>
+      <div className={styles.emptyActions}>
+        {filtered && includeSoldOutHref && <a href={includeSoldOutHref}>{t.includeSoldOutRecovery}</a>}
+        {href && <a className={styles.primaryAction} href={resetHref}>{market.allBaskets}</a>}
       </div>
     </section>
   );
 }
 
 export function OfferErrorState({ locale, href }: { locale: SiteLocale; href: string }) {
-  const t = publicOfferCopy(locale);
+  const market = marketplaceCopy(locale);
   const [action, queryString = ""] = href.split("?", 2);
   const retryParams = new URLSearchParams(queryString.split("#", 1)[0] ?? "");
   return (
-    <section className="kulha-offers-error" role="alert" lang={locale} dir={locale === "ar" ? "rtl" : "ltr"}>
-      <span className="kulha-error-mark" aria-hidden="true">!</span>
-      <div><h3>{t.errorTitle}</h3><p>{t.error}</p></div>
+    <section className={styles.error} role="alert" lang={locale} dir={locale === "ar" ? "rtl" : "ltr"}>
+      <span className={styles.errorMark} aria-hidden="true">!</span>
+      <h2>{market.errorTitle}</h2>
+      <p>{market.errorBody}</p>
       <form action={action} method="get">
         {Array.from(retryParams.entries()).map(([key, value], index) => <input key={`${key}-${index}`} type="hidden" name={key} value={value} />)}
-        <button type="submit">{t.retry}</button>
+        <button type="submit">{market.retry}</button>
       </form>
     </section>
   );
 }
 
-/**
- * Loading skeleton. Every block sits where the real page puts the same thing (headline + location,
- * search + List/Map, category chips, pickup + sort/filters, result row, basket cards, notify banner),
- * so nothing jumps when the real content streams in.
- */
-export function OfferLoadingState({ locale }: { locale: SiteLocale }) {
-  const t = publicOfferCopy(locale);
-  const block = (className: string, key?: number) => <span className={`kulha-loading-block ${className}`} key={key} />;
+const CATEGORY_CHIP_WIDTHS = [58, 104, 132, 72, 104, 160, 114, 72];
+const CARD_COUNT = 12;
+
+/** The loading footprint mirrors the real marketplace: tools, result count and live basket cards. */
+export function OfferLoadingState({ locale, ticket = false }: { locale: SiteLocale; ticket?: boolean }) {
+  const market = marketplaceCopy(locale);
+  const copy = publicOfferCopy(locale);
   return (
-    <div className="kulha-offers-page kulha-offers-redesign kulha-offers-loading-page" lang={locale} dir={locale === "ar" ? "rtl" : "ltr"} aria-busy="true" aria-label={t.loading}>
-      <span className="sr-only" role="status">{t.loading}</span>
-      <section className="kulha-offers-hero kulha-offers-hero-compact" aria-hidden="true">
-        <div className="kulha-offers-hero-inner">
-          <div className="kulha-offers-intro">
-            {block("kulha-loading-hero-title")}
-            {block("kulha-loading-hero-subtitle")}
-          </div>
-          {block("kulha-loading-location")}
-        </div>
-      </section>
+    <div className={styles.page} lang={locale} dir={locale === "ar" ? "rtl" : "ltr"} aria-busy="true" aria-label={market.allBaskets}>
+      <span className="sr-only" role="status">{copy.loading}</span>
 
-      <main className="kulha-offers-content" aria-hidden="true">
-        <div className="kulha-marketplace-layout">
-          <div className="kulha-marketplace-main">
-            <div className="kulha-offers-toolbar kulha-loading-toolbar">
-              <div className="kulha-loading-search">
-                {block("kulha-loading-search-icon")}
-                {block("kulha-loading-search-input")}
+      <div aria-hidden="true">
+        <div className={styles.toolbar}>
+          <div className={styles.toolbarIn}>
+            <div className={styles.rowOne}>
+              <div className={styles.pill}>
+                <span className={loading.locWrap}><span className={`${loading.sk} ${loading.skLoc}`} /></span>
+                <span className={`${loading.sk} ${loading.skQuery}`} />
+                <span className={`${loading.sk} ${loading.skGo}`} />
               </div>
-              <div className="kulha-loading-view-switch">
-                {block("kulha-loading-view-button is-active")}
-                {block("kulha-loading-view-button")}
+              <div className={styles.pickupChips}>
+                {Array.from({ length: 3 }, (_, index) => <span className={`${loading.sk} ${loading.skChip}`} key={index} />)}
+              </div>
+              <div className={styles.viewSwitch}>
+                {Array.from({ length: 2 }, (_, index) => <span className={`${loading.sk} ${loading.skChip}`} key={index} />)}
               </div>
             </div>
-
-            <div className="kulha-loading-categories">
-              {[56, 92, 86, 78, 100, 112, 84, 78].map((width, index) => (
-                <span className="kulha-loading-block kulha-loading-category-pill" style={{ width }} key={index} />
-              ))}
-            </div>
-
-            <div className="kulha-loading-refine-row">
-              <div className="kulha-loading-pickup">
-                {block("kulha-loading-pickup-label")}
-                {[64, 88, 96].map((width, index) => <span className="kulha-loading-block kulha-loading-pickup-chip" style={{ width }} key={index} />)}
+            <div className={styles.rowTwo}>
+              <div className={styles.categoryRow}>
+                <div className={loading.skCats}>
+                  {CATEGORY_CHIP_WIDTHS.map((width, index) => <span className={`${loading.sk} ${loading.skCat}`} style={{ width }} key={index} />)}
+                </div>
               </div>
-              <div className="kulha-loading-sort-filter">
-                {block("kulha-loading-sort")}
-                {block("kulha-loading-filter-button")}
-              </div>
+              <div className={styles.sortRow}><span className={`${loading.sk} ${loading.skSort}`} /></div>
             </div>
-
-            <div className="kulha-loading-results-bar">
-              {block("kulha-loading-results-title")}
-              {block("kulha-loading-results-chip")}
-              {block("kulha-loading-results-chip is-short")}
-            </div>
-
-            <div className="kulha-offer-grid kulha-offer-grid-skeleton">
-              {Array.from({ length: 4 }, (_, index) => (
-                <article className="kulha-offer-skeleton" key={index}>
-                  <div className="kulha-skeleton-art">
-                    {block("kulha-skeleton-countdown")}
-                    {block("kulha-skeleton-art-shape")}
-                    {block("kulha-skeleton-price")}
-                  </div>
-                  <div className="kulha-skeleton-body">
-                    {block("kulha-skeleton-line is-merchant")}
-                    {block("kulha-skeleton-line is-title")}
-                    <div className="kulha-skeleton-card-meta">
-                      {block("kulha-skeleton-pickup")}
-                      {block("kulha-skeleton-availability")}
-                    </div>
-                  </div>
-                </article>
-              ))}
-            </div>
-
-            <div className="kulha-loading-banner" />
           </div>
         </div>
-      </main>
+
+        <div className={styles.resultsTitle}>
+          <div className={loading.introTitle}>
+            <span className={`${loading.sk} ${loading.skIntroKicker}`} />
+            <span className={`${loading.sk} ${loading.skH2}`} />
+          </div>
+          <span className={`${loading.sk} ${loading.skCount}`} />
+        </div>
+
+        {ticket && <div className={styles.personalOrder}><span className={`${loading.sk} ${loading.skReservation}`} /></div>}
+
+        <div className={styles.results}>
+          <div className={loading.skRound}>
+            <span className={`${loading.sk} ${loading.skRoute}`} />
+            <span className={loading.skRoundText}><span className={`${loading.sk} ${loading.skRoundTitle}`} /><span className={`${loading.sk} ${loading.skRoundSub}`} /></span>
+            <span className={`${loading.sk} ${loading.skRoundPrice}`} />
+            <span className={`${loading.sk} ${loading.skRoundCta}`} />
+          </div>
+          <div className={grid.grid}>
+            {Array.from({ length: CARD_COUNT }, (_, index) => <CardSkeleton key={index} />)}
+            <span hidden />
+          </div>
+        </div>
+      </div>
     </div>
   );
 }

@@ -1,3 +1,4 @@
+import { casablancaTimeZone } from "@/lib/time/casablanca";
 import type { SiteLocale } from "@/lib/i18n/site-copy";
 
 const tags: Record<SiteLocale, string> = { fr: "fr-MA", en: "en-MA", ar: "ar-MA" };
@@ -10,7 +11,7 @@ export function formatDate(value: string, locale: SiteLocale, withYear = true): 
         day: "numeric",
         month: "short",
         ...(withYear || date.getFullYear() !== new Date().getFullYear() ? { year: "numeric" } : {}),
-        timeZone: "Africa/Casablanca",
+        timeZone: casablancaTimeZone(date),
     }).format(date);
 }
 
@@ -32,7 +33,7 @@ export function dueTone(value: string | null, now = Date.now()): "late" | "soon"
 export function formatDateTime(value: string, locale: SiteLocale): string {
     const date = new Date(value);
     if (Number.isNaN(date.getTime())) return "";
-    return new Intl.DateTimeFormat(tags[locale], { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit", timeZone: "Africa/Casablanca" }).format(date);
+    return new Intl.DateTimeFormat(tags[locale], { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit", timeZone: casablancaTimeZone(date) }).format(date);
 }
 
 export function formatList(items: string[], locale: SiteLocale): string {

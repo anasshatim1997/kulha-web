@@ -1,5 +1,6 @@
 "use client";
 
+import { casablancaTimeZone } from "@/lib/time/casablanca";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { AlertCircle, CalendarDays, CheckCircle2, Clock3, FileText, Paperclip, Upload, X } from "lucide-react";
 import { api } from "@/lib/api/client";
@@ -31,7 +32,7 @@ const text = {
 
 function date(value: string | null, locale: SiteLocale) {
   if (!value) return "";
-  return new Intl.DateTimeFormat(locale === "ar" ? "ar-MA" : locale === "en" ? "en-MA" : "fr-MA", { day:"numeric", month:"short", year:"numeric", timeZone:"Africa/Casablanca" }).format(new Date(value));
+  return new Intl.DateTimeFormat(locale === "ar" ? "ar-MA" : locale === "en" ? "en-MA" : "fr-MA", { day:"numeric", month:"short", year:"numeric", timeZone:casablancaTimeZone(value) }).format(new Date(value));
 }
 function mime(file: File) {
   if (["application/pdf","image/jpeg","image/png"].includes(file.type)) return file.type;
@@ -57,7 +58,7 @@ async function combineSides(front: File, back: File) {
 export function MerchantTeamMessageCard({ message, locale }: { message: MerchantTeamMessage; locale: SiteLocale }) {
   const t=text[locale];
   const author=message.authorFirstName==="L’équipe KULHA!"?message.authorFirstName:message.authorFirstName+" · "+t.teamLabel;
-  const stamp=new Intl.DateTimeFormat(locale==="ar"?"ar-MA":locale==="en"?"en-MA":"fr-MA",{timeZone:"Africa/Casablanca",day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"}).format(new Date(message.createdAt));
+  const stamp=new Intl.DateTimeFormat(locale==="ar"?"ar-MA":locale==="en"?"en-MA":"fr-MA",{timeZone:casablancaTimeZone(message.createdAt),day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"}).format(new Date(message.createdAt));
   return <section className={styles.teamMessageCard} aria-label={t.teamTitle}>
     <header><h2>{t.teamTitle}</h2><time dateTime={message.createdAt}>{stamp}</time></header>
     <div className={styles.teamMessageBody}><span aria-hidden="true">{message.authorFirstName.slice(0,1).toLocaleUpperCase(locale)}</span><div><strong>{author}</strong><p>{message.message}</p></div></div>

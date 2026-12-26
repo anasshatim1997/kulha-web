@@ -1,7 +1,9 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import { cookies } from "next/headers";
 import { OfferListPage } from "@/components/offers/OfferListPage";
 import type { SiteLocale } from "@/lib/i18n/site-copy";
+import { readBandHints } from "@/lib/offers/band-hints";
 
 const locales: SiteLocale[] = ["fr", "en", "ar"];
 export const revalidate = 30;
@@ -16,7 +18,7 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
 export function generateStaticParams() { return locales.map(locale => ({ locale })); }
 
 export default async function LocalizedOffersPage({ params, searchParams }: { params: Promise<{ locale: string }>; searchParams: Promise<Record<string, string | string[] | undefined>> }) {
-  const [{ locale }, query] = await Promise.all([params, searchParams]);
+  const [{ locale }, query, jar] = await Promise.all([params, searchParams, cookies()]);
   if (!locales.includes(locale as SiteLocale)) notFound();
-  return <OfferListPage locale={locale as SiteLocale} params={query}/>;
+  return <OfferListPage locale={locale as SiteLocale} params={query} hints={readBandHints(jar)}/>;
 }

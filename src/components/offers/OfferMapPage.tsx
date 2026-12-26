@@ -2,7 +2,7 @@ import type { SiteLocale } from "@/lib/i18n/site-copy";
 import { getPublicOffer, listPublicOffers, type OfferSearch, type PublicOffer, type PublicOfferDetail } from "@/lib/offers/public-api";
 import { searchFromParams } from "@/lib/offers/search-params";
 import { localizedOfferPath } from "@/lib/offers/paths";
-import { OfferMapExplorer } from "@/components/offers/OfferMapExplorer";
+import { MapExplorer } from "@/components/offers/map/MapExplorer";
 
 function first(value: string | string[] | undefined): string | undefined {
   return Array.isArray(value) ? value[0] : value;
@@ -54,15 +54,13 @@ export async function OfferMapPage({ locale, params }: { locale: SiteLocale; par
 
   return (
     <div className="kulha-map-page-shell" lang={locale} dir={locale === "ar" ? "rtl" : "ltr"}>
-      <OfferMapExplorer
+      <MapExplorer
         locale={locale}
         values={values}
         initialOffers={[...merged.values()]}
         focusOffer={focusOffer}
         backHref={returnHref}
         initialLoadFailed={loaded.failed}
-        initialTotal={loaded.total}
-        initialFiltersOpen={first(params.filters) === "open"}
       />
     </div>
   );

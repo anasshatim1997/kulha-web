@@ -9,8 +9,8 @@ const MAX_ROUTE_COORDINATES = 8_000;
 
 type RouteMode = "driving" | "walking";
 // Public OSM routers are used for explicit route requests when a self-hosted profile is not
-// available. Walking can use the public foot router by default; set KULHA_ROUTING_FOOT_PUBLIC_FALLBACK=0
-// to disable that fallback in production. The "driving" segment in the foot URL is the OSRM API path.
+// available. Walking can use the public foot router by default; set KULHA_ROUTING_PUBLIC_FALLBACK=0
+// to disable the public fallback (walking and driving) in production. The "driving" segment in the foot URL is the OSRM API path.
 const PUBLIC_ROUTERS: Record<RouteMode, string[]> = {
   driving: [
     "https://routing.openstreetmap.de/routed-car/route/v1/driving",
@@ -21,7 +21,21 @@ const PUBLIC_ROUTERS: Record<RouteMode, string[]> = {
 
 // Our own router answers fast or not at all; public routers are raced against each other.
 const OWN_ROUTER_TIMEOUT_MS = 4_000;
-const PUBLIC_ROUTER_TIMEOUT_MS = 7_000;
+const PUBLIC_ROUTER_TIMEOUT_MS = 5_000;
+const REQUESTS_PER_MINUTE = 40;
+const recent = new Map<string, { since: number; count: number }>();
+
+// Stops one visitor from using this endpoint to hammer the routers. Per server instance.
+function tooMany(client: string): boolean {
+  const entry = recent.get(client);
+  if (!entry || Date.now() - entry.since > 60_000) {
+    if (recent.size > 5_000) recent.clear();
+    recent.set(client, { since: Date.now(), count: 1 });
+    return false;
+  }
+  entry.count += 1;
+  return entry.count > REQUESTS_PER_MINUTE;
+}
 const CACHE_TTL_MS = 5 * 60_000;
 const CACHE_MAX_ENTRIES = 200;
 
@@ -71,6 +85,11 @@ export async function POST(request: NextRequest) {
     return Response.json({ error: "ORIGIN_NOT_ALLOWED" }, { status: 403, headers: { "Cache-Control": "no-store" } });
   }
 
+  const client = request.headers.get("x-forwarded-for")?.split(",")[0]?.trim();
+  if (client && tooMany(client)) {
+    return Response.json({ error: "TOO_MANY_REQUESTS" }, { status: 429, headers: { "Cache-Control": "no-store", "Retry-After": "60" } });
+  }
+
   const raw = await request.text();
   if (!raw || raw.length > 2_048) {
     return Response.json({ error: "INVALID_REQUEST" }, { status: raw ? 413 : 400, headers: { "Cache-Control": "no-store" } });
@@ -101,10 +120,10 @@ export async function POST(request: NextRequest) {
   const cached = routeCache.get(cacheKey);
   if (cached && Date.now() - cached.at < CACHE_TTL_MS) return routeResponse(cached.value);
 
-  // 1) Your own router (private, fastest). 2) Public routers, raced in parallel (first valid answer wins).
+  // 1) Your own router (private, fastest). 2) Public routers, tried one at a time (fair use of free servers).
   const own = mode === "walking"
     ? process.env.KULHA_ROUTING_FOOT_URL
-    : (process.env.KULHA_ROUTING_URL ?? "http://127.0.0.1:5000/route/v1/driving");
+    : (process.env.KULHA_ROUTING_URL ?? (process.env.NODE_ENV === "production" ? undefined : "http://127.0.0.1:5000/route/v1/driving"));
   let noRoute = false;
 
   if (own) {
@@ -119,17 +138,12 @@ export async function POST(request: NextRequest) {
     || process.env.KULHA_ROUTING_PUBLIC_FALLBACK !== "0";
 
   if (allowPublicFallback) {
-    const controller = new AbortController();
-    try {
-      const winner = await firstSuccess(PUBLIC_ROUTERS[mode].map((base) =>
-        queryRouter(base, coords, PUBLIC_ROUTER_TIMEOUT_MS, controller.signal).catch((error) => {
-          if (error instanceof NoRouteError) noRoute = true;
-          throw error;
-        })));
-      controller.abort();
-      return routeResponse(remember(cacheKey, winner));
-    } catch {
-      controller.abort();
+    for (const base of PUBLIC_ROUTERS[mode]) {
+      try {
+        return routeResponse(remember(cacheKey, await queryRouter(base, coords, PUBLIC_ROUTER_TIMEOUT_MS)));
+      } catch (error) {
+        if (error instanceof NoRouteError) { noRoute = true; break; }
+      }
     }
   }
   if (noRoute) return Response.json({ error: "NO_DRIVING_ROUTE" }, { status: 404, headers: { "Cache-Control": "no-store" } });
@@ -148,26 +162,17 @@ function remember(key: string, value: RouteResult): RouteResult {
   return value;
 }
 
-function firstSuccess<T>(promises: Promise<T>[]): Promise<T> {
-  return new Promise((resolve, reject) => {
-    let failed = 0;
-    if (promises.length === 0) reject(new Error("NO_ROUTERS"));
-    for (const promise of promises) {
-      promise.then(resolve, () => { failed += 1; if (failed === promises.length) reject(new Error("ALL_ROUTERS_FAILED")); });
-    }
-  });
-}
-
-async function queryRouter(base: string, coords: string, timeoutMs: number, outer?: AbortSignal): Promise<RouteResult> {
-  const signals = [AbortSignal.timeout(timeoutMs), ...(outer ? [outer] : [])];
+async function queryRouter(base: string, coords: string, timeoutMs: number): Promise<RouteResult> {
   const upstream = await fetch(`${base.replace(/\/+$/, "")}/${coords}?overview=full&geometries=geojson&steps=false`, {
     method: "GET",
     headers: { Accept: "application/json" },
     cache: "no-store",
-    signal: AbortSignal.any(signals),
+    signal: AbortSignal.timeout(timeoutMs),
   });
-  if (!upstream.ok) throw new Error(`ROUTER_${upstream.status}`);
-  const payload = await upstream.json() as OsrmRouteResponse;
+  // OSRM answers "no route" with HTTP 400, so read the body before judging the status.
+  const payload = await upstream.json().catch(() => null) as OsrmRouteResponse | null;
+  if (payload?.code === "NoRoute" || payload?.code === "NoSegment") throw new NoRouteError("NO_ROUTE");
+  if (!upstream.ok || !payload) throw new Error(`ROUTER_${upstream.status}`);
   const selected = payload.code === "Ok" ? payload.routes?.[0] : undefined;
   const coordinates = simplifyCoordinates(selected?.geometry?.coordinates);
   const distanceMeters = Number(selected?.distance);

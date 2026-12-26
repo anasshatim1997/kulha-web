@@ -1,0 +1,4 @@
+.progress{display:inline-flex;align-items:center;gap:7px;margin:0 0 8px;padding:7px 10px;border:1px solid #d4e1d4;border-radius:10px;background:#f4f8f1;color:#335b40;font-size:11px;font-weight:750;}
+.indicator{width:7px;height:7px;border-radius:50%;background:#2f7b4e;animation:pulse 1.3s ease-in-out infinite alternate;}
+@keyframes pulse{to{opacity:.35;}}
+@media(prefers-reduced-motion:reduce){.indicator{animation:none;}}

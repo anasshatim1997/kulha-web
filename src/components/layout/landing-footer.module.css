@@ -1,0 +1,11 @@
+.footer{position:relative;background:#073324;color:#fcf4e6;padding:56px 24px 64px}
+.footer::before{content:"";position:absolute;inset-inline:0;bottom:100%;height:18px;background:radial-gradient(circle at 18px 18px,#073324 17.5px,transparent 18px) 0 0/36px 18px repeat-x}
+.grid{display:grid;grid-template-columns:1.6fr repeat(4,1fr);gap:28px;max-width:1200px;margin:0 auto}
+.footer a{color:inherit;text-decoration:none}
+.footer a:hover{color:#fdbe2e}
+.brand{display:flex;align-items:center;gap:10px;font-size:1.7rem;font-weight:900}
+.brand b{color:#e94f2f}
+.footer p{font-size:.85rem;margin-top:14px}
+.footer h3{margin:0 0 10px;color:#fdbe2e;font-size:.9rem;font-weight:900}
+.footer nav a{display:block;padding-block:6px;font-size:.9rem}
+@media(max-width:960px){.grid{grid-template-columns:1fr 1fr}.grid>div{grid-column:1/-1}.footer{padding-bottom:120px}}

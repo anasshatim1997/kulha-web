@@ -46,7 +46,7 @@ export type OfferDesignCopy = {
 const copy: Record<SiteLocale, OfferDesignCopy> = {
   en: {
     title: "Baskets near you",
-    tagline: "Fresh finds from local shops, saved from the bin, up to 67% off.",
+    tagline: "Discover quality surplus from nearby shops at better prices—and help good food go further.",
     searchPlaceholder: "Search baskets, shops or ingredients…",
     list: "List", map: "Map", pickup: "Pickup", filters: "Filters", filtersClose: "Close filters", reset: "Reset", clearAll: "Clear all",
     categories: { ALL: "All", SURPRISE_BASKET: "Surprise", BREAD_PASTRY: "Bakery", PREPARED_MEALS: "Meals", GROCERIES: "Groceries", FRUIT_VEG: "Fruit & veg", DRINKS: "Drinks", OTHER: "Other" },
@@ -58,7 +58,7 @@ const copy: Record<SiteLocale, OfferDesignCopy> = {
   },
   fr: {
     title: "Paniers près de chez vous",
-    tagline: "Les invendus de vos commerces locaux, sauvés de la poubelle, jusqu’à 67 % moins chers.",
+    tagline: "Découvrez les bons produits de vos commerces à prix réduit, tout en luttant contre le gaspillage alimentaire.",
     searchPlaceholder: "Rechercher un panier, un commerce ou un aliment…",
     list: "Liste", map: "Carte", pickup: "Retrait", filters: "Filtres", filtersClose: "Fermer les filtres", reset: "Réinitialiser", clearAll: "Tout effacer",
     categories: { ALL: "Tout", SURPRISE_BASKET: "Surprise", BREAD_PASTRY: "Boulangerie", PREPARED_MEALS: "Plats", GROCERIES: "Épicerie", FRUIT_VEG: "Fruits & légumes", DRINKS: "Boissons", OTHER: "Autre" },
@@ -70,7 +70,7 @@ const copy: Record<SiteLocale, OfferDesignCopy> = {
   },
   ar: {
     title: "سلال بالقرب منك",
-    tagline: "منتجات طازجة من المتاجر المحلية أُنقذت من الهدر، بخصم يصل إلى 67٪.",
+    tagline: "اكتشف منتجات المتاجر القريبة بأسعار مخفّضة، وساهم في الحد من هدر الطعام.",
     searchPlaceholder: "ابحث عن سلة أو متجر أو مكوّن…",
     list: "القائمة", map: "الخريطة", pickup: "الاستلام", filters: "عوامل التصفية", filtersClose: "إغلاق عوامل التصفية", reset: "إعادة ضبط", clearAll: "مسح الكل",
     categories: { ALL: "الكل", SURPRISE_BASKET: "مفاجأة", BREAD_PASTRY: "مخبوزات", PREPARED_MEALS: "وجبات", GROCERIES: "بقالة", FRUIT_VEG: "فواكه وخضر", DRINKS: "مشروبات", OTHER: "أخرى" },

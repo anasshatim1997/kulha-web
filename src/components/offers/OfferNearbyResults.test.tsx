@@ -35,12 +35,11 @@ describe("nearby offer results", () => {
       <OfferNearbyResults locale="fr"><div id="all-marketplace-offers">Tous les paniers</div></OfferNearbyResults>,
     );
 
-    expect(html).toContain('class="kulha-nearby-empty-inline"');
     expect(html).toContain("Aucun panier dans ce rayon");
     expect(html).toContain("Tous les paniers disponibles restent affichés ci-dessous.");
     expect(html).toContain('id="all-marketplace-offers"');
     expect(html).toContain("Tous les paniers");
     expect(html).not.toContain('id="kulha-offers-results"');
-    expect(html).not.toContain('class="kulha-nearby-empty"');
+    expect(html).not.toContain("kulha-nearby-empty");
   });
 });

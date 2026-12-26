@@ -19,6 +19,11 @@ export function OfferNearbyProvider({ children }: { children: ReactNode }) {
   return <NearbyContext.Provider value={value}>{children}</NearbyContext.Provider>;
 }
 
+/** Like useOfferNearby, but returns null instead of throwing when there is no provider (isolated renders, tests). */
+export function useOptionalOfferNearby() {
+  return useContext(NearbyContext);
+}
+
 export function useOfferNearby() {
   const value = useContext(NearbyContext);
   if (!value) throw new Error("useOfferNearby must be used inside OfferNearbyProvider");

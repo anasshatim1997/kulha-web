@@ -1,0 +1,16 @@
+.wrap{position:relative;flex:0 0 auto;min-width:0;}
+.button{display:inline-flex;height:40px;align-items:center;gap:8px;max-width:100%;padding:0 12px 0 14px;border:0;border-radius:0;background:none;color:#073324;font:inherit;font-size:14px;font-weight:900;cursor:pointer;white-space:nowrap;}
+.button:hover{background:#f3ebdb;border-radius:99px;}
+.button:active{transform:scale(.98);}
+.button:disabled{cursor:progress;opacity:.72;}
+.button svg:first-child{width:17px;height:17px;flex:0 0 17px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;}
+.label{max-width:220px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.chevron{width:14px;height:14px;flex:0 0 14px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;}
+.feedback{position:absolute;z-index:40;inset-block-start:calc(100% + 7px);inset-inline-end:0;width:min(320px,calc(100vw - 36px));margin:0;padding:9px 12px;border:1px solid #e5c7bd;border-radius:11px;background:#fff8f5;color:#8b3325;font-size:12px;font-weight:750;box-shadow:0 8px 24px rgb(7 51 36 / 8%);}
+.button:focus-visible{outline:3px solid #b77924;outline-offset:3px;}
+.hero .button{min-height:44px;padding-inline:12px;border-color:rgb(255 253 246 / 32%);background:rgb(255 253 246 / 10%);color:#fffdf6;font-size:12px;}
+.hero .button:hover{background:rgb(255 253 246 / 18%);}
+.hero .button svg:first-child{color:#ffcf58;}
+.hero .feedback{inset-inline-start:0;inset-inline-end:auto;border-color:#dce8d9;background:#fffdf6;color:#123d2c;}
+@media(max-width:700px){.hero .button{min-height:44px;padding-inline:9px;font-size:10px;}.label{max-width:min(48vw,220px);}}
+@media(prefers-reduced-motion:reduce){.button{transition:none;}.button:active{transform:none;}}

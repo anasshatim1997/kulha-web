@@ -1,0 +1,6 @@
+.resultsBar{position:relative;display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:0 0 12px;padding:0;}
+.resultsCount{position:absolute;width:1px;height:1px;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;}
+.activeFilters{display:flex;flex-wrap:wrap;align-items:center;gap:7px;}
+.filterChip{display:inline-flex;align-items:center;gap:7px;min-height:32px;padding:0 9px;border:1px solid #c9d8cb;border-radius:999px;background:#fff;color:#294e39;text-decoration:none;font-size:11px;font-weight:750;}
+.filterChip svg{width:13px;height:13px;fill:none;stroke:currentColor;stroke-width:1.8;}
+.clear{display:inline-flex;align-items:center;min-height:32px;padding:0 7px;color:#315e43;font-size:11px;font-weight:800;text-decoration:underline;text-underline-offset:3px;}

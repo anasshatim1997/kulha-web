@@ -1,0 +1,20 @@
+/* Sizes are in cqw of the tag itself, so it scales with whatever bag it hangs on. */
+.tag { --tg: 1; position: absolute; z-index: 3; inset-inline-end: -9%; top: 47%; width: 36%; container-type: inline-size; transform: rotate(8deg); transform-origin: 50% 0; pointer-events: none; }
+.live { --tg: inherit; }
+.tag::before { content: ""; position: absolute; z-index: -1; left: 50%; top: -24cqw; width: 2.6cqw; height: 32cqw; border-radius: 2cqw; background: #e3b765; transform: translateX(-50%) rotate(-15deg); transform-origin: bottom; }
+.plate { position: relative; display: grid; justify-items: center; gap: 1cqw; padding: 19cqw 7cqw 11cqw; border-radius: 9cqw; background: #fffdf8; color: #073324; box-shadow: 0 3cqw 0 rgb(7 51 36 / .14), 0 10cqw 20cqw rgb(0 0 0 / .3); }
+.hole { position: absolute; top: 6.5cqw; left: 50%; width: 8cqw; aspect-ratio: 1; margin-left: -4cqw; border-radius: 50%; background: #0d4531; box-shadow: inset 0 1cqw 2cqw rgb(0 0 0 / .45); }
+.pct { position: absolute; z-index: 2; top: -8cqw; inset-inline-end: -9cqw; padding: 3cqw 7cqw; border-radius: 999px; background: #ee3f29; color: #fff; font-size: 18cqw; font-weight: 1000; line-height: 1; letter-spacing: -.02em; box-shadow: 0 3cqw 8cqw rgb(238 63 41 / .4); transform: rotate(-9deg); }
+.was { position: relative; font-size: 15cqw; font-weight: 800; line-height: 1.1; color: #5b7163; text-decoration: none; opacity: calc(1 - var(--tg) * .35); }
+.was::after { content: ""; position: absolute; inset-inline: -6%; top: 52%; height: .13em; border-radius: 2px; background: #ee3f29; transform-origin: left; transform: scaleX(clamp(0, calc(var(--tg) * 4), 1)) rotate(-6deg); }
+.now { display: inline-flex; align-items: baseline; gap: 3cqw; }
+.now b { font-size: 42cqw; font-weight: 1000; line-height: .95; letter-spacing: -.05em; font-variant-numeric: tabular-nums; }
+.now small { font-size: 15cqw; font-weight: 900; }
+.live .pct { opacity: clamp(0, calc((var(--tg) - .6) * 5), 1); transform: rotate(-9deg) scale(calc(.5 + .5 * clamp(0, calc((var(--tg) - .6) * 5), 1))); }
+
+@media (prefers-reduced-motion: no-preference) {
+  .tag:not(.live) { animation: tagIn .8s 1.7s cubic-bezier(.2, 1.4, .4, 1) both, sway 4.8s 2.6s ease-in-out infinite alternate; }
+  .live { animation: sway 4.8s ease-in-out infinite alternate; }
+}
+@keyframes tagIn { from { opacity: 0; transform: rotate(8deg) translateY(14%) scale(.4); } to { opacity: 1; transform: rotate(8deg); } }
+@keyframes sway { from { transform: rotate(6deg); } to { transform: rotate(10.5deg); } }

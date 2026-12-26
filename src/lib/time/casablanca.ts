@@ -1,8 +1,18 @@
-const zone = "Africa/Casablanca";
+/**
+ * Morocco returned to GMT for good on 20 September 2026 at 01:00 UTC. Only runtimes with recent time zone data know it:
+ * Node 22.14 still adds an hour, so server and browser rendered different pickup times (React error #418).
+ * From that instant the Moroccan clock equals UTC, so we ask Intl for UTC and no time zone data is needed.
+ * Update this if Morocco changes its legal time again.
+ */
+const GMT_SINCE_MS = Date.UTC(2026, 8, 20, 1);
+
+export function casablancaTimeZone(instant: Date | number | string): "UTC" | "Africa/Casablanca" {
+  return new Date(instant).getTime() >= GMT_SINCE_MS ? "UTC" : "Africa/Casablanca";
+}
 
 function parts(date: Date) {
   const values = new Intl.DateTimeFormat("en-GB", {
-    timeZone: zone,
+    timeZone: casablancaTimeZone(date),
     year: "numeric",
     month: "2-digit",
     day: "2-digit",

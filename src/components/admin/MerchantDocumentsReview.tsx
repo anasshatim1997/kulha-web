@@ -1,5 +1,6 @@
 "use client";
 
+import { casablancaTimeZone } from "@/lib/time/casablanca";
 import { useCallback, useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
 import Image from "next/image";
 import { AlertCircle, CalendarClock, Check, ExternalLink, FileText, Plus, RotateCcw, X } from "lucide-react";
@@ -265,12 +266,12 @@ function Chip({ label, selected, tone, removeLabel, onSelect, onRemove }: {
 function date(value: string | null, locale: SiteLocale) {
     if (!value) return "";
     return new Intl.DateTimeFormat(locale === "ar" ? "ar-MA" : locale === "en" ? "en-MA" : "fr-MA", {
-        timeZone: "Africa/Casablanca", day: "numeric", month: "short", year: "numeric",
+        timeZone: casablancaTimeZone(value), day: "numeric", month: "short", year: "numeric",
     }).format(new Date(value));
 }
 function dateTime(value: string, locale: SiteLocale) {
     return new Intl.DateTimeFormat(locale === "ar" ? "ar-MA" : locale === "en" ? "en-MA" : "fr-MA", {
-        timeZone: "Africa/Casablanca", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit",
+        timeZone: casablancaTimeZone(value), day: "numeric", month: "short", hour: "2-digit", minute: "2-digit",
     }).format(new Date(value));
 }
 

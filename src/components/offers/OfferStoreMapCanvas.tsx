@@ -234,7 +234,11 @@ function markerElement(
     name.className = "km-pin__name";
     name.textContent = store.merchant.name.replace(/\s*\[[^\]]*]\s*$/, "");
 
-    body.append(avatar, name);
+    const price = document.createElement("span");
+    price.className = "km-pin__price";
+    price.textContent = getMadPriceDisplayParts(store.bestOffer.priceMinor, "fr").full;
+
+    body.append(avatar, name, price);
 
     if (store.offersCount > 1) {
         const count = document.createElement("span");
@@ -766,6 +770,12 @@ export function OfferStoreMapCanvas({
                     if (!map || disposed || !map.getStyle()) return;
 
                     if (!map.getSource("kulha-store-clusters")) {
+                        // Tint the base map with the brand's cream, water and park colours.
+                        for (const layer of map.getStyle?.()?.layers ?? []) {
+                            if (layer.type === "background") map.setPaintProperty(layer.id, "background-color", "#fbf1df");
+                            else if (layer.type === "fill" && /water/i.test(layer.id)) map.setPaintProperty(layer.id, "fill-color", "#b5d8cc");
+                            else if (layer.type === "fill" && /park|wood|forest|grass|green/i.test(layer.id)) map.setPaintProperty(layer.id, "fill-color", "#d9e9bd");
+                        }
                         map.addSource("kulha-store-clusters", {
                             type: "geojson",
                             data: storeFeatureCollection(storesRef.current),
@@ -783,7 +793,7 @@ export function OfferStoreMapCanvas({
                             paint: {
                                 "circle-color": [
                                     "step", ["get", "point_count"],
-                                    "#f2bd42", 10, "#ed9440", 40, "#d94a39",
+                                    "#073324", 10, "#073324", 40, "#073324",
                                 ],
                                 "circle-radius": [
                                     "step", ["get", "point_count"],
@@ -806,7 +816,7 @@ export function OfferStoreMapCanvas({
                                 "text-size": 13,
                                 "text-allow-overlap": true,
                             },
-                            paint: { "text-color": "#173d2a" },
+                            paint: { "text-color": "#fdbe2e" },
                         });
 
                         map.addLayer({
@@ -816,7 +826,7 @@ export function OfferStoreMapCanvas({
                             filter: ["!", ["has", "point_count"]],
                             maxzoom: MAP_STORE_AVATAR_MIN_ZOOM,
                             paint: {
-                                "circle-color": "#0c5738",
+                                "circle-color": "#fdbe2e",
                                 "circle-radius": 15,
                                 "circle-stroke-color": "#fffaf1",
                                 "circle-stroke-width": 3,
@@ -837,7 +847,7 @@ export function OfferStoreMapCanvas({
                                 "text-ignore-placement": true,
                             },
                             paint: {
-                                "text-color": "#fffaf1",
+                                "text-color": "#073324",
                                 "text-halo-color": "#0c5738",
                                 "text-halo-width": 0.35,
                             },

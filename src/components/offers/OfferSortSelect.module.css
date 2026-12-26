@@ -1,0 +1,6 @@
+.control{display:flex;height:42px;align-items:center;gap:8px;padding:0 14px;border:2px solid #e8dfcd;border-radius:99px;background:#fffdf8;color:#073324;}
+.control svg{width:15px;height:15px;flex:0 0 15px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;}
+.control select{max-width:165px;min-height:40px;border:0;outline:0;background:transparent;color:inherit;font-size:14px;font-weight:900;}
+.control:focus-within{outline:3px solid #b77924;outline-offset:2px;}
+.control:has(select:disabled){opacity:.65;}
+@media(max-width:700px){.control{min-height:44px;padding-inline:8px;}.control select{max-width:140px;font-size:12px;}}

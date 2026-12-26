@@ -7,6 +7,7 @@ import { publicOfferCopy } from "@/lib/offers/public-copy";
 import { offerAreaLabel } from "@/lib/offers/design-copy";
 import { searchNearbyOffers } from "@/lib/offers/nearby-client";
 import { useOfferNearby } from "@/components/offers/OfferNearbyContext";
+import styles from "./OfferLocationControl.module.css";
 
 type LocationState = "idle" | "loading" | "error";
 type ReverseLocation = { label?: string };
@@ -37,7 +38,7 @@ function getErrorMessage(error: unknown, copy: ReturnType<typeof publicOfferCopy
   return copy.nearMeError;
 }
 
-export function OfferLocationControl({ locale, values }: { locale: SiteLocale; values: OfferSearch }) {
+export function OfferLocationControl({ locale, values, variant = "toolbar" }: { locale: SiteLocale; values: OfferSearch; variant?: "hero" | "toolbar" }) {
   const copy = publicOfferCopy(locale);
   const { setResults } = useOfferNearby();
   const [state, setState] = useState<LocationState>("idle");
@@ -91,10 +92,10 @@ export function OfferLocationControl({ locale, values }: { locale: SiteLocale; v
   }
 
   return (
-    <div className="kulha-location-control-wrap">
+    <div className={`${styles.wrap} ${variant === "hero" ? styles.hero : ""}`}>
       <button
         type="button"
-        className={`kulha-location-control${state === "error" ? " is-error" : ""}`}
+        className={styles.button}
         onClick={() => void locate()}
         disabled={state === "loading"}
         aria-busy={state === "loading"}
@@ -105,10 +106,10 @@ export function OfferLocationControl({ locale, values }: { locale: SiteLocale; v
           <path d="M19 10.2c0 5.1-7 10.3-7 10.3S5 15.3 5 10.2a7 7 0 1 1 14 0Z" />
           <circle cx="12" cy="10" r="2.35" />
         </svg>
-        <span className="kulha-location-control-label">{state === "loading" ? copy.nearMeLoading : locationLabel}</span>
-        <svg className="kulha-location-chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m7 10 5 5 5-5" /></svg>
+        <span className={styles.label}>{state === "loading" ? copy.nearMeLoading : locationLabel}</span>
+        <svg className={styles.chevron} viewBox="0 0 24 24" aria-hidden="true"><path d="m7 10 5 5 5-5" /></svg>
       </button>
-      {message && <p className="kulha-location-feedback" role="alert">{message}</p>}
+      {message && <p className={styles.feedback} role="alert">{message}</p>}
     </div>
   );
 }

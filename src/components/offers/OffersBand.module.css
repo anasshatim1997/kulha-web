@@ -1,0 +1,289 @@
+.top {
+  display: flex;
+  align-items: stretch;
+  gap: 14px;
+  margin: 16px 0 20px;
+}
+.top:empty { display: none; }
+
+/* A real brand campaign, not a second offer list or an analytics panel. */
+.hero {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  flex: 1;
+  align-items: center;
+  min-width: 0;
+  min-height: 292px;
+  overflow: hidden;
+  border-radius: 26px;
+  background: #073324;
+  color: #fffdf8;
+  box-shadow: 0 18px 40px -30px rgb(7 51 36 / 48%);
+}
+.heroImage {
+  position: absolute;
+  z-index: -2;
+  inset: 0;
+  background-image: url("/images/kulha-marketplace-campaign.webp");
+  background-size: cover;
+  background-position: center 55%;
+  transform: scale(1.002);
+}
+.hero::before {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  content: "";
+  background:
+    linear-gradient(90deg, #073324 0%, rgb(7 51 36 / 98%) 27%, rgb(7 51 36 / 84%) 46%, rgb(7 51 36 / 28%) 72%, rgb(7 51 36 / 5%) 100%),
+    linear-gradient(0deg, rgb(7 51 36 / 20%), transparent 55%);
+}
+.heroContent {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 13px;
+  width: min(690px, 68%);
+  padding: 36px 42px;
+}
+.heroEyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 27px;
+  color: #fbd66f;
+  font-size: 11px;
+  line-height: 1.2;
+  font-weight: 950;
+  letter-spacing: .13em;
+  text-transform: uppercase;
+}
+.heroEyebrow svg { flex: none; }
+.heroTitle {
+  max-width: 640px;
+  margin: 0;
+  color: #fffdf8;
+  font-size: clamp(35px, 3.45vw, 54px);
+  line-height: .99;
+  font-weight: 1000;
+  letter-spacing: -.047em;
+  text-wrap: balance;
+}
+.heroDescription {
+  max-width: 510px;
+  margin: 0;
+  color: rgb(255 253 248 / 82%);
+  font-size: 14px;
+  line-height: 1.58;
+  font-weight: 650;
+  text-wrap: pretty;
+}
+.heroActions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 14px;
+  margin-top: 4px;
+}
+.heroCta {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 11px;
+  min-height: 47px;
+  padding: 0 19px;
+  border: 2px solid #fdbe2e;
+  border-radius: 13px;
+  background: #fdbe2e;
+  color: #073324;
+  font-size: 13.5px;
+  font-weight: 950;
+  text-decoration: none;
+  box-shadow: 0 7px 18px rgb(0 0 0 / 13%);
+  transition: transform .18s ease, background .18s ease, box-shadow .18s ease;
+}
+.heroCta:hover {
+  transform: translateY(-2px);
+  background: #ffd66f;
+  border-color: #ffd66f;
+  box-shadow: 0 10px 22px rgb(0 0 0 / 18%);
+}
+.heroCta:focus-visible { outline: 3px solid #fffdf8; outline-offset: 3px; }
+.heroCta svg { transition: transform .18s ease; }
+.heroCta:hover svg { transform: translateY(2px); }
+.heroFootnote {
+  color: rgb(255 253 248 / 78%);
+  font-size: 11.5px;
+  line-height: 1.4;
+  font-weight: 800;
+}
+
+/* Compact treatment for the user's own upcoming pickup reminder. */
+.ticket {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  flex: none;
+  width: 286px;
+  min-width: 0;
+  min-height: 118px;
+  padding: 13px 16px;
+  gap: 7px;
+  border-radius: 22px;
+  background: linear-gradient(145deg, #ffd76f 0%, #fdbe2e 58%, #f2ad1c 100%);
+  color: #073324;
+  box-shadow: 0 14px 28px -22px rgb(7 51 36 / 40%);
+}
+.ticket::before, .ticket::after {
+  position: absolute;
+  top: 50%;
+  width: 18px;
+  height: 18px;
+  margin-top: -9px;
+  border-radius: 50%;
+  background: var(--cream, #fff5e8);
+  content: "";
+}
+.ticket::before { inset-inline-start: -9px; }
+.ticket::after { inset-inline-end: -9px; }
+.tLab { font-size: 11px; font-weight: 900; letter-spacing: .1em; text-transform: uppercase; }
+.tName { overflow: hidden; font-size: 17px; line-height: 1.12; font-weight: 1000; letter-spacing: -.02em; text-overflow: ellipsis; white-space: nowrap; }
+.tInfo { font-size: 11.5px; font-weight: 800; }
+.tGo {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 34px;
+  border-radius: 11px;
+  background: #073324;
+  color: #fff5e8;
+  font-size: 13.5px;
+  font-weight: 900;
+  text-decoration: none;
+}
+.tGo:focus-visible, .ticketRow:focus-visible { outline: 3px solid #073324; outline-offset: 3px; }
+.ticketRow {
+  position: relative;
+  display: none;
+  width: 100%;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 10px 10px 14px;
+  border-radius: 16px;
+  background: #fdbe2e;
+  color: #073324;
+  text-decoration: none;
+}
+.ticketRow::before, .ticketRow::after {
+  position: absolute;
+  top: 50%;
+  width: 16px;
+  height: 16px;
+  margin-top: -8px;
+  border-radius: 50%;
+  background: var(--cream, #fff5e8);
+  content: "";
+}
+.ticketRow::before { inset-inline-start: -8px; }
+.ticketRow::after { inset-inline-end: -8px; }
+.tIc { display: grid; place-items: center; flex: none; width: 38px; height: 38px; border-radius: 50%; background: #073324; color: #fdbe2e; }
+.tTxt { display: grid; flex: 1; gap: 2px; min-width: 0; }
+.tTxt .tLab { font-size: 10.5px; letter-spacing: .08em; }
+.tMain { overflow: hidden; font-size: 15px; font-weight: 1000; text-overflow: ellipsis; white-space: nowrap; }
+.tSm { font-size: 12.5px; font-weight: 800; }
+.tArrow { display: grid; place-items: center; flex: none; width: 42px; height: 42px; border-radius: 50%; background: #073324; color: #fff5e8; }
+.skTicket { width: 300px; min-height: 188px; border-radius: 22px; background: #fdbe2e; opacity: .55; }
+
+@media (max-width: 1240px) {
+  .top { flex-direction: column; gap: 10px; }
+  .ticket, .skTicket { display: none; }
+  .ticketRow { display: flex; }
+}
+
+@media (max-width: 900px) and (min-width: 761px) {
+  .hero { min-height: 270px; }
+  .heroContent { width: min(620px, 76%); padding: 30px 28px; }
+  .heroTitle { font-size: clamp(34px, 4vw, 43px); }
+  .heroDescription { max-width: 450px; font-size: 13px; }
+}
+
+@media (max-width: 760px) {
+  .top { margin: 12px 0 14px; gap: 9px; }
+  .hero {
+    align-items: flex-end;
+    min-height: 438px;
+    border-radius: 21px;
+  }
+  .heroImage { background-position: 68% center; }
+  .hero::before,
+  :global([dir="rtl"]) .hero::before {
+    background: linear-gradient(0deg, #073324 0%, rgb(7 51 36 / 96%) 28%, rgb(7 51 36 / 62%) 52%, rgb(7 51 36 / 9%) 86%);
+  }
+  .heroContent { width: 100%; gap: 11px; padding: 185px 20px 23px; }
+  .heroEyebrow { font-size: 10px; letter-spacing: .11em; }
+  .heroTitle { max-width: 560px; font-size: clamp(32px, 8.1vw, 42px); }
+  .heroDescription { max-width: 540px; font-size: 12.5px; line-height: 1.5; }
+  .heroActions { gap: 10px 13px; margin-top: 2px; }
+  .heroCta { min-height: 44px; padding-inline: 16px; font-size: 12.5px; }
+  .heroFootnote { font-size: 10.5px; }
+  .ticketRow { border-radius: 15px; }
+}
+
+@media (max-width: 390px) {
+  .hero { min-height: 420px; }
+  .heroContent { padding-inline: 16px; }
+  .heroTitle { font-size: 31px; }
+}
+
+.flip { transform-origin: center; }
+:global([dir="rtl"]) .heroImage { transform: scaleX(-1) scale(1.002); }
+:global([dir="rtl"]) .hero::before {
+  background:
+    linear-gradient(270deg, #073324 0%, rgb(7 51 36 / 98%) 27%, rgb(7 51 36 / 84%) 46%, rgb(7 51 36 / 28%) 72%, rgb(7 51 36 / 5%) 100%),
+    linear-gradient(0deg, rgb(7 51 36 / 20%), transparent 55%);
+}
+:global([dir="rtl"]) .heroContent { align-items: flex-start; }
+:global([dir="rtl"]) .heroEyebrow { letter-spacing: 0; }
+:global([dir="rtl"]) .heroCta svg, :global([dir="rtl"]) .flip { transform: scaleX(-1); }
+
+@media (prefers-reduced-motion: reduce) {
+  .heroCta, .heroCta svg { transition: none; }
+}
+
+/* The initial page load mirrors the campaign hero's proportions without rendering fake offer data. */
+.skCampaign {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  justify-content: center;
+  align-items: flex-start;
+  gap: 14px;
+  min-width: 0;
+  min-height: 292px;
+  padding: 36px 42px;
+  border-radius: 26px;
+  background: #073324;
+}
+.skCampaignLine {
+  display: block;
+  border-radius: 99px;
+  background: linear-gradient(100deg, rgb(255 253 248 / 10%) 30%, rgb(255 253 248 / 22%) 50%, rgb(255 253 248 / 10%) 70%);
+  background-size: 220% 100%;
+  animation: campaign-shimmer 1.4s ease-in-out infinite;
+}
+.skEyebrow { width: 155px; height: 10px; }
+.skHeadline { width: min(520px, 75%); height: 47px; }
+.skDescription { width: min(430px, 65%); height: 33px; border-radius: 8px; }
+.skButton { width: 175px; height: 47px; border-radius: 13px; }
+@keyframes campaign-shimmer { from { background-position: 100% 0; } to { background-position: -120% 0; } }
+@media (max-width: 760px) {
+  .skCampaign { min-height: 438px; padding: 185px 20px 23px; border-radius: 21px; }
+  .skHeadline { width: 88%; height: 44px; }
+  .skDescription { width: 95%; height: 45px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .skCampaignLine { animation: none; }
+}

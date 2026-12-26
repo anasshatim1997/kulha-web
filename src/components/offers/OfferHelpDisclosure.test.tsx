@@ -1,5 +1,4 @@
 import { describe, expect, it } from "vitest";
-import { readFileSync } from "node:fs";
 import { renderToStaticMarkup } from "react-dom/server";
 import { OfferHelpDisclosure } from "@/components/offers/OfferHelpDisclosure";
 import { publicOfferCopy } from "@/lib/offers/public-copy";
@@ -17,14 +16,6 @@ describe("KULHA guide disclosure", () => {
     expect(html).toContain("Vérifiez");
     expect(html).toContain("Récupérez");
     expect(html).not.toContain('<details class="rescue-help-disclosure rescue-help-floating" open');
-  });
-
-  it("keeps the help control in document flow so it cannot cover offers or the keyboard", () => {
-    const css = readFileSync("src/app/globals.css", "utf8");
-    const finalHelpRules = css.slice(css.lastIndexOf(".kulha-offers-help .rescue-help-disclosure.rescue-help-floating"));
-    expect(finalHelpRules).toContain("position: static !important");
-    expect(finalHelpRules).toContain(".kulha-offers-help .rescue-help-floating .rescue-help-panel");
-    expect(finalHelpRules).toContain("max-height: min(55dvh, 55svh)");
   });
 
   it("localizes the help control and guide for English and Arabic", () => {

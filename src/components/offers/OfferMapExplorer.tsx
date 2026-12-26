@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import type { SiteLocale } from "@/lib/i18n/site-copy";
-import { offerCategoryLabel, publicOfferCopy } from "@/lib/offers/public-copy";
+import { publicOfferCopy } from "@/lib/offers/public-copy";
 import { formatPickupWindow } from "@/lib/offers/format";
 import { localizedOfferPath } from "@/lib/offers/paths";
 import type { OfferSearch, PublicOffer, PublicOfferDetail } from "@/lib/offers/public-api";
@@ -14,8 +14,11 @@ import { OfferStoreMapCanvas } from "@/components/offers/OfferStoreMapCanvas";
 import { buildGoogleMapsDirectionsUrl } from "@/lib/maps/google-directions";
 import "@/components/offers/map-route.css";
 import "@/components/offers/offer-map.css";
+import "@/components/offers/map-page.css";
+import { AddToCartButton } from "@/components/cart/AddToCartButton";
+import { cartItemFromOffer } from "@/lib/cart/cart-item";
+import { getMadPriceDisplayParts } from "@/lib/offers/price-display";
 import { merchantInitials } from "@/lib/offers/merchant-initials";
-import { PriceSticker } from "@/components/ui/PriceSticker";
 import { OfferFilterBar } from "@/components/offers/OfferFilterBar";
 import { getCasablancaQuickPickupRanges } from "@/lib/time/casablanca";
 
@@ -95,6 +98,36 @@ function distanceMetersBetween(left: Position, right: Position): number {
     const haversine = Math.sin(latitudeDelta / 2) ** 2
         + Math.cos(latitude1) * Math.cos(latitude2) * Math.sin(longitudeDelta / 2) ** 2;
     return 6_371_000 * 2 * Math.atan2(Math.sqrt(haversine), Math.sqrt(1 - haversine));
+}
+
+type Lens = "near" | "cheap" | "soon" | "deal";
+const LENSES: Lens[] = ["near", "cheap", "soon", "deal"];
+const finderCopy = {
+    fr: { title: "Paniers", in: "à", all: "partout au Maroc", near: "Proches", cheap: "Prix", soon: "Urgents", deal: "Remises", walk: "à pied", showAll: "Voir tout", last: "Plus que {count}" },
+    en: { title: "Baskets", in: "in", all: "all over Morocco", near: "Nearest", cheap: "Price", soon: "Ending", deal: "Deals", walk: "walk", showAll: "Show all", last: "Only {count} left" },
+    ar: { title: "السلال", in: "في", all: "في كل المغرب", near: "الأقرب", cheap: "السعر", soon: "قريباً", deal: "الخصم", walk: "مشياً", showAll: "عرض الكل", last: "بقي {count} فقط" },
+} as const;
+
+function metersFrom(offer: PublicOffer, position: Position | null): number | null {
+    return position && hasMapCoordinates(offer)
+        ? distanceMetersBetween(position, { latitude: offer.merchant.latitude as number, longitude: offer.merchant.longitude as number })
+        : null;
+}
+
+function rank(list: PublicOffer[], lens: Lens | null, position: Position | null): PublicOffer[] {
+    if (!lens) return list;
+    const score = (o: PublicOffer) => lens === "near" ? metersFrom(o, position) ?? Infinity
+        : lens === "cheap" ? o.priceMinor
+        : lens === "soon" ? (o.pickupEnd ? Date.parse(o.pickupEnd) : Infinity)
+        : o.originalPriceMinor ? o.priceMinor / o.originalPriceMinor : 1;
+    return [...list].sort((a, b) => score(a) - score(b) || 0);
+}
+
+const sameCity = (left: string, right: string) => left.toLocaleLowerCase() === right.toLocaleLowerCase();
+
+function matchesOffer(offer: PublicOffer, query: string, city: string): boolean {
+    const needle = query.trim().toLocaleLowerCase();
+    return (!city || sameCity(offer.merchant.city, city)) && (!needle || [offer.title, offer.merchant.name, offer.merchant.district ?? "", offer.category].some((value) => value.toLocaleLowerCase().includes(needle)));
 }
 
 function distanceLabel(offer: PublicOffer, position: Position | null, locale: SiteLocale): string | null {
@@ -193,8 +226,6 @@ function cityCenter(city?: string): Position {
 }
 
 
-const CATEGORY_TONE: Record<string, string> = { BREAD_PASTRY: "bakery", PREPARED_MEALS: "meals", GROCERIES: "grocery", FRUIT_VEG: "produce", DRINKS: "drinks", SURPRISE_BASKET: "surprise", OTHER: "other" };
-const CATEGORY_GLYPH: Record<string, string> = { BREAD_PASTRY: "🥐", PREPARED_MEALS: "🍲", GROCERIES: "🛍️", FRUIT_VEG: "🥬", DRINKS: "🧃", SURPRISE_BASKET: "🧺", OTHER: "✳" };
 const mapCopy = {
     fr: { search: "Rechercher paniers ou ingrédients…", filters: "Filtres", nearby: "Paniers à proximité", found: "{count} trouvés", left: "{count} restants", reserve: "Réserver", directions: "Itinéraire", locate: "Me localiser", none: "Aucun panier ne correspond.", list: "Paniers", map: "Carte" },
     en: { search: "Search baskets or ingredients…", filters: "Filters", nearby: "Nearby baskets", found: "{count} found", left: "{count} left", reserve: "Reserve", directions: "Directions", locate: "Locate me", none: "No baskets match.", list: "Baskets", map: "Map" },
@@ -227,7 +258,7 @@ export function OfferMapExplorer({ locale, values, initialOffers, focusOffer = n
     const [cameraRevision, setCameraRevision] = useState(0);
     const [fallbackLoading, setFallbackLoading] = useState(initialLoadFailed);
     const [message, setMessage] = useState(initialLoadFailed ? t.mapServiceError : "");
-    const [mobileView, setMobileView] = useState<MobileView>("map");
+    const [, setMobileView] = useState<MobileView>("map");
     const [query, setQuery] = useState(values.q ?? "");
     const [selectedOfferId, setSelectedOfferId] = useState<string | null>(null);
     const [userZoom, setUserZoom] = useState<number | null>(null);
@@ -241,7 +272,9 @@ export function OfferMapExplorer({ locale, values, initialOffers, focusOffer = n
     const [routeMode, setRouteMode] = useState<RouteMode>("driving");
     const routeRequestId = useRef(0);
     const offersRef = useRef(offers);
-    offersRef.current = offers;
+    useEffect(() => {
+        offersRef.current = offers;
+    }, [offers]);
     const userLocationRef = useRef<Position | null>(null);
     const firstGpsFixApplied = useRef(false);
     const mapTargetLockedRef = useRef(false);
@@ -296,12 +329,25 @@ export function OfferMapExplorer({ locale, values, initialOffers, focusOffer = n
         approx: "Straight-line estimate (routing service unavailable)", go: "Open in Google Maps", close: "Close route", routeBtn: "Route",
     };
     const mc = mapCopy[locale] ?? mapCopy.en;
-    const visibleOffers = useMemo(() => {
-        const needle = query.trim().toLocaleLowerCase();
-        return offers.filter((offer) => !needle || [offer.title, offer.merchant.name, offer.merchant.district ?? "", offer.category].some((value) => value.toLocaleLowerCase().includes(needle)));
-    }, [offers, query]);
+    const [lens, setLens] = useState<Lens | null>(null);
+    const [city, setCity] = useState(values.city ?? "");
+    const [shopKey, setShopKey] = useState<string | null>(null);
+    const swipeTimer = useRef(0);
+    const cities = useMemo(() => {
+        const counts = new Map<string, number>();
+        for (const offer of offers) counts.set(offer.merchant.city, (counts.get(offer.merchant.city) ?? 0) + 1);
+        return [...counts].sort((a, b) => b[1] - a[1]);
+    }, [offers]);
+    // Memoised so the pins are only rebuilt when the results change, not on every GPS fix.
+    const origin = lens === "near" ? userLocation : null;
+    const visibleOffers = useMemo(() => rank(offers.filter((offer) => matchesOffer(offer, query, city)), lens, origin), [offers, query, city, lens, origin]);
+    const fc = finderCopy[locale];
     const visibleIds = useMemo(() => new Set(visibleOffers.map((offer) => offer.id)), [visibleOffers]);
-    const visibleStores = useMemo(() => stores.filter((store) => store.offers.some((offer) => visibleIds.has(offer.id))), [stores, visibleIds]);
+    // Each pin shows the price of a basket that passes the filters.
+    const visibleStores = useMemo(() => stores.flatMap((store) => {
+        const mine = store.offers.filter((offer) => visibleIds.has(offer.id));
+        return mine.length ? [{ ...store, bestOffer: visibleIds.has(store.bestOffer.id) ? store.bestOffer : mine[0] }] : [];
+    }), [stores, visibleIds]);
     const activeStore = stores.find((store) => store.key === selectedKey) ?? null;
     const cardOffer = activeStore
         ? (activeStore.offers.find((offer) => offer.id === selectedOfferId && visibleIds.has(offer.id))
@@ -358,6 +404,7 @@ export function OfferMapExplorer({ locale, values, initialOffers, focusOffer = n
     useEffect(() => {
         const bootstrapTimer = window.setTimeout(() => {
             const bootstrap = bootstrapRef.current;
+            if (new URLSearchParams(window.location.search).has("locate")) void locateMeRef.current(true);
 
             if (bootstrap.initialLoadFailed) {
                 void bootstrap.loadMapOffers();
@@ -543,14 +590,6 @@ export function OfferMapExplorer({ locale, values, initialOffers, focusOffer = n
         }
     }
 
-    bootstrapRef.current = {
-        initialLoadFailed,
-        initialOffersLength: initialOffers.length,
-        initialTotal,
-        loadMapOffers,
-        loadAdditionalMapOffers,
-    };
-
     async function runLocate(recenter = false): Promise<void> {
         const requestId = ++locationRequestId.current;
         setMessage("");
@@ -683,7 +722,17 @@ export function OfferMapExplorer({ locale, values, initialOffers, focusOffer = n
         return run;
     }
 
-    locateMeRef.current = locateMe;
+    // Timers and permission listeners reach the latest handlers through these refs.
+    useEffect(() => {
+        bootstrapRef.current = {
+            initialLoadFailed,
+            initialOffersLength: initialOffers.length,
+            initialTotal,
+            loadMapOffers,
+            loadAdditionalMapOffers,
+        };
+        locateMeRef.current = locateMe;
+    });
 
     async function locateUnpinnedStore(candidate: OfferMapStoreCandidate): Promise<OfferMapStore | null> {
         mapTargetLockedRef.current = true;
@@ -823,6 +872,50 @@ export function OfferMapExplorer({ locale, values, initialOffers, focusOffer = n
         if (candidate) await locateUnpinnedStore(candidate);
     }
 
+    async function pickLens(next: Lens) {
+        const active = lens === next ? null : next;
+        setLens(active);
+        if (!active) return;
+        if (active === "near" && !userLocationRef.current) await locateMe(false);
+        if (active === "near" && !userLocationRef.current) return;
+        // "Nearest" looks everywhere, not only in the chosen city.
+        const where = active === "near" ? "" : city;
+        if (active === "near") setCity("");
+        const best = rank(offersRef.current.filter((offer) => matchesOffer(offer, query, where)), active, userLocationRef.current)[0];
+        if (best) await showOfferOnMap(best);
+    }
+
+    function pickCity(next: string) {
+        setCity(next);
+        setShopKey(null);
+        clearRoute();
+        mapTargetLockedRef.current = true;
+        const inCity = stores.filter((store) => sameCity(store.merchant.city, next));
+        setCenter(next ? averageMapCoordinate(inCity) ?? cityCenter(next) : MOROCCO_CENTER);
+        setUserZoom(next ? 12 : 5.5);
+        setCameraRevision((current) => current + 1);
+    }
+
+    // First visit with no city asked for: open on the busiest one instead of an empty-looking country.
+    useEffect(() => {
+        if (values.city || focusOffer || new URLSearchParams(window.location.search).has("locate")) return;
+        const timer = window.setTimeout(() => { if (cities[0]) pickCity(cities[0][0]); }, 0);
+        return () => window.clearTimeout(timer);
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, []);
+
+    // Phone: swiping the cards moves the map to the one in the middle.
+    function followSwipe(list: HTMLDivElement) {
+        if (!window.matchMedia?.("(max-width: 760px)").matches) return;
+        window.clearTimeout(swipeTimer.current);
+        swipeTimer.current = window.setTimeout(() => {
+            const frame = list.getBoundingClientRect();
+            const middle = frame.left + frame.width / 2;
+            const index = Array.from(list.children).findIndex((card) => { const box = card.getBoundingClientRect(); return box.left <= middle && box.right >= middle; });
+            if (shown[index]) void showOfferOnMap(shown[index]);
+        }, 250);
+    }
+
     const routeTo = routeStore && routeDestination && googleDirectionsHref ? (
         <section className="kulha-route-sheet km-route" aria-live="polite">
             <button type="button" className="kulha-route-sheet__close" onClick={clearRoute} aria-label={routeCopy.close} title={routeCopy.close}>
@@ -858,105 +951,86 @@ export function OfferMapExplorer({ locale, values, initialOffers, focusOffer = n
         </section>
     ) : null;
 
+    const shop = shopKey ? stores.find((store) => store.key === shopKey) ?? null : null;
+    const shown = shop ? visibleOffers.filter((offer) => shop.offers.some((item) => item.id === offer.id)) : visibleOffers;
+    const price = (minor: number) => getMadPriceDisplayParts(minor, locale).full;
+
     return (
-        <div className="km" lang={locale} dir={locale === "ar" ? "rtl" : "ltr"}>
-            <header className="km-topbar">
-                <Link href={backHref} className="km-round" aria-label={t.back} title={t.back}><MapIcon name="back" /></Link>
-                <label className="km-search">
-                    <MapIcon name="search" />
-                    <input type="search" value={query} onChange={(event) => setQuery(event.target.value)} placeholder={mc.search} aria-label={mc.search} />
-                </label>
-                <div className="kulha-offers-page kulha-offers-redesign" style={{ display: "contents" }}>
-                    <OfferFilterBar
-                        locale={locale}
-                        values={{ ...values, q: query.trim() || undefined }}
-                        pickupRanges={getCasablancaQuickPickupRanges()}
-                        total={initialTotal}
-                        initialOpen={initialFiltersOpen}
-                        basePath={localizedOfferPath(locale, "/offers/map")}
-                    />
+        <div className="km mx" lang={locale} dir={locale === "ar" ? "rtl" : "ltr"}>
+            <aside className="mx-panel" aria-label={mc.nearby} aria-busy={fallbackLoading}>
+                <header className="mx-head">
+                    <Link href={backHref} className="mx-back" aria-label={t.back} title={t.back}><MapIcon name="back" /></Link>
+                    <label className="mx-search">
+                        <MapIcon name="search" />
+                        <input type="search" value={query} onChange={(event) => setQuery(event.target.value)} placeholder={mc.search} aria-label={mc.search} />
+                    </label>
+                    <OfferFilterBar locale={locale} values={{ ...values, q: query.trim() || undefined }} pickupRanges={getCasablancaQuickPickupRanges()} total={initialTotal} initialOpen={initialFiltersOpen} basePath={localizedOfferPath(locale, "/offers/map")} />
+                </header>
+                <div className="mx-title">
+                    {shop ? (<>
+                        <h2><bdi dir="auto">{shop.merchant.name}</bdi></h2>
+                        <button type="button" onClick={() => setShopKey(null)}>{fc.showAll}</button>
+                    </>) : (<>
+                        <h2>{fc.title}{" "}
+                            <select aria-label={fc.title} value={cities.find(([name]) => sameCity(name, city))?.[0] ?? ""} onChange={(event) => pickCity(event.target.value)}>
+                                <option value="">{fc.all}</option>
+                                {cities.map(([name, count]) => <option key={name} value={name}>{fc.in} {name} ({count})</option>)}
+                            </select>
+                        </h2>
+                        <small>{mc.found.replace("{count}", String(shown.length))}</small>
+                    </>)}
                 </div>
-            </header>
-
-            <div className="km-switch" role="group" aria-label={locale === "ar" ? "عرض الخريطة والعروض" : locale === "fr" ? "Affichage de la carte et des offres" : "Map and offers view"}>
-                <button type="button" className={mobileView === "map" ? "is-active" : ""} aria-pressed={mobileView === "map"} onClick={() => setMobileView("map")}>{mc.map}</button>
-                <button type="button" className={mobileView === "list" ? "is-active" : ""} aria-pressed={mobileView === "list"} onClick={() => setMobileView("list")}>{mc.list} <b>{visibleOffers.length}</b></button>
-            </div>
-
-            <div className={`km-body is-${mobileView}-view`}>
-                <aside className="km-sidebar" aria-label={mc.nearby} aria-busy={fallbackLoading}>
-                    <div className="km-sidebar__head">
-                        <h2>{mc.nearby}</h2>
-                        {fallbackLoading ? <span className="km-skel km-skel--count" aria-hidden="true" /> : <span>{mc.found.replace("{count}", String(visibleOffers.length))}</span>}
-                    </div>
-                    {visibleOffers.length === 0 ? (
-                        fallbackLoading ? (
-                            <div className="km-list" role="status" aria-label={t.mapLoading} aria-busy="true">
-                                {Array.from({ length: 4 }, (_, index) => (
-                                    <div key={index} className="km-row km-row--skeleton" aria-hidden="true">
-                                        <span className="km-skel km-skel--tile" />
-                                        <span className="km-row__body"><i className="km-skel" /><i className="km-skel km-skel--wide" /><i className="km-skel" /></span>
+                <div className="mx-sort" role="group">{LENSES.map((key) => <button key={key} type="button" aria-pressed={lens === key} onClick={() => void pickLens(key)}>{fc[key]}</button>)}</div>
+                <div className="mx-list" onScroll={(event) => followSwipe(event.currentTarget)}>
+                    {shown.map((offer) => {
+                        const store = stores.find((item) => item.offers.some((candidate) => candidate.id === offer.id));
+                        const active = cardOffer?.id === offer.id;
+                        const meters = metersFrom(offer, userLocation);
+                        const minutes = meters === null ? null : Math.max(1, Math.ceil(meters * 1.3 / 75));
+                        const away = minutes !== null && minutes <= 60 ? `≈ ${minutes} min ${fc.walk}` : distanceLabel(offer, userLocation, locale);
+                        const was = offer.originalPriceMinor && offer.originalPriceMinor > offer.priceMinor ? offer.originalPriceMinor : null;
+                        const low = offer.availableUnits <= 2;
+                        return (
+                            <article key={offer.id} className={`mx-card${active ? " is-selected" : ""}`} onMouseEnter={() => { if (store) previewStore(store); }}>
+                                <button type="button" className="mx-hit" aria-pressed={active} aria-label={`${mc.map}: ${offer.title}`} onClick={() => void showOfferOnMap(offer)} />
+                                <span className="mx-photo">
+                                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                                    {offer.imageUrl && <img src={offer.imageUrl} alt="" loading="lazy" />}
+                                    {was && <b>-{Math.round((1 - offer.priceMinor / was) * 100)}%</b>}
+                                </span>
+                                <div className="mx-info">
+                                    <h3><Link href={localizedOfferPath(locale, `/offers/${offer.id}`)}><bdi dir="auto">{offer.title}</bdi></Link></h3>
+                                    <p><bdi dir="auto">{offer.merchant.name}</bdi>{away && ` · ${away}`}</p>
+                                    <p><bdi dir="auto">{offer.pickupStart && offer.pickupEnd ? formatPickupWindow(offer.pickupStart, offer.pickupEnd, locale) : t.notProvided}</bdi></p>
+                                    <p className={low ? "is-low" : undefined}>{offer.availableUnits > 0 ? (low ? fc.last : mc.left).replace("{count}", String(offer.availableUnits)) : t.soldOut}</p>
+                                    <div className="mx-buy">
+                                        <strong>{price(offer.priceMinor)}</strong>
+                                        {was && <del>{price(was)}</del>}
+                                        <span className="mx-actions">
+                                            {store && <button type="button" className="mx-go" aria-label={`${mc.directions}: ${offer.merchant.name}`} onClick={() => void showRouteToStore(store)}><MapIcon name="nav" /></button>}
+                                            {offer.availableUnits > 0 && <AddToCartButton item={cartItemFromOffer(offer)} locale={locale} variant="round" />}
+                                        </span>
                                     </div>
-                                ))}
-                            </div>
-                        ) : (
-                            <div className="km-empty"><strong>{offers.length === 0 ? t.mapNoStores : mc.none}</strong><p>{initialLoadFailed ? t.mapServiceError : t.emptyHint}</p></div>
-                        )
-                    ) : (
-                        <div className="km-list" aria-busy={fallbackLoading}>
-                            {visibleOffers.map((offer) => {
-                                const located = stores.some((item) => item.offers.some((candidate) => candidate.id === offer.id));
-                                const candidate = unlocatedStores.some((item) => item.offers.some((candidateOffer) => candidateOffer.id === offer.id));
-                                const active = cardOffer?.id === offer.id;
-                                const window = offer.pickupStart && offer.pickupEnd ? formatPickupWindow(offer.pickupStart, offer.pickupEnd, locale) : t.notProvided;
-                                const tone = CATEGORY_TONE[offer.category] ?? "other";
-                                return (
-                                    <button
-                                        key={offer.id}
-                                        type="button"
-                                        className={`km-row${active ? " is-selected" : ""}${offer.availableUnits <= 0 ? " is-sold-out" : ""}`}
-                                        aria-pressed={active}
-                                        disabled={!located && !candidate}
-                                        onClick={() => void showOfferOnMap(offer)}
-                                    >
-                                        <span className={`km-tile is-${tone}`} aria-hidden="true"><span className="km-row__glyph">{CATEGORY_GLYPH[offer.category] ?? CATEGORY_GLYPH.OTHER}</span></span>
-                                        <span className="km-row__body">
-                                            <span className="km-row__eyebrow">
-                                                <small><bdi dir="auto">{offer.merchant.name}</bdi></small>
-                                                <span className="km-row__category">{offerCategoryLabel(locale, offer.category)}</span>
-                                            </span>
-                                            <strong><bdi dir="auto">{offer.title}</bdi></strong>
-                                            <em>
-                                                <span><bdi dir="auto">{window}</bdi></span>
-                                                <span className={offer.availableUnits > 0 ? "km-row__availability" : "km-row__availability is-sold-out"}>
-                                                    {offer.availableUnits > 0 ? mc.left.replace("{count}", String(offer.availableUnits)) : t.soldOut}
-                                                </span>
-                                            </em>
-                                        </span>
-                                        <span className="km-row__price">
-                                            <PriceSticker priceMinor={offer.priceMinor} originalPriceMinor={offer.originalPriceMinor} locale={locale} size="sm" />
-                                        </span>
-                                    </button>
-                                );
-                            })}
+                                </div>
+                            </article>
+                        );
+                    })}
+                    {shown.length === 0 && <p className="mx-empty" role="status">{fallbackLoading ? t.mapLoading : offers.length === 0 ? (initialLoadFailed ? t.mapServiceError : t.mapNoStores) : mc.none}</p>}
+                </div>
+            </aside>
+
+            <section className="mx-map" aria-label={t.mapZoom}>
+                <div className="mx-notes">
+                    {message && <p className="kulha-map-message km-notice" role="status">{message}</p>}
+                    {locationNotice && (
+                        <div className="kulha-map-location-message km-notice" role="status">
+                            <p>{locationNotice}</p>
+                            {locationNoticeState === "denied" && <small>{t.mapLocationDeniedHint}</small>}
+                            {(locationNoticeState === "unavailable" || locationNoticeState === "timeout") && <button type="button" onClick={() => void locateMe(true)}>{t.mapLocationRetry}</button>}
                         </div>
                     )}
-                </aside>
-
-                <section className="km-map" aria-label={t.mapZoom}>
-                    <div className="km-notices">
-                        {message && <p className="kulha-map-message km-notice" role="status">{message}</p>}
-                        {locationNotice && (
-                            <div className="kulha-map-location-message km-notice" role="status" aria-live="polite">
-                                <p>{locationNotice}</p>
-                                {locationNoticeState === "denied" && <small>{t.mapLocationDeniedHint}</small>}
-                                {(locationNoticeState === "unavailable" || locationNoticeState === "timeout") && (
-                                    <button type="button" onClick={() => void locateMe(true)}>{t.mapLocationRetry}</button>
-                                )}
-                            </div>
-                        )}
-                    </div>
-                    <div className="kulha-map-canvas-wrap km-canvas">
+                </div>
+                <div className="kulha-map-canvas-wrap mx-canvas">
                         <OfferStoreMapCanvas
                             center={center}
                             cameraRevision={cameraRevision}
@@ -969,7 +1043,7 @@ export function OfferMapExplorer({ locale, values, initialOffers, focusOffer = n
                             selectedStoreKey={selectedEntry && "latitude" in selectedEntry ? selectedEntry.key : null}
                             route={route}
                             onPreviewStore={previewStore}
-                            onSelectStore={(store) => { mapTargetLockedRef.current = true; clearRoute(); setFollowing(false); setSelectedOfferId(null); setSelectedKey(store.key); setMobileView("map"); }}
+                            onSelectStore={(store) => { mapTargetLockedRef.current = true; clearRoute(); setFollowing(false); setSelectedOfferId(null); setSelectedKey(store.key); setShopKey(store.key); }}
                             zoomLabel={t.mapZoom}
                             mapLoadingLabel={t.mapLoading}
                             zoomInLabel={t.mapZoomIn}
@@ -984,25 +1058,9 @@ export function OfferMapExplorer({ locale, values, initialOffers, focusOffer = n
                             <MapIcon name="locate" />
                         </button>
 
-                        {routeTo ?? (activeStore && cardOffer && (
-                            <article className="km-card" aria-live="polite">
-                                <span className={`km-tile km-tile--lg is-${CATEGORY_TONE[cardOffer.category] ?? "other"}`}><MapIcon name="bag" /></span>
-                                <div className="km-card__body">
-                                    <small><bdi dir="auto">{activeStore.merchant.name}</bdi>{distanceLabel(cardOffer, userLocation, locale) && <> · {distanceLabel(cardOffer, userLocation, locale)}</>}</small>
-                                    <Link href={localizedOfferPath(locale, `/offers/${cardOffer.id}`)} className="km-card__title"><bdi dir="auto">{cardOffer.title}</bdi></Link>
-                                    <div className="km-card__price">
-                                        <PriceSticker priceMinor={cardOffer.priceMinor} originalPriceMinor={cardOffer.originalPriceMinor} locale={locale} size="sm" />
-                                    </div>
-                                    <div className="km-card__actions">
-                                        <Link href={localizedOfferPath(locale, `/offers/${cardOffer.id}`)} className="km-btn km-btn--primary" aria-disabled={cardOffer.availableUnits <= 0}>{mc.reserve}</Link>
-                                        <button type="button" className="km-btn km-btn--ghost" onClick={() => void showRouteToStore(activeStore)}><MapIcon name="nav" />{mc.directions}</button>
-                                    </div>
-                                </div>
-                            </article>
-                        ))}
-                    </div>
-                </section>
-            </div>
+                    {routeTo}
+                </div>
+            </section>
         </div>
     );
 }

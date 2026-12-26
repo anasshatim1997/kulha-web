@@ -1,0 +1,52 @@
+.wrap{max-width:1200px;margin:0 auto;padding:80px 24px}
+.wrap h2{font-size:clamp(2.2rem,5vw,3.8rem);line-height:1;font-weight:900;max-width:14ch;margin:0 0 24px;color:inherit}
+.cats{background:#fcf4e6;color:#073324}
+.bento{display:grid;grid-template-columns:repeat(4,1fr);grid-auto-rows:220px;gap:14px}
+.tile{display:flex;flex-direction:column;justify-content:space-between;overflow:hidden;border-radius:22px;padding:18px;background:#f6c453;color:#073324;text-decoration:none;font-size:1.35rem}
+.tile img{width:100%;min-height:0;flex:1;object-fit:contain;object-position:bottom}
+.tile:nth-child(1),.tile:nth-child(6){grid-column:span 2}
+.tile:nth-child(2){background:#1d5c40;color:#fcf4e6}
+.tile:nth-child(3){background:#ffdfae}
+.tile:nth-child(4){background:#e94f2f;color:#fff}
+.tile:nth-child(5){background:#a9cf7a}
+.tile:nth-child(6){background:#073324;color:#fcf4e6}
+.pledge{background:#073324;color:#fcf4e6}
+.pledge p{color:inherit;max-width:52ch;line-height:1.6}
+.pledge ul{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:20px;list-style:none;padding:0;margin-top:48px}
+.pledge li{border-top:2px solid #fdbe2e;padding-top:12px}
+.pledge h3{color:inherit;font-weight:800;margin:0}
+.closer{background:#fdbe2e;color:#073324;text-align:center}
+.closer h2{margin-inline:auto;max-width:none}
+.closer img{margin:0 auto 20px;border-radius:22px;rotate:-6deg}
+.closer a{display:inline-block;margin:6px;padding:14px 24px;border-radius:99px;border:2px solid #073324;font-weight:800;text-decoration:none}
+.closer .solid{background:#073324;color:#fcf4e6}
+.closer .line{color:#073324}
+@media(max-width:700px){.bento{grid-template-columns:1fr 1fr;grid-auto-rows:180px}.tile{font-size:1.05rem}}
+.closer{background:#fcf4e6;text-align:start;overflow:hidden;padding-bottom:80px}
+.ribbon{overflow:hidden;background:#fdbe2e;color:#073324;rotate:-1.5deg;margin:24px -20px 0;padding-block:14px;font-weight:1000;font-size:1.5rem;white-space:nowrap}
+.ribbon div{display:flex;width:max-content;animation:run 30s linear infinite}
+.ribbon span{padding-inline-end:32px}
+@keyframes run{to{transform:translateX(-50%)}}
+.card{display:grid;grid-template-columns:1.4fr 1fr;align-items:center;gap:24px;max-width:1160px;margin:56px auto 0;padding:clamp(32px,6vw,72px);border-radius:40px;background:#e94f2f;color:#fff8ea}
+.card h2{font-size:clamp(3rem,7vw,5.8rem);line-height:.95;font-weight:1000;margin:0 0 32px;color:inherit}
+.card a{display:inline-block;margin-inline-end:10px;margin-block-end:10px;padding:15px 26px;border-radius:99px;border:2px solid #fff8ea;color:#fff8ea;font-weight:900;text-decoration:none}
+.card .solid{background:#fdbe2e;border-color:#fdbe2e;color:#073324}
+.bag{max-width:320px;width:100%;justify-self:center}
+@media(max-width:760px){.card{grid-template-columns:1fr;margin-inline:16px}.bag{max-width:220px}}
+@media(prefers-reduced-motion:reduce){.ribbon div{animation:none}}
+.end{position:relative;overflow:hidden;background:#fdbe2e;color:#073324;text-align:center;padding:130px 20px}
+.end::before{content:"";position:absolute;inset-inline:0;top:0;height:18px;background:radial-gradient(circle at 18px 0,#fcf4e6 17.5px,transparent 18px) 0 0/36px 18px repeat-x}
+.end h2{position:relative;margin:0 0 34px;font-size:clamp(64px,12vw,170px);line-height:.9}
+.end h2 b{color:#e94f2f}
+.find{position:relative;display:flex;max-width:480px;margin:0 auto 22px;padding:7px;border-radius:99px;background:#fff8ea;box-shadow:0 16px 30px rgb(7 51 36/.18)}
+.find input{flex:1;min-width:0;border:0;background:none;padding-inline:18px;color:#073324}
+.find button{border:0;border-radius:99px;padding:15px 24px;background:#073324;color:#fff8ea;font-weight:900;cursor:pointer}
+.end a{position:relative;color:#073324;font-weight:900;text-decoration:underline}
+.end img{position:absolute;width:clamp(90px,17vw,260px);height:auto;animation:bob 5s ease-in-out infinite}
+.end img:nth-of-type(1){left:3%;top:9%;rotate:-10deg}
+.end img:nth-of-type(2){right:3%;top:11%;rotate:9deg;animation-delay:-1.2s}
+.end img:nth-of-type(3){left:6%;bottom:3%;rotate:7deg;animation-delay:-2.4s}
+.end img:nth-of-type(4){right:6%;bottom:3%;rotate:-7deg;animation-delay:-3.6s}
+@keyframes bob{50%{translate:0 -14px}}
+@media(max-width:760px){.end img{opacity:.9;width:84px}.end img:nth-of-type(-n+2){top:30px}}
+@media(prefers-reduced-motion:reduce){.end img{animation:none}}

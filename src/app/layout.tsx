@@ -8,6 +8,8 @@ import "maplibre-gl/dist/maplibre-gl.css";
 import { SiteFooter } from "@/components/layout/SiteFooter";
 import { SiteHeader } from "@/components/layout/SiteHeader";
 import { SessionProvider } from "@/components/session/SessionProvider";
+import { CartProvider } from "@/components/cart/CartProvider";
+import { ReservationsProvider } from "@/components/reservations/ReservationsProvider";
 import { RouteProgress } from "@/components/navigation/RouteProgress";
 import { ToastProvider } from "@/components/feedback/ToastProvider";
 import { siteCopy } from "@/lib/i18n/site-copy";
@@ -43,10 +45,14 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         <a href="#contenu" className="sr-only focus:not-sr-only focus:fixed focus:left-3 focus:top-3 focus:z-50 focus:rounded-xl focus:bg-sun-500 focus:px-4 focus:py-2 focus:font-bold focus:text-forest-900">{siteCopy[htmlLang].nav.skipToContent}</a>
         <ToastProvider>
           <SessionProvider>
-            <Suspense fallback={null}><RouteProgress /></Suspense>
-            <SiteHeader />
-            <main id="contenu" className="flex-1">{children}</main>
-            <SiteFooter />
+            <ReservationsProvider>
+              <CartProvider>
+                <Suspense fallback={null}><RouteProgress /></Suspense>
+                <SiteHeader />
+                <main id="contenu" className="flex-1">{children}</main>
+                <SiteFooter />
+              </CartProvider>
+            </ReservationsProvider>
           </SessionProvider>
         </ToastProvider>
       </body>

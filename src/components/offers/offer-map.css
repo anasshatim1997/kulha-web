@@ -772,3 +772,11 @@
   content-visibility: auto;
   contain-intrinsic-size: 104px;
 }
+
+/* Kulha direction */
+.km-btn,.km-search,.km-switch,.kulha-route-sheet__go{border-radius:999px}
+.km-btn--primary,.kulha-route-sheet__go{background:var(--km-yellow);color:var(--km-ink)}
+.km-card{border-radius:26px;box-shadow:0 18px 40px rgb(7 51 36/.18)}
+.km-row{border-radius:20px}
+.km-sidebar{background:var(--km-cream)}
+.km-card__title,.km-sidebar__head :is(h1,h2){font-family:var(--font-bricolage),var(--font-noto-arabic),sans-serif;font-weight:800}

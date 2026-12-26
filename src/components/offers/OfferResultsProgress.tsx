@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { usePathname, useSearchParams } from "next/navigation";
+import styles from "./OfferResultsProgress.module.css";
 
 export function OfferResultsProgress({ label }: { label: string }) {
   const pathname = usePathname();
@@ -24,7 +25,7 @@ export function OfferResultsProgress({ label }: { label: string }) {
   }, [routeKey]);
 
   useEffect(() => {
-    const page = document.querySelector<HTMLElement>(".kulha-offers-page");
+    const page = document.querySelector<HTMLElement>(".offers-page");
     if (!page) return;
 
     const start = () => {
@@ -85,8 +86,8 @@ export function OfferResultsProgress({ label }: { label: string }) {
 
   if (!pending) return null;
   return (
-    <span className="kulha-results-progress" role="status" aria-live="polite">
-      <span className="kulha-results-progress-indicator" aria-hidden="true" />
+    <span className={styles.progress} role="status" aria-live="polite">
+      <span className={styles.indicator} aria-hidden="true" />
       <span>{label}</span>
     </span>
   );

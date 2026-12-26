@@ -1,0 +1,314 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Kulha! Mon panier, bureau</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@500..1000&display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#fcf4e7}
+.k{--forest:#073324;--forest2:#0d4531;--cream:#fcf4e7;--paper:#fffdf8;--sun:#fdbe2e;--tomato:#ee3f29;--tomatoText:#c2301c;--ink:#123e2d;--muted:#50665a;--line:#e8dfcd;--ease:cubic-bezier(.2,.75,.1,1);font-family:Nunito,ui-rounded,system-ui,sans-serif;font-weight:700;color:var(--ink);background:var(--cream);overflow-x:clip}
+.k *{box-sizing:border-box}
+:where(.k) button{font:inherit;cursor:pointer}
+:where(.k) a{color:inherit;text-decoration:none}
+.k :focus-visible{outline:3px solid var(--sun);outline-offset:3px}
+.wrap{max-width:1240px;margin:0 auto;padding:0 32px}
+
+/* header */
+.hdr{position:sticky;top:0;z-index:50;background:rgba(252,244,231,.94);backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
+.hdr-in{max-width:1240px;margin:0 auto;padding:0 32px;height:78px;display:flex;align-items:center;gap:28px}
+.brand{display:flex;align-items:center;gap:10px;font-size:28px;font-weight:1000;letter-spacing:-.04em;color:var(--forest)}
+.brand b{color:var(--tomato)}
+.nav{display:flex;gap:6px;margin-inline:auto}
+.nav a{display:flex;align-items:center;gap:9px;height:46px;padding:0 18px;border-radius:99px;font-weight:900;font-size:15px;color:var(--ink)}
+.nav a:hover{background:#f3ebdb}
+.nav a.on{background:var(--forest);color:var(--cream)}
+.hdr-r{display:flex;align-items:center;gap:10px}
+.sel{height:44px;padding:0 14px;border-radius:99px;border:2px solid var(--line);background:var(--paper);display:flex;align-items:center;gap:6px;font-weight:900;font-size:14px;color:var(--forest)}
+.bell{position:relative;width:44px;height:44px;border-radius:50%;border:2px solid var(--line);background:var(--paper);display:grid;place-items:center;color:var(--forest)}
+.bell i{position:absolute;top:-4px;right:-4px;min-width:20px;height:20px;padding:0 5px;border-radius:99px;background:var(--tomatoText);color:#fff;font:900 11px/20px Nunito,sans-serif;font-style:normal;text-align:center}
+.me{display:flex;align-items:center;gap:10px;height:48px;padding:0 16px 0 5px;border-radius:99px;border:2px solid var(--line);background:var(--paper)}
+.me .av{width:36px;height:36px;border-radius:50%;background:var(--sun);color:var(--forest);display:grid;place-items:center;font-weight:1000}
+.me span.nm{display:grid;line-height:1.1}
+.me strong{font-size:14px;font-weight:900;color:var(--forest)}
+.me small{font-size:11.5px;font-weight:800;color:var(--muted)}
+
+/* basket in navbar */
+.cartw{position:relative}
+.cartT{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
+.cartb{display:flex;align-items:center;gap:10px;height:48px;padding:0 18px 0 6px;border-radius:99px;background:var(--forest);color:var(--cream);cursor:pointer;transition:background .2s,color .2s}
+.cartb .ci{position:relative;width:36px;height:36px;border-radius:50%;background:var(--sun);color:var(--forest);display:grid;place-items:center}
+.cartb .ci i{position:absolute;top:-6px;right:-6px;min-width:21px;height:21px;padding:0 5px;border-radius:99px;background:var(--tomatoText);color:#fff;border:2px solid var(--cream);font:900 11px/17px Nunito,sans-serif;font-style:normal;text-align:center}
+.cartb .tt{display:grid;line-height:1.1}
+.cartb .tt strong{font-size:14.5px;font-weight:1000}
+.cartb .tt small{font-size:11.5px;font-weight:800;opacity:.78}
+.cartT:focus-visible + .cartb{outline:3px solid var(--sun);outline-offset:3px}
+.cartT:checked + .cartb{background:var(--sun);color:var(--forest)}
+.cartT:checked + .cartb .ci{background:var(--forest);color:var(--sun)}
+.cpan{display:none;position:absolute;z-index:60;top:calc(100% + 16px);right:0;width:430px;padding:20px;border-radius:26px;background:var(--paper);border:2px solid var(--line);box-shadow:0 30px 60px -20px rgba(7,51,36,.45);color:var(--ink)}
+.cartT:checked ~ .cpan{display:block}
+.cpan::before{content:"";position:absolute;top:-9px;right:46px;width:16px;height:16px;rotate:45deg;background:var(--paper);border-top:2px solid var(--line);border-left:2px solid var(--line)}
+.cx-h{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin-bottom:12px}
+.cx-h h2{margin:0;font-size:22px;font-weight:1000;letter-spacing:-.03em;color:var(--forest)}
+.cx-h span{font-size:13.5px;font-weight:800;color:var(--muted)}
+.cx-l{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.cx-it{display:grid;grid-template-columns:64px minmax(0,1fr) auto 32px;gap:12px;align-items:center;padding:10px;border-radius:18px;background:var(--cream)}
+.cx-th{display:block;width:64px;height:52px;border-radius:13px;overflow:hidden}
+.cx-th svg{display:block;width:100%;height:100%}
+.cx-tx b{display:block;font-size:15px;font-weight:1000;color:var(--forest)}
+.cx-tx span{display:block;margin-top:2px;font-size:12.5px;font-weight:700;color:var(--muted)}
+.cx-pr{display:grid;justify-items:end;line-height:1.15}
+.cx-pr b{font-size:17px;font-weight:1000;color:var(--forest)}
+.cx-pr del{font-size:12px;font-weight:800;color:#5d6f63}
+.cx-rm{width:32px;height:32px;border-radius:50%;border:0;background:none;color:var(--muted);display:grid;place-items:center}
+.cx-rm:hover{background:#f3ebdb;color:var(--tomatoText)}
+.cx-ov{display:flex;align-items:center;gap:9px;margin:12px 0 0;padding:10px 12px;border-radius:14px;background:#e3f1d6;color:#1d5a37;font-size:13px;font-weight:900}
+.cx-t{display:grid;gap:6px;margin:14px 2px 0}
+.cx-t div{display:flex;justify-content:space-between;font-size:14px;font-weight:800;color:var(--muted)}
+.cx-t .tot{margin-top:4px;padding-top:10px;border-top:2px dashed var(--line);font-size:17px;font-weight:1000;color:var(--forest)}
+.cx-t .tot b{font-size:26px;letter-spacing:-.03em}
+.cx-t .sv{color:#1d6a3f;font-weight:1000}
+.cx-go{position:relative;overflow:hidden;display:flex;align-items:center;justify-content:center;gap:10px;height:56px;margin-top:14px;border-radius:99px;background:var(--sun);color:var(--forest);font-size:16.5px;font-weight:1000;box-shadow:0 4px 0 #cf940c,0 14px 24px -8px rgba(207,148,12,.6);transition:translate .18s var(--ease),box-shadow .18s var(--ease)}
+.cx-go:hover{translate:0 -2px}
+.cx-go:active{translate:0 4px;box-shadow:0 0 0 #cf940c}
+.cx-n{margin:10px 0 0;text-align:center;font-size:12.5px;font-weight:800;color:var(--muted)}
+@keyframes bump{0%,100%{scale:1}40%{scale:1.35}}
+@media (prefers-reduced-motion:no-preference){.cartb .ci i{animation:bump .6s .4s var(--ease) 2}}
+
+/* top line + layout */
+.top2{display:flex;align-items:center;justify-content:space-between;padding:22px 0 18px}
+.back{display:inline-flex;align-items:center;gap:9px;height:44px;padding:0 18px 0 14px;border-radius:99px;border:2px solid var(--line);background:var(--paper);font-weight:900;font-size:14.5px;color:var(--forest);transition:border-color .2s}
+.back:hover{border-color:var(--forest)}
+.crumb{font-size:14px;font-weight:800;color:var(--muted)}
+.dl{display:grid;grid-template-columns:minmax(0,1fr) 460px;gap:40px;align-items:start}
+
+
+/* cart page */
+.sr{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+.cl{display:grid;grid-template-columns:minmax(0,1fr) 420px;gap:40px;align-items:start;padding-bottom:90px}
+.ptitle{margin:0;font-size:46px;line-height:1;font-weight:1000;letter-spacing:-.04em;color:var(--forest)}
+.psub{margin:8px 0 0;font-size:16px;font-weight:700;color:var(--muted)}
+.stp{display:flex;align-items:center;gap:10px;margin:22px 0 26px;padding:0;list-style:none}
+.stp li{display:flex;align-items:center;gap:10px;font-size:14.5px;font-weight:900;color:var(--muted)}
+.stp li b{display:grid;place-items:center;width:30px;height:30px;border-radius:50%;border:2px solid var(--line);background:var(--paper);font-size:14px;color:var(--muted)}
+.stp li.on{color:var(--forest)}
+.stp li.on b{background:var(--forest);border-color:var(--forest);color:var(--sun)}
+.stp li.sep{flex:1;max-width:48px;height:3px;border-radius:3px;background:var(--line)}
+.items{display:grid;gap:14px}
+.it{position:relative;display:grid;grid-template-columns:180px minmax(0,1fr) auto;gap:20px;align-items:center;padding:14px 22px 14px 14px;border-radius:26px;background:var(--paper);border:2px solid var(--line)}
+.it .th{display:block;width:180px;height:122px;border-radius:18px;overflow:hidden}
+.it .th svg{display:block;width:100%;height:100%}
+.m-meal{background:#f7d3c4}
+.m-grocery{background:#dcebc6}
+.it h2{margin:0;font-size:22px;line-height:1.1;font-weight:1000;letter-spacing:-.03em;color:var(--forest)}
+.it .sub{margin:3px 0 0;font-size:14.5px;font-weight:700;color:var(--muted)}
+.it .meta{display:grid;gap:7px;margin-top:12px}
+.it .meta span{display:flex;align-items:center;gap:8px;font-size:14px;font-weight:800;color:var(--ink)}
+.it .meta svg{flex:none;color:var(--forest)}
+.hotp{display:inline-flex;align-items:center;gap:7px;height:26px;padding:0 11px;margin-top:10px;border-radius:99px;background:#fff1ec;color:var(--tomatoText);font-size:12.5px;font-weight:1000}
+.hotp i{width:8px;height:8px;border-radius:50%;background:var(--tomatoText)}
+.it .rt{display:grid;justify-items:end;gap:6px;align-self:stretch;align-content:space-between;padding:6px 0}
+.it .rt .p{display:grid;justify-items:end;gap:5px;line-height:1}
+.it .rt .p b{font-size:38px;font-weight:1000;letter-spacing:-.04em;color:var(--forest)}
+.it .rt .p b small{margin-inline-start:3px;font-size:16px;letter-spacing:0}
+.it .rt .p del{font-size:14px;font-weight:800;color:#5d6f63}
+.it .rt .p em{font-style:normal;display:inline-flex;align-items:center;gap:6px;height:26px;padding:0 10px;border-radius:99px;background:#e3f1d6;color:#1d6a3f;font-size:12.5px;font-weight:1000}
+.rm{display:inline-flex;align-items:center;gap:7px;height:38px;padding:0 14px;border-radius:99px;border:2px solid var(--line);background:none;color:var(--muted);font-weight:900;font-size:13.5px}
+.rm:hover{border-color:var(--tomatoText);color:var(--tomatoText)}
+.add{display:flex;align-items:center;justify-content:center;gap:10px;height:64px;border-radius:26px;border:2px dashed #cdbf9f;color:var(--forest);font-weight:1000;font-size:16px;transition:border-color .2s,background .2s}
+.add:hover{border-color:var(--forest);background:#f6ecd8}
+.add span{display:grid;place-items:center;width:34px;height:34px;border-radius:50%;background:var(--sun)}
+.tl{margin-top:26px;padding:22px 24px 24px;border-radius:26px;background:var(--paper);border:2px solid var(--line)}
+.tl h2{margin:0;font-size:22px;font-weight:1000;letter-spacing:-.03em;color:var(--forest)}
+.tl .lead{margin:6px 0 0;font-size:15px;font-weight:700;color:var(--muted)}
+.tl .lead b{color:#1d6a3f;font-weight:1000}
+.axis{position:relative;margin-top:22px;height:150px}
+.axis .grid{position:absolute;inset:0 0 28px;background:repeating-linear-gradient(90deg,var(--line) 0 2px,transparent 2px 20%)}
+.axis .tk{position:absolute;left:0;right:0;bottom:0;display:flex;justify-content:space-between;font-size:12.5px;font-weight:900;color:var(--muted)}
+.axis .tk span{width:0;display:flex;justify-content:center;white-space:nowrap}
+.axis .ov{position:absolute;top:0;bottom:28px;left:26.33%;width:23.67%;border-radius:14px;background:rgba(125,195,74,.22);border:2px solid #7ec34a}
+.axis .bar{position:absolute;height:40px;border-radius:99px;display:flex;align-items:center;padding:0 14px;font-size:13.5px;font-weight:1000;color:var(--forest);white-space:nowrap;overflow:hidden}
+.axis .b1{top:16px;left:26.33%;width:60%;background:#f4b9a6}
+.axis .b2{top:70px;left:15%;width:35%;background:#c3dba3}
+.axis .nowl{position:absolute;top:-6px;bottom:28px;left:18.33%;width:3px;border-radius:3px;background:var(--tomatoText)}
+.axis .nowl::before{content:"Maintenant 18:55";position:absolute;top:-8px;left:50%;translate:-50% -100%;padding:3px 9px;border-radius:99px;background:var(--tomatoText);color:#fff;font-size:11.5px;font-weight:1000;white-space:nowrap}
+.sum{position:sticky;top:102px;display:grid;gap:14px;padding:24px;border-radius:30px;background:var(--paper);border:2px solid var(--line);box-shadow:0 22px 44px -22px rgba(7,51,36,.3)}
+.sum h2{margin:0;font-size:24px;font-weight:1000;letter-spacing:-.03em;color:var(--forest)}
+.sum .ln{display:flex;justify-content:space-between;gap:12px;font-size:15px;font-weight:800;color:var(--ink)}
+.sum .ln span:first-child{color:var(--muted)}
+.sum .ln.sv{padding:10px 14px;border-radius:14px;background:#e3f1d6;color:#1d6a3f;font-weight:1000}
+.sum .ln.sv span:first-child{color:#1d6a3f}
+.sum .tot{display:flex;align-items:flex-end;justify-content:space-between;padding-top:14px;border-top:2px dashed var(--line)}
+.sum .tot span{font-size:16px;font-weight:1000;color:var(--forest)}
+.sum .tot b{font-size:56px;line-height:.9;font-weight:1000;letter-spacing:-.045em;color:var(--forest)}
+.sum .tot b small{margin-inline-start:4px;font-size:20px;letter-spacing:0}
+.confirm{position:relative;overflow:hidden;display:flex;align-items:center;gap:14px;height:64px;padding:0 24px 0 8px;border-radius:99px;background:var(--sun);color:var(--forest);font-size:18px;font-weight:1000;box-shadow:0 4px 0 #cf940c,0 16px 28px -8px rgba(207,148,12,.6);transition:translate .18s var(--ease),box-shadow .18s var(--ease)}
+.confirm .bi{display:grid;place-items:center;width:48px;height:48px;border-radius:50%;background:var(--forest);color:var(--sun)}
+.confirm:hover{translate:0 -2px;box-shadow:0 6px 0 #cf940c,0 20px 32px -8px rgba(207,148,12,.65)}
+.confirm:active{translate:0 4px;box-shadow:0 0 0 #cf940c}
+.confirm::after{content:"";position:absolute;top:0;bottom:0;left:-60%;width:40%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.55),transparent);transform:skewX(-18deg)}
+.ok{display:grid;gap:9px;margin:0;padding:0;list-style:none}
+.ok li{display:flex;gap:9px;align-items:flex-start;font-size:13.5px;line-height:1.4;font-weight:800;color:var(--muted)}
+.ok svg{flex:none;margin-top:2px}
+@keyframes fadeUp{from{opacity:0;translate:0 14px}to{opacity:1;translate:0 0}}
+@keyframes shine{0%,55%{left:-60%}80%,100%{left:140%}}
+@media (prefers-reduced-motion:no-preference){
+.fu{animation:fadeUp .7s var(--d,0s) var(--ease) both}
+.confirm::after{animation:shine 3.4s 1.2s ease-in-out infinite}
+}
+</style>
+</helmet>
+
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <defs>
+    <g id="a-meal"><ellipse cx="190" cy="130" rx="68" ry="14" fill="#b5472f"/><path d="M130 126Q190 16 250 126Z" fill="#e0664a"/><path d="M146 102Q190 90 234 102" stroke="#fcf4e7" stroke-width="4" fill="none" stroke-linecap="round"/><circle cx="168" cy="116" r="3" fill="#fcf4e7"/><circle cx="190" cy="118" r="3" fill="#fcf4e7"/><circle cx="212" cy="116" r="3" fill="#fcf4e7"/><circle cx="190" cy="42" r="7" fill="#f2b84a"/><path d="M176 30q-7-9 0-17M204 30q-7-9 0-17" stroke="#fff" stroke-opacity=".85" stroke-width="3" fill="none" stroke-linecap="round"/></g>
+    <g id="a-grocery"><path d="M172 68c0-20 44-20 44 0" stroke="#a8742a" stroke-width="4" fill="none"/><path d="M166 70c-8-26 2-40 14-44 4 20 0 34-14 44Z" fill="#7ec34a"/><path d="M196 70c2-30 16-40 30-38 0 20-10 32-30 38Z" fill="#4f9a37"/><circle cx="238" cy="68" r="12" fill="#ee3f29"/><path d="M144 66h100l8 86q0 6-6 6h-104q-6 0-6-6z" fill="#e9b868"/><rect x="170" y="98" width="54" height="34" rx="8" fill="#fcf4e7"/><path d="M186 122c0-8 5-12 14-12 0 8-5 12-14 12Z" fill="#7ec34a"/></g>
+    <g id="a-produce"><circle cx="160" cy="108" r="36" fill="#ee3f29"/><ellipse cx="148" cy="94" rx="10" ry="6" fill="#fff" opacity=".35"/><path d="M160 72l-9 9 9-3 9 3-9-9Z" fill="#3f8a2e"/><circle cx="228" cy="120" r="30" fill="#f6a21e"/><ellipse cx="218" cy="108" rx="8" ry="5" fill="#fff" opacity=".35"/><path d="M228 90c0-8 6-12 14-12 0 8-6 12-14 12Z" fill="#4f9a37"/><path d="M196 62c8-10 22-12 30-6-6 10-20 14-30 6Z" fill="#7ec34a"/></g>
+    <g id="a-drink"><rect x="152" y="70" width="46" height="84" rx="14" fill="#f6a21e"/><rect x="165" y="44" width="20" height="30" rx="5" fill="#bfe0d3"/><rect x="163" y="36" width="24" height="11" rx="3" fill="#073324"/><rect x="158" y="96" width="34" height="30" rx="6" fill="#fcf4e7"/><circle cx="175" cy="111" r="7" fill="#f6a21e"/><path d="M214 80h44l-6 68q0 5-5 5h-22q-5 0-5-5z" fill="#fff" fill-opacity=".9"/><path d="M217 104h38l-3.5 44q0 4-4 4h-23q-4 0-4-4z" fill="#f6a21e"/><path d="M244 74l8-30" stroke="#ee3f29" stroke-width="4" stroke-linecap="round"/></g>
+  </defs>
+</svg>
+
+<div class="k" style="min-height:100%">
+
+<header class="hdr">
+  <div class="hdr-in">
+    <a class="brand" href="Main.dc.html" aria-label="Kulha! Découvrir les paniers">
+      <svg width="42" height="42" viewBox="0 0 42 42" aria-hidden="true"><rect width="42" height="42" rx="12" fill="#073324"/><path d="M14 18c0-9 14-9 14 0" fill="none" stroke="#fdbe2e" stroke-width="2.6" stroke-linecap="round"/><path d="M10.5 17h21l1.8 15a2 2 0 0 1-2 2.2H10.7a2 2 0 0 1-2-2.2L10.5 17Z" fill="#fcf4e7"/><path d="M17 26.5h8" stroke="#ee3f29" stroke-width="2.6" stroke-linecap="round"/></svg>
+      <span>Kulha<b>!</b></span>
+    </a>
+    <nav class="nav" aria-label="Navigation client">
+      <a href="Main.dc.html"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>Découvrir</a>
+      <a href="Detail.dc.html"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s7-6.2 7-11.5A7 7 0 0 0 5 9.5C5 14.8 12 21 12 21Z"/><circle cx="12" cy="9.5" r="2.5"/></svg>Carte</a>
+      <a href="Detail.dc.html"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="4" width="12" height="17" rx="2.5"/><path d="M9 4.5h6M9.5 10h5M9.5 14h5"/></svg>Mes réservations</a>
+    </nav>
+    <div class="hdr-r">
+      <div class="cartw">
+        <input class="cartT" type="checkbox" id="cartT" aria-label="Ouvrir le panier">
+        <label class="cartb" for="cartT"><span class="ci"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8h12l-1 12H7L6 8Z"/><path d="M9 8a3 3 0 0 1 6 0"/></svg><i>2</i></span><span class="tt"><strong>Mon panier</strong><small>75 DH</small></span></label>
+        <div class="cpan" role="region" aria-label="Contenu du panier">
+          <div class="cx-h"><h2>Mon panier</h2><span>2 paniers</span></div>
+          <ul class="cx-l">
+            <li class="cx-it">
+              <span class="cx-th m-meal"><svg viewBox="42 0 290 181" aria-hidden="true"><use href="#a-meal"/></svg></span>
+              <div class="cx-tx"><b>Café Bir Rami</b><span>Retrait 19:19 – 22:19</span></div>
+              <div class="cx-pr"><b>40 DH</b><del>110 DH</del></div>
+              <button class="cx-rm" aria-label="Retirer Café Bir Rami du panier"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+            </li>
+            <li class="cx-it">
+              <span class="cx-th m-grocery"><svg viewBox="42 0 290 181" aria-hidden="true"><use href="#a-grocery"/></svg></span>
+              <div class="cx-tx"><b>Épicerie Souss</b><span>Retrait 18:45 – 20:30</span></div>
+              <div class="cx-pr"><b>35 DH</b><del>95 DH</del></div>
+              <button class="cx-rm" aria-label="Retirer Épicerie Souss du panier"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+            </li>
+          </ul>
+          <p class="cx-ov"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>Tu peux tout récupérer entre 19:19 et 20:30</p>
+          <div class="cx-t">
+            <div><span>Prix chez les commerçants</span><span>205 DH</span></div>
+            <div class="sv"><span>Tu économises</span><span>130 DH</span></div>
+            <div class="tot"><span>Total</span><b>75 DH</b></div>
+          </div>
+          <a class="cx-go" href="Cart.dc.html">Voir mon panier et réserver<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+          <p class="cx-n">Rien n'est réservé tant que tu n'as pas confirmé.</p>
+        </div>
+      </div>
+      <button class="sel" aria-label="Langue : français">FR<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
+      <a class="bell" href="Detail.dc.html" aria-label="Notifications, 2 non lues"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15L6 16Z"/><path d="M10 21h4"/></svg><i>2</i></a>
+      <a class="me" href="Detail.dc.html" aria-label="Mon profil"><span class="av" aria-hidden="true">A</span><span class="nm"><strong>Anass</strong><small>Mon profil</small></span></a>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+  <div class="top2">
+    <a class="back" href="Main.dc.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>Continuer à choisir</a>
+    <span class="crumb">Étape 1 sur 2 · Panier</span>
+  </div>
+
+  <div class="cl">
+    <div>
+      <h1 class="ptitle">Mon panier</h1>
+      <p class="psub">2 paniers à récupérer ce soir, à Casablanca</p>
+      <ol class="stp" aria-label="Étapes">
+        <li class="on"><b>1</b>Panier</li><li class="sep" aria-hidden="true"></li>
+        <li><b>2</b>Confirmation</li><li class="sep" aria-hidden="true"></li>
+        <li><b>3</b>Retrait avec QR code</li>
+      </ol>
+
+      <div class="items">
+        <article class="it fu" style="--d:0.05s">
+          <span class="th m-meal"><svg viewBox="42 0 290 181" aria-hidden="true"><use href="#a-meal"/></svg></span>
+          <div>
+            <h2>Café Bir Rami</h2>
+            <p class="sub">Plat marocain à emporter</p>
+            <div class="meta"><span><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>Retrait 19:19 – 22:19</span><span><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s7-6.2 7-11.5A7 7 0 0 0 5 9.5C5 14.8 12 21 12 21Z"/><circle cx="12" cy="9.5" r="2.5"/></svg>1,2 km · Bir Rami, Casablanca</span></div>
+            <span class="hotp"><i></i>Il en reste 3</span>
+          </div>
+          <div class="rt">
+            <div class="p"><b>40<small>DH</small></b><del>110 DH</del><em><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 19c0-8 5-13 14-14 0 9-5 14-14 14Z"/><path d="M5 19c3-4 6-6 9-8"/></svg>Tu économises 70 DH</em></div>
+            <button class="rm" aria-label="Retirer Café Bir Rami du panier"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg>Retirer</button>
+          </div>
+        </article>
+        <article class="it fu" style="--d:0.12s">
+          <span class="th m-grocery"><svg viewBox="42 0 290 181" aria-hidden="true"><use href="#a-grocery"/></svg></span>
+          <div>
+            <h2>Épicerie Souss</h2>
+            <p class="sub">Épicerie du jour</p>
+            <div class="meta"><span><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>Retrait 18:45 – 20:30</span><span><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s7-6.2 7-11.5A7 7 0 0 0 5 9.5C5 14.8 12 21 12 21Z"/><circle cx="12" cy="9.5" r="2.5"/></svg>2,1 km · Souss, Casablanca</span></div>
+            <span class="hotp"><i></i>Dernier panier</span>
+          </div>
+          <div class="rt">
+            <div class="p"><b>35<small>DH</small></b><del>95 DH</del><em><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 19c0-8 5-13 14-14 0 9-5 14-14 14Z"/><path d="M5 19c3-4 6-6 9-8"/></svg>Tu économises 60 DH</em></div>
+            <button class="rm" aria-label="Retirer Épicerie Souss du panier"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg>Retirer</button>
+          </div>
+        </article>
+        <a class="add" href="Main.dc.html"><span aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg></span>Ajouter un autre panier</a>
+      </div>
+
+      <section class="tl fu" style="--d:.2s" aria-labelledby="tl-t">
+        <h2 id="tl-t">Ton créneau de retrait</h2>
+        <p class="lead">Tu peux tout récupérer entre <b>19:19 et 20:30</b>. Passe d'abord chez l'épicerie, elle ferme en premier.</p>
+        <div class="axis" role="img" aria-label="Café Bir Rami de 19h19 à 22h19, Épicerie Souss de 18h45 à 20h30, créneau commun de 19h19 à 20h30">
+          <div class="grid"></div>
+          <div class="ov"></div>
+          <div class="nowl"></div>
+          <div class="bar b1">Café Bir Rami · 19:19 – 22:19</div>
+          <div class="bar b2">Épicerie Souss · 18:45 – 20:30</div>
+          <div class="tk"><span>18h</span><span>19h</span><span>20h</span><span>21h</span><span>22h</span><span>23h</span></div>
+        </div>
+      </section>
+    </div>
+
+    <aside class="sum fu" style="--d:.15s" aria-label="Récapitulatif">
+      <h2>Récapitulatif</h2>
+      <div class="ln"><span>Café Bir Rami</span><span>40 DH</span></div>
+      <div class="ln"><span>Épicerie Souss</span><span>35 DH</span></div>
+      <div class="ln"><span>Prix chez les commerçants</span><span>205 DH</span></div>
+      <div class="ln sv"><span>Tu économises</span><span>130 DH</span></div>
+      <div class="tot"><span>Total</span><b>75<small>DH</small></b></div>
+      <a class="confirm" href="Cart.dc.html"><span class="bi" aria-hidden="true"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg></span>Confirmer les 2 réservations</a>
+      <ul class="ok">
+        <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#1d6a3f" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>Le montant est confirmé avant validation.</li>
+        <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#1d6a3f" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>Ton QR code apparaît dans « Mes réservations ».</li>
+        <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#1d6a3f" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>Un panier n'est à toi qu'une fois confirmé : il en reste 1 chez Épicerie Souss.</li>
+      </ul>
+    </aside>
+  </div>
+</main>
+</div>
+</x-dc>
+
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1500}}'>
+class Component extends DCLogic {
+  renderVals() {
+    return {};
+  }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,11 @@
+.section { max-width: 1480px; margin: 26px auto 0; padding: 0 32px; }
+.head { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; margin-bottom: 16px; }
+.kicker { display: inline-flex; align-items: center; gap: 10px; margin: 0 0 6px; color: #c2301c; font-size: 14px; font-weight: 900; }
+.kicker::before { content: ""; width: 26px; height: 3px; border-radius: 3px; background: currentColor; }
+.head h2 { margin: 0; color: #073324; font-size: 30px; line-height: 1.1; font-weight: 1000; letter-spacing: -.035em; }
+.hint { margin: 0; color: #50665a; font-size: 14.5px; font-weight: 800; }
+@media (max-width: 760px) {
+  .section { margin-top: 18px; padding: 0 14px; }
+  .head { align-items: flex-start; flex-direction: column; gap: 4px; margin-bottom: 12px; }
+  .head h2 { font-size: 24px; }
+}

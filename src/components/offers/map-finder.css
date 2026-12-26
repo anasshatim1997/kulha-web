@@ -1,0 +1,50 @@
+/* Map page in the /offers language: cream, forest, amber pills, photo cards. */
+.kulha-map-page-shell .km { --km-cream:#fcf4e7; --km-ink:#073324; --km-yellow:#fdbe2e; }
+.kulha-map-page-shell .km-topbar { padding:14px 24px; gap:14px; }
+.kulha-map-page-shell .km-round { width:48px; height:48px; }
+.kulha-map-page-shell .km-search { height:52px; }
+.kulha-map-page-shell .km-body { grid-template-columns:clamp(380px,32%,460px) minmax(0,1fr); }
+.kulha-map-page-shell .km-sidebar { background:#fcf4e7; }
+.kulha-map-page-shell .km-sidebar__head h2 { font-size:24px; font-weight:1000; }
+.kulha-map-page-shell .km-list { gap:12px; }
+.km-deal { position:relative; flex:none; overflow:hidden; border:2px solid #e8dfcd; border-radius:22px; background:#fffdf8; color:#073324; transition:translate .18s,box-shadow .18s; }
+.km-deal:hover { translate:0 -2px; box-shadow:0 16px 28px -18px rgb(7 51 36/45%); }
+.km-deal.is-selected { border-color:#073324; }
+.km-deal.is-top { border-color:#fdbe2e; }
+.km .km-deal__hit { display:grid; grid-template-columns:128px minmax(0,1fr); width:100%; min-height:164px; padding:0; border:0; background:none; color:inherit; text-align:start; cursor:pointer; }
+.km-deal__hit:focus-visible { outline:3px solid #073324; outline-offset:-5px; }
+.km .km-deal__photo { display:block; width:auto; height:auto; border-radius:0; background-position:center; background-size:cover; }
+.km-deal__photo b { display:inline-grid; place-items:center; width:46px; height:46px; margin:8px; border-radius:50%; background:#fdbe2e; color:#073324; font-size:13px; }
+.km-deal__body { display:flex; flex-direction:column; gap:3px; min-width:0; padding:12px 14px; }
+.km-deal__body strong,.km-deal__body small { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.km-deal__body strong { font-size:16px; font-weight:1000; }
+.km-deal__body small { color:#50665a; font-size:12.5px; font-weight:700; }
+.km-deal__body i { align-self:start; padding:2px 9px; border-radius:99px; background:#fdbe2e; font-size:11px; font-style:normal; font-weight:900; }
+.km-deal__body em { margin-top:auto; font-size:20px; font-style:normal; font-weight:1000; }
+.km-deal__actions { position:absolute; inset-block-end:10px; inset-inline-end:10px; display:flex; gap:8px; }
+.km .km-deal__go { display:grid; place-items:center; width:40px; height:40px; border:1px solid #e8dfcd; border-radius:50%; background:#fffdf8; color:#073324; cursor:pointer; }
+.km-finder { position:absolute; inset-block-start:12px; inset-inline:12px 64px; z-index:5; display:grid; gap:8px; pointer-events:none; }
+.km-finder>div { display:flex; gap:8px; justify-self:start; max-width:100%; overflow-x:auto; padding:3px; scrollbar-width:none; pointer-events:auto; }
+.km .km-finder button { flex:none; min-height:40px; padding:0 15px; border:1px solid #e8dfcd; border-radius:99px; background:#fffdf8; color:#073324; font-size:13px; font-weight:900; box-shadow:0 8px 18px -10px rgb(7 51 36/50%); cursor:pointer; }
+.km .km-finder button[aria-pressed="true"] { background:#073324; color:#fcf4e7; }
+.km .km-finder button.is-lens[aria-pressed="true"] { border-color:#cf940c; background:#fdbe2e; color:#073324; }
+.kulha-map-page-shell .km .km-notices { inset-block-start:172px; }
+.kulha-map-page-shell .km-pin.is-selected .km-pin__avatar { background:#fdbe2e; color:#073324; animation:km-pulse 1.5s ease-out infinite; }
+@keyframes km-pulse { from { box-shadow:0 0 0 0 rgb(253 190 46/85%); } to { box-shadow:0 0 0 20px rgb(253 190 46/0%); } }
+.kulha-map-page-shell .km-row--skeleton { min-height:164px; border-radius:22px; }
+/* Phone: full-screen map with a swipeable strip of baskets over it. */
+@media (max-width:760px) {
+  .kulha-map-page-shell .km-body.is-map-view { position:relative; }
+  .kulha-map-page-shell .km .km-body.is-map-view .km-sidebar { position:absolute; inset:auto 0 0; z-index:6; display:flex; height:auto; padding:0; background:none; }
+  .kulha-map-page-shell .km .km-body.is-map-view.has-route .km-sidebar,.kulha-map-page-shell .km-body.is-map-view .km-sidebar__head,.kulha-map-page-shell .km-body.is-map-view .km-card:not(.km-route) { display:none; }
+  .kulha-map-page-shell .km .km-body.is-map-view .km-list { display:flex; overflow-x:auto; margin:0; padding:8px 12px 14px; scroll-snap-type:x mandatory; }
+  .kulha-map-page-shell .km-body.is-map-view .km-list>* { flex:0 0 88%; scroll-snap-align:center; }
+  .kulha-map-page-shell .km .km-body.is-map-view:not(.has-route) .km-locate { inset-block-end:196px; }
+}
+@media (prefers-reduced-motion:reduce) { .km-deal,.kulha-map-page-shell .km-pin.is-selected .km-pin__avatar { transition:none; animation:none; } }
+
+.km-pin__price { position:absolute; top:calc(100% - 5px); left:50%; translate:-50% 0; z-index:3; padding:2px 8px; border-radius:99px; background:#073324; color:#fdbe2e; font:900 11px/1.4 var(--font-nunito),sans-serif; white-space:nowrap; box-shadow:0 2px 8px rgb(7 51 36/35%); }
+.km-pin.is-selected .km-pin__price { background:#fdbe2e; color:#073324; }
+.km-budget { display:flex; align-items:center; gap:10px; justify-self:start; max-width:100%; padding:8px 16px; border:1px solid #e8dfcd; border-radius:99px; background:#fffdf8; color:#073324; font-size:13px; font-weight:900; box-shadow:0 8px 18px -10px rgb(7 51 36/50%); pointer-events:auto; }
+.km-budget input { width:140px; min-width:0; accent-color:#073324; }
+.km-budget b { min-width:86px; }
