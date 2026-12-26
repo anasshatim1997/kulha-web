@@ -1,0 +1,30 @@
+.section { background: var(--kl-cream); }
+.grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; margin: clamp(32px, 5vw, 56px) 0 0; padding: 0; list-style: none; }
+.cell { height: 100%; }
+.tile {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  overflow: hidden;
+  border-radius: 22px;
+  background: var(--kl-paper);
+  border: 2px solid var(--kl-line);
+  color: var(--kl-forest);
+  text-decoration: none;
+  transition: transform .35s var(--kl-ease), border-color .25s, box-shadow .35s;
+}
+.tile:hover { transform: translateY(-6px); border-color: var(--kl-sun); box-shadow: 0 18px 36px rgb(7 51 36 / .14); }
+.tile:focus-visible { outline: 3px solid var(--kl-forest); outline-offset: 3px; }
+.art { display: block; width: 100%; height: auto; aspect-ratio: 16 / 10; object-fit: cover; transition: transform .6s var(--kl-ease); }
+.tile:hover .art { transform: scale(1.05); }
+.label { display: block; padding: 16px 18px 4px; font-size: clamp(18px, 1.8vw, 22px); font-weight: 1000; line-height: 1.15; letter-spacing: -.01em; }
+.cta { display: inline-flex; align-items: center; gap: 6px; padding: 0 18px 18px; font-size: 15px; font-weight: 900; color: var(--kl-tomato-text); }
+.cta b { font-weight: 900; }
+
+/* Image area opens from the centre when the tile is revealed. */
+:global([data-motion="on"]) .cell:not([data-in]) .art { clip-path: inset(0 50% 0 50%); }
+:global([data-motion="on"]) .cell .art { clip-path: inset(0 0 0 0); transition: clip-path .9s var(--kl-ease) calc(var(--delay) + 120ms), transform .6s var(--kl-ease); }
+
+@media (max-width: 900px) { .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (prefers-reduced-motion: reduce) { .tile, .art { transition: none; } .tile:hover { transform: none; } .tile:hover .art { transform: none; } }

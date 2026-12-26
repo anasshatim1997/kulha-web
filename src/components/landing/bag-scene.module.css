@@ -1,0 +1,88 @@
+/* Static (calm) layout first: this is what reduced-motion visitors and no-JS visitors get. */
+.scene { position: relative; background: var(--kl-forest); color: var(--kl-cream); }
+.stage { --p: 0; display: grid; gap: 28px; justify-items: center; padding: clamp(64px, 9vw, 110px) var(--kl-gutter); text-align: center; }
+.captions { display: grid; gap: 12px; order: 0; }
+.caption { margin: 0; max-width: 20ch; font-size: clamp(28px, 4.6vw, 64px); line-height: 1.02; font-weight: 1000; letter-spacing: -.03em; text-wrap: balance; }
+:global([dir="rtl"]) .caption { letter-spacing: 0; line-height: 1.3; }
+.bagWrap { order: 1; width: min(60vw, 340px); }
+.cards { order: 2; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; width: min(100%, 520px); margin: 0; padding: 0; list-style: none; }
+.card { overflow: hidden; border-radius: 16px; background: #fff; color: var(--kl-forest); box-shadow: 0 14px 30px rgb(0 0 0 / .25); }
+.card img { display: block; width: 100%; height: auto; aspect-ratio: 16 / 10; object-fit: cover; }
+.card span { display: block; padding: 9px 12px 11px; font-size: 15px; font-weight: 1000; line-height: 1.15; }
+.hint { display: none; }
+
+/* Pinned version: only when the landing root says JS is running and motion is welcome. */
+@media (min-width: 0px) {
+  :global([data-motion="on"]) .scene { height: 340vh; }
+  :global([data-motion="on"]) .stage {
+    position: sticky;
+    top: 0;
+    display: block;
+    height: 100vh;
+    height: 100svh;
+    padding: 0;
+    overflow: hidden;
+    /* Stays forest through the first two captions, then turns sun-yellow for "ready for you" (between 50% and 75% of the scroll). */
+    background: color-mix(in srgb, var(--kl-sun) clamp(0%, calc((var(--p) - .5) * 400%), 100%), var(--kl-forest));
+  }
+  :global([data-motion="on"]) .captions { position: absolute; inset: 11svh 0 auto; display: block; padding-inline: 20px; }
+  :global([data-motion="on"]) .caption {
+    position: absolute;
+    inset-inline: 0;
+    width: min(calc(100% - 40px), 22ch);
+    max-width: none;
+    margin-inline: auto;
+    opacity: 0;
+    transform: translateY(18px);
+    transition: opacity .5s var(--kl-ease), transform .7s var(--kl-ease);
+  }
+  :global([data-motion="on"]) .stage[data-step="0"] .caption[data-i="0"],
+  :global([data-motion="on"]) .stage[data-step="1"] .caption[data-i="1"],
+  :global([data-motion="on"]) .stage[data-step="2"] .caption[data-i="2"] { opacity: 1; transform: none; }
+  :global([data-motion="on"]) .stage[data-step="2"] .caption { color: var(--kl-forest); }
+
+  :global([data-motion="on"]) .bagWrap {
+    position: absolute;
+    left: 50%;
+    top: 60%;
+    width: min(62svh, 80vw, 520px);
+    transform: translate(-50%, -50%) rotate(calc((var(--p) - .5) * -7deg)) scale(calc(1 + .16 * var(--p)));
+    will-change: transform;
+  }
+  :global([data-motion="on"]) .cards { position: absolute; inset: 0; display: block; width: auto; }
+  :global([data-motion="on"]) .card {
+    position: absolute;
+    left: 50%;
+    top: 60%;
+    width: min(250px, 38vw);
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(.3);
+    transition: transform .9s cubic-bezier(.2, 1.15, .3, 1) calc(var(--i) * 90ms), opacity .5s calc(var(--i) * 90ms);
+  }
+  :global([data-motion="on"]) .stage:not([data-step="0"]) .card {
+    opacity: 1;
+    transform: translate(calc(-50% + var(--tx) * 1vmin * var(--k, 1)), calc(-50% + var(--ty) * 1svh)) rotate(var(--rot));
+  }
+  :global([data-motion="on"]) .stage[data-step="2"] .card { box-shadow: 0 18px 36px rgb(7 51 36 / .25); }
+  :global([data-motion="on"]) .hint {
+    position: absolute;
+    inset: auto 0 20px;
+    display: block;
+    margin: 0;
+    font-size: 14px;
+    font-weight: 900;
+    color: #cfe0d5;
+    opacity: calc(1 - var(--p) * 8);
+  }
+  :global([data-motion="on"]) .hint i { display: block; width: 2px; height: 34px; margin: 8px auto 0; background: linear-gradient(var(--kl-sun), transparent); }
+}
+
+@media (max-width: 700px) {
+  :global([data-motion="on"]) .stage { --k: .95; }
+  :global([data-motion="on"]) .card { width: 34vw; }
+  :global([data-motion="on"]) .card span { padding: 6px 8px 8px; font-size: 12px; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  :global([data-motion="on"]) .hint i { animation: drip 1.6s ease-in infinite; }
+}
+@keyframes drip { 0% { transform: scaleY(0); transform-origin: top; } 60% { transform: scaleY(1); transform-origin: top; } 100% { transform: scaleY(1); opacity: 0; } }

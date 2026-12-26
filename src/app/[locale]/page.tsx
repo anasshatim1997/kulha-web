@@ -1,7 +1,10 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { LandingPage } from "@/components/landing/LandingPage";
-import type { SiteLocale } from "@/lib/i18n/site-copy";
+import { siteCopy, type SiteLocale } from "@/lib/i18n/site-copy";
+import { LANDING_FAQ_COUNT } from "@/components/landing/FaqSection";
+
+export const revalidate = 60;
 
 const locales: SiteLocale[] = ["en", "ar"];
 export function generateStaticParams() { return locales.map((locale) => ({ locale })); }
@@ -18,5 +21,18 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
 export default async function LocalePage({ params }: { params: Promise<{ locale: string }> }) {
   const { locale } = await params;
   if (!locales.includes(locale as SiteLocale)) notFound();
-  return <LandingPage locale={locale as SiteLocale} />;
+  const current = locale as SiteLocale;
+  const faqSchema = {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    mainEntity: siteCopy[current].faq.items.slice(0, LANDING_FAQ_COUNT).map(([question, answer]) => ({
+      "@type": "Question",
+      name: question,
+      acceptedAnswer: { "@type": "Answer", text: answer },
+    })),
+  };
+  return <>
+    <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(faqSchema) }} />
+    <LandingPage locale={current} />
+  </>;
 }

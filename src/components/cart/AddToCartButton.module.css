@@ -1,0 +1,25 @@
+.btn{position:relative;z-index:2;flex:none;display:inline-flex;align-items:center;justify-content:center;gap:10px;height:48px;padding-block:0;padding-inline:6px 20px;border:0;border-radius:999px;background:#fdbe2e;color:#073324;font:inherit;font-size:15.5px;font-weight:1000;cursor:pointer;text-decoration:none;white-space:nowrap;box-shadow:0 3px 0 #cf940c,0 12px 20px -6px rgb(207 148 12 / 55%);transition:translate .18s cubic-bezier(.2,.75,.1,1),box-shadow .18s cubic-bezier(.2,.75,.1,1)}
+.btn:hover{translate:0 -2px;box-shadow:0 5px 0 #cf940c,0 16px 24px -6px rgb(207 148 12 / 60%)}
+.btn:active{translate:0 3px;box-shadow:0 0 0 #cf940c}
+.btn:focus-visible{outline:3px solid #073324;outline-offset:3px}
+.bi{display:grid;place-items:center;width:36px;height:36px;border-radius:50%;background:#073324;color:#fdbe2e;transition:rotate .3s cubic-bezier(.2,.75,.1,1),scale .3s cubic-bezier(.2,.75,.1,1)}
+.btn:hover .bi{rotate:-14deg;scale:1.08}
+.added{background:#073324;color:#fcf4e7;box-shadow:0 3px 0 #021a11,0 12px 20px -6px rgb(7 51 36 / 45%)}
+.added:hover{box-shadow:0 5px 0 #021a11,0 16px 24px -6px rgb(7 51 36 / 50%)}
+.added .bi{background:#fdbe2e;color:#073324}
+.detail{width:100%;height:62px;justify-content:flex-start;padding-inline:8px 24px;font-size:18px}
+.detail .bi{width:46px;height:46px}
+.round{width:46px;height:46px;padding:0}
+.round .bi{width:46px;height:46px}
+.msg{position:absolute;inline-size:1px;block-size:1px;overflow:hidden;clip-path:inset(50%)}
+.msg:not(:empty){position:static;inline-size:auto;block-size:auto;clip-path:none;margin-block-start:8px;font-size:13px;font-weight:800;color:#c2301c}
+/* Just added: the amber button turns green in place, the check draws itself and a ring leaves the button. */
+.fresh{animation:added-morph .62s cubic-bezier(.2,.9,.3,1.25) both}
+.fresh::after{content:"";position:absolute;inset:-3px;border:3px solid #fdbe2e;border-radius:inherit;pointer-events:none;animation:added-ring .7s ease-out both}
+.fresh .bi{animation:added-bubble .6s cubic-bezier(.2,.9,.3,1.4) both}
+.fresh .bi path{stroke-dasharray:24;stroke-dashoffset:24;animation:added-check .38s .16s ease-out forwards}
+@keyframes added-morph{0%{scale:.9;background-color:#fdbe2e;color:#073324}35%{scale:1.07}100%{scale:1;background-color:#073324;color:#fcf4e7}}
+@keyframes added-bubble{0%{scale:.3;background-color:#073324}45%{scale:1.18;background-color:#fdbe2e}100%{scale:1;background-color:#fdbe2e}}
+@keyframes added-check{to{stroke-dashoffset:0}}
+@keyframes added-ring{0%{opacity:.9;scale:.92}100%{opacity:0;scale:1.22}}
+@media (prefers-reduced-motion:reduce){.btn,.bi{transition:none}.fresh,.fresh::after,.fresh .bi,.fresh .bi path{animation:none}.fresh .bi path{stroke-dasharray:none}.fresh::after{display:none}}

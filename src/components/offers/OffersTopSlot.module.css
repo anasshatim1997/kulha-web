@@ -1,0 +1,145 @@
+/* The /offers top slot: one surface, either the pickup strip or the first-basket intro.
+   Colour tokens (--forest, --sun, --tomato, --line, --paper, --cream, --ink, --muted) come from .page in
+   OfferListPage.module.css; the fallbacks keep it correct on its own. Logical properties throughout, so RTL just works. */
+
+.root { margin-block: 16px 20px; }
+.root[data-fresh="true"] { animation: slotIn .34s cubic-bezier(.2, .7, .2, 1) both; }
+@keyframes slotIn { from { opacity: 0; transform: translateY(-6px); } to { opacity: 1; transform: none; } }
+
+/* ---------- First-basket intro ---------- */
+.intro {
+  position: relative; display: grid; align-items: center; gap: 12px 36px; min-height: 156px; padding-block: 20px; padding-inline: 28px 24px;
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr) auto;
+  grid-template-areas: "copy steps close" "actions steps close";
+  border-radius: 28px; background: var(--forest, #073324); color: var(--cream, #fcf4e7);
+}
+.copy { grid-area: copy; align-self: end; display: grid; gap: 10px; justify-items: start; min-width: 0; }
+.title { margin: 0; font-size: clamp(23px, 2.1vw, 30px); line-height: 1.08; font-weight: 1000; letter-spacing: -.035em; text-wrap: balance; }
+.sub { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; margin: 0; color: rgb(252 244 231 / .84); font-size: 15px; font-weight: 800; line-height: 1.35; }
+.chip { display: inline-flex; align-items: center; height: 26px; padding: 0 11px; border-radius: 99px; background: #d9341f; color: #fff; font-size: 13px; font-weight: 1000; white-space: nowrap; }
+
+.actions { grid-area: actions; align-self: start; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 18px; }
+.cta {
+  display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 0 22px; border-radius: 99px;
+  background: var(--sun, #fdbe2e); color: var(--forest, #073324); font-size: 15.5px; font-weight: 1000; text-decoration: none;
+  box-shadow: 0 3px 0 #d79f17; transition: transform .15s;
+}
+.cta:hover { transform: translateY(-1px); }
+.cta:active { transform: translateY(2px); box-shadow: 0 1px 0 #d79f17; }
+.how { color: var(--cream, #fcf4e7); font-size: 14.5px; font-weight: 900; text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 4px; text-decoration-color: rgb(252 244 231 / .45); }
+.how:hover { text-decoration-color: var(--sun, #fdbe2e); }
+
+.steps { grid-area: steps; align-self: center; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin: 0; padding: 0; list-style: none; }
+.step { display: grid; align-content: start; gap: 3px; padding: 12px; border-radius: 18px; background: rgb(252 244 231 / .08); }
+.stepIcon { display: grid; place-items: center; width: 34px; height: 34px; border-radius: 50%; background: var(--sun, #fdbe2e); color: var(--forest, #073324); }
+.stepTitle { margin: 6px 0 0; font-size: 15.5px; font-weight: 1000; line-height: 1.15; }
+.stepCaption { margin: 0; color: rgb(252 244 231 / .76); font-size: 12.5px; font-weight: 800; line-height: 1.3; }
+
+/* Variant B: the steps shrink to one quiet row so the saving leads. */
+.stepsCompact { grid-template-columns: repeat(3, auto); justify-content: start; gap: 8px; }
+.stepsCompact .step { display: flex; align-items: center; gap: 8px; padding-block: 7px; padding-inline: 7px 14px; border-radius: 99px; }
+.stepsCompact .stepIcon { width: 28px; height: 28px; }
+.stepsCompact .stepTitle { margin: 0; font-size: 14px; }
+.stepsCompact .stepCaption { display: none; }
+
+.close {
+  grid-area: close; align-self: start; position: relative; display: grid; place-items: center; width: 36px; height: 36px; margin-block-start: -6px; margin-inline-end: -8px;
+  border: 0; border-radius: 50%; background: rgb(252 244 231 / .1); color: var(--cream, #fcf4e7); cursor: pointer; transition: background .15s;
+}
+.close::after { content: ""; position: absolute; inset: -4px; }
+.close:hover { background: rgb(252 244 231 / .2); }
+
+.cta:focus-visible, .how:focus-visible, .close:focus-visible { outline: 3px solid var(--sun, #fdbe2e); outline-offset: 3px; }
+
+/* ---------- Pickup strip ---------- */
+.strip {
+  display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 12px 18px; padding: 12px 14px;
+  border: 2px solid var(--line, #e8dfcd); border-radius: 22px; background: var(--paper, #fffdf8); color: var(--ink, #123e2d);
+}
+.strip[data-phase="open"] { border-color: var(--forest, #073324); background: #f4f8ee; }
+.strip[data-phase="closing"] { border-color: #d9341f; background: #fff5f1; }
+.stripMain { display: flex; align-items: center; gap: 14px; min-width: 0; }
+.stripIcon { display: grid; place-items: center; width: 46px; height: 46px; flex: none; border-radius: 50%; background: var(--sun, #fdbe2e); color: var(--forest, #073324); }
+.strip[data-phase="closing"] .stripIcon { background: #d9341f; color: #fff; }
+.stripText { min-width: 0; }
+.stripTitle { margin: 0; color: var(--forest, #073324); font-size: 16.5px; font-weight: 1000; line-height: 1.2; letter-spacing: -.01em; }
+.strip[data-phase="closing"] .stripTitle { color: #b3260f; }
+.stripTime { font-variant-numeric: tabular-nums; }
+.stripMeta { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 12px; margin: 3px 0 0; color: var(--muted, #50665a); font-size: 14px; font-weight: 800; line-height: 1.3; }
+.stripShop { min-width: 0; max-width: 100%; overflow: hidden; color: var(--ink, #123e2d); font-weight: 900; text-overflow: ellipsis; white-space: nowrap; }
+.stripMore { color: var(--forest, #073324); font-weight: 900; text-decoration: underline; text-underline-offset: 3px; }
+
+.stripActions { display: flex; align-items: center; gap: 8px; }
+.btnPrimary, .btnGhost {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 46px; padding: 0 18px; border-radius: 99px;
+  font: inherit; font-size: 15px; font-weight: 1000; text-decoration: none; white-space: nowrap; cursor: pointer; transition: transform .15s;
+}
+.btnPrimary { border: 0; background: var(--sun, #fdbe2e); color: var(--forest, #073324); box-shadow: 0 3px 0 #d79f17; }
+.btnPrimary:hover, .btnGhost:hover { transform: translateY(-1px); }
+.btnPrimary:active { transform: translateY(2px); box-shadow: 0 1px 0 #d79f17; }
+.btnGhost { border: 2px solid var(--line, #e8dfcd); background: #fff; color: var(--forest, #073324); }
+.btnGhost:hover { border-color: var(--forest, #073324); }
+.btnPrimary:focus-visible, .btnGhost:focus-visible, .stripMore:focus-visible, .codeLink:focus-visible { outline: 3px solid var(--forest, #073324); outline-offset: 3px; }
+
+.codePanel {
+  grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; gap: 14px 22px; padding: 16px 20px; border-radius: 16px;
+  background: var(--forest, #073324); color: var(--cream, #fcf4e7); animation: codeIn .22s ease-out both;
+}
+@keyframes codeIn { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: none; } }
+.qr { width: 104px; height: 104px; flex: none; padding: 6px; border-radius: 12px; background: #fff; }
+.qr svg { display: block; width: 100%; height: 100%; }
+.codeBody { display: grid; gap: 2px; min-width: 0; }
+.codeLabel { margin: 0; color: rgb(252 244 231 / .8); font-size: 13.5px; font-weight: 800; }
+.code { margin: 0; font-size: clamp(28px, 5vw, 38px); font-weight: 1000; letter-spacing: .2em; font-variant-numeric: tabular-nums; line-height: 1.1; overflow-wrap: anywhere; }
+.codeHint { margin: 0; color: rgb(252 244 231 / .8); font-size: 13.5px; font-weight: 800; }
+.codeLink { margin-inline-start: auto; color: var(--cream, #fcf4e7); font-size: 14.5px; font-weight: 900; text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 4px; }
+.codePanel .codeLink:focus-visible { outline-color: var(--sun, #fdbe2e); }
+
+/* ---------- Skeletons (server-safe, same footprint as the real thing) ---------- */
+.skIntro { display: grid; align-content: center; gap: 12px; min-height: 156px; padding: 22px 28px; border-radius: 28px; background: var(--forest, #073324); }
+.skStrip { display: flex; align-items: center; gap: 14px; height: 74px; padding: 12px 14px; border: 2px solid var(--line, #e8dfcd); border-radius: 22px; background: var(--paper, #fffdf8); }
+.skLine { display: block; border-radius: 99px; background-size: 220% 100%; animation: shimmer 1.4s ease-in-out infinite; }
+.skLine[data-tone="dark"] { background-image: linear-gradient(100deg, rgb(252 244 231 / .14) 30%, rgb(252 244 231 / .26) 50%, rgb(252 244 231 / .14) 70%); }
+.skLine[data-tone="light"] { background-image: linear-gradient(100deg, #efe6d3 30%, #f9f2e4 50%, #efe6d3 70%); }
+.skTitle { width: min(420px, 70%); height: 28px; }
+.skText { width: min(300px, 55%); height: 14px; }
+.skButton { width: 160px; height: 44px; }
+.skDot { width: 46px; height: 46px; flex: none; border-radius: 50%; }
+.skStripText { display: grid; flex: 1; gap: 8px; min-width: 0; }
+@keyframes shimmer { from { background-position: 100% 0; } to { background-position: -120% 0; } }
+
+/* ---------- Phones ---------- */
+@media (max-width: 760px) {
+  .root { margin-block: 10px 12px; }
+  .intro {
+    grid-template-columns: minmax(0, 1fr); grid-template-areas: "copy" "steps" "actions"; gap: 14px; min-height: 0; padding: 18px 16px 16px; border-radius: 22px;
+  }
+  .copy { padding-inline-end: 34px; }
+  .title { font-size: 22px; }
+  .sub { font-size: 14px; }
+  .close { position: absolute; inset-block-start: 10px; inset-inline-end: 10px; margin: 0; }
+  .steps { gap: 8px; }
+  .step { justify-items: center; padding: 10px 6px; text-align: center; }
+  .stepCaption { display: none; }
+  .stepTitle { margin: 4px 0 0; font-size: 13.5px; }
+  .stepsCompact { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .stepsCompact .step { justify-content: center; gap: 6px; padding-inline: 6px; }
+  .stepsCompact .stepTitle { font-size: 13px; }
+  .stepsCompact .stepIcon { display: none; }
+  .actions { flex-direction: column; align-items: stretch; gap: 10px; }
+  .cta { width: 100%; }
+  .how { text-align: center; }
+  .skIntro { min-height: 214px; padding: 18px 16px; border-radius: 22px; }
+
+  .strip { grid-template-columns: minmax(0, 1fr); gap: 10px; padding: 12px; border-radius: 20px; }
+  .stripActions { display: grid; grid-template-columns: 1fr 1fr; }
+  .btnPrimary, .btnGhost { padding-inline: 10px; }
+  .codePanel { padding: 14px; }
+  .codeLink { margin-inline-start: 0; }
+  .skStrip { height: 118px; border-radius: 20px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .root[data-fresh="true"], .codePanel, .skLine { animation: none; }
+  .cta, .btnPrimary, .btnGhost, .close { transition: none; }
+}

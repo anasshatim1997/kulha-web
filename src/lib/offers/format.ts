@@ -1,13 +1,13 @@
+import { casablancaTimeZone } from "@/lib/time/casablanca";
 import type { SiteLocale } from "@/lib/i18n/site-copy";
 
 const localeTag: Record<SiteLocale, string> = { fr: "fr-MA", en: "en-MA", ar: "ar-MA" };
-const casablancaZone = "Africa/Casablanca";
 
 type ZonedParts = { year: number; month: number; day: number; hour: number; minute: number; second: number };
 
 function getZonedParts(date: Date): ZonedParts {
   const values = new Intl.DateTimeFormat("en-GB", {
-    timeZone: casablancaZone, year: "numeric", month: "2-digit", day: "2-digit",
+    timeZone: casablancaTimeZone(date), year: "numeric", month: "2-digit", day: "2-digit",
     hour: "2-digit", minute: "2-digit", second: "2-digit", hourCycle: "h23",
   }).formatToParts(date);
   const parts = Object.fromEntries(values.map((part) => [part.type, part.value]));
@@ -72,7 +72,7 @@ export function formatMad(priceMinor: number, locale: SiteLocale): string {
 export function formatPickupDate(value: string, locale: SiteLocale): string {
   const date = parsePickupInstant(value);
   return new Intl.DateTimeFormat(localeTag[locale], {
-    timeZone: casablancaZone, weekday: "long", day: "numeric", month: "long", year: "numeric",
+    timeZone: casablancaTimeZone(date), weekday: "long", day: "numeric", month: "long", year: "numeric",
   }).format(date);
 }
 
@@ -82,12 +82,12 @@ export function formatPickupWindow(start: string, end: string, locale: SiteLocal
   if (endDate < startDate) throw new RangeError("Pickup window must contain valid increasing instants");
 
   const time = (date: Date) => new Intl.DateTimeFormat(localeTag[locale], {
-    timeZone: casablancaZone, hour: "2-digit", minute: "2-digit", hourCycle: "h23",
+    timeZone: casablancaTimeZone(date), hour: "2-digit", minute: "2-digit", hourCycle: "h23",
   }).format(date);
   // Absolute date labels are intentional: relative "today/tomorrow" text based on Date.now()
   // can differ between SSR and hydration around midnight.
   const day = new Intl.DateTimeFormat(localeTag[locale], {
-    timeZone: casablancaZone, day: "numeric", month: "short",
+    timeZone: casablancaTimeZone(startDate), day: "numeric", month: "short",
   }).format(startDate);
   return `${day} · ${time(startDate)}–${time(endDate)}`;
 }

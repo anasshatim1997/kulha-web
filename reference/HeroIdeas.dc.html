@@ -1,0 +1,277 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Kulha! Idées de bannière</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@500..1000&display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#fcf4e7}
+.k{--forest:#073324;--forest2:#0d4531;--cream:#fcf4e7;--paper:#fffdf8;--sun:#fdbe2e;--tomato:#ee3f29;--tomatoText:#c2301c;--ink:#123e2d;--muted:#50665a;--line:#e8dfcd;--ease:cubic-bezier(.2,.75,.1,1);font-family:Nunito,ui-rounded,system-ui,sans-serif;font-weight:700;color:var(--ink);background:var(--cream);overflow-x:clip;padding:48px 0 70px}
+.k *{box-sizing:border-box}
+:where(.k) button{font:inherit;cursor:pointer}
+:where(.k) a{color:inherit;text-decoration:none}
+.k :focus-visible{outline:3px solid var(--sun);outline-offset:3px}
+.wrap{max-width:1240px;margin:0 auto;padding:0 32px}
+.intro h1{margin:0;font-size:44px;line-height:1.02;font-weight:1000;letter-spacing:-.04em;color:var(--forest)}
+.intro p{margin:10px 0 0;max-width:760px;font-size:17px;line-height:1.5;font-weight:700;color:var(--muted)}
+.blk{margin-top:44px}
+.cap{display:grid;grid-template-columns:48px minmax(0,1fr) auto;gap:16px;align-items:center;margin-bottom:14px}
+.tag{display:grid;place-items:center;width:48px;height:48px;border-radius:16px;background:var(--forest);color:var(--sun);font-size:22px;font-weight:1000}
+.cap h2{margin:0;font-size:26px;line-height:1.1;font-weight:1000;letter-spacing:-.03em;color:var(--forest)}
+.cap p{margin:3px 0 0;font-size:15px;font-weight:700;color:var(--muted)}
+.real{max-width:340px;padding:9px 14px;border-radius:14px;background:#e3f1d6;color:#1d5a37;font-size:13px;line-height:1.35;font-weight:900}
+.top{display:flex;gap:16px;align-items:stretch}
+.tkt2{position:relative;flex:none;width:350px;height:140px;padding:13px 22px 14px;border-radius:28px;background:var(--sun);color:var(--forest);display:flex;flex-direction:column;justify-content:space-between}
+.tkt2::before,.tkt2::after{content:"";position:absolute;top:50%;width:20px;height:20px;margin-top:-10px;border-radius:50%;background:var(--cream)}
+.tkt2::before{left:-10px}
+.tkt2::after{right:-10px}
+.tkt2 .lab{font-size:11.5px;font-weight:900;letter-spacing:.12em;text-transform:uppercase}
+.tkt2 .nm{font-size:22px;line-height:1.1;font-weight:1000;letter-spacing:-.02em}
+.tkt2 .inf{font-size:14px;font-weight:800}
+.tkt2 .go{height:40px;border-radius:99px;background:var(--forest);color:var(--cream);display:flex;align-items:center;justify-content:center;gap:8px;font-weight:900;font-size:14.5px}
+
+.ad{position:relative;flex:1;min-width:0;height:140px;border-radius:28px;overflow:hidden;color:var(--cream);isolation:isolate;display:flex;align-items:center}
+.kk2{display:inline-flex;align-items:center;gap:8px;font-size:13.5px;font-weight:900}
+.dot{width:9px;height:9px;border-radius:50%;background:var(--sun);flex:none}
+.dot.hot{background:var(--tomatoText)}
+.t{margin:0;font-size:32px;line-height:1.05;font-weight:1000;letter-spacing:-.035em}
+.s{margin:0;font-size:14.5px;font-weight:700}
+.spk{position:absolute;color:var(--sun);width:14px;height:14px;z-index:1}
+.cta{position:relative;overflow:hidden;flex:none;display:flex;align-items:center;justify-content:center;gap:8px;height:48px;padding:0 20px;border-radius:99px;font-weight:1000;font-size:15px;background:var(--sun);color:var(--forest)}
+.cta.round{width:52px;height:52px;padding:0;border-radius:50%}
+.cta::after{content:"";position:absolute;top:0;bottom:0;left:-60%;width:40%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.55),transparent);transform:skewX(-18deg)}
+
+/* A: hour by hour */
+.A{padding:0 22px 0 30px;gap:20px;background:radial-gradient(circle at 100% 0,rgba(253,190,46,.2) 0,transparent 45%),linear-gradient(100deg,#073324 0,#0d4531 62%,#0a3a2a 100%)}
+.A .tx{flex:none;width:230px;display:grid;gap:7px}
+.A .t em{font-style:normal;color:var(--sun)}
+.chart{flex:1;min-width:0;display:flex;align-items:flex-end;justify-content:space-between;gap:8px;height:112px;padding-top:6px}
+.col{position:relative;flex:1;display:grid;grid-template-rows:1fr auto auto;justify-items:center;align-items:end;height:100%;gap:4px;border-radius:14px}
+.col .n{font-size:14px;font-weight:1000;color:var(--cream);opacity:.9}
+.col .bar{width:100%;max-width:46px;height:var(--h);border-radius:12px 12px 6px 6px;background:rgba(252,244,231,.32);transform-origin:50% 100%;transition:background .2s,translate .25s var(--ease)}
+.col:hover .bar{translate:0 -4px;background:var(--sun)}
+.col .h{display:flex;align-items:center;gap:5px;height:22px;padding:0 9px;border-radius:99px;font-size:12.5px;font-weight:900;color:rgba(252,244,231,.85)}
+.col.now .bar{background:rgba(252,244,231,.7)}
+.col.now .h{background:var(--tomatoText);color:#fff}
+.col.now .h i{width:6px;height:6px;border-radius:50%;background:#fff}
+.col.peak .bar{background:var(--sun)}
+.col.peak .n{color:var(--sun)}
+.col.peak .h{background:var(--sun);color:var(--forest)}
+.peaklab{position:absolute;top:-4px;left:50%;translate:-50% -100%;white-space:nowrap}
+
+/* B: nearest */
+.B{padding:0;background:var(--paper);color:var(--forest);border:2px solid var(--line)}
+.B .l{flex:none;width:430px;padding:0 24px 0 28px;display:grid;gap:7px;align-content:center;height:100%;background:var(--forest);color:var(--cream)}
+.B .t{font-size:30px}
+.B .walk{display:flex;align-items:center;gap:8px;font-size:15px;font-weight:900}
+.B .walk b{color:var(--sun)}
+.B .row2{display:flex;align-items:center;gap:12px}
+.B .row2 s{position:relative;font-size:17px;font-weight:800;text-decoration:none;color:#b9c8bd}
+.B .row2 s::after{content:"";position:absolute;left:-2px;right:-2px;top:54%;height:2px;background:var(--tomato)}
+.B .row2 .now{font-size:30px;line-height:1;font-weight:1000;letter-spacing:-.03em;color:var(--sun)}
+.B .row2 .now small{font-size:14px;margin-inline-start:2px}
+.pillh{display:inline-flex;align-items:center;gap:6px;height:24px;padding:0 10px;border-radius:99px;background:rgba(238,63,41,.2);color:#ffb3a6;font-size:12px;font-weight:1000}
+.B .r{position:relative;flex:1;height:100%;min-width:0}
+.B svg.map{position:absolute;inset:0;width:100%;height:100%}
+.B .r .cta{position:absolute;right:16px;bottom:14px;background:var(--forest);color:var(--cream);height:44px;font-size:14px}
+.dash{stroke-dasharray:3 10}
+.walker{offset-path:path("M70 100 Q130 96 176 70 T290 40");offset-rotate:0deg;offset-distance:0%}
+.ring{transform-box:fill-box;transform-origin:50% 50%}
+
+/* C: dock + ticker */
+.C{flex-direction:column;align-items:stretch;justify-content:flex-start;background:radial-gradient(circle at 12% 0,rgba(253,190,46,.16) 0,transparent 42%),#0d4531}
+.C .main{flex:1;display:flex;align-items:center;gap:18px;padding:0 26px 0 30px;min-height:0}
+.C .tx{flex:none;width:250px;display:grid;gap:6px}
+.C .t{font-size:27px}
+.C .t em{font-style:normal;color:var(--sun)}
+.dock{flex:1;display:flex;justify-content:space-between;gap:6px}
+.tile{display:grid;justify-items:center;gap:5px;font-size:12px;font-weight:900;color:var(--cream)}
+.tile .c{position:relative;width:62px;height:62px;border-radius:50%;overflow:hidden;transition:scale .25s var(--ease)}
+.tile:hover .c{scale:1.14}
+.tile .c svg{display:block;width:100%;height:100%}
+.tile .c i{position:absolute;right:0;top:0;min-width:20px;height:20px;padding:0 5px;border-radius:99px;background:var(--tomatoText);color:#fff;font:900 11px/20px Nunito,sans-serif;font-style:normal;text-align:center}
+.tick{flex:none;height:34px;overflow:hidden;background:rgba(0,0,0,.28);display:flex;align-items:center}
+.tick .tr{display:flex;flex:none;gap:34px;padding-inline-end:34px;white-space:nowrap;font-size:13px;font-weight:900}
+.tick .tr span{display:flex;align-items:center;gap:8px}
+.tick .tr b{color:var(--sun)}
+.tick .tr em{font-style:normal;color:#ffb3a6}
+.tick .live{position:relative;z-index:2;flex:none;display:flex;align-items:center;gap:7px;height:100%;padding:0 14px 0 20px;background:var(--tomatoText);color:#fff;font-size:12px;font-weight:1000;letter-spacing:.08em}
+.tick .live i{width:7px;height:7px;border-radius:50%;background:#fff}
+.tick .belt{display:flex;flex:none}
+
+@keyframes grow{from{scale:1 0}to{scale:1 1}}
+@keyframes pulse{0%{scale:.5;opacity:.7}100%{scale:2.4;opacity:0}}
+@keyframes march{to{stroke-dashoffset:-26}}
+@keyframes walk{from{offset-distance:0%}to{offset-distance:100%}}
+@keyframes belt{from{translate:0 0}to{translate:-100% 0}}
+@keyframes bob{0%,100%{translate:0 0}50%{translate:0 -4px}}
+@keyframes twinkle{0%,100%{scale:.4;opacity:.2}50%{scale:1;opacity:1}}
+@keyframes shine{0%,55%{left:-60%}80%,100%{left:140%}}
+@keyframes blink{50%{opacity:.35}}
+@media (prefers-reduced-motion:no-preference){
+.col .bar{animation:grow .8s calc(var(--i)*.09s + .2s) var(--ease) both}
+.ring{animation:pulse 2s ease-out infinite}
+.ring.r2{animation-delay:1s}
+.dash{animation:march 1.1s linear infinite}
+.walker{animation:walk 5s ease-in-out infinite}
+.belt{animation:belt 26s linear infinite}
+.tile .c{animation:bob 3.2s calc(var(--i)*.35s) ease-in-out infinite}
+.spk{animation:twinkle 2.4s var(--dl,0s) ease-in-out infinite}
+.cta::after{animation:shine 3.4s 1.2s ease-in-out infinite}
+.live i{animation:blink 1.4s ease-in-out infinite}
+}
+</style>
+</helmet>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <defs>
+    <g id="a-bread"><g transform="rotate(24 235 82)"><rect x="222" y="24" width="26" height="116" rx="13" fill="#c97a2e"/><path d="M228 46l14-7M228 68l14-7M228 90l14-7M228 112l14-7" stroke="#efc07a" stroke-width="4" stroke-linecap="round"/></g><ellipse cx="176" cy="112" rx="60" ry="38" fill="#d58c3c"/><ellipse cx="164" cy="96" rx="38" ry="19" fill="#e6a455" opacity=".7"/><path d="M146 94q8-10 17-2M168 86q8-10 17-2M188 96q8-10 17-2" stroke="#f3d09a" stroke-width="5" fill="none" stroke-linecap="round"/></g>
+    <g id="a-meal"><ellipse cx="190" cy="130" rx="68" ry="14" fill="#b5472f"/><path d="M130 126Q190 16 250 126Z" fill="#e0664a"/><path d="M146 102Q190 90 234 102" stroke="#fcf4e7" stroke-width="4" fill="none" stroke-linecap="round"/><circle cx="168" cy="116" r="3" fill="#fcf4e7"/><circle cx="190" cy="118" r="3" fill="#fcf4e7"/><circle cx="212" cy="116" r="3" fill="#fcf4e7"/><circle cx="190" cy="42" r="7" fill="#f2b84a"/><path d="M176 30q-7-9 0-17M204 30q-7-9 0-17" stroke="#fff" stroke-opacity=".85" stroke-width="3" fill="none" stroke-linecap="round"/></g>
+    <g id="a-grocery"><path d="M172 68c0-20 44-20 44 0" stroke="#a8742a" stroke-width="4" fill="none"/><path d="M166 70c-8-26 2-40 14-44 4 20 0 34-14 44Z" fill="#7ec34a"/><path d="M196 70c2-30 16-40 30-38 0 20-10 32-30 38Z" fill="#4f9a37"/><circle cx="238" cy="68" r="12" fill="#ee3f29"/><path d="M144 66h100l8 86q0 6-6 6h-104q-6 0-6-6z" fill="#e9b868"/><rect x="170" y="98" width="54" height="34" rx="8" fill="#fcf4e7"/><path d="M186 122c0-8 5-12 14-12 0 8-5 12-14 12Z" fill="#7ec34a"/></g>
+    <g id="a-produce"><circle cx="160" cy="108" r="36" fill="#ee3f29"/><ellipse cx="148" cy="94" rx="10" ry="6" fill="#fff" opacity=".35"/><path d="M160 72l-9 9 9-3 9 3-9-9Z" fill="#3f8a2e"/><circle cx="228" cy="120" r="30" fill="#f6a21e"/><ellipse cx="218" cy="108" rx="8" ry="5" fill="#fff" opacity=".35"/><path d="M228 90c0-8 6-12 14-12 0 8-6 12-14 12Z" fill="#4f9a37"/><path d="M196 62c8-10 22-12 30-6-6 10-20 14-30 6Z" fill="#7ec34a"/></g>
+    <g id="a-drink"><rect x="152" y="70" width="46" height="84" rx="14" fill="#f6a21e"/><rect x="165" y="44" width="20" height="30" rx="5" fill="#bfe0d3"/><rect x="163" y="36" width="24" height="11" rx="3" fill="#073324"/><rect x="158" y="96" width="34" height="30" rx="6" fill="#fcf4e7"/><circle cx="175" cy="111" r="7" fill="#f6a21e"/><path d="M214 80h44l-6 68q0 5-5 5h-22q-5 0-5-5z" fill="#fff" fill-opacity=".9"/><path d="M217 104h38l-3.5 44q0 4-4 4h-23q-4 0-4-4z" fill="#f6a21e"/><path d="M244 74l8-30" stroke="#ee3f29" stroke-width="4" stroke-linecap="round"/></g>
+  </defs>
+</svg>
+
+<div class="k" style="min-height:100%">
+<div class="wrap">
+
+  <div class="intro">
+    <h1>Trois idées pour la bannière</h1>
+    <p>Même hauteur (140px), même place à côté du ticket. Chaque idée repose sur une donnée réelle de Kulha!, pas sur une promesse de pub.</p>
+  </div>
+
+  <!-- ===== A ===== -->
+  <section class="blk" aria-labelledby="a-t">
+    <div class="cap">
+      <span class="tag" aria-hidden="true">A</span>
+      <div><h2 id="a-t">Ce soir, heure par heure</h2><p>Un mini graphique du soir : où sont les paniers selon l'heure de retrait. On clique une barre, la liste se filtre.</p></div>
+      <span class="real">Donnée réelle : nombre de paniers dont le créneau couvre chaque heure.</span>
+    </div>
+    <div class="top">
+      <section class="ad A" aria-label="Paniers de ce soir, heure par heure">
+        <svg class="spk" style="left:270px;top:16px;--dl:.2s" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2l2.2 7.8L22 12l-7.8 2.2L12 22l-2.2-7.8L2 12l7.8-2.2Z"/></svg>
+        <svg class="spk" style="left:360px;top:112px;--dl:1.3s;width:10px;height:10px" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2l2.2 7.8L22 12l-7.8 2.2L12 22l-2.2-7.8L2 12l7.8-2.2Z"/></svg>
+        <div class="tx">
+          <span class="kk2"><i class="dot"></i>Bonsoir Anass</span>
+          <p class="t"><em>17</em> paniers ce soir</p>
+          <p class="s">Choisis ton heure de retrait.</p>
+        </div>
+        <div class="chart" role="group" aria-label="Nombre de paniers par heure de retrait">
+          <a class="col" style="--h:9px;--i:0" href="HeroIdeas.dc.html" aria-label="17 heures, 2 paniers"><span class="n">2</span><span class="bar"></span><span class="h">17h</span></a>
+          <a class="col now" style="--h:23px;--i:1" href="HeroIdeas.dc.html" aria-label="18 heures, maintenant, 5 paniers"><span class="n">5</span><span class="bar"></span><span class="h"><i></i>18h</span></a>
+          <a class="col" style="--h:55px;--i:2" href="HeroIdeas.dc.html" aria-label="19 heures, 12 paniers"><span class="n">12</span><span class="bar"></span><span class="h">19h</span></a>
+          <a class="col peak" style="--h:64px;--i:3" href="HeroIdeas.dc.html" aria-label="20 heures, 14 paniers, le plus de choix"><span class="n">14</span><span class="bar"></span><span class="h">20h</span></a>
+          <a class="col" style="--h:41px;--i:4" href="HeroIdeas.dc.html" aria-label="21 heures, 9 paniers"><span class="n">9</span><span class="bar"></span><span class="h">21h</span></a>
+          <a class="col" style="--h:18px;--i:5" href="HeroIdeas.dc.html" aria-label="22 heures, 4 paniers"><span class="n">4</span><span class="bar"></span><span class="h">22h</span></a>
+          <a class="col" style="--h:6px;--i:6" href="HeroIdeas.dc.html" aria-label="23 heures, 1 panier"><span class="n">1</span><span class="bar"></span><span class="h">23h</span></a>
+        </div>
+        <a class="cta round" href="HeroIdeas.dc.html" aria-label="Voir les paniers de 20 heures"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+      </section>
+      <div class="tkt2" role="region" aria-label="Ta réservation à récupérer">
+        <span class="lab">Ta réservation à récupérer</span>
+        <span class="nm">Pâtisserie Mers Sultan</span>
+        <span class="inf">Aujourd'hui 19:00 – 20:30 · reste 1 h 12</span>
+        <a class="go" href="HeroIdeas.dc.html">Voir ma réservation<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== B ===== -->
+  <section class="blk" aria-labelledby="b-t">
+    <div class="cap">
+      <span class="tag" aria-hidden="true">B</span>
+      <div><h2 id="b-t">Le panier le plus près de toi</h2><p>Une carte vivante : ton point jaune, le commerce, un chemin qui bouge. La distance devient le déclencheur.</p></div>
+      <span class="real">Donnée réelle : distance et temps de marche depuis ta position.</span>
+    </div>
+    <div class="top">
+      <section class="ad B" aria-label="Le panier le plus près de toi">
+        <div class="l">
+          <span class="kk2"><i class="dot"></i>Le plus près de toi</span>
+          <p class="t">Boulangerie Anfa</p>
+          <p class="walk"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="13" cy="4.5" r="2"/><path d="m9 21 2-6-2-3 1-5 3-1 3 4h3M13 11l-3 1M12 15l4 2v4"/></svg><b>450 m</b> · 6 min à pied</p>
+          <div class="row2"><s>75 DH</s><span class="now">25<small>DH</small></span><span class="pillh">Il en reste 2</span></div>
+        </div>
+        <div class="r">
+          <svg class="map" viewBox="0 0 400 140" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+            <rect width="400" height="140" fill="#e9efdf"/>
+            <rect x="250" y="8" width="110" height="48" rx="12" fill="#cfe3b8"/>
+            <rect x="20" y="92" width="80" height="40" rx="10" fill="#dde8cf"/>
+            <g stroke="#fffdf8" stroke-linecap="round" fill="none"><path d="M-10 78H410" stroke-width="14"/><path d="M130 -10V150" stroke-width="12"/><path d="M250 -10V150" stroke-width="12"/><path d="M-10 26L410 120" stroke-width="8"/></g>
+            <path class="dash" d="M70 100 Q130 96 176 70 T290 40" stroke="#073324" stroke-width="4" stroke-linecap="round" fill="none"/>
+            <circle class="ring" cx="70" cy="100" r="12" fill="#fdbe2e"/><circle class="ring r2" cx="70" cy="100" r="12" fill="#fdbe2e"/>
+            <circle cx="70" cy="100" r="7" fill="#fdbe2e" stroke="#073324" stroke-width="3"/>
+            <circle class="walker" cx="0" cy="0" r="6" fill="#073324" stroke="#fdbe2e" stroke-width="3"/>
+            <path d="M290 66c-14-18-22-26-22-38a22 22 0 0 1 44 0c0 12-8 20-22 38Z" fill="#073324"/><circle cx="290" cy="28" r="8" fill="#fdbe2e"/>
+          </svg>
+          <a class="cta" href="HeroIdeas.dc.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Ajouter au panier</a>
+        </div>
+      </section>
+      <div class="tkt2" role="region" aria-label="Ta réservation à récupérer">
+        <span class="lab">Ta réservation à récupérer</span>
+        <span class="nm">Pâtisserie Mers Sultan</span>
+        <span class="inf">Aujourd'hui 19:00 – 20:30 · reste 1 h 12</span>
+        <a class="go" href="HeroIdeas.dc.html">Voir ma réservation<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== C ===== -->
+  <section class="blk" aria-labelledby="c-t">
+    <div class="cap">
+      <span class="tag" aria-hidden="true">C</span>
+      <div><h2 id="c-t">Tu as envie de quoi ce soir ?</h2><p>Les catégories deviennent la bannière : des pastilles qui flottent avec leur nombre de paniers, et un ruban live des retraits qui se terminent.</p></div>
+      <span class="real">Donnée réelle : paniers par catégorie, prix et temps restant.</span>
+    </div>
+    <div class="top">
+      <section class="ad C" aria-label="Catégories de paniers ce soir">
+        <div class="main">
+          <div class="tx">
+            <span class="kk2"><i class="dot"></i>17 paniers près de toi</span>
+            <p class="t">Tu as envie <em>de quoi</em> ce soir ?</p>
+          </div>
+          <div class="dock">
+            <a class="tile" style="--i:0" href="HeroIdeas.dc.html"><span class="c" style="background:#f6dfb5"><svg viewBox="110 14 156 156" aria-hidden="true"><use href="#a-bread"/></svg><i>5</i></span>Boulangerie</a>
+            <a class="tile" style="--i:1" href="HeroIdeas.dc.html"><span class="c" style="background:#f7d3c4"><svg viewBox="120 8 140 140" aria-hidden="true"><use href="#a-meal"/></svg><i>4</i></span>Plats</a>
+            <a class="tile" style="--i:2" href="HeroIdeas.dc.html"><span class="c" style="background:#dcebc6"><svg viewBox="130 20 140 140" aria-hidden="true"><use href="#a-grocery"/></svg><i>3</i></span>Épicerie</a>
+            <a class="tile" style="--i:3" href="HeroIdeas.dc.html"><span class="c" style="background:#e6f0c9"><svg viewBox="110 40 150 130" aria-hidden="true"><use href="#a-produce"/></svg><i>2</i></span>Fruits</a>
+            <a class="tile" style="--i:4" href="HeroIdeas.dc.html"><span class="c" style="background:#d6ebe3"><svg viewBox="130 20 140 150" aria-hidden="true"><use href="#a-drink"/></svg><i>2</i></span>Boissons</a>
+            <a class="tile" style="--i:5" href="HeroIdeas.dc.html"><span class="c" style="background:#073324;box-shadow:inset 0 0 0 3px #fdbe2e"><svg viewBox="0 0 160 200" aria-hidden="true"><g transform="translate(26 36) scale(.72)"><path d="M58 72C58 34 102 34 102 72" fill="none" stroke="#fdbe2e" stroke-width="6" stroke-linecap="round"/><path d="M22 66h116l10 122q1 8-7 8H19q-8 0-7-8L22 66Z" fill="#fcf4e7"/><rect x="38" y="104" width="84" height="62" rx="12" fill="#073324"/><text x="80" y="153" text-anchor="middle" font-family="Nunito,sans-serif" font-weight="1000" font-size="52" fill="#fdbe2e">?</text></g></svg><i>1</i></span>Surprise</a>
+          </div>
+        </div>
+        <div class="tick" aria-label="Retraits qui se terminent bientôt">
+          <span class="live"><i></i>BIENTÔT</span>
+          <div class="belt">
+            <div class="tr"><span>Épicerie Souss <b>35 DH</b> <em>52 min</em></span><span>Boulangerie Anfa <b>25 DH</b> <em>38 min</em></span><span>Café Bir Rami <b>40 DH</b> <em>1 h 05</em></span><span>Pâtisserie Al Baraka <b>30 DH</b> <em>1 h 20</em></span></div>
+            <div class="tr" aria-hidden="true"><span>Épicerie Souss <b>35 DH</b> <em>52 min</em></span><span>Boulangerie Anfa <b>25 DH</b> <em>38 min</em></span><span>Café Bir Rami <b>40 DH</b> <em>1 h 05</em></span><span>Pâtisserie Al Baraka <b>30 DH</b> <em>1 h 20</em></span></div>
+          </div>
+        </div>
+      </section>
+      <div class="tkt2" role="region" aria-label="Ta réservation à récupérer">
+        <span class="lab">Ta réservation à récupérer</span>
+        <span class="nm">Pâtisserie Mers Sultan</span>
+        <span class="inf">Aujourd'hui 19:00 – 20:30 · reste 1 h 12</span>
+        <a class="go" href="HeroIdeas.dc.html">Voir ma réservation<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+      </div>
+    </div>
+  </section>
+
+</div>
+</div>
+</x-dc>
+
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1020}}'>
+class Component extends DCLogic {
+  renderVals() {
+    return {};
+  }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,130 @@
+.customerHeader:global(.site-header-customer){position:sticky;inset-block-start:0;inset-block-end:auto;z-index:80;display:block;width:100%;height:auto;max-height:none;min-height:68px;overflow:visible;border-inline-end:0;background:#fffaf1;border-bottom:1px solid #d9e2d7;box-shadow:0 3px 12px rgb(17 48 34 / 6%);color:#153b2b;}
+.customerHeader:global(.site-header-customer) :global(.nav-shell){width:min(1480px,100%);min-height:78px;margin:0 auto;padding:8px 32px;display:flex;align-items:center;flex-wrap:nowrap;gap:clamp(12px,2vw,28px);}
+.customerHeader:global(.site-header-customer) :global(.brand-link){display:flex;flex:0 0 auto;align-items:center;min-width:max-content;text-decoration:none;}
+.customerHeader:global(.site-header-customer) :global(.brand-lockup){display:inline-flex;align-items:center;gap:8px;}
+.customerHeader:global(.site-header-customer) :global(.brand-word),.customerHeader:global(.site-header-customer) :global(.brand-word span){color:#173e2d;font-weight:900;letter-spacing:-.035em;}
+.customerHeader:global(.site-header-customer) :global(.brand-word){font-size:25px;}
+.customerHeader:global(.site-header-customer) :global(.brand-word span){color:#c44e30;}
+.customerHeader:global(.site-header-customer) :global(.workspace-nav){display:flex;flex:1 1 auto;align-items:center;justify-content:center;gap:6px;margin:0;min-width:0;overflow:visible;}
+.customerHeader:global(.site-header-customer) :global(.customer-nav-link){display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 13px;border-radius:10px;background:transparent;color:#244c37;text-decoration:none;font-size:14px;font-weight:750;white-space:nowrap;transition:background .16s ease,color .16s ease;}
+.customerHeader:global(.site-header-customer) :global(.customer-nav-link:hover){background:#edf2e9;color:#153b2b;}
+.customerHeader:global(.site-header-customer) :global(.customer-nav-link[aria-current="page"]){background:#1c543b;color:#fffdf7;box-shadow:inset 0 0 0 1px #174730;}
+.customerHeader:global(.site-header-customer) :global(.customer-nav-icon){display:inline-flex;align-items:center;color:inherit;}
+.customerHeader:global(.site-header-customer) :global(.workspace-actions){display:flex;flex:0 0 auto;align-items:center;gap:8px;margin-inline-start:0;}
+.customerHeader:global(.site-header-customer) :global(.customer-language-control select){min-width:54px;min-height:40px;padding:0 8px;border:1px solid #cad7ca;border-radius:9px;background:#fff;color:#183f2d;font:inherit;font-size:13px;font-weight:800;}
+.customerHeader:global(.site-header-customer) :global(.customer-notification-link){position:relative;display:inline-flex;width:44px;height:44px;flex:0 0 44px;align-items:center;justify-content:center;border:1px solid #cbd8cd;border-radius:11px;background:#fff;color:#183f2d;text-decoration:none;}
+.customerHeader:global(.site-header-customer) :global(.customer-notification-link:hover),.customerHeader:global(.site-header-customer) :global(.customer-notification-link[aria-current="page"]){border-color:#1c543b;background:#e9f1e7;}
+.customerHeader:global(.site-header-customer) :global(.customer-notification-count){position:absolute;inset-block-start:-5px;inset-inline-end:-5px;display:grid;min-width:19px;height:19px;padding:0 4px;place-items:center;border:2px solid #fffaf1;border-radius:999px;background:#9b3f2c;color:#fff;font-size:10px;font-weight:900;}
+.customerHeader:global(.site-header-customer) :global(.customer-profile-link){display:flex;min-width:0;max-width:none;min-height:44px;align-items:center;gap:8px;padding:4px 10px 4px 5px;border:1px solid #cad7ca;border-radius:11px;background:#fff;color:#183f2d;text-decoration:none;}
+.customerHeader:global(.site-header-customer) :global(.customer-profile-link:hover),.customerHeader:global(.site-header-customer) :global(.customer-profile-link[aria-current="page"]){border-color:#1c543b;background:#edf3e9;}
+.customerHeader:global(.site-header-customer) :global(.customer-profile-avatar){display:grid;width:32px;height:32px;flex:0 0 32px;place-items:center;border-radius:9px;background:#dcebdd;color:#174730;font-size:13px;font-weight:900;}
+.customerHeader:global(.site-header-customer) :global(.customer-profile-copy){display:flex;min-width:0;flex-direction:column;gap:1px;}
+.customerHeader:global(.site-header-customer) :global(.customer-profile-copy strong){max-width:200px;overflow:visible;color:#183f2d;font-size:13px;font-weight:850;text-overflow:clip;white-space:normal;overflow-wrap:anywhere;}
+.customerHeader:global(.site-header-customer) :global(.customer-profile-copy small){color:#5b7162;font-size:10px;font-weight:650;}
+.customerHeader:global(.site-header-customer) :global(a:focus-visible),.customerHeader:global(.site-header-customer) :global(button:focus-visible),.customerHeader:global(.site-header-customer) :global(select:focus-visible){outline:3px solid #b46b22;outline-offset:3px;}
+.customerHeader:global(.site-header-customer) :global(.customer-nav-link[aria-current="page"] .customer-nav-icon){color:#fffdf7;}
+@media(max-width:900px){.customerHeader:global(.site-header-customer) :global(.nav-shell){padding-inline:16px;gap:10px;}.customerHeader:global(.site-header-customer) :global(.workspace-nav){justify-content:flex-start;overflow-x:auto;scrollbar-width:thin;}.customerHeader:global(.site-header-customer) :global(.customer-nav-link){padding-inline:10px;font-size:12px;}}
+@media(max-width:680px){.customerHeader:global(.site-header-customer) :global(.nav-shell){display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"brand actions" "nav nav";gap:7px 10px;padding:8px 12px;}.customerHeader:global(.site-header-customer) :global(.brand-link){grid-area:brand;}.customerHeader:global(.site-header-customer) :global(.workspace-actions){grid-area:actions;gap:6px;}.customerHeader:global(.site-header-customer) :global(.workspace-nav){grid-area:nav;justify-content:stretch;gap:4px;overflow:visible;}.customerHeader:global(.site-header-customer) :global(.customer-nav-link){flex:1 1 0;min-width:0;min-height:44px;padding-inline:6px;font-size:11px;}.customerHeader:global(.site-header-customer) :global(.customer-nav-icon svg){width:15px;height:15px;}.customerHeader:global(.site-header-customer) :global(.brand-word){font-size:21px;}.customerHeader:global(.site-header-customer) :global(.brand-mark){width:36px;height:36px;}.customerHeader:global(.site-header-customer) :global(.customer-language-control select){min-width:48px;min-height:44px;}.customerHeader:global(.site-header-customer) :global(.customer-notification-link){width:44px;height:44px;flex-basis:44px;}.customerHeader:global(.site-header-customer) :global(.customer-profile-link){min-height:44px;padding-inline:5px;}.customerHeader:global(.site-header-customer) :global(.customer-profile-avatar){width:28px;height:28px;flex-basis:28px;}.customerHeader:global(.site-header-customer) :global(.customer-profile-copy){display:flex;}.customerHeader:global(.site-header-customer) :global(.customer-profile-copy strong){max-width:140px;white-space:normal;overflow-wrap:anywhere;}}
+
+@media(prefers-reduced-motion:reduce){.customerHeader:global(.site-header-customer) :global(*),.customerHeader:global(.site-header-customer) :global(*::before),.customerHeader:global(.site-header-customer) :global(*::after){transition:none;animation:none;scroll-behavior:auto;}}
+
+@media(max-width:680px){.customerHeader:global(.site-header-customer) :global(.customer-profile-copy){display:none;}.customerHeader:global(.site-header-customer) :global(.customer-profile-link){width:44px;padding-inline:0;justify-content:center;}}
+
+/* ---- design pass: pill navigation, same look as the approved design ---- */
+.customerHeader:global(.site-header-customer){background:rgba(252,244,231,.94);backdrop-filter:blur(14px);border-bottom:1px solid #e8dfcd;min-height:78px;}
+.customerHeader:global(.site-header-customer) :global(.customer-nav-link){min-height:46px;padding:0 18px;border-radius:99px;color:#123e2d;font-size:15px;font-weight:900;box-shadow:none;}
+.customerHeader:global(.site-header-customer) :global(.customer-nav-link:hover){background:#f3ebdb;color:#123e2d;}
+.customerHeader:global(.site-header-customer) :global(.customer-nav-link[aria-current="page"]){background:#073324;color:#fcf4e7;box-shadow:none;}
+.customerHeader:global(.site-header-customer) :global(.customer-nav-link[aria-current="page"] .customer-nav-icon){color:#fdbe2e;}
+.customerHeader:global(.site-header-customer) :global(.customer-language-control select){min-height:44px;padding:0 14px;border:2px solid #e8dfcd;border-radius:99px;background:#fffdf8;color:#073324;font-size:14px;font-weight:900;}
+.customerHeader:global(.site-header-customer) :global(.customer-notification-link){width:44px;height:44px;flex-basis:44px;border:2px solid #e8dfcd;border-radius:50%;background:#fffdf8;color:#073324;}
+.customerHeader:global(.site-header-customer) :global(.customer-notification-link:hover){border-color:#fdbe2e;background:#fffdf8;}
+.customerHeader:global(.site-header-customer) :global(.customer-profile-link){min-height:48px;gap:10px;padding:0 16px 0 5px;border:2px solid #e8dfcd;border-radius:99px;background:#fffdf8;}
+.customerHeader:global(.site-header-customer) :global(.customer-profile-link:hover){border-color:#fdbe2e;background:#fffdf8;}
+.customerHeader:global(.site-header-customer) :global(.customer-profile-avatar){width:36px;height:36px;flex-basis:36px;border-radius:50%;background:#fdbe2e;color:#073324;font-size:14px;font-weight:1000;}
+.customerHeader:global(.site-header-customer) :global(.customer-profile-copy strong){color:#073324;font-size:14px;font-weight:900;white-space:nowrap;}
+.customerHeader:global(.site-header-customer) :global(.customer-profile-copy small){color:#50665a;font-size:11.5px;font-weight:800;}
+@media(max-width:1100px) and (min-width:681px){
+  .customerHeader:global(.site-header-customer) :global(.workspace-nav){overflow:visible;justify-content:center;}
+  .customerHeader:global(.site-header-customer) :global(.customer-nav-link){width:46px;padding:0;}
+  .customerHeader:global(.site-header-customer) :global(.customer-nav-link > span:not(.customer-nav-icon)){position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;}
+  .customerHeader:global(.site-header-customer) :global(.customer-profile-copy){display:none;}
+  .customerHeader:global(.site-header-customer) :global(.customer-profile-link){padding:0 5px;}
+}
+@media(max-width:680px){
+  .customerHeader:global(.site-header-customer) :global(.workspace-nav){gap:6px;}
+  .customerHeader:global(.site-header-customer) :global(.customer-nav-link){min-height:44px;border-radius:99px;font-size:13px;background:#fffdf8;box-shadow:inset 0 0 0 2px #e8dfcd;}
+  .customerHeader:global(.site-header-customer) :global(.customer-nav-link[aria-current="page"]){background:#073324;box-shadow:none;}
+  .customerHeader:global(.site-header-customer) :global(.customer-profile-link){width:44px;min-height:44px;padding:0;justify-content:center;border-radius:50%;}
+  .customerHeader:global(.site-header-customer) :global(.customer-profile-avatar){width:36px;height:36px;flex-basis:36px;}
+  .customerHeader:global(.site-header-customer) :global(.customer-language-control select){min-height:44px;}
+}
+@media(max-width:680px){
+  .customerHeader:global(.site-header-customer) :global(.customer-nav-link){padding:0 8px;gap:5px;font-size:12px;min-width:0;}
+  .customerHeader:global(.site-header-customer) :global(.customer-nav-link > span:not(.customer-nav-icon)){min-width:0;overflow:hidden;text-overflow:ellipsis;}
+}
+@media(max-width:680px){
+  .customerHeader:global(.site-header-customer) :global(.customer-nav-link){flex:1 1 auto;padding:0 6px;gap:4px;}
+  .customerHeader:global(.site-header-customer) :global(.workspace-nav){gap:4px;}
+}
+
+/* Reservation badge on "Mes réservations": a count that follows people across pages. Static, never pulsing. */
+.navIcon{position:relative;}
+.navBadge{position:absolute;inset-block-start:-7px;inset-inline-end:-9px;display:grid;min-width:16px;height:16px;padding:0 4px;place-items:center;border-radius:99px;background:#073324;color:#fcf4e7;font-size:10px;font-weight:900;line-height:1;box-shadow:0 0 0 2px var(--badge-ring,#fffaf1);}
+.navBadge[data-tone="open"]{background:#fdbe2e;color:#073324;}
+.navBadge[data-tone="urgent"]{background:#d9341f;color:#fff;}
+.customerHeader:global(.site-header-customer) :global(.customer-nav-link[aria-current="page"]) .navBadge{--badge-ring:#073324;}
+.customerHeader:global(.site-header-customer) :global(.customer-nav-link[aria-current="page"]) .navBadge[data-tone="idle"]{background:#fcf4e7;color:#073324;}
+
+
+/* Visible confirmation when an item is added from any marketplace card or detail page. */
+.cartFeedback{position:relative;display:flex;align-items:center;isolation:isolate;}
+.cartFeedback[data-pulse="true"]::before{content:"";position:absolute;z-index:-1;inset:-5px;border:2px solid #fdbe2e;border-radius:999px;pointer-events:none;animation:cart-feedback-ring .82s ease-out both;}
+.cartFeedback[data-pulse="true"] :global(button),.cartFeedback[data-pulse="true"] :global(a),.cartFeedback[data-pulse="true"] :global([role="button"]){animation:cart-feedback-pop .72s cubic-bezier(.2,.75,.1,1) both;box-shadow:0 8px 24px rgb(7 51 36 / 20%),0 0 0 3px #fdbe2e;}
+.cartFeedback[data-pulse="true"] :global(svg){transform-origin:50% 70%;animation:cart-icon-hop .76s cubic-bezier(.2,.75,.1,1) both;}
+.cartAddedToast{position:absolute;z-index:15;inset-block-start:-15px;inset-inline-end:3px;display:inline-flex;align-items:center;justify-content:center;min-height:25px;padding:0 10px;border:2px solid #fffdf8;border-radius:999px;background:#c2301c;color:#fffdf8;font-size:11px;font-weight:1000;line-height:1;white-space:nowrap;box-shadow:0 5px 14px rgb(7 51 36 / 20%);pointer-events:none;animation:cart-added-toast .95s cubic-bezier(.2,.75,.1,1) both;}
+@keyframes cart-feedback-ring{0%{opacity:.9;transform:scale(.82)}100%{opacity:0;transform:scale(1.3)}}
+@keyframes cart-feedback-pop{0%,100%{transform:scale(1)}28%{transform:scale(1.09)}58%{transform:scale(.98)}}
+@keyframes cart-icon-hop{0%,100%{transform:translateY(0) rotate(0)}28%{transform:translateY(-6px) rotate(-9deg)}58%{transform:translateY(1px) rotate(5deg)}}
+@keyframes cart-added-toast{0%{opacity:0;transform:translateY(7px) scale(.85)}18%,75%{opacity:1;transform:translateY(0) scale(1)}100%{opacity:0;transform:translateY(-5px) scale(.96)}}
+@media(prefers-reduced-motion:reduce){.cartFeedback[data-pulse="true"]::before,.cartFeedback[data-pulse="true"] :global(button),.cartFeedback[data-pulse="true"] :global(a),.cartFeedback[data-pulse="true"] :global([role="button"]),.cartFeedback[data-pulse="true"] :global(svg),.cartAddedToast{animation:none}.cartFeedback[data-pulse="true"] :global(button),.cartFeedback[data-pulse="true"] :global(a),.cartFeedback[data-pulse="true"] :global([role="button"]){outline:3px solid #fdbe2e;outline-offset:3px;}}
+
+/* ==========================================================================
+   Curved capsule navigation
+   One rounded capsule floats on a soft cream band and follows the page while you scroll. On desktop the band is exactly 78px
+   high, so every `top: 78px` / `102px` / `110px` sticky offset of the marketplace (filters, summaries) still means "just under
+   the header". Rules below repeat `.customerHeader` to outrank the older rules above without forcing priority.
+   ========================================================================== */
+
+/* globals.css sets `html, body { overflow-y: auto }`. That turns <body> into a scroll container which never scrolls and silently
+   disables `position: sticky` for everything inside it, this header included (the landing page patches the same thing for its
+   pinned scenes). On the customer pages the viewport is the scroller again. */
+:global(html) :global(body):has(.customerHeader){overflow-x:clip;overflow-y:visible}
+
+.customerHeader.customerHeader:global(.site-header-customer){box-sizing:border-box;height:78px;min-height:78px;padding:7px clamp(12px,2.2vw,32px);background:rgb(252 244 231 / 80%);-webkit-backdrop-filter:blur(14px) saturate(1.3);backdrop-filter:blur(14px) saturate(1.3);border-bottom:0;box-shadow:none;transition:box-shadow .3s ease}
+.customerHeader[data-scrolled="true"].customerHeader:global(.site-header-customer){box-shadow:0 1px 0 rgb(232 223 205 / 75%)}
+.customerHeader.customerHeader:global(.site-header-customer) :global(.nav-shell){box-sizing:border-box;width:100%;max-width:1480px;height:64px;min-height:64px;margin:0 auto;padding-block:0;padding-inline:22px 8px;gap:clamp(10px,1.6vw,22px);border:1px solid rgb(232 223 205 / 95%);border-radius:999px;background:rgb(255 253 248 / 92%);box-shadow:inset 0 1px 0 rgb(255 255 255 / 80%),0 10px 26px -16px rgb(7 51 36 / 30%);transition:box-shadow .3s ease,border-color .3s ease,background-color .3s ease}
+.customerHeader[data-scrolled="true"].customerHeader:global(.site-header-customer) :global(.nav-shell){border-color:#dccfb3;background:rgb(255 253 248 / 97%);box-shadow:inset 0 1px 0 rgb(255 255 255 / 80%),0 18px 34px -16px rgb(7 51 36 / 45%)}
+
+/* The three destinations sit in one recessed track; the dark pill is a single element that glides between them. */
+.customerHeader.customerHeader:global(.site-header-customer) .customerNav{position:relative;flex:0 1 auto;margin-inline:auto;gap:2px;padding:4px;border-radius:999px;background:rgb(243 235 219 / 78%);box-shadow:inset 0 0 0 1px rgb(232 223 205 / 70%)}
+.customerHeader.customerHeader:global(.site-header-customer) .customerNav :global(.customer-nav-link){position:relative;z-index:1;min-height:44px;padding:0 18px;border-radius:999px;background:transparent;box-shadow:none;color:#123e2d;transition:color .25s ease .05s,background-color .2s ease}
+.customerHeader.customerHeader:global(.site-header-customer) .customerNav :global(.customer-nav-link:not([aria-current="page"]):hover){background:rgb(255 253 248 / 85%);color:#073324}
+.customerHeader.customerHeader:global(.site-header-customer) .customerNav :global(.customer-nav-link[aria-current="page"]){background:#073324;color:#fcf4e7;box-shadow:none}
+/* Once the glider is measured it paints the pill, so the active link steps aside. */
+.customerHeader.customerHeader:global(.site-header-customer) .customerNav:not([data-glider="off"]) :global(.customer-nav-link[aria-current="page"]){background:transparent}
+/* Physical `left` on purpose: the glider is placed from the measured offsetLeft, which is physical in both directions. */
+.glider{position:absolute;z-index:0;inset-block:4px;left:0;inline-size:var(--glide-w,0px);translate:var(--glide-x,0px) 0;border-radius:999px;background:#073324;box-shadow:0 6px 14px -6px rgb(7 51 36 / 55%);opacity:0;pointer-events:none}
+.customerNav:not([data-glider="off"]) .glider{opacity:1}
+.customerNav[data-glider="move"] .glider{transition:translate .55s cubic-bezier(.34,1.45,.5,1),inline-size .55s cubic-bezier(.34,1.45,.5,1)}
+
+@media(max-width:1100px) and (min-width:681px){
+  .customerHeader.customerHeader:global(.site-header-customer) .customerNav :global(.customer-nav-link){width:46px;padding:0}
+}
+@media(max-width:680px){
+  .customerHeader.customerHeader:global(.site-header-customer){height:auto;min-height:0;padding:5px 8px}
+  .customerHeader.customerHeader:global(.site-header-customer) :global(.nav-shell){height:auto;min-height:0;padding-block:6px;padding-inline:14px 8px;gap:5px 8px;border-radius:28px}
+  .customerHeader.customerHeader:global(.site-header-customer) .customerNav{width:100%;margin:0;gap:2px;padding:3px}
+  .customerHeader.customerHeader:global(.site-header-customer) .customerNav :global(.customer-nav-link){flex:1 1 auto;min-width:0;min-height:34px;padding:0 8px;gap:10px;justify-content:center;font-size:12.5px}
+  .glider{inset-block:3px}
+}

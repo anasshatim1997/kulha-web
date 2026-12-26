@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Kulha! Mon panier, mobile</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@500..1000&display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#fcf4e7}
+.m{--forest:#073324;--cream:#fcf4e7;--paper:#fffdf8;--sun:#fdbe2e;--tomatoText:#c2301c;--ink:#123e2d;--muted:#50665a;--line:#e8dfcd;--ease:cubic-bezier(.2,.75,.1,1);font-family:Nunito,ui-rounded,system-ui,sans-serif;font-weight:700;color:var(--ink);background:var(--cream);overflow-x:clip}
+.m *{box-sizing:border-box}
+:where(.m) button{font:inherit;cursor:pointer}
+:where(.m) a{color:inherit;text-decoration:none}
+.m :focus-visible{outline:3px solid var(--sun);outline-offset:3px}
+.hdr{position:sticky;top:0;z-index:40;display:flex;align-items:center;gap:12px;height:64px;padding:0 16px;background:rgba(252,244,231,.95);backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
+.circ{display:grid;place-items:center;width:44px;height:44px;border-radius:50%;border:2px solid var(--line);background:var(--paper);color:var(--forest)}
+.hdr h1{margin:0;font-size:22px;font-weight:1000;letter-spacing:-.03em;color:var(--forest)}
+.hdr span.n{margin-inline-start:auto;font-size:13.5px;font-weight:800;color:var(--muted)}
+.pg{padding:16px 16px 0}
+.stp{display:flex;align-items:center;gap:8px;margin:0 0 18px;padding:0;list-style:none}
+.stp li{display:flex;align-items:center;gap:7px;font-size:12.5px;font-weight:900;color:var(--muted)}
+.stp li b{display:grid;place-items:center;width:26px;height:26px;border-radius:50%;border:2px solid var(--line);background:var(--paper);font-size:12.5px}
+.stp li.on{color:var(--forest)}
+.stp li.on b{background:var(--forest);border-color:var(--forest);color:var(--sun)}
+.stp li.sep{flex:1;height:3px;border-radius:3px;background:var(--line)}
+.items{display:grid;gap:12px}
+.it{position:relative;display:grid;grid-template-columns:84px minmax(0,1fr) auto;gap:6px 12px;padding:12px;border-radius:22px;background:var(--paper);border:2px solid var(--line)}
+.it .th{display:block;width:84px;height:84px;border-radius:15px;overflow:hidden}
+.it .th svg{display:block;width:100%;height:100%}
+.m-meal{background:#f7d3c4}
+.m-grocery{background:#dcebc6}
+.it h2{margin:0;font-size:17px;line-height:1.1;font-weight:1000;letter-spacing:-.02em;color:var(--forest)}
+.it .sub{margin:2px 0 6px;font-size:13px;font-weight:700;color:var(--muted)}
+.it .w{display:flex;align-items:center;gap:6px;font-size:12.5px;font-weight:800;color:var(--ink)}
+.hotp{display:inline-flex;align-items:center;gap:6px;height:22px;padding:0 9px;margin-top:7px;border-radius:99px;background:#fff1ec;color:var(--tomatoText);font-size:11.5px;font-weight:1000}
+.hotp i{width:7px;height:7px;border-radius:50%;background:var(--tomatoText)}
+.it .rt{display:grid;justify-items:end;align-content:start;gap:3px;line-height:1}
+.it .rt b{font-size:26px;font-weight:1000;letter-spacing:-.04em;color:var(--forest)}
+.it .rt b small{margin-inline-start:2px;font-size:12px;letter-spacing:0}
+.it .rt del{font-size:12px;font-weight:800;color:#5d6f63}
+.rm{grid-column:3;justify-self:end;align-self:end;display:grid;place-items:center;width:40px;height:40px;border-radius:50%;border:2px solid var(--line);background:none;color:var(--muted)}
+.add{display:flex;align-items:center;justify-content:center;gap:10px;height:56px;border-radius:22px;border:2px dashed #cdbf9f;color:var(--forest);font-weight:1000;font-size:15px}
+.add span{display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:var(--sun)}
+.tl{margin-top:24px;padding:18px 16px 18px;border-radius:22px;background:var(--paper);border:2px solid var(--line)}
+.tl h2,.sum h2{margin:0;font-size:20px;font-weight:1000;letter-spacing:-.03em;color:var(--forest)}
+.tl .lead{margin:6px 0 0;font-size:14px;line-height:1.45;font-weight:700;color:var(--muted)}
+.tl .lead b{color:#1d6a3f;font-weight:1000}
+.axis{position:relative;margin-top:36px;height:138px}
+.axis .grid{position:absolute;inset:0 0 26px;background:repeating-linear-gradient(90deg,var(--line) 0 2px,transparent 2px 20%)}
+.axis .tk{position:absolute;left:0;right:0;bottom:0;display:flex;justify-content:space-between;font-size:11.5px;font-weight:900;color:var(--muted)}
+.axis .tk span{width:0;display:flex;justify-content:center;white-space:nowrap}
+.axis .ov{position:absolute;top:0;bottom:26px;left:26.33%;width:23.67%;border-radius:12px;background:rgba(125,195,74,.22);border:2px solid #7ec34a}
+.axis .bar{position:absolute;height:36px;border-radius:99px;display:flex;align-items:center;padding:0 12px;font-size:12px;font-weight:1000;color:var(--forest);white-space:nowrap;overflow:hidden}
+.axis .b1{top:12px;left:26.33%;width:73.67%;background:#f4b9a6}
+.axis .b2{top:62px;left:15%;width:35%;background:#c3dba3;padding:0 8px}
+.axis .nowl{position:absolute;top:-4px;bottom:26px;left:18.33%;width:3px;border-radius:3px;background:var(--tomatoText)}
+.axis .nowl::before{content:"18:55";position:absolute;top:-6px;left:50%;translate:-50% -100%;padding:2px 8px;border-radius:99px;background:var(--tomatoText);color:#fff;font-size:11px;font-weight:1000}
+.sum{margin-top:24px;display:grid;gap:11px;padding:18px 16px;border-radius:22px;background:var(--paper);border:2px solid var(--line)}
+.sum .ln{display:flex;justify-content:space-between;gap:12px;font-size:14.5px;font-weight:800;color:var(--ink)}
+.sum .ln span:first-child{color:var(--muted)}
+.sum .ln.sv{padding:9px 12px;border-radius:12px;background:#e3f1d6;color:#1d6a3f;font-weight:1000}
+.sum .ln.sv span:first-child{color:#1d6a3f}
+.ok{display:grid;gap:8px;margin:4px 0 0;padding:0;list-style:none}
+.ok li{display:flex;gap:8px;align-items:flex-start;font-size:13px;line-height:1.4;font-weight:800;color:var(--muted)}
+.ok svg{flex:none;margin-top:2px}
+.bar2{position:sticky;z-index:30;margin-top:28px;bottom:0;display:flex;align-items:center;gap:14px;padding:12px 16px 18px;background:rgba(255,253,248,.96);backdrop-filter:blur(14px);border-top:2px solid var(--line)}
+.bp{display:grid;gap:3px;line-height:1}
+.bp small{font-size:11.5px;font-weight:900;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.bp b{font-size:30px;font-weight:1000;letter-spacing:-.04em;color:var(--forest)}
+.bp b i{margin-inline-start:2px;font-style:normal;font-size:13px;letter-spacing:0}
+.confirm{position:relative;overflow:hidden;flex:1;display:flex;align-items:center;gap:10px;height:56px;padding:0 16px 0 6px;border-radius:99px;background:var(--sun);color:var(--forest);font-size:15.5px;font-weight:1000;box-shadow:0 4px 0 #cf940c,0 12px 22px -8px rgba(207,148,12,.6);transition:translate .18s var(--ease),box-shadow .18s var(--ease)}
+.confirm .bi{display:grid;place-items:center;flex:none;width:44px;height:44px;border-radius:50%;background:var(--forest);color:var(--sun)}
+.confirm:active{translate:0 4px;box-shadow:0 0 0 #cf940c}
+.confirm::after{content:"";position:absolute;top:0;bottom:0;left:-60%;width:40%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.55),transparent);transform:skewX(-18deg)}
+@keyframes shine{0%,55%{left:-60%}80%,100%{left:140%}}
+@media (prefers-reduced-motion:no-preference){.confirm::after{animation:shine 3.4s 1.2s ease-in-out infinite}}
+</style>
+</helmet>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <defs>
+    <g id="a-meal"><ellipse cx="190" cy="130" rx="68" ry="14" fill="#b5472f"/><path d="M130 126Q190 16 250 126Z" fill="#e0664a"/><path d="M146 102Q190 90 234 102" stroke="#fcf4e7" stroke-width="4" fill="none" stroke-linecap="round"/><circle cx="168" cy="116" r="3" fill="#fcf4e7"/><circle cx="190" cy="118" r="3" fill="#fcf4e7"/><circle cx="212" cy="116" r="3" fill="#fcf4e7"/><circle cx="190" cy="42" r="7" fill="#f2b84a"/><path d="M176 30q-7-9 0-17M204 30q-7-9 0-17" stroke="#fff" stroke-opacity=".85" stroke-width="3" fill="none" stroke-linecap="round"/></g>
+    <g id="a-grocery"><path d="M172 68c0-20 44-20 44 0" stroke="#a8742a" stroke-width="4" fill="none"/><path d="M166 70c-8-26 2-40 14-44 4 20 0 34-14 44Z" fill="#7ec34a"/><path d="M196 70c2-30 16-40 30-38 0 20-10 32-30 38Z" fill="#4f9a37"/><circle cx="238" cy="68" r="12" fill="#ee3f29"/><path d="M144 66h100l8 86q0 6-6 6h-104q-6 0-6-6z" fill="#e9b868"/><rect x="170" y="98" width="54" height="34" rx="8" fill="#fcf4e7"/><path d="M186 122c0-8 5-12 14-12 0 8-5 12-14 12Z" fill="#7ec34a"/></g>
+    <g id="a-produce"><circle cx="160" cy="108" r="36" fill="#ee3f29"/><ellipse cx="148" cy="94" rx="10" ry="6" fill="#fff" opacity=".35"/><path d="M160 72l-9 9 9-3 9 3-9-9Z" fill="#3f8a2e"/><circle cx="228" cy="120" r="30" fill="#f6a21e"/><ellipse cx="218" cy="108" rx="8" ry="5" fill="#fff" opacity=".35"/><path d="M228 90c0-8 6-12 14-12 0 8-6 12-14 12Z" fill="#4f9a37"/><path d="M196 62c8-10 22-12 30-6-6 10-20 14-30 6Z" fill="#7ec34a"/></g>
+  </defs>
+</svg>
+
+
+<div class="m" style="min-height:100%">
+  <header class="hdr">
+    <a class="circ" href="Mobile.dc.html" aria-label="Continuer à choisir"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></a>
+    <h1>Mon panier</h1><span class="n">2 paniers</span>
+  </header>
+  <main class="pg">
+    <ol class="stp" aria-label="Étapes"><li class="on"><b>1</b>Panier</li><li class="sep" aria-hidden="true"></li><li><b>2</b>Confirmation</li><li class="sep" aria-hidden="true"></li><li><b>3</b>QR code</li></ol>
+    <div class="items">
+      <article class="it">
+        <span class="th m-meal"><svg viewBox="42 0 290 181" aria-hidden="true"><use href="#a-meal"/></svg></span>
+        <div class="mid"><h2>Café Bir Rami</h2><p class="sub">Plat marocain</p><span class="w"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>19:19 – 22:19</span><span class="hotp"><i></i>Il en reste 3</span></div>
+        <div class="rt"><b>40<small>DH</small></b><del>110 DH</del></div>
+        <button class="rm" aria-label="Retirer Café Bir Rami du panier"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg></button>
+      </article>
+      <article class="it">
+        <span class="th m-grocery"><svg viewBox="42 0 290 181" aria-hidden="true"><use href="#a-grocery"/></svg></span>
+        <div class="mid"><h2>Épicerie Souss</h2><p class="sub">Épicerie du jour</p><span class="w"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>18:45 – 20:30</span><span class="hotp"><i></i>Dernier panier</span></div>
+        <div class="rt"><b>35<small>DH</small></b><del>95 DH</del></div>
+        <button class="rm" aria-label="Retirer Épicerie Souss du panier"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg></button>
+      </article>
+      <a class="add" href="Mobile.dc.html"><span aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg></span>Ajouter un autre panier</a>
+    </div>
+    <section class="tl" aria-labelledby="tl-t">
+      <h2 id="tl-t">Ton créneau de retrait</h2>
+      <p class="lead">Tu peux tout récupérer entre <b>19:19 et 20:30</b>. Passe d'abord chez l'épicerie.</p>
+      <div class="axis" role="img" aria-label="Créneau commun de 19h19 à 20h30">
+        <div class="grid"></div><div class="ov"></div><div class="nowl"></div>
+        <div class="bar b1">Café Bir Rami · 19:19 – 22:19</div>
+        <div class="bar b2">Souss · 18:45</div>
+        <div class="tk"><span>18h</span><span>19h</span><span>20h</span><span>21h</span><span>22h</span><span>23h</span></div>
+      </div>
+    </section>
+    <section class="sum" aria-label="Récapitulatif">
+      <h2>Récapitulatif</h2>
+      <div class="ln"><span>Prix chez les commerçants</span><span>205 DH</span></div>
+      <div class="ln sv"><span>Tu économises</span><span>130 DH</span></div>
+      <ul class="ok">
+        <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#1d6a3f" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>Le montant est confirmé avant validation.</li>
+        <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#1d6a3f" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>Ton QR code apparaît dans « Mes réservations ».</li>
+        <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#1d6a3f" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>Un panier n'est à toi qu'une fois confirmé.</li>
+      </ul>
+    </section>
+  </main>
+  <div class="bar2">
+    <div class="bp"><small>Total</small><b>75<i>DH</i></b></div>
+    <a class="confirm" href="CartMobile.dc.html"><span class="bi" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg></span>Confirmer les 2</a>
+  </div>
+</div>
+</x-dc>
+
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":1560}}'>
+class Component extends DCLogic {
+  renderVals() {
+    return {};
+  }
+}
+</script>
+</body>
+</html>

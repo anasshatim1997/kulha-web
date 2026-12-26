@@ -1,9 +1,8 @@
 import {createServer} from "node:http";
 import {createServer as createNetServer} from "node:net";
 import {spawn, spawnSync} from "node:child_process";
-import {mkdirSync, realpathSync} from "node:fs";
-import {dirname, join} from "node:path";
-import {pathToFileURL} from "node:url";
+import {mkdirSync} from "node:fs";
+import {join} from "node:path";
 
 // Pick a free port for the Next.js app so a stale `next start` on 3000 can never be tested by accident.
 // Set SMOKE_APP_PORT to force a specific port.
@@ -120,6 +119,11 @@ const supportCases = [
         updatedAt: new Date(now.getTime() - index * 1800000).toISOString(),
     })),
 ];
+function smokeAccessToken(identifier) {
+    const encode = value => Buffer.from(JSON.stringify(value)).toString("base64url");
+    return `${encode({ alg: "none", typ: "JWT" })}.${encode({ sub: actorId, exp: Math.floor(Date.now() / 1000) + 3600 })}.${identifier}`;
+}
+
 const auditRows = Array.from({ length: 14 }, (_, index) => ({
     id: `00000000-0000-4000-8000-${String(500 + index).padStart(12, "0")}`,
     actorUserId: actorId,
@@ -176,8 +180,14 @@ const backend = createServer(async (request, response) => {
 
     if (path === "/auth/login" && method === "POST") {
         const payload = await bodyOf(request);
-        const accessToken = String(payload.email ?? "").split("@")[0];
-        return json(response, { accessToken, refreshToken: `refresh-${accessToken}`, expiresIn: 3600 });
+        const identifier = String(payload.email ?? "").split("@")[0];
+        return json(response, { accessToken: smokeAccessToken(identifier), refreshToken: `refresh-${identifier}`, expiresIn: 3600 });
+    }
+    if (path === "/auth/refresh" && method === "POST") {
+        const payload = await bodyOf(request);
+        const identifier = String(payload.refreshToken ?? "").replace(/^refresh-/, "");
+        if (!identifier) return json(response, { title: "Invalid refresh token", status: 401 }, 401);
+        return json(response, { accessToken: smokeAccessToken(identifier), refreshToken: `refresh-${identifier}`, expiresIn: 3600 });
     }
     if (path === "/me/preferences" && method === "GET") return json(response, { preferredCity: "Casablanca", preferredDistrict: null, locale: url.searchParams.get("locale") ?? "fr" });
     if (path === "/me/notification-preferences" && method === "GET") return json(response, { reservationConfirmations: true, pickupReminders: true, cancellationsAndStatusChanges: true, nearbyBaskets: false, reminderMinutesBefore: 60, emailEnabled: true, smsEnabled: false });
@@ -398,8 +408,9 @@ async function loginContext(browser, token, viewport = { width: 390, height: 844
         return response.status;
     }, token);
     if (status !== 200) throw new Error(`Browser smoke login failed with HTTP ${status} for ${token}.`);
-    const cookies = await context.cookies(origin);
-    if (!cookies.some(cookie => cookie.name === "kulha_at" && cookie.value === token)) {
+    // No URL filter: Playwright hides Secure cookies for http://127.0.0.1, and a production build marks them Secure.
+    const cookies = await context.cookies();
+    if (!cookies.some(cookie => cookie.name === "kulha_at" && cookie.value.split(".").at(-1) === token)) {
         throw new Error("Login endpoint did not issue the HttpOnly KULHA access cookie.");
     }
     await page.close();
@@ -576,7 +587,7 @@ async function openMerchantVerifyMode(page) {
     await page.getByTestId("merchant-review-decision").waitFor({ state: "visible" });
     return panel;
 }
-async function setOfferViewMode(page, mode) {
+async function setOfferViewMode(page) {
     // The offer panel no longer toggles between read and write: facts, evidence and the decision form are always shown.
     const panel = page.getByTestId("offer-detail-panel");
     await panel.waitFor({ state: "visible" });
@@ -657,7 +668,7 @@ async function assertOfferDecisionAccessible(page, width, height) {
     const fmt = value => Number.isFinite(value) ? value.toFixed(1) : String(value);
 
     // ---- Read mode: offer facts, food safety and evidence scroll independently.
-    await setOfferViewMode(page, "read");
+    await setOfferViewMode(page);
     const read = await page.evaluate(() => {
         const q = id => document.querySelector(`[data-testid="${id}"]`);
         const box = element => {
@@ -712,7 +723,7 @@ async function assertOfferDecisionAccessible(page, width, height) {
     }
 
     // ---- Write mode: reason + decision controls must be legible and reachable.
-    await setOfferViewMode(page, "write");
+    await setOfferViewMode(page);
     const write = await page.evaluate(() => {
         const q = id => document.querySelector(`[data-testid="${id}"]`);
         const font = element => element ? Number.parseFloat(getComputedStyle(element).fontSize) : null;
@@ -755,7 +766,7 @@ async function assertOfferDecisionAccessible(page, width, height) {
         await page.screenshot({ path: `artifacts/browser-screenshots/FAIL-offer-${width}x${height}.png`, animations: "disabled" });
         throw new Error(`Offer decision failed at ${width}x${height}:\n- ${failures.join("\n- ")}`);
     }
-    await setOfferViewMode(page, "read");
+    await setOfferViewMode(page);
     process.stdout.write(`PASS offer read + write layout ${width}x${height}\n`);
 }
 async function assertSupportTimelineVisible(page, width, height) {
@@ -892,6 +903,38 @@ try {
     const adminDesktopSizes = sizes.filter(size => size.width >= 1024);
     mkdirSync("artifacts/browser-screenshots", { recursive: true });
 
+    {
+        const landingLocales = [
+            { code: "fr", path: "/", direction: "ltr" },
+            { code: "en", path: "/en", direction: "ltr" },
+            { code: "ar", path: "/ar", direction: "rtl" }
+        ];
+        for (const locale of landingLocales) {
+            const page = await browser.newPage({ viewport: { width: 1366, height: 768 } });
+            const errors = [];
+            page.on("pageerror", error => errors.push(error.message));
+            for (const size of [{ width: 1366, height: 768 }, { width: 390, height: 844 }]) {
+                await page.setViewportSize(size);
+                await page.goto(origin + locale.path, { waitUntil: "networkidle", timeout: 30000 });
+                await page.locator("#hero-title").waitFor({ state: "visible" });
+                await page.getByRole("contentinfo").waitFor({ state: "visible" });
+                await page.locator(".landing-gate").waitFor({ state: "hidden", timeout: 10000 });
+                await page.waitForFunction(() => document.querySelector(".landing")?.getAttribute("data-landing-ready") === "true");
+                const direction = await page.locator(".landing").getAttribute("dir");
+                if (direction !== locale.direction) throw new Error("Landing " + locale.code + " expected dir=" + locale.direction + ", received " + direction + ".");
+                await assertNoHorizontalOverflow(page, locale.path, size.width);
+                await page.screenshot({
+                    path: join("artifacts/browser-screenshots", locale.code + "-landing-" + size.width + "x" + size.height + ".png"),
+                    fullPage: true,
+                    animations: "disabled"
+                });
+            }
+            if (errors.length) throw new Error("Landing " + locale.code + " raised browser errors: " + errors.join("; "));
+            await page.close();
+        }
+        process.stdout.write("PASS redesigned landing page, footer, locale direction and responsive widths in French, English and Arabic\n");
+    }
+
     // Admin login is public: cover the required viewport matrix in English and Arabic.
     {
         for (const locale of [
@@ -963,8 +1006,8 @@ try {
         { path: "/ar/reservations", token: "customer-token", heading: "حجوزاتي", direction: "rtl", directionSelector: '[lang="ar"]' },
         { path: "/fr/account", token: "customer-token", heading: "Profil et paramètres" },
         { path: "/ar/account", token: "customer-token", heading: "الملف الشخصي والإعدادات", direction: "rtl", directionSelector: '[lang="ar"]' },
-        { path: "/fr/offers", token: "customer-token", heading: "Paniers près de chez vous" },
-        { path: "/ar/offers", token: "customer-token", heading: "سلال بالقرب منك", direction: "rtl", directionSelector: '[lang="ar"]' },
+        { path: "/fr/offers", token: "customer-token", heading: "Tous les paniers" },
+        { path: "/ar/offers", token: "customer-token", heading: "كل السلال", direction: "rtl", directionSelector: '[lang="ar"]' },
     ];
     for (const route of routes) {
         const context = await loginContext(browser, route.token);
@@ -974,7 +1017,9 @@ try {
         const routeSizes = route.adminPage ? adminDesktopSizes : sizes;
         for (const size of routeSizes) {
             await page.setViewportSize(size);
-            const reservationRequestCount = requests.filter(item => item.path === "/reservations").length;
+            // Count only the list page's own calls (size=50); the app-wide ReservationsProvider also reads /reservations.
+            const isListRequest = item => item.path === "/reservations" && item.query.includes("size=50");
+            const reservationRequestCount = requests.filter(isListRequest).length;
             await page.goto(origin + route.path, { waitUntil: "networkidle", timeout: 30000 });
             if (route.adminPage) await parkPointerAwayFromSidebar(page, size);
             try {
@@ -1072,8 +1117,8 @@ try {
             }
             const screenshotName = `${route.path.replace(/^\/+/, "").replaceAll("/", "-")}-${size.width}x${size.height}.png`;
             if (route.token === "customer-token" && route.path.endsWith("/reservations")) {
-                await waitForBackendRequest(item => item.path === "/reservations" && item.query.includes("status=cancelled"), "Customer reservation list");
-                const count = requests.filter(item => item.path === "/reservations").length - reservationRequestCount;
+                await waitForBackendRequest(item => isListRequest(item) && item.query.includes("status=cancelled"), "Customer reservation list");
+                const count = requests.filter(isListRequest).length - reservationRequestCount;
                 if (count !== 3) throw new Error(`${route.path} expected 3 reservation list requests, observed ${count}.`);
             }
             if (route.path.endsWith("/admin/audit-log")) {
@@ -1239,7 +1284,7 @@ try {
         const context = await loginContext(browser, "admin-token", { width: 1366, height: 768 });
         const page = await context.newPage();
         await page.goto(origin + "/en/admin/offer-moderation", { waitUntil: "networkidle" });
-        await setOfferViewMode(page, "write");
+        await setOfferViewMode(page);
         const inlineOffer = page.getByTestId("offer-write-pane");
         await inlineOffer.locator('[data-action="suspend"]').click();
         await inlineOffer.getByLabel("Reason (required)").fill("Allergen information needs verification.");

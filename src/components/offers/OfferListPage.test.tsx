@@ -1,184 +1,187 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { renderToStaticMarkup } from "react-dom/server";
 import { OfferListPage } from "@/components/offers/OfferListPage";
+import { DEFAULT_BAND_HINTS } from "@/lib/offers/band-hints";
 
 const { listPublicOffersMock, routerPushMock } = vi.hoisted(() => ({ listPublicOffersMock: vi.fn(), routerPushMock: vi.fn() }));
 
 vi.mock("@/lib/offers/public-api", () => ({ listPublicOffers: listPublicOffersMock }));
+vi.mock("@/components/session/SessionProvider", () => ({
+  useSession: () => ({ state: { status: "anonymous" }, reload: vi.fn(), signOut: vi.fn() }),
+}));
 vi.mock("next/navigation", () => ({
-    useRouter: () => ({ push: routerPushMock }),
-    usePathname: () => "/en/offers",
-    useSearchParams: () => new URLSearchParams(),
+  useRouter: () => ({ push: routerPushMock }),
+  usePathname: () => "/en/offers",
+  useSearchParams: () => new URLSearchParams(),
 }));
 
-const offerPage = {
-    items: [{
-        id: "a1a1a1a1-a1a1-41a1-81a1-a1a1a1a1a1a1",
-        title: "سلة خبز",
-        category: "BREAD_PASTRY",
-        priceMinor: 1250,
-        originalPriceMinor: null,
-        quantityTotal: 4,
-        availableUnits: 3,
-        pickupStart: "2026-11-10T14:00:00Z",
-        pickupEnd: "2026-11-10T16:00:00Z",
-        merchant: { name: "مخبزة الحي", address: "شارع السوق", city: "الدار البيضاء", district: "المعاريف", pickupInstructions: null },
-    }],
-    page: 0,
-    size: 20,
-    total: 1,
+const availableOffer = {
+  id: "a1a1a1a1-a1a1-41a1-81a1-a1a1a1a1a1a1",
+  title: "Pain et viennoiseries du jour",
+  category: "BREAD_PASTRY",
+  priceMinor: 1250,
+  originalPriceMinor: 2500,
+  quantityTotal: 5,
+  availableUnits: 3,
+  pickupStart: "2030-11-10T14:00:00Z",
+  pickupEnd: "2030-11-10T16:00:00Z",
+  distanceKm: 0.8,
+  imageUrl: "https://images.example.test/basket.jpg",
+  merchant: { name: "Boulangerie du quartier", address: "12 rue du Marché", city: "Casablanca", district: "Maarif", pickupInstructions: null },
 };
+const soldOutOffer = { ...availableOffer, id: "sold-out", title: "Panier déjà épuisé", availableUnits: 0 };
+const anotherOffer = { ...availableOffer, id: "another", title: "Fruits et légumes frais", merchant: { ...availableOffer.merchant, name: "Marché du centre" } };
+const thirdOffer = { ...availableOffer, id: "third", title: "Repas du jour", merchant: { ...availableOffer.merchant, name: "Cuisine du quartier" } };
+const offerPage = { items: [availableOffer], page: 0, size: 16, total: 1 };
 
-describe("public offer list page", () => {
-    beforeEach(() => {
-        // Braces matter: returning the mock makes Vitest call it as a teardown hook after each test.
-        listPublicOffersMock.mockResolvedValue(offerPage);
+describe("offers marketplace page", () => {
+  beforeEach(() => {
+    listPublicOffersMock.mockReset();
+    listPublicOffersMock.mockImplementation(async () => offerPage);
+  });
+
+  it("makes the live shopping experience the primary content in French, English and Arabic", async () => {
+    for (const locale of ["fr", "en", "ar"] as const) {
+      const html = renderToStaticMarkup(await OfferListPage({ locale, params: {} }));
+      expect(html).toContain(`lang="${locale}"`);
+      expect(html).toContain(`dir="${locale === "ar" ? "rtl" : "ltr"}"`);
+      expect(html).toContain('id="offers-search"');
+      expect(html).toContain('id="kulha-offers-results"');
+      expect(html).toContain("Pain et viennoiseries du jour");
+      expect(html).toContain("Boulangerie du quartier");
+      expect(html).not.toContain("Le bon goût de faire du bien.");
+      expect(html).not.toContain("Discover something worth saving");
+      expect(html).not.toContain("kulha-story-discover");
+    }
+  });
+
+  it("shows the evening round banner above the grid, built from real baskets, without hiding any basket", async () => {
+    listPublicOffersMock.mockResolvedValue({ items: [availableOffer, anotherOffer, thirdOffer], page: 0, size: 16, total: 3 });
+    const html = renderToStaticMarkup(await OfferListPage({ locale: "fr", params: {} }));
+    expect(html).toContain('data-testid="evening-round-banner"');
+    // The old green carousel tile is gone: the round now lives in the slim banner above the grid.
+    expect(html).not.toContain('data-testid="offers-feature-tile"');
+    expect(html).not.toContain('aria-roledescription="carousel"');
+    // Three different shops of one district with one shared pickup window: the evening round, with real totals.
+    expect(html).toContain("Ta tournée du soir : 3 commerces");
+    expect(html).toContain("Tout ajouter");
+    expect(html).toContain("37,50 DH");
+    expect(html.indexOf('data-testid="evening-round-banner"')).toBeLessThan(html.indexOf("Pain et viennoiseries du jour"));
+    expect(html).not.toMatch(/<video|pexels|\.mp4/i);
+    expect(html).not.toContain("kulha-video-only-story");
+    // The grid is untouched: every basket is still there, and the first one is an anchor to scroll to.
+    expect(html).toContain("offers-baskets-start");
+    expect(html).toContain("Pain et viennoiseries du jour");
+    expect(html).toContain("Fruits et légumes frais");
+    expect(html).toContain("Repas du jour");
+    expect(html).toContain("12,50 DH");
+    expect(html).toContain("25,00 DH");
+    expect(html).toContain("Tu économises");
+    expect(html).toContain("Boulangerie du quartier");
+  });
+
+  it("leaves the banner out while filters are active, and when no round is possible", async () => {
+    listPublicOffersMock.mockResolvedValue({ items: [availableOffer, anotherOffer, thirdOffer], page: 0, size: 16, total: 3 });
+    const filtered = renderToStaticMarkup(await OfferListPage({ locale: "fr", params: { q: "pain" } }));
+    expect(filtered).not.toContain('data-testid="evening-round-banner"');
+    listPublicOffersMock.mockResolvedValue({ items: [availableOffer, anotherOffer, { ...thirdOffer, merchant: { ...thirdOffer.merchant, city: "Rabat" } }], page: 0, size: 16, total: 3 });
+    const noRound = renderToStaticMarkup(await OfferListPage({ locale: "fr", params: {} }));
+    expect(noRound).not.toContain('data-testid="evening-round-banner"');
+    expect(noRound).toContain("Pain et viennoiseries du jour");
+  });
+
+  it("makes only the documented marketplace request", async () => {
+    await OfferListPage({ locale: "en", params: {} });
+    expect(listPublicOffersMock).toHaveBeenCalledTimes(1);
+    expect(listPublicOffersMock.mock.calls[0][0]).toMatchObject({ page: "0", size: "16" });
+  });
+
+  it("keeps the marketplace controls visible while filters are active", async () => {
+    for (const params of [{ category: "BREAD_PASTRY" }, { q: "pain" }, { maxPriceMinor: "3000" }, { city: "Casablanca" }]) {
+      const html = renderToStaticMarkup(await OfferListPage({ locale: "fr", params }));
+      expect(html, JSON.stringify(params)).toContain('id="offers-search"');
+      expect(html).toContain("Carte");
+      expect(html).not.toContain("KULHA! — EN MAGASIN, TOUT SIMPLEMENT");
+      expect(html).not.toContain("Le bon goût de faire du bien.");
+    }
+  });
+
+  it("shows actual ending-soon offers without repeating them in the main grid", async () => {
+    const soon = (id: string, title: string, minutes: number) => ({
+      ...availableOffer, id, title,
+      pickupStart: new Date(Date.now() - 30 * 60_000).toISOString(),
+      pickupEnd: new Date(Date.now() + minutes * 60_000).toISOString(),
     });
+    const items = [soon("e1", "Panier fin de soirée", 50), soon("e2", "Pâtisserie du jour", 70), availableOffer, anotherOffer, thirdOffer];
+    listPublicOffersMock.mockResolvedValue({ items, page: 0, size: 16, total: items.length });
+    const html = renderToStaticMarkup(await OfferListPage({ locale: "fr", params: {} }));
+    expect(html).toContain("Dernières minutes");
+    expect(html).toContain("Se termine bientôt");
+    expect(html).toContain("Se termine dans");
+    // One card each: count headings, because a title also appears in its photo's alt text.
+    expect(html.split(">Panier fin de soirée</bdi></a></h3>").length - 1).toBe(1);
+    expect(html.split(">Pâtisserie du jour</bdi></a></h3>").length - 1).toBe(1);
+    expect(html).toContain("Tous les paniers");
+  });
 
-    it("renders Arabic discovery with document-language subtree, RTL and the one-offer treatment", async () => {
-        const page = await OfferListPage({ locale: "ar", params: {} });
-        const html = renderToStaticMarkup(page);
-        expect(html).toContain('lang="ar"');
-        expect(html).toContain('dir="rtl"');
-        expect(html).toContain("السلال المتاحة");
-        expect(html).toContain('<bdi dir="auto">1</bdi> سلة');
-        expect(html).toContain("سلة خبز");
-        expect(html).toContain("موعد الاستلام");
-        expect(html).not.toContain("دليل KULHA!");
-        expect(html).not.toContain("الحجز سيأتي قريباً");
-        expect(html).not.toContain('class="kulha-booking-note"');
-        expect(html).not.toContain('class="kulha-active-filters"');
-        expect(html).not.toContain('aria-live="polite"><div class="kulha-results-heading"');
-        expect(html).not.toContain("الاستلام من المتجر فقط");
-        expect(html).not.toContain("سلال من فائض المتاجر المحلية بأسعار أفضل.");
-        expect(html).toContain('class="kulha-offer-grid"');
-        expect(html).toContain("الخريطة");
-    });
+  it("does not show the ending section for fewer than two ending baskets", async () => {
+    const one = { ...availableOffer, id: "e1", pickupStart: new Date(Date.now() - 60_000).toISOString(), pickupEnd: new Date(Date.now() + 40 * 60_000).toISOString() };
+    listPublicOffersMock.mockResolvedValue({ items: [one, anotherOffer], page: 0, size: 16, total: 2 });
+    const html = renderToStaticMarkup(await OfferListPage({ locale: "fr", params: {} }));
+    expect(html).not.toContain("Dernières minutes");
+  });
 
-    it("keeps categories in the sidebar and renders filters inline without a modal", async () => {
-        const page = await OfferListPage({ locale: "fr", params: {} });
-        const html = renderToStaticMarkup(page);
-        const heroEnd = html.indexOf("</section>", html.indexOf('class="kulha-offers-hero"'));
-        const sidebarStart = html.indexOf('class="kulha-marketplace-sidebar"');
-        const sidebarEnd = html.indexOf('</aside>', sidebarStart);
-        const toolbarStart = html.indexOf('class="kulha-offers-toolbar"');
-        const resultsStart = html.indexOf('class="kulha-offers-results"');
-        expect(sidebarStart).toBeGreaterThan(heroEnd);
-        expect(sidebarEnd).toBeGreaterThan(sidebarStart);
-        expect(html.slice(sidebarStart, sidebarEnd)).toContain('class="kulha-category-nav"');
-        expect(html.slice(sidebarStart, sidebarEnd)).not.toContain('class="kulha-filter-shell"');
-        expect(html.slice(sidebarStart, sidebarEnd)).not.toContain('class="kulha-area-form"');
-        expect(html.slice(toolbarStart, resultsStart)).toContain('class="kulha-search-disclosure"');
-        expect(html.slice(toolbarStart, resultsStart)).toContain('class="kulha-filter-shell kulha-inline-filter-bar"');
-        expect(html.slice(toolbarStart, resultsStart)).not.toContain('class="kulha-filter-sheet"');
-    });
+  it("retains the customer's own pickup reminder only when the prior session hints at one", async () => {
+    const html = renderToStaticMarkup(await OfferListPage({ locale: "fr", params: {}, hints: { ...DEFAULT_BAND_HINTS, signedIn: true, pickup: true } }));
+    expect(html).toContain('data-reservation-reminder="true"');
+    const without = renderToStaticMarkup(await OfferListPage({ locale: "fr", params: {} }));
+    expect(without).not.toContain('data-reservation-reminder="true"');
+  });
 
-    it("renders desktop categories, the always-visible search field, quick filters and the responsive card grid", async () => {
-        listPublicOffersMock.mockResolvedValue({ ...offerPage, items: [offerPage.items[0], { ...offerPage.items[0], id: "second", title: "سلة فواكه" }, { ...offerPage.items[0], id: "third", title: "وجبة اليوم" }], total: 3 });
-        const page = await OfferListPage({ locale: "fr", params: { q: "msemen" } });
-        const html = renderToStaticMarkup(page);
-        expect(html).toContain('class="kulha-marketplace-sidebar"');
-        expect(html).not.toContain('class="kulha-sidebar-toggle"');
-        expect(html).toContain('class="kulha-category-nav"');
-        expect(html).toContain('class="kulha-search-disclosure"');
-        expect(html).toContain('class="kulha-offers-search kulha-search-expanded"');
-        expect(html).toContain('class="kulha-filter-shell kulha-inline-filter-bar"');
-        expect(html).not.toContain('class="kulha-filter-sheet"');
-        expect(html).toContain('class="kulha-area-form"');
-        expect(html).not.toContain('class="kulha-booking-note"');
-        expect(html).not.toContain('kulha-category-nav-mobile');
-        expect(html).toContain("Rechercher un panier, un commerce ou un aliment");
-        expect(html).toContain("Maintenant");
-        expect(html).toContain("Ce soir");
-        expect(html).toContain("Demain");
-        expect(html).toContain("Moins de");
-        expect(html).not.toContain("Retrait en magasin uniquement");
-        expect(html).toContain('class="kulha-offer-grid"');
-        expect(html).toContain("msemen");
-        expect(html).toContain("Carte");
-    });
+  it("keeps pickup, category, location and list/map controls available", async () => {
+    const html = renderToStaticMarkup(await OfferListPage({ locale: "fr", params: { q: "msemen" } }));
+    expect(html).toContain('id="offers-search"');
+    expect(html).toContain("msemen");
+    expect(html).toContain("Près de moi");
+    expect(html).toContain("Maintenant");
+    expect(html).toContain("Ce soir");
+    expect(html).toContain("Demain");
+    expect(html).toContain("Carte");
+    expect(html).toContain('aria-label="Explorez par catégorie"');
+  });
 
-    it("keeps the discovery page focused without a floating help button or booking banner", async () => {
-        const page = await OfferListPage({ locale: "fr", params: {} });
-        const html = renderToStaticMarkup(page);
-        expect(html).not.toContain("Besoin d’aide ?");
-        expect(html).not.toContain("LE GUIDE KULHA!");
-        expect(html).not.toContain("rescue-help-disclosure");
-        expect(html).not.toContain("La découverte est ouverte. La réservation arrive bientôt.");
-    });
+  it("sorts API sold-out baskets after available baskets", async () => {
+    listPublicOffersMock.mockResolvedValue({ ...offerPage, items: [soldOutOffer, availableOffer], total: 2 });
+    const html = renderToStaticMarkup(await OfferListPage({ locale: "en", params: { availableOnly: "false" } }));
+    expect(html.indexOf("Pain et viennoiseries du jour")).toBeLessThan(html.indexOf("Panier déjà épuisé"));
+    expect(html).toContain("Sold out");
+  });
 
-    it("renders the search input on first load without autofocus and keeps existing query values", async () => {
-        const freshPage = await OfferListPage({ locale: "en", params: {} });
-        const freshHtml = renderToStaticMarkup(freshPage);
-        expect(freshHtml).toContain('class="kulha-offers-search kulha-search-expanded"');
-        expect(freshHtml).toContain('id="kulha-offer-search"');
-        expect(freshHtml).not.toContain("autoFocus");
-        expect(freshHtml).not.toContain('class="kulha-search-trigger"');
+  it("renders real API prices, savings, pickup details and location", async () => {
+    const html = renderToStaticMarkup(await OfferListPage({ locale: "fr", params: {} }));
+    expect(html).toContain("12,50 DH");
+    expect(html).toContain("25,00 DH");
+    expect(html).toContain("Tu économises");
+    expect(html).toContain("800 m");
+    expect(html).toContain("Retrait");
+  });
 
-        const searchedPage = await OfferListPage({ locale: "en", params: { q: "bread" } });
-        const searchedHtml = renderToStaticMarkup(searchedPage);
-        expect(searchedHtml).toContain('value="bread"');
-        expect(searchedHtml).toContain('aria-expanded="false"');
-    });
+  it("shows a clean empty state when the API has no offers", async () => {
+    listPublicOffersMock.mockResolvedValue({ items: [], page: 0, size: 16, total: 0 });
+    const html = renderToStaticMarkup(await OfferListPage({ locale: "fr", params: {} }));
+    expect(html).toContain("Aucun panier à afficher pour le moment");
+    expect(html).not.toContain("Il en reste");
+  });
 
-    it("renders a single category list inside the responsive filter sidebar", async () => {
-        const page = await OfferListPage({ locale: "fr", params: {} });
-        const html = renderToStaticMarkup(page);
-        expect(html).toContain('class="kulha-marketplace-layout"');
-        expect(html).toContain('class="kulha-marketplace-sidebar"');
-        expect(html).toContain("class=\"kulha-category-nav\"");
-        expect(html.match(/class=\"kulha-category-nav\"/g)).toHaveLength(1);
-        expect(html).toContain("Explorez par catégorie");
-    });
-
-    it("renders progressive loading while preserving the URL filters", async () => {
-        listPublicOffersMock.mockResolvedValue({ ...offerPage, page: 0, size: 1, total: 2 });
-        const page = await OfferListPage({ locale: "fr", params: { city: "Casablanca", page: "0", size: "1" } });
-        const html = renderToStaticMarkup(page);
-        expect(html).toContain("Affichage de 1 sur 2 paniers");
-        expect(html).toContain("Voir plus de paniers");
-        expect(html).not.toContain('class="kulha-pagination"');
-        expect(html).toContain("city=Casablanca");
-        expect(html).not.toContain("page=1");
-        expect(html).toContain("page=0");
-    });
-
-    it("renders an empty state when the API returns no offers", async () => {
-        listPublicOffersMock.mockResolvedValue({ items: [], page: 0, size: 20, total: 0 });
-        const page = await OfferListPage({ locale: "fr", params: {} });
-        const html = renderToStaticMarkup(page);
-        expect(html).toContain("Votre quartier prépare ses prochains paniers.");
-        expect(html).not.toContain("Afficher tous les paniers");
-    });
-
-    it("renders a filter-specific empty state with a reset action", async () => {
-        listPublicOffersMock.mockResolvedValue({ items: [], page: 0, size: 20, total: 0 });
-        const page = await OfferListPage({ locale: "en", params: { city: "Rabat" } });
-        const html = renderToStaticMarkup(page);
-        expect(html).toContain("No baskets match these filters.");
-        expect(html).toContain("Show all baskets");
-    });
-
-    it("renders the error state and preserves the current query for retry", async () => {
-        // The API adapter may fail before returning a promise as well as reject one.
-        listPublicOffersMock.mockImplementation(() => { throw new Error("private upstream error"); });
-        const page = await OfferListPage({ locale: "en", params: { city: "Casablanca", page: "2" } });
-        const html = renderToStaticMarkup(page);
-        expect(html).toContain('role="alert"');
-        expect(html).toContain("We couldn’t load the baskets");
-        expect(html).toContain('action="/en/offers"');
-        expect(html).toContain('name="city" value="Casablanca"');
-        expect(html).toContain('name="page" value="0"');
-        expect(html).not.toContain("private upstream error");
-    });
-
-    it("renders the same safe retry state when the API promise rejects", async () => {
-        listPublicOffersMock.mockRejectedValue(new Error("private upstream error"));
-        const page = await OfferListPage({ locale: "en", params: { q: "bread" } });
-        const html = renderToStaticMarkup(page);
-        expect(html).toContain('role="alert"');
-        expect(html).toContain("We couldn’t load the baskets");
-        expect(html).toContain('name="q" value="bread"');
-        expect(html).not.toContain("private upstream error");
-    });
+  it("preserves active search filters when the public-offers API fails", async () => {
+    listPublicOffersMock.mockImplementation(() => { throw new Error("private upstream error"); });
+    const html = renderToStaticMarkup(await OfferListPage({ locale: "en", params: { city: "Casablanca", q: "bread", page: "3" } }));
+    expect(html).toContain('role="alert"');
+    expect(html).toContain("Baskets are unavailable");
+    expect(html).toContain('action="/en/offers"');
+    expect(html).toContain('name="city" value="Casablanca"');
+    expect(html).toContain('name="q" value="bread"');
+    expect(html).toContain('name="page" value="0"');
+    expect(html).not.toContain("private upstream error");
+  });
 });

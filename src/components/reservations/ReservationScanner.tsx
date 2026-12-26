@@ -1,4 +1,5 @@
 "use client";
+import { casablancaTimeZone } from "@/lib/time/casablanca";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { api } from "@/lib/api/client";
 import { useSession } from "@/components/session/SessionProvider";
@@ -24,7 +25,7 @@ const copy = {
 } as const;
 
 function money(minor:number,locale:SiteLocale){return new Intl.NumberFormat(locale==="ar"?"ar-MA":locale==="en"?"en-MA":"fr-MA",{style:"currency",currency:"MAD",maximumFractionDigits:2}).format(minor/100);}
-function dateTime(value:string,locale:SiteLocale){return new Intl.DateTimeFormat(locale==="ar"?"ar-MA":locale==="en"?"en-MA":"fr-MA",{timeZone:"Africa/Casablanca",hour:"2-digit",minute:"2-digit"}).format(new Date(value));}
+function dateTime(value:string,locale:SiteLocale){return new Intl.DateTimeFormat(locale==="ar"?"ar-MA":locale==="en"?"en-MA":"fr-MA",{timeZone:casablancaTimeZone(value),hour:"2-digit",minute:"2-digit"}).format(new Date(value));}
 
 export function ReservationScanner({ locale }: { locale: SiteLocale }) {
  const t=copy[locale]??copy.en;

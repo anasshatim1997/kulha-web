@@ -1,15 +1,23 @@
 "use client";
+import { LandingNav } from "@/components/landing/LandingTop";
 
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState, type CSSProperties } from "react";
 import { BarChart3, Bell, ClipboardList, FileText, Flag, LayoutDashboard, LogOut, MapPin, QrCode, Search, Store, Tag, Users } from "lucide-react";
 import { useSession } from "@/components/session/SessionProvider";
 import { Button, LinkButton } from "@/components/ui/Button";
 import { isAdminWorkspacePath, isCustomerAccountPath, isMerchantWorkspacePath, localeFromPath, localePath, shouldUseCustomerWorkspace, switchLocalePath } from "@/lib/navigation";
 import { siteCopy, type SiteLocale } from "@/lib/i18n/site-copy";
 import { Logo } from "./Logo";
+import { CartButton } from "@/components/cart/CartButton";
+import { CART_ADDED_EVENT, CART_FLY_ATTRIBUTE } from "@/components/cart/fly-to-cart";
+import { useReservations } from "@/components/reservations/ReservationsProvider";
+import { trackOffersEvent } from "@/lib/analytics/offers-events";
+import { bandCopy } from "@/lib/offers/band-copy";
+import { pickupPhase } from "@/lib/reservations/pickup-phase";
 import { api } from "@/lib/api/client";
+import styles from "./SiteHeader.module.css";
 
 const localeOptions: { value: SiteLocale; label: string }[] = [
     { value: "ar", label: "AR" }, { value: "fr", label: "FR" }, { value: "en", label: "EN" },
@@ -19,10 +27,38 @@ export function SiteHeader() {
     const pathname = usePathname();
     const router = useRouter();
     const [open, setOpen] = useState(false);
+    const [cartPulse, setCartPulse] = useState(false);
+    const cartPulseTimer = useRef<number | null>(null);
+    const pulseCart = useCallback(() => {
+        setCartPulse(true);
+        if (cartPulseTimer.current !== null) window.clearTimeout(cartPulseTimer.current);
+        cartPulseTimer.current = window.setTimeout(() => { setCartPulse(false); cartPulseTimer.current = null; }, 1050);
+    }, []);
     const [accountMenuPath, setAccountMenuPath] = useState<string | null>(null);
     const accountMenuOpen = accountMenuPath === pathname;
     const { state, signOut } = useSession();
+    const { active: activeReservationList, now: reservationsNow } = useReservations();
     const [unreadNotifications, setUnreadNotifications] = useState(0);
+    useEffect(() => {
+        const onAddToCart = (event: MouseEvent) => {
+            const target = event.target;
+            if (!(target instanceof Element)) return;
+            const control = target.closest("button, [role=button], a");
+            if (!control) return;
+            // Buttons that fly to the basket announce the add themselves, when the basket lands.
+            if (control.closest(`[${CART_FLY_ATTRIBUTE}]`)) return;
+            const label = [control.getAttribute("aria-label"), control.getAttribute("title"), control.textContent]
+                .filter(Boolean).join(" ").toLocaleLowerCase().replace(/\s+/g, " ");
+            if (/ajout|add.{0,10}(cart|basket)|أضف|إضافة/.test(label)) pulseCart();
+        };
+        document.addEventListener("click", onAddToCart, true);
+        window.addEventListener(CART_ADDED_EVENT, pulseCart);
+        return () => {
+            document.removeEventListener("click", onAddToCart, true);
+            window.removeEventListener(CART_ADDED_EVENT, pulseCart);
+            if (cartPulseTimer.current !== null) window.clearTimeout(cartPulseTimer.current);
+        };
+    }, [pulseCart]);
     useEffect(() => {
         if (!accountMenuOpen) return;
         const closeOnEscape = (event: KeyboardEvent) => { if (event.key === "Escape") setAccountMenuPath(null); };
@@ -83,9 +119,9 @@ export function SiteHeader() {
     const isAdminWorkspace = isAdminWorkspacePath(pathname);
     const isMerchant = state.status === "authenticated" && state.user.roles.some(role => ["MERCHANT", "MERCHANT_OWNER", "MERCHANT_STAFF"].includes(role));
     const isMerchantOwner = state.status === "authenticated" && state.user.roles.some(role => ["MERCHANT", "MERCHANT_OWNER"].includes(role));
-    const isCustomerMarketplacePath = /^\/(?:(?:en|ar)\/)?(?:offers(?:\/map)?|reservations|notifications|account)(?:\/|$)/.test(pathname);
+    const isCustomerMarketplacePath = /^\/(?:(?:en|ar)\/)?(?:offers(?:\/map)?|reservations|notifications|account|cart)(?:\/|$)/.test(pathname);
     const isCustomerWorkspace = !isAuthPage && !isWorkspace && !isAdminWorkspace && (isCustomerMarketplacePath || (state.status === "authenticated" && shouldUseCustomerWorkspace(pathname, state.user.roles)));
-    const isHomePath = /^\/(?:en|ar)?\/?$/.test(pathname);
+    const isHomePath = /^\/(?:fr|en|ar)?\/?$/.test(pathname);
 
     useEffect(() => {
         if (state.status === "authenticated" && state.user.roles.includes("CUSTOMER") && !state.user.roles.includes("MERCHANT") && !state.user.roles.includes("ADMIN") && isHomePath) {
@@ -126,6 +162,64 @@ export function SiteHeader() {
         return () => { current = false; };
     }, [state.status, isAdminWorkspace, isWorkspace, isMerchant, pathname]);
 
+    // The customer header is a floating capsule that follows the page: it lifts (stronger shadow) as soon as the page has scrolled.
+    const [scrolled, setScrolled] = useState(false);
+    useEffect(() => {
+        if (!isCustomerWorkspace) return;
+        let frame = 0;
+        const update = () => { frame = 0; setScrolled(window.scrollY > 6); };
+        const onScroll = () => { if (!frame) frame = window.requestAnimationFrame(update); };
+        onScroll();
+        window.addEventListener("scroll", onScroll, { passive: true });
+        return () => {
+            window.removeEventListener("scroll", onScroll);
+            if (frame) window.cancelAnimationFrame(frame);
+        };
+    }, [isCustomerWorkspace]);
+
+    // The dark "you are here" pill glides from one tab to the next. Measured, not guessed, so labels in any language and any
+    // badge width fit. Until the first measurement the active link paints its own pill, so nothing flashes and nothing needs JS.
+    const customerNavRef = useRef<HTMLElement>(null);
+    const gliderSeen = useRef(false);
+    const [glider, setGlider] = useState<{ x: number; w: number; move: boolean } | null>(null);
+    useEffect(() => {
+        const nav = customerNavRef.current;
+        if (!nav) return;
+        let alive = true;
+        let frame = 0;
+        // Only the first measurement of a visit to a page can slide (from the tab you were on); the re-measures that follow
+        // a resize or a late font just settle in place.
+        let first = true;
+        const measure = () => {
+            frame = 0;
+            if (!alive) return;
+            const active = nav.querySelector<HTMLElement>('[aria-current="page"]');
+            if (!active) { gliderSeen.current = false; setGlider(null); return; }
+            const x = active.offsetLeft;
+            const w = active.offsetWidth;
+            const slide = first && gliderSeen.current;
+            const settle = !first;
+            first = false;
+            gliderSeen.current = true;
+            // A re-measure keeps whatever mode the glider is in, so it never cuts a slide short.
+            setGlider((previous) => {
+                const move = settle ? (previous?.move ?? false) : slide;
+                return previous && previous.x === x && previous.w === w && previous.move === move ? previous : { x, w, move };
+            });
+        };
+        const schedule = () => { if (alive && !frame) frame = window.requestAnimationFrame(measure); };
+        schedule();
+        const observer = typeof ResizeObserver === "undefined" ? null : new ResizeObserver(schedule);
+        observer?.observe(nav);
+        nav.querySelectorAll("a").forEach((link) => observer?.observe(link));
+        void document.fonts?.ready.then(schedule);
+        return () => {
+            alive = false;
+            observer?.disconnect();
+            if (frame) window.cancelAnimationFrame(frame);
+        };
+    }, [pathname, locale, isCustomerWorkspace]);
+
     if (/\/admin\/login\/?$/.test(pathname) || isAdminWorkspace) return null;
 
     if (isCustomerWorkspace && !isAuthPage && !isWorkspace) {
@@ -142,11 +236,17 @@ export function SiteHeader() {
         const profileInitial = state.status === "authenticated"
             ? (state.user.fullName?.trim().slice(0, 1) || state.user.email.slice(0, 1)).toLocaleUpperCase(locale)
             : "?";
+        const reservationCount = activeReservationList.length;
+        const leadReservation = activeReservationList[0];
+        const reservationPhase = leadReservation ? pickupPhase(reservationsNow, leadReservation.instants) : undefined;
+        // Quiet by default; the badge only changes tone when pickup is open or about to close. No pulsing.
+        const reservationTone = reservationPhase === "closing" ? "urgent" : reservationPhase === "open" ? "open" : "idle";
         const labels = {
             map: locale === "ar" ? "الخريطة" : locale === "en" ? "Map" : "Carte",
             reservations: locale === "ar" ? "حجوزاتي" : locale === "en" ? "My reservations" : "Mes réservations",
             profile: locale === "ar" ? "ملفي" : locale === "en" ? "Profile" : "Mon profil",
             notifications: locale === "ar" ? "الإشعارات" : locale === "en" ? "Notifications" : "Notifications",
+            cartAdded: locale === "ar" ? "تمت الإضافة" : locale === "en" ? "Added!" : "Ajouté !",
         };
         const switchLanguage = (value: SiteLocale) => {
             window.dispatchEvent(new Event("kulha:navigation-start"));
@@ -154,29 +254,61 @@ export function SiteHeader() {
         };
         return (
             <>
-                <header className="site-header site-header-workspace site-header-customer" dir={copy.dir}>
+                <header className={`${styles.customerHeader} site-header site-header-customer`} dir={copy.dir} data-scrolled={scrolled ? "true" : "false"}>
                     <div className="nav-shell">
                         <Link href={discoverHref} aria-label="Kulha! — discover baskets" className="brand-link"><Logo /></Link>
-                        <nav className="workspace-nav" aria-label={locale === "ar" ? "مساحة الزبون" : locale === "en" ? "Customer navigation" : "Navigation client"}>
-                            <Link href={discoverHref} aria-current={onOffers ? "page" : undefined}><span className={`inline-flex h-6 w-6 shrink-0 items-center justify-center ${onOffers ? "text-[#fdbe2e]" : "text-[#d94831]"}`} aria-hidden="true"><Search size={19} strokeWidth={2.15} /></span>{copy.nav.discover}</Link>
-                            <Link href={mapHref} aria-current={onMap ? "page" : undefined}><span className={`inline-flex h-6 w-6 shrink-0 items-center justify-center ${onMap ? "text-[#fdbe2e]" : "text-[#d94831]"}`} aria-hidden="true"><MapPin size={19} strokeWidth={2.15} /></span>{labels.map}</Link>
-                            <Link href={reservationsHref} aria-current={onReservations ? "page" : undefined}><span className={`inline-flex h-6 w-6 shrink-0 items-center justify-center ${onReservations ? "text-[#fdbe2e]" : "text-[#d94831]"}`} aria-hidden="true"><ClipboardList size={19} strokeWidth={2.15} /></span>{labels.reservations}</Link>
+                        <nav
+                            ref={customerNavRef}
+                            className={`workspace-nav customer-workspace-nav ${styles.customerNav}`}
+                            data-glider={glider ? (glider.move ? "move" : "ready") : "off"}
+                            style={glider ? ({ "--glide-x": `${glider.x}px`, "--glide-w": `${glider.w}px` } as CSSProperties) : undefined}
+                            aria-label={locale === "ar" ? "مساحة الزبون" : locale === "en" ? "Customer navigation" : "Navigation client"}
+                        >
+                            <span className={styles.glider} aria-hidden="true" />
+                            <Link href={discoverHref} aria-current={onOffers ? "page" : undefined} className="customer-nav-link">
+                                <span className="customer-nav-icon" aria-hidden="true"><Search size={18} strokeWidth={2.1} /></span>
+                                <span>{copy.nav.discover}</span>
+                            </Link>
+                            <Link href={mapHref} aria-current={onMap ? "page" : undefined} className="customer-nav-link">
+                                <span className="customer-nav-icon" aria-hidden="true"><MapPin size={18} strokeWidth={2.1} /></span>
+                                <span>{labels.map}</span>
+                            </Link>
+                            <Link
+                                href={reservationsHref}
+                                aria-current={onReservations ? "page" : undefined}
+                                className="customer-nav-link"
+                                onClick={reservationCount > 0 ? () => trackOffersEvent("header_reservations_click", { count: reservationCount, phase: reservationPhase, locale }) : undefined}
+                            >
+                                <span className={`customer-nav-icon ${styles.navIcon}`} aria-hidden="true">
+                                    <ClipboardList size={18} strokeWidth={2.1} />
+                                    {reservationCount > 0 && <span className={styles.navBadge} data-tone={reservationTone}>{reservationCount > 9 ? "9+" : reservationCount}</span>}
+                                </span>
+                                <span>{labels.reservations}{reservationCount > 0 && <span className="sr-only">, {bandCopy(locale).headerUpcoming(reservationCount)}</span>}</span>
+                            </Link>
                         </nav>
-                        <div className="workspace-actions">
-                            <label className="language-select-label">
+                        <div className="workspace-actions customer-workspace-actions">
+                            <div className={styles.cartFeedback} data-pulse={cartPulse ? "true" : "false"} aria-live="polite">
+                                <CartButton locale={locale} />
+                                {cartPulse && <span className={styles.cartAddedToast} role="status">{labels.cartAdded}</span>}
+                            </div>
+                            <label className="language-select-label customer-language-control">
                                 <span className="sr-only">{copy.nav.language}</span>
                                 <select aria-label={copy.nav.language} value={locale} onChange={(event) => switchLanguage(event.target.value as SiteLocale)}>
                                     {localeOptions.map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}
                                 </select>
                             </label>
                             <Link href={notificationsHref} aria-label={labels.notifications} title={labels.notifications} aria-current={onNotifications ? "page" : undefined} className="customer-notification-link">
-                                <Bell size={20} strokeWidth={2.1} />
+                                <Bell size={19} strokeWidth={2.1} />
                                 {state.status === "authenticated" && unreadNotifications > 0 && <span className="customer-notification-count">{unreadNotifications > 9 ? "9+" : unreadNotifications}</span>}
                             </Link>
                             <Link href={customerAccountHref} aria-label={labels.profile} title={labels.profile}
                                   aria-current={onAccount ? "page" : undefined}
-                                  className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-[#e7dac4] bg-[#fdbe2e] text-sm font-black text-[#073324]">
-                                {profileInitial}
+                                  className="customer-profile-link">
+                                <span className="customer-profile-avatar" aria-hidden="true">{profileInitial}</span>
+                                <span className="customer-profile-copy">
+                                    <strong>{state.status === "authenticated" ? (state.user.fullName?.trim() || labels.profile) : labels.profile}</strong>
+                                    <small>{labels.profile}</small>
+                                </span>
                             </Link>
                         </div>
                     </div>
@@ -278,7 +410,7 @@ export function SiteHeader() {
         const discoverLabel = locale === "ar" ? "اكتشف" : locale === "en" ? "Discover" : "Découvrir";
         const profileLabel = locale === "ar" ? "ملفي الشخصي" : locale === "en" ? "My profile" : "Mon profil";
         return (
-            <header className="site-header site-header-customer" dir={copy.dir}>
+            <header className={`${styles.customerHeader} site-header site-header-customer`} dir={copy.dir}>
                 <div className="nav-shell">
                     <Link href={home} aria-label="Kulha!" className="brand-link"><Logo /></Link>
                     <nav className="desktop-nav" aria-label={locale === "ar" ? "تنقل العملاء" : locale === "en" ? "Customer navigation" : "Navigation client"}>
@@ -297,6 +429,11 @@ export function SiteHeader() {
             </header>
         );
     }
+
+    if (isHomePath) return null;
+    if (isAuthPage && !pathname.includes("/admin/")) return null;
+
+    if (!isAuthPage) return <LandingNav locale={locale} spacer />;
 
     return (
         <header className={`site-header${isAuthPage ? " site-header-auth" : ""}`} dir={copy.dir}>

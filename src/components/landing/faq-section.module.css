@@ -1,0 +1,6 @@
+.section { background: #f6ecd8; }
+.grid { display: grid; grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr); gap: clamp(32px, 6vw, 88px); align-items: start; }
+.intro { position: sticky; top: 110px; }
+.more { margin: 26px 0 0; }
+@media (max-width: 900px) { .grid { grid-template-columns: 1fr; } .intro { position: static; } }
+.section.section{background:#fcf4e6}

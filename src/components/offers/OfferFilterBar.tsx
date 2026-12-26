@@ -17,8 +17,9 @@ import type { SiteLocale } from "@/lib/i18n/site-copy";
 import { publicOfferCopy } from "@/lib/offers/public-copy";
 import type { OfferSearch } from "@/lib/offers/public-api";
 import { offerDistricts } from "@/lib/offers/location-options";
-import { utcToCasablancaLocal } from "@/lib/time/casablanca";
+import { casablancaTimeZone, utcToCasablancaLocal } from "@/lib/time/casablanca";
 import { offerDesignCopy } from "@/lib/offers/design-copy";
+import activeStyles from "./OfferActiveFilters.module.css";
 
 export const MAX_PRICE_PRESETS_MINOR = [5000, 10000, 20000] as const;
 
@@ -55,7 +56,7 @@ function displayInstant(value: string, locale: SiteLocale): string {
                 : "en-MA";
 
     return new Intl.DateTimeFormat(localeTag, {
-        timeZone: "Africa/Casablanca",
+        timeZone: casablancaTimeZone(date),
         dateStyle: "short",
         timeStyle: "short",
     }).format(date);
@@ -265,11 +266,11 @@ export function OfferActiveFilters({
     }
 
     return (
-        <div className="kulha-results-bar">
+        <div className={activeStyles.resultsBar}>
             {total !== undefined && (
                 <h2
                     id="kulha-results-title"
-                    className="kulha-results-bar-count"
+                    className={activeStyles.resultsCount}
                     aria-live="polite"
                     aria-label={t.availableTitle}
                 >
@@ -280,7 +281,7 @@ export function OfferActiveFilters({
 
             {chips.length > 0 && (
                 <div
-                    className="kulha-active-filters"
+                    className={activeStyles.activeFilters}
                     aria-label={t.activeFilters}
                 >
                     {chips.map((chip) => (
@@ -288,7 +289,7 @@ export function OfferActiveFilters({
                             key={chip.key}
                             href={omitFilters(values, locale, chip.omit)}
                             scroll={false}
-                            className="kulha-filter-chip"
+                            className={activeStyles.filterChip}
                         >
                             <span>
                                 <bdi dir="auto">{chip.label}</bdi>
@@ -305,7 +306,7 @@ export function OfferActiveFilters({
                     ))}
 
                     <Link
-                        className="kulha-filter-clear-all"
+                        className={activeStyles.clear}
                         href={offersPath(locale)}
                         scroll={false}
                     >

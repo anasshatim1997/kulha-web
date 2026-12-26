@@ -1,0 +1,50 @@
+.root{position:relative}
+.trigger{display:inline-flex;align-items:center;gap:10px;min-height:46px;padding-block:0;padding-inline:5px 16px;border:0;border-radius:999px;background:#073324;color:#fcf4e7;font:inherit;cursor:pointer;transition:background .2s,color .2s}
+.trigger:hover{background:#0d4531}
+.trigger:focus-visible{outline:3px solid #fdbe2e;outline-offset:3px}
+.triggerOpen,.triggerOpen:hover{background:#fdbe2e;color:#073324}
+.icon{position:relative;display:grid;place-items:center;width:36px;height:36px;border-radius:50%;background:#fdbe2e;color:#073324}
+.triggerOpen .icon{background:#073324;color:#fdbe2e}
+.badge{position:absolute;inset-block-start:-6px;inset-inline-end:-6px;display:grid;place-items:center;min-width:21px;height:21px;padding:0 5px;border:2px solid #fffaf1;border-radius:999px;background:#c2301c;color:#fff;font:900 11px/1 inherit;font-style:normal}
+.text{display:grid;line-height:1.1;text-align:start}
+.text strong{font-size:14px;font-weight:900}
+.text small{font-size:11.5px;font-weight:800;opacity:.8}
+.panel{position:absolute;z-index:90;inset-block-start:calc(100% + 14px);inset-inline-end:0;inline-size:min(430px,calc(100vw - 24px));padding:20px;border:2px solid #e8dfcd;border-radius:26px;background:#fffdf8;color:#123e2d;box-shadow:0 30px 60px -20px rgb(7 51 36 / 45%)}
+.head{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin-block-end:12px}
+.head h2{margin:0;font-size:22px;font-weight:1000;letter-spacing:-.03em;color:#073324}
+.head span{font-size:13.5px;font-weight:800;color:#50665a}
+.empty{display:grid;gap:4px;padding:18px 4px 6px;text-align:center}
+.empty p{margin:0;font-size:17px;font-weight:900;color:#073324}
+.empty span{font-size:14px;font-weight:700;color:#50665a}
+.list{display:grid;gap:10px;margin:0;padding:0;list-style:none}
+.item{display:grid;grid-template-columns:minmax(0,1fr) auto 32px;gap:12px;align-items:center;padding:12px;border-radius:18px;background:#fcf4e7}
+.itemText{display:grid;gap:2px;min-width:0}
+.itemText b{font-size:15px;font-weight:1000;color:#073324;overflow-wrap:anywhere}
+.itemText span{font-size:12.5px;font-weight:700;color:#50665a;overflow-wrap:anywhere}
+.itemPrice{display:grid;justify-items:end;line-height:1.15}
+.itemPrice b{font-size:16px;font-weight:1000;color:#073324;white-space:nowrap}
+.itemPrice del{font-size:12px;font-weight:800;color:#5d6f63;white-space:nowrap}
+.remove{display:grid;place-items:center;width:32px;height:32px;border:0;border-radius:50%;background:none;color:#50665a;cursor:pointer}
+.remove:hover{background:#f3ebdb;color:#c2301c}
+.remove:focus-visible{outline:3px solid #073324;outline-offset:2px}
+.shared,.noShared{display:flex;margin:12px 0 0;padding:10px 12px;border-radius:14px;font-size:13px;font-weight:900}
+.shared{background:#e3f1d6;color:#1d5a37}
+.noShared{background:#fff1cf;color:#6b4a00}
+.totals{display:grid;gap:6px;margin:14px 2px 0}
+.totals div{display:flex;justify-content:space-between;gap:12px;font-size:14px;font-weight:800;color:#50665a}
+.totals dt,.totals dd{margin:0}
+.save{color:#1d6a3f!important;font-weight:1000!important}
+.grand{margin-block-start:4px;padding-block-start:10px;border-block-start:2px dashed #e8dfcd;font-size:17px!important;font-weight:1000!important;color:#073324!important}
+.grand dd{font-size:26px;letter-spacing:-.03em}
+.go{display:flex;align-items:center;justify-content:center;min-height:56px;margin-block-start:14px;border-radius:999px;background:#fdbe2e;color:#073324;font-size:16px;font-weight:1000;text-decoration:none;box-shadow:0 4px 0 #cf940c,0 14px 24px -8px rgb(207 148 12 / 60%)}
+.go:hover{translate:0 -2px}
+.go:active{translate:0 4px;box-shadow:0 0 0 #cf940c}
+.go:focus-visible{outline:3px solid #073324;outline-offset:3px}
+.note{margin:10px 0 0;text-align:center;font-size:12.5px;font-weight:800;color:#50665a}
+/* A basket just landed in the header: the badge pops, then settles on the new count. */
+.badgePop{animation:badge-pop .62s cubic-bezier(.2,.9,.3,1.5) both}
+@keyframes badge-pop{0%{scale:.4}45%{scale:1.45}100%{scale:1}}
+@media (max-width:680px){.text{display:none}.trigger{padding-inline-end:5px}}
+@media (prefers-reduced-motion:reduce){.trigger,.go{transition:none}.badgePop{animation:none}}
+
+@media(max-width:900px){.trigger{padding-inline:0;background:transparent}.trigger:hover{background:transparent}.triggerOpen,.triggerOpen:hover{background:transparent}.text{display:none}.icon{width:44px;height:44px}}

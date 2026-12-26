@@ -1,0 +1,7 @@
+.nav{display:flex;align-items:center;gap:6px;min-width:0;overflow-x:auto;padding:2px 0;scrollbar-width:none;}
+.nav a{display:inline-flex;height:42px;flex:0 0 auto;align-items:center;gap:8px;padding:0 15px;border:2px solid #e8dfcd;border-radius:99px;background:#fffdf8;color:#123e2d;text-decoration:none;white-space:nowrap;font-size:14px;font-weight:900;transition:border-color .2s,background .2s;}
+.nav a svg{flex:none}
+.nav a:hover{border-color:#fdbe2e;background:#fffdf8;}
+.nav a[aria-current=page]{border-color:#073324;background:#073324;color:#fcf4e7;}
+.nav a:focus-visible{outline:3px solid #fdbe2e;outline-offset:3px;}
+@media(prefers-reduced-motion:reduce){.nav a{transition:none}}

@@ -1,4 +1,5 @@
 "use client";
+import { casablancaTimeZone } from "@/lib/time/casablanca";
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore, type ReactNode, type RefObject, type SyntheticEvent } from "react";
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
@@ -37,8 +38,8 @@ const more={
 
 const loc=(l:SiteLocale)=>l==="ar"?"ar-MA":l==="en"?"en-MA":"fr-MA";
 function amount(minor:number,l:SiteLocale){return new Intl.NumberFormat(loc(l),{maximumFractionDigits:2}).format(minor/100);}
-function dateTime(value:string,l:SiteLocale){return new Intl.DateTimeFormat(loc(l),{timeZone:"Africa/Casablanca",weekday:"short",day:"2-digit",month:"short",hour:"2-digit",minute:"2-digit"}).format(new Date(value));}
-function shortDateTime(value:string,l:SiteLocale){return new Intl.DateTimeFormat(loc(l),{timeZone:"Africa/Casablanca",day:"2-digit",month:"short",hour:"2-digit",minute:"2-digit"}).format(new Date(value));}
+function dateTime(value:string,l:SiteLocale){return new Intl.DateTimeFormat(loc(l),{timeZone:casablancaTimeZone(value),weekday:"short",day:"2-digit",month:"short",hour:"2-digit",minute:"2-digit"}).format(new Date(value));}
+function shortDateTime(value:string,l:SiteLocale){return new Intl.DateTimeFormat(loc(l),{timeZone:casablancaTimeZone(value),day:"2-digit",month:"short",hour:"2-digit",minute:"2-digit"}).format(new Date(value));}
 
 const auditText={
     fr:{history:"Historique des activités",latest:"Plus récentes en premier",eventDetails:"Détails de l’événement",adminAction:"Action administrative",affected:"Élément concerné",dateTime:"Date et heure",category:"Catégorie",technicalAction:"Action technique",eventId:"Identifiant de l’événement",entityType:"Type d’enregistrement",identifier:"Identifiant",immutableNotice:"Cette entrée d’audit ne peut être ni modifiée ni supprimée.",pageSize:"Lignes par page",noMatches:"Aucun résultat pour cette recherche.",close:"Fermer",failed:"Échoué",searchHint:"Recherche dans les événements correspondants",searchLabel:"Recherche",exportCsv:"Exporter CSV",correlationId:"ID de corrélation"},
@@ -392,8 +393,8 @@ export function AdminConsole({locale,page}:{locale:SiteLocale;page:PageKey}){
     const docTag=(summary?:DocumentSummary):{label:string;tone:Tone}|null=>!summary?null:summary.state==="review"?{label:s.docsTag,tone:"warn"}:summary.state==="complete"?{label:s.readyTag,tone:"ok"}:summary.state==="waiting"?{label:s.waitingTag,tone:"info"}:{label:s.newTag,tone:"muted"};
     const pill=(label:ReactNode,tone:Tone)=><span className={styles.pill} data-tone={tone}>{label}</span>;
     const age=(value?:string)=>{if(!value||!now)return "";const minutes=Math.max(0,Math.floor((now-Date.parse(value))/60000));if(!Number.isFinite(minutes))return "";return minutes<60?minutes+" "+s.min:minutes<1440?Math.floor(minutes/60)+" "+s.hour:Math.floor(minutes/1440)+" "+s.day;};
-    const shortDate=(value:string)=>new Intl.DateTimeFormat(loc(locale),{timeZone:"Africa/Casablanca",day:"numeric",month:"short"}).format(new Date(value));
-    const clock=(value:string)=>new Intl.DateTimeFormat(loc(locale),{timeZone:"Africa/Casablanca",hour:"2-digit",minute:"2-digit"}).format(new Date(value));
+    const shortDate=(value:string)=>new Intl.DateTimeFormat(loc(locale),{timeZone:casablancaTimeZone(value),day:"numeric",month:"short"}).format(new Date(value));
+    const clock=(value:string)=>new Intl.DateTimeFormat(loc(locale),{timeZone:casablancaTimeZone(value),hour:"2-digit",minute:"2-digit"}).format(new Date(value));
 
     const merchantItems=merchants?.items.filter(m=>match(m.name,m.businessType,m.city,m.ownerEmail))??[];
     const allOfferItems=offers?.items??[];
@@ -560,7 +561,8 @@ export function AdminConsole({locale,page}:{locale:SiteLocale;page:PageKey}){
             {value:figure(overview.actionsToday),label:s.actionsToday,hint:s.allLogged,href:"/admin/audit-log",apart:true}
         ];
         const incomplete=!overview.merchants||!overview.offers||!overview.cases||!overview.escalated||!overview.audit;
-        const dateLine=new Intl.DateTimeFormat(loc(locale),{timeZone:"Africa/Casablanca",weekday:"long",day:"numeric",month:"long"}).format(new Date());
+        const today=new Date();
+        const dateLine=new Intl.DateTimeFormat(loc(locale),{timeZone:casablancaTimeZone(today),weekday:"long",day:"numeric",month:"long"}).format(today);
         const filters:[QueueFilter,string][]=[["all",s.allFilter],["case",s.supportFilter],["offer",s.offersFilter],["merchant",s.merchantsFilter]];
 
         return <div className={styles.scrollPage} data-testid="admin-today-workspace">

@@ -1,0 +1,97 @@
+/* Design tokens and primitives shared by every redesigned landing section. Brand colours come from the
+   global :root tokens (--green, --cream, --yellow, --red, --ink) with the same values as fallbacks. */
+.theme {
+  --kl-forest: var(--green, #073324);
+  --kl-forest-2: #0d4531;
+  --kl-deep: #04251a;
+  --kl-cream: var(--cream, #fcf4e7);
+  --kl-paper: #fffdf8;
+  --kl-sun: var(--yellow, #fdbe2e);
+  --kl-tomato: var(--red, #ee3f29);
+  --kl-tomato-text: #c2301c; /* the brand red darkened to reach AA contrast for small text on cream */
+  --kl-ink: var(--ink, #123e2d);
+  --kl-muted: #50665a;
+  --kl-line: #e8dfcd;
+  --kl-gutter: clamp(20px, 5vw, 64px);
+  --kl-ease: cubic-bezier(.2, .75, .1, 1);
+  position: relative;
+  background: var(--kl-cream);
+  color: var(--kl-ink);
+  overflow-x: clip;
+}
+
+.wrap { width: 100%; max-width: 1240px; margin-inline: auto; padding-inline: var(--kl-gutter); }
+.section { position: relative; padding-block: clamp(72px, 10vw, 136px); }
+
+.kicker {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0 0 18px;
+  font-size: 15px;
+  font-weight: 900;
+  color: var(--kl-tomato-text);
+}
+.kicker::before { content: ""; width: 26px; height: 3px; border-radius: 3px; background: currentColor; }
+.onDark .kicker, .kicker.light { color: var(--kl-sun); }
+
+.h2 {
+  margin: 0;
+  max-width: 17ch;
+  font-size: clamp(34px, 5.2vw, 66px);
+  line-height: 1.02;
+  font-weight: 1000;
+  letter-spacing: -.035em;
+  text-wrap: balance;
+}
+.lead { margin: 20px 0 0; max-width: 56ch; font-size: clamp(17px, 1.5vw, 20px); line-height: 1.6; color: var(--kl-muted); }
+.onDark .lead { color: #cfe0d5; }
+.onDark { background: var(--kl-forest); color: var(--kl-cream); }
+
+:global([dir="rtl"]) .h2 { letter-spacing: 0; line-height: 1.3; max-width: 20ch; }
+:global([dir="rtl"]) .kicker { letter-spacing: 0; }
+
+.btn {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-height: 56px;
+  padding: 0 28px;
+  border: 2px solid var(--kl-sun);
+  border-radius: 999px;
+  background: var(--kl-sun);
+  color: var(--kl-forest);
+  font-size: 17px;
+  font-weight: 900;
+  line-height: 1.1;
+  text-align: center;
+  text-decoration: none;
+  cursor: pointer;
+  overflow: hidden;
+  transition: transform .2s var(--kl-ease), box-shadow .3s, background-color .2s, color .2s;
+}
+.btn:hover { transform: translateY(-2px); box-shadow: 0 10px 24px rgb(0 0 0 / .18); }
+.btn:active { transform: scale(.97); }
+.btn:focus-visible, .link:focus-visible { outline: 3px solid var(--kl-sun); outline-offset: 3px; }
+.btnForest { background: var(--kl-forest); border-color: var(--kl-forest); color: var(--kl-cream); }
+.btnGhost { background: transparent; border-color: currentColor; color: inherit; }
+.btnGhost:hover { box-shadow: none; background: rgb(255 255 255 / .08); }
+.arrow { display: inline-block; transition: transform .25s var(--kl-ease); }
+.btn:hover .arrow { transform: translate(3px, -3px); }
+:global([dir="rtl"]) .arrow { transform: scaleX(-1); }
+:global([dir="rtl"]) .btn:hover .arrow { transform: scaleX(-1) translate(3px, -3px); }
+
+.link { display: inline-flex; gap: 8px; font-weight: 900; color: inherit; text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 5px; text-decoration-color: var(--kl-sun); }
+
+@media (prefers-reduced-motion: reduce) {
+  .btn, .arrow { transition: none; }
+  .btn:hover { transform: none; }
+}
+
+/* globals.css sets `html, body { overflow-y: auto }`, which turns <body> into a scroll container that never scrolls and
+   silently disables `position: sticky` for everything inside it (the pinned scenes). On the landing page only, let the
+   viewport be the scroller again. */
+:global(body):has(.theme) { overflow-y: visible; }
+.theme h1,.theme h2{font-family:var(--font-bricolage),var(--font-noto-arabic),sans-serif;font-weight:800}

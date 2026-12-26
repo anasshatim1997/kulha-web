@@ -1,0 +1,475 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Kulha! Détail du panier, bureau</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@500..1000&display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#fcf4e7}
+.k{--forest:#073324;--forest2:#0d4531;--cream:#fcf4e7;--paper:#fffdf8;--sun:#fdbe2e;--tomato:#ee3f29;--tomatoText:#c2301c;--ink:#123e2d;--muted:#50665a;--line:#e8dfcd;--ease:cubic-bezier(.2,.75,.1,1);font-family:Nunito,ui-rounded,system-ui,sans-serif;font-weight:700;color:var(--ink);background:var(--cream);overflow-x:clip}
+.k *{box-sizing:border-box}
+:where(.k) button{font:inherit;cursor:pointer}
+:where(.k) a{color:inherit;text-decoration:none}
+.k :focus-visible{outline:3px solid var(--sun);outline-offset:3px}
+.wrap{max-width:1240px;margin:0 auto;padding:0 32px}
+
+/* header */
+.hdr{position:sticky;top:0;z-index:50;background:rgba(252,244,231,.94);backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
+.hdr-in{max-width:1240px;margin:0 auto;padding:0 32px;height:78px;display:flex;align-items:center;gap:28px}
+.brand{display:flex;align-items:center;gap:10px;font-size:28px;font-weight:1000;letter-spacing:-.04em;color:var(--forest)}
+.brand b{color:var(--tomato)}
+.nav{display:flex;gap:6px;margin-inline:auto}
+.nav a{display:flex;align-items:center;gap:9px;height:46px;padding:0 18px;border-radius:99px;font-weight:900;font-size:15px;color:var(--ink)}
+.nav a:hover{background:#f3ebdb}
+.nav a.on{background:var(--forest);color:var(--cream)}
+.hdr-r{display:flex;align-items:center;gap:10px}
+.sel{height:44px;padding:0 14px;border-radius:99px;border:2px solid var(--line);background:var(--paper);display:flex;align-items:center;gap:6px;font-weight:900;font-size:14px;color:var(--forest)}
+.bell{position:relative;width:44px;height:44px;border-radius:50%;border:2px solid var(--line);background:var(--paper);display:grid;place-items:center;color:var(--forest)}
+.bell i{position:absolute;top:-4px;right:-4px;min-width:20px;height:20px;padding:0 5px;border-radius:99px;background:var(--tomatoText);color:#fff;font:900 11px/20px Nunito,sans-serif;font-style:normal;text-align:center}
+.me{display:flex;align-items:center;gap:10px;height:48px;padding:0 16px 0 5px;border-radius:99px;border:2px solid var(--line);background:var(--paper)}
+.me .av{width:36px;height:36px;border-radius:50%;background:var(--sun);color:var(--forest);display:grid;place-items:center;font-weight:1000}
+.me span.nm{display:grid;line-height:1.1}
+.me strong{font-size:14px;font-weight:900;color:var(--forest)}
+.me small{font-size:11.5px;font-weight:800;color:var(--muted)}
+
+/* basket in navbar */
+.cartw{position:relative}
+.cartT{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
+.cartb{display:flex;align-items:center;gap:10px;height:48px;padding:0 18px 0 6px;border-radius:99px;background:var(--forest);color:var(--cream);cursor:pointer;transition:background .2s,color .2s}
+.cartb .ci{position:relative;width:36px;height:36px;border-radius:50%;background:var(--sun);color:var(--forest);display:grid;place-items:center}
+.cartb .ci i{position:absolute;top:-6px;right:-6px;min-width:21px;height:21px;padding:0 5px;border-radius:99px;background:var(--tomatoText);color:#fff;border:2px solid var(--cream);font:900 11px/17px Nunito,sans-serif;font-style:normal;text-align:center}
+.cartb .tt{display:grid;line-height:1.1}
+.cartb .tt strong{font-size:14.5px;font-weight:1000}
+.cartb .tt small{font-size:11.5px;font-weight:800;opacity:.78}
+.cartT:focus-visible + .cartb{outline:3px solid var(--sun);outline-offset:3px}
+.cartT:checked + .cartb{background:var(--sun);color:var(--forest)}
+.cartT:checked + .cartb .ci{background:var(--forest);color:var(--sun)}
+.cpan{display:none;position:absolute;z-index:60;top:calc(100% + 16px);right:0;width:430px;padding:20px;border-radius:26px;background:var(--paper);border:2px solid var(--line);box-shadow:0 30px 60px -20px rgba(7,51,36,.45);color:var(--ink)}
+.cartT:checked ~ .cpan{display:block}
+.cpan::before{content:"";position:absolute;top:-9px;right:46px;width:16px;height:16px;rotate:45deg;background:var(--paper);border-top:2px solid var(--line);border-left:2px solid var(--line)}
+.cx-h{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin-bottom:12px}
+.cx-h h2{margin:0;font-size:22px;font-weight:1000;letter-spacing:-.03em;color:var(--forest)}
+.cx-h span{font-size:13.5px;font-weight:800;color:var(--muted)}
+.cx-l{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.cx-it{display:grid;grid-template-columns:64px minmax(0,1fr) auto 32px;gap:12px;align-items:center;padding:10px;border-radius:18px;background:var(--cream)}
+.cx-th{display:block;width:64px;height:52px;border-radius:13px;overflow:hidden}
+.cx-th svg{display:block;width:100%;height:100%}
+.cx-tx b{display:block;font-size:15px;font-weight:1000;color:var(--forest)}
+.cx-tx span{display:block;margin-top:2px;font-size:12.5px;font-weight:700;color:var(--muted)}
+.cx-pr{display:grid;justify-items:end;line-height:1.15}
+.cx-pr b{font-size:17px;font-weight:1000;color:var(--forest)}
+.cx-pr del{font-size:12px;font-weight:800;color:#5d6f63}
+.cx-rm{width:32px;height:32px;border-radius:50%;border:0;background:none;color:var(--muted);display:grid;place-items:center}
+.cx-rm:hover{background:#f3ebdb;color:var(--tomatoText)}
+.cx-ov{display:flex;align-items:center;gap:9px;margin:12px 0 0;padding:10px 12px;border-radius:14px;background:#e3f1d6;color:#1d5a37;font-size:13px;font-weight:900}
+.cx-t{display:grid;gap:6px;margin:14px 2px 0}
+.cx-t div{display:flex;justify-content:space-between;font-size:14px;font-weight:800;color:var(--muted)}
+.cx-t .tot{margin-top:4px;padding-top:10px;border-top:2px dashed var(--line);font-size:17px;font-weight:1000;color:var(--forest)}
+.cx-t .tot b{font-size:26px;letter-spacing:-.03em}
+.cx-t .sv{color:#1d6a3f;font-weight:1000}
+.cx-go{position:relative;overflow:hidden;display:flex;align-items:center;justify-content:center;gap:10px;height:56px;margin-top:14px;border-radius:99px;background:var(--sun);color:var(--forest);font-size:16.5px;font-weight:1000;box-shadow:0 4px 0 #cf940c,0 14px 24px -8px rgba(207,148,12,.6);transition:translate .18s var(--ease),box-shadow .18s var(--ease)}
+.cx-go:hover{translate:0 -2px}
+.cx-go:active{translate:0 4px;box-shadow:0 0 0 #cf940c}
+.cx-n{margin:10px 0 0;text-align:center;font-size:12.5px;font-weight:800;color:var(--muted)}
+@keyframes bump{0%,100%{scale:1}40%{scale:1.35}}
+@media (prefers-reduced-motion:no-preference){.cartb .ci i{animation:bump .6s .4s var(--ease) 2}}
+
+/* top line + layout */
+.top2{display:flex;align-items:center;justify-content:space-between;padding:22px 0 18px}
+.back{display:inline-flex;align-items:center;gap:9px;height:44px;padding:0 18px 0 14px;border-radius:99px;border:2px solid var(--line);background:var(--paper);font-weight:900;font-size:14.5px;color:var(--forest);transition:border-color .2s}
+.back:hover{border-color:var(--forest)}
+.crumb{font-size:14px;font-weight:800;color:var(--muted)}
+.dl{display:grid;grid-template-columns:minmax(0,1fr) 460px;gap:40px;align-items:start}
+
+/* stage */
+.stage{position:relative;height:460px;border-radius:32px;overflow:hidden;background:radial-gradient(circle at 50% 56%,#fff3d6 0,#f6dfb5 56%,#efd29b 100%)}
+.stage svg.scene{position:absolute;inset:0;width:100%;height:100%}
+.chipc{position:absolute;z-index:3;top:18px;left:18px;display:inline-flex;align-items:center;gap:8px;height:38px;padding:0 16px;border-radius:99px;background:var(--paper);font-weight:900;font-size:14px;color:var(--forest);box-shadow:0 6px 14px rgba(7,51,36,.14)}
+.bigoff{position:absolute;z-index:3;top:16px;right:18px;width:104px;height:104px;border-radius:50%;background:var(--tomatoText);color:#fff;display:grid;place-items:center;font-size:32px;font-weight:1000;letter-spacing:-.03em;rotate:-10deg;box-shadow:0 14px 28px rgba(194,48,28,.4)}
+.bigoff::before{content:"";position:absolute;inset:7px;border-radius:50%;border:3px dashed rgba(255,255,255,.7)}
+.when2{position:absolute;z-index:3;left:18px;bottom:18px;display:flex;align-items:center;gap:10px;height:50px;padding:0 20px 0 8px;border-radius:99px;background:var(--paper);font-weight:900;font-size:15px;color:var(--forest);box-shadow:0 10px 22px rgba(7,51,36,.18)}
+.when2 .ci{width:34px;height:34px;border-radius:50%;background:var(--forest);color:var(--sun);display:grid;place-items:center}
+
+/* left sections */
+.sec{margin-top:30px}
+.sec h2{margin:0 0 14px;font-size:26px;line-height:1.1;font-weight:1000;letter-spacing:-.03em;color:var(--forest)}
+.steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.step{position:relative;padding:20px 18px 18px;border-radius:22px;background:var(--paper);border:2px solid var(--line)}
+.step .n{position:absolute;top:12px;right:18px;font-size:38px;line-height:1;font-weight:1000;color:#eee4cf}
+.step .ic{width:46px;height:46px;border-radius:15px;display:grid;place-items:center;color:var(--forest)}
+.step h3{margin:14px 0 4px;font-size:17px;font-weight:1000;letter-spacing:-.01em;color:var(--forest)}
+.step p{margin:0;font-size:14px;line-height:1.45;font-weight:700;color:var(--muted)}
+.know{padding:4px 24px;border-radius:24px;border:2px solid var(--line);background:var(--paper)}
+.r{display:grid;grid-template-columns:140px minmax(0,1fr);gap:16px;padding:16px 0;border-bottom:2px dashed var(--line)}
+.r:last-child{border-bottom:0}
+.r dt{font-size:13px;font-weight:900;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.r dd{margin:0;font-size:15.5px;line-height:1.45;font-weight:700;color:var(--ink)}
+.unk{display:inline-flex;align-items:center;gap:6px;height:28px;padding:0 12px;border-radius:99px;background:#fff1cf;color:#6b4a00;font-size:13px;font-weight:900}
+.r small{display:block;margin-top:6px;font-size:13.5px;font-weight:700;color:var(--muted)}
+.mapc{display:grid;grid-template-columns:minmax(0,1fr) 300px;border-radius:24px;overflow:hidden;border:2px solid var(--line);background:var(--paper)}
+.mapc svg{display:block;width:100%;height:240px}
+.mapc .tx2{display:grid;align-content:center;gap:8px;padding:22px}
+.mapc .tx2 b{font-size:17px;font-weight:1000;color:var(--forest)}
+.mapc .tx2 span{font-size:14.5px;line-height:1.4;font-weight:700;color:var(--muted)}
+.mapc .go3{margin-top:6px;display:flex;align-items:center;justify-content:center;gap:8px;height:46px;border-radius:99px;border:2px solid var(--forest);font-weight:1000;font-size:14.5px;color:var(--forest);transition:background .2s,color .2s}
+.mapc .go3:hover{background:var(--forest);color:var(--cream)}
+
+/* right column */
+.rcol{position:sticky;top:102px;display:grid;gap:16px}
+.mer{display:flex;align-items:center;gap:12px}
+.mark{width:50px;height:50px;border-radius:16px;background:var(--forest);color:var(--sun);display:grid;place-items:center;font-weight:1000;font-size:18px;flex:none}
+.mer strong{display:block;font-size:17px;font-weight:1000;color:var(--forest)}
+.mer .l{font-size:13.5px;font-weight:700;color:var(--muted)}
+.dist{margin-inline-start:auto;display:inline-flex;align-items:center;gap:6px;height:34px;padding:0 13px;border-radius:99px;border:2px solid var(--line);background:var(--paper);font-size:13.5px;font-weight:900;color:var(--forest)}
+.kick2{display:inline-flex;align-items:center;gap:10px;margin:0;font-size:14px;font-weight:900;color:var(--tomatoText)}
+.kick2::before{content:"";width:26px;height:3px;border-radius:3px;background:currentColor}
+.ttl{margin:6px 0 0;font-size:42px;line-height:1.04;font-weight:1000;letter-spacing:-.04em;color:var(--forest)}
+.desc{margin:0;font-size:16px;line-height:1.55;font-weight:700;color:var(--muted)}
+.facts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.fact{display:grid;gap:8px;padding:12px 14px;border-radius:18px;background:var(--paper);border:2px solid var(--line)}
+.fact .fi{width:34px;height:34px;border-radius:11px;display:grid;place-items:center;color:var(--forest)}
+.fact small{display:block;font-size:11.5px;font-weight:900;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.fact b{font-size:15.5px;font-weight:1000;color:var(--forest)}
+.fact.hot b{color:var(--tomatoText)}
+.buy{display:grid;gap:16px;padding:22px;border-radius:28px;background:var(--paper);border:2px solid var(--line);box-shadow:0 22px 44px -22px rgba(7,51,36,.3)}
+.bt{display:flex;align-items:flex-end;justify-content:space-between;gap:12px}
+.lbl{display:block;margin-bottom:8px;font-size:12px;font-weight:900;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.bp b{font-size:58px;line-height:.9;font-weight:1000;letter-spacing:-.045em;color:var(--forest)}
+.bp b small{margin-inline-start:4px;font-size:20px;letter-spacing:0}
+.bo{display:grid;justify-items:end;gap:7px}
+.bo del{font-size:17px;font-weight:800;color:#5d6f63}
+.sv{display:inline-flex;align-items:center;gap:6px;height:30px;padding:0 12px;border-radius:99px;background:#e3f1d6;color:#1d6a3f;font-size:13px;font-weight:1000}
+.cd{display:grid;gap:9px;padding:14px 16px;border-radius:18px;background:#fff1ec}
+.hotrow{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:14.5px;font-weight:1000;color:var(--tomatoText)}
+.hotrow span{display:flex;align-items:center;gap:8px}
+.hotrow i{width:9px;height:9px;border-radius:50%;background:var(--tomatoText)}
+.hotrow small{font-size:13px;font-weight:800;color:#6d4339}
+.cbar{height:7px;border-radius:99px;background:#f3d9cf;overflow:hidden}
+.cbar i{display:block;width:22%;height:100%;border-radius:99px;background:var(--tomatoText)}
+.acts{display:flex;gap:10px}
+.reserve{position:relative;overflow:hidden;flex:1;display:flex;align-items:center;gap:14px;height:62px;padding:0 24px 0 8px;border-radius:99px;background:var(--sun);color:var(--forest);font-size:18px;font-weight:1000;box-shadow:0 4px 0 #cf940c,0 16px 28px -8px rgba(207,148,12,.6);transition:translate .18s var(--ease),box-shadow .18s var(--ease)}
+.reserve .bi{display:grid;place-items:center;width:46px;height:46px;border-radius:50%;background:var(--forest);color:var(--sun);transition:rotate .3s var(--ease),scale .3s var(--ease)}
+.reserve:hover{translate:0 -2px;box-shadow:0 6px 0 #cf940c,0 20px 32px -8px rgba(207,148,12,.65)}
+.reserve:hover .bi{rotate:-14deg;scale:1.08}
+.reserve:active{translate:0 4px;box-shadow:0 0 0 #cf940c,0 4px 8px -4px rgba(207,148,12,.5)}
+.reserve::after{content:"";position:absolute;top:0;bottom:0;left:-60%;width:40%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.55),transparent);transform:skewX(-18deg)}
+.sq{display:grid;place-items:center;width:62px;height:62px;flex:none;border-radius:50%;border:2px solid var(--line);background:var(--paper);color:var(--forest);transition:border-color .2s}
+.sq:hover{border-color:var(--forest)}
+.direct{display:flex;align-items:center;justify-content:center;height:44px;border-radius:99px;font-weight:1000;font-size:14.5px;color:var(--forest);text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:2px;text-decoration-color:var(--line)}
+.direct:hover{text-decoration-color:var(--forest)}
+.note{display:flex;align-items:center;gap:8px;margin:0;font-size:13.5px;font-weight:800;color:var(--muted)}
+
+/* more baskets */
+.more2{padding:56px 0 90px}
+.kk{display:inline-flex;align-items:center;gap:10px;margin:0 0 6px;font-size:14px;font-weight:900;color:var(--tomatoText)}
+.kk::before{content:"";width:26px;height:3px;border-radius:3px;background:currentColor}
+.h2{margin:0 0 20px;font-size:36px;line-height:1.05;font-weight:1000;letter-spacing:-.035em;color:var(--forest)}
+.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:20px}
+.card{position:relative;display:flex;flex-direction:column;overflow:hidden;border-radius:22px;background:var(--paper);border:2px solid var(--line);color:var(--forest);transition:transform .35s var(--ease),border-color .25s,box-shadow .35s}
+.card:hover{transform:translateY(-6px);border-color:var(--sun);box-shadow:0 18px 36px rgba(7,51,36,.14)}
+.media{position:relative;aspect-ratio:290/181;overflow:hidden}
+.media svg.art{position:absolute;inset:0;width:100%;height:100%}
+.m-meal{background:#f7d3c4}
+.m-grocery{background:#dcebc6}
+.m-produce{background:#e6f0c9}
+.m-drink{background:#d6ebe3}
+.pill{position:absolute;z-index:2;top:12px;left:12px;display:inline-flex;align-items:center;gap:7px;height:28px;padding:0 11px;border-radius:99px;background:var(--paper);color:var(--forest);font-size:12px;font-weight:900;box-shadow:0 4px 10px rgba(7,51,36,.12)}
+.pill i{width:8px;height:8px;border-radius:50%;background:#2d8052}
+.off{position:absolute;z-index:2;top:10px;right:10px;width:54px;height:54px;border-radius:50%;background:var(--tomatoText);color:#fff;display:grid;place-items:center;font-size:14.5px;font-weight:1000;letter-spacing:-.02em;transform:rotate(8deg);box-shadow:0 6px 14px rgba(194,48,28,.35)}
+.body{display:flex;flex:1;flex-direction:column;gap:9px;padding:15px 16px 16px}
+.body h3{margin:0;font-size:18px;line-height:1.15;font-weight:1000;letter-spacing:-.02em}
+.sub2{margin:3px 0 0;font-size:13.5px;line-height:1.3;font-weight:700;color:var(--muted)}
+.when{display:flex;align-items:center;gap:7px;font-size:13.5px;font-weight:800;color:var(--ink)}
+.stretch::after{content:"";position:absolute;inset:0;z-index:1}
+.foot{display:flex;align-items:flex-end;justify-content:space-between;gap:10px;margin-top:auto;padding-top:4px}
+.pr{display:grid;gap:4px;line-height:1}
+.pr b{font-size:30px;font-weight:1000;letter-spacing:-.035em;color:var(--forest)}
+.pr b small{margin-inline-start:3px;font-size:14px;font-weight:900;letter-spacing:0}
+.pr del{font-size:13px;font-weight:800;color:#5d6f63}
+.btn{position:relative;z-index:2;flex:none;display:flex;align-items:center;gap:10px;height:48px;padding:0 20px 0 6px;border-radius:99px;background:var(--sun);color:var(--forest);font-weight:1000;font-size:15.5px;box-shadow:0 3px 0 #cf940c,0 12px 20px -6px rgba(207,148,12,.55);transition:translate .18s var(--ease),box-shadow .18s var(--ease)}
+.btn .bi{display:grid;place-items:center;width:36px;height:36px;border-radius:50%;background:var(--forest);color:var(--sun);transition:rotate .3s var(--ease),scale .3s var(--ease)}
+.btn:hover{translate:0 -2px;box-shadow:0 5px 0 #cf940c,0 16px 24px -6px rgba(207,148,12,.6)}
+.btn:active{translate:0 3px;box-shadow:0 0 0 #cf940c}
+.card:hover .btn .bi{rotate:-14deg;scale:1.08}
+
+/* motion */
+@keyframes fadeUp{from{opacity:0;translate:0 14px}to{opacity:1;translate:0 0}}
+@keyframes slam{0%{scale:2.6;opacity:0;rotate:-32deg}60%{scale:.92;opacity:1;rotate:-8deg}100%{scale:1;opacity:1;rotate:-10deg}}
+@keyframes sway{from{rotate:-1.6deg}to{rotate:1.6deg}}
+@keyframes bob{from{translate:0 -5px}to{translate:0 6px}}
+@keyframes twinkle{0%,100%{scale:.4;opacity:.2}50%{scale:1;opacity:1}}
+@keyframes shine{0%,55%{left:-60%}80%,100%{left:140%}}
+@keyframes pulseRed{0%,100%{box-shadow:0 0 0 0 rgba(194,48,28,.45)}50%{box-shadow:0 0 0 7px rgba(194,48,28,0)}}
+@keyframes cardIn{from{opacity:0;translate:0 16px}to{opacity:1;translate:0 0}}
+.sw1,.sw2,.sw3,.loaf{transform-box:fill-box;transform-origin:50% 100%}
+.spk{position:absolute;color:var(--sun);width:18px;height:18px;z-index:2}
+@media (prefers-reduced-motion:no-preference){
+.bigoff{animation:slam .8s .3s var(--ease) both}
+.sw1{animation:sway 4s ease-in-out infinite alternate}
+.sw2{animation:sway 5s -1s ease-in-out infinite alternate}
+.sw3{animation:sway 4.5s -2s ease-in-out infinite alternate}
+.loaf{animation:bob 5s ease-in-out infinite alternate}
+.spk{animation:twinkle 2.4s var(--dl,0s) ease-in-out infinite}
+.fu{animation:fadeUp .7s var(--d,0s) var(--ease) both}
+.reserve::after{animation:shine 3.4s 1.2s ease-in-out infinite}
+.hotrow i{animation:pulseRed 2s ease-in-out infinite}
+.card{animation:cardIn .6s var(--ease) both}
+.grid>:nth-child(2){animation-delay:.06s}
+.grid>:nth-child(3){animation-delay:.12s}
+.grid>:nth-child(4){animation-delay:.18s}
+}
+@media (prefers-reduced-motion:reduce){.card,.btn,.reserve{transition:none}.card:hover{transform:none}}
+</style>
+</helmet>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <defs>
+    <g id="a-meal"><ellipse cx="190" cy="130" rx="68" ry="14" fill="#b5472f"/><path d="M130 126Q190 16 250 126Z" fill="#e0664a"/><path d="M146 102Q190 90 234 102" stroke="#fcf4e7" stroke-width="4" fill="none" stroke-linecap="round"/><circle cx="168" cy="116" r="3" fill="#fcf4e7"/><circle cx="190" cy="118" r="3" fill="#fcf4e7"/><circle cx="212" cy="116" r="3" fill="#fcf4e7"/><circle cx="190" cy="42" r="7" fill="#f2b84a"/><path d="M176 30q-7-9 0-17M204 30q-7-9 0-17" stroke="#fff" stroke-opacity=".85" stroke-width="3" fill="none" stroke-linecap="round"/></g>
+    <g id="a-grocery"><path d="M172 68c0-20 44-20 44 0" stroke="#a8742a" stroke-width="4" fill="none"/><path d="M166 70c-8-26 2-40 14-44 4 20 0 34-14 44Z" fill="#7ec34a"/><path d="M196 70c2-30 16-40 30-38 0 20-10 32-30 38Z" fill="#4f9a37"/><circle cx="238" cy="68" r="12" fill="#ee3f29"/><path d="M144 66h100l8 86q0 6-6 6h-104q-6 0-6-6z" fill="#e9b868"/><rect x="170" y="98" width="54" height="34" rx="8" fill="#fcf4e7"/><path d="M186 122c0-8 5-12 14-12 0 8-5 12-14 12Z" fill="#7ec34a"/></g>
+    <g id="a-produce"><circle cx="160" cy="108" r="36" fill="#ee3f29"/><ellipse cx="148" cy="94" rx="10" ry="6" fill="#fff" opacity=".35"/><path d="M160 72l-9 9 9-3 9 3-9-9Z" fill="#3f8a2e"/><circle cx="228" cy="120" r="30" fill="#f6a21e"/><ellipse cx="218" cy="108" rx="8" ry="5" fill="#fff" opacity=".35"/><path d="M228 90c0-8 6-12 14-12 0 8-6 12-14 12Z" fill="#4f9a37"/><path d="M196 62c8-10 22-12 30-6-6 10-20 14-30 6Z" fill="#7ec34a"/></g>
+    <g id="a-drink"><rect x="152" y="70" width="46" height="84" rx="14" fill="#f6a21e"/><rect x="165" y="44" width="20" height="30" rx="5" fill="#bfe0d3"/><rect x="163" y="36" width="24" height="11" rx="3" fill="#073324"/><rect x="158" y="96" width="34" height="30" rx="6" fill="#fcf4e7"/><circle cx="175" cy="111" r="7" fill="#f6a21e"/><path d="M214 80h44l-6 68q0 5-5 5h-22q-5 0-5-5z" fill="#fff" fill-opacity=".9"/><path d="M217 104h38l-3.5 44q0 4-4 4h-23q-4 0-4-4z" fill="#f6a21e"/><path d="M244 74l8-30" stroke="#ee3f29" stroke-width="4" stroke-linecap="round"/></g>
+  </defs>
+</svg>
+
+<div class="k" style="min-height:100%">
+
+<header class="hdr">
+  <div class="hdr-in">
+    <a class="brand" href="Main.dc.html" aria-label="Kulha! Découvrir les paniers">
+      <svg width="42" height="42" viewBox="0 0 42 42" aria-hidden="true"><rect width="42" height="42" rx="12" fill="#073324"/><path d="M14 18c0-9 14-9 14 0" fill="none" stroke="#fdbe2e" stroke-width="2.6" stroke-linecap="round"/><path d="M10.5 17h21l1.8 15a2 2 0 0 1-2 2.2H10.7a2 2 0 0 1-2-2.2L10.5 17Z" fill="#fcf4e7"/><path d="M17 26.5h8" stroke="#ee3f29" stroke-width="2.6" stroke-linecap="round"/></svg>
+      <span>Kulha<b>!</b></span>
+    </a>
+    <nav class="nav" aria-label="Navigation client">
+      <a class="on" href="Main.dc.html" aria-current="page"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>Découvrir</a>
+      <a href="Detail.dc.html"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s7-6.2 7-11.5A7 7 0 0 0 5 9.5C5 14.8 12 21 12 21Z"/><circle cx="12" cy="9.5" r="2.5"/></svg>Carte</a>
+      <a href="Detail.dc.html"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="4" width="12" height="17" rx="2.5"/><path d="M9 4.5h6M9.5 10h5M9.5 14h5"/></svg>Mes réservations</a>
+    </nav>
+    <div class="hdr-r">
+      <div class="cartw">
+        <input class="cartT" type="checkbox" id="cartT" aria-label="Ouvrir le panier">
+        <label class="cartb" for="cartT"><span class="ci"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8h12l-1 12H7L6 8Z"/><path d="M9 8a3 3 0 0 1 6 0"/></svg><i>2</i></span><span class="tt"><strong>Mon panier</strong><small>75 DH</small></span></label>
+        <div class="cpan" role="region" aria-label="Contenu du panier">
+          <div class="cx-h"><h2>Mon panier</h2><span>2 paniers</span></div>
+          <ul class="cx-l">
+            <li class="cx-it">
+              <span class="cx-th m-meal"><svg viewBox="42 0 290 181" aria-hidden="true"><use href="#a-meal"/></svg></span>
+              <div class="cx-tx"><b>Café Bir Rami</b><span>Retrait 19:19 – 22:19</span></div>
+              <div class="cx-pr"><b>40 DH</b><del>110 DH</del></div>
+              <button class="cx-rm" aria-label="Retirer Café Bir Rami du panier"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+            </li>
+            <li class="cx-it">
+              <span class="cx-th m-grocery"><svg viewBox="42 0 290 181" aria-hidden="true"><use href="#a-grocery"/></svg></span>
+              <div class="cx-tx"><b>Épicerie Souss</b><span>Retrait 18:45 – 20:30</span></div>
+              <div class="cx-pr"><b>35 DH</b><del>95 DH</del></div>
+              <button class="cx-rm" aria-label="Retirer Épicerie Souss du panier"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+            </li>
+          </ul>
+          <p class="cx-ov"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>Tu peux tout récupérer entre 19:19 et 20:30</p>
+          <div class="cx-t">
+            <div><span>Prix chez les commerçants</span><span>205 DH</span></div>
+            <div class="sv"><span>Tu économises</span><span>130 DH</span></div>
+            <div class="tot"><span>Total</span><b>75 DH</b></div>
+          </div>
+          <a class="cx-go" href="Cart.dc.html">Voir mon panier et réserver<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+          <p class="cx-n">Rien n'est réservé tant que tu n'as pas confirmé.</p>
+        </div>
+      </div>
+      <button class="sel" aria-label="Langue : français">FR<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
+      <a class="bell" href="Detail.dc.html" aria-label="Notifications, 2 non lues"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15L6 16Z"/><path d="M10 21h4"/></svg><i>2</i></a>
+      <a class="me" href="Detail.dc.html" aria-label="Mon profil"><span class="av" aria-hidden="true">A</span><span class="nm"><strong>Anass</strong><small>Mon profil</small></span></a>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <div class="top2">
+    <a class="back" href="Main.dc.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>Tous les paniers</a>
+    <span class="crumb">Casablanca · Maârif · Boulangerie</span>
+  </div>
+
+  <div class="dl">
+
+    <!-- LEFT -->
+    <div>
+      <div class="stage" role="img" aria-label="Panier de pains et viennoiseries de la Boulangerie Anfa">
+        <svg class="spk" style="left:70px;top:90px;--dl:.2s" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2l2.2 7.8L22 12l-7.8 2.2L12 22l-2.2-7.8L2 12l7.8-2.2Z"/></svg>
+        <svg class="spk" style="left:560px;top:190px;--dl:1.1s;width:14px;height:14px" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2l2.2 7.8L22 12l-7.8 2.2L12 22l-2.2-7.8L2 12l7.8-2.2Z"/></svg>
+        <svg class="spk" style="left:140px;top:290px;--dl:1.7s;width:14px;height:14px" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2l2.2 7.8L22 12l-7.8 2.2L12 22l-2.2-7.8L2 12l7.8-2.2Z"/></svg>
+        <svg class="scene" viewBox="0 0 676 460" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+          <circle cx="338" cy="250" r="196" fill="#fff6e0" opacity=".75"/>
+          <g class="sw1"><g transform="rotate(-12 265 250)"><rect x="244" y="40" width="42" height="230" rx="21" fill="#c97a2e"/><path d="M252 80l26-12M252 112l26-12M252 144l26-12M252 176l26-12M252 208l26-12" stroke="#efc07a" stroke-width="5" stroke-linecap="round"/></g></g>
+          <g class="sw2"><g transform="rotate(5 340 250)"><rect x="318" y="24" width="42" height="246" rx="21" fill="#d58c3c"/><path d="M326 64l26-12M326 96l26-12M326 128l26-12M326 160l26-12M326 192l26-12" stroke="#f3d09a" stroke-width="5" stroke-linecap="round"/></g></g>
+          <g class="sw3"><g transform="rotate(20 415 250)"><rect x="394" y="52" width="42" height="220" rx="21" fill="#c97a2e"/><path d="M402 92l26-12M402 124l26-12M402 156l26-12M402 188l26-12" stroke="#efc07a" stroke-width="5" stroke-linecap="round"/></g></g>
+          <path d="M196 214h288l22 196q2 18-16 18H190q-18 0-16-18Z" fill="#e9b868"/>
+          <path d="M196 214h288l2 22H194Z" fill="#d9a352"/>
+          <rect x="258" y="272" width="164" height="96" rx="16" fill="#fcf4e7"/>
+          <text x="340" y="320" text-anchor="middle" font-family="Nunito,sans-serif" font-weight="1000" font-size="38" fill="#073324" letter-spacing="-1">Anfa</text>
+          <text x="340" y="348" text-anchor="middle" font-family="Nunito,sans-serif" font-weight="900" font-size="13" fill="#50665a" letter-spacing="3">BOULANGERIE</text>
+          <g class="loaf"><ellipse cx="540" cy="394" rx="118" ry="58" fill="#d58c3c"/><ellipse cx="520" cy="374" rx="76" ry="30" fill="#e6a455" opacity=".7"/><path d="M488 368q16-18 34-4M532 354q16-18 34-4M576 374q16-18 34-4" stroke="#f3d09a" stroke-width="7" fill="none" stroke-linecap="round"/></g>
+          <g><ellipse cx="108" cy="396" rx="44" ry="26" transform="rotate(-30 108 396)" fill="#e3a24f"/><ellipse cx="170" cy="378" rx="58" ry="36" fill="#eab25f"/><ellipse cx="234" cy="398" rx="44" ry="26" transform="rotate(30 234 398)" fill="#e3a24f"/><path d="M142 352l10 48M172 346v54M202 352l-10 48" stroke="#c7843a" stroke-width="5" stroke-linecap="round"/></g>
+        </svg>
+        <span class="chipc"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 15c0-4.5 3.5-8 8-8s8 3.5 8 8v3H4v-3Z"/><path d="M9 12l1 3M14 11l1 3"/></svg>Boulangerie</span>
+        <span class="bigoff" aria-label="Réduction de 67 pour cent">−67%</span>
+        <span class="when2"><span class="ci" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span>Retrait aujourd'hui · 19:00 – 21:00</span>
+      </div>
+
+      <section class="sec" aria-labelledby="how-t">
+        <h2 id="how-t">Comment ça marche</h2>
+        <div class="steps">
+          <div class="step fu" style="--d:.1s"><span class="n">1</span><span class="ic" style="background:#f6dfb5"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8h12l-1 12H7L6 8Z"/><path d="M9 8a3 3 0 0 1 6 0"/></svg></span><h3>Tu réserves</h3><p>Tu vérifies le total, puis tu confirmes. Le panier est à toi.</p></div>
+          <div class="step fu" style="--d:.2s"><span class="n">2</span><span class="ic" style="background:#dcebc6"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><path d="M14 14h3v3M21 14v.01M14 21h3M21 17v4"/></svg></span><h3>Tu montres ton code</h3><p>Ton QR code est dans « Mes réservations ». Le commerçant le scanne.</p></div>
+          <div class="step fu" style="--d:.3s"><span class="n">3</span><span class="ic" style="background:#f7d3c4"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s7-6.2 7-11.5A7 7 0 0 0 5 9.5C5 14.8 12 21 12 21Z"/><circle cx="12" cy="9.5" r="2.5"/></svg></span><h3>Tu récupères</h3><p>Passe au commerce pendant le créneau, entre 19:00 et 21:00.</p></div>
+        </div>
+      </section>
+
+      <section class="sec" aria-labelledby="know-t">
+        <h2 id="know-t">À savoir</h2>
+        <dl class="know">
+          <div class="r"><dt>Contenu</dt><dd>Pains du jour et viennoiseries invendues, préparés ce matin. Le contenu exact varie selon la production.</dd></div>
+          <div class="r"><dt>Allergènes</dt><dd><span class="unk"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16.5v.01"/></svg>Non communiqué</span><small>Demande au commerçant au moment du retrait si tu as une allergie.</small></dd></div>
+          <div class="r"><dt>Retrait</dt><dd>12 rue des Écoles, Maârif · Entrée côté boulangerie, demande au comptoir.</dd></div>
+        </dl>
+      </section>
+
+      <section class="sec" aria-labelledby="map-t">
+        <h2 id="map-t">Où récupérer</h2>
+        <div class="mapc">
+          <svg viewBox="0 0 400 240" role="img" aria-label="Plan stylisé : la boulangerie est à 450 mètres de toi" preserveAspectRatio="xMidYMid slice">
+            <rect width="400" height="240" fill="#e9efdf"/>
+            <rect x="262" y="24" width="110" height="74" rx="14" fill="#cfe3b8"/>
+            <rect x="24" y="150" width="96" height="66" rx="12" fill="#dde8cf"/>
+            <g stroke="#fffdf8" stroke-linecap="round" fill="none"><path d="M-10 128H410" stroke-width="16"/><path d="M96 -10V250" stroke-width="14"/><path d="M236 -10V250" stroke-width="14"/><path d="M-10 52L410 196" stroke-width="9"/><path d="M300 250V150" stroke-width="9"/></g>
+            <path d="M110 170Q170 150 240 100" stroke="#073324" stroke-width="4" stroke-dasharray="2 9" stroke-linecap="round" fill="none"/>
+            <circle cx="110" cy="170" r="14" fill="#fdbe2e" opacity=".45"/><circle cx="110" cy="170" r="7" fill="#fdbe2e" stroke="#073324" stroke-width="3"/>
+            <path d="M240 128c-20-24-32-38-32-56a32 32 0 0 1 64 0c0 18-12 32-32 56Z" fill="#073324"/><circle cx="240" cy="72" r="11" fill="#fdbe2e"/>
+          </svg>
+          <div class="tx2">
+            <b>Boulangerie Anfa</b>
+            <span>12 rue des Écoles, Maârif, Casablanca</span>
+            <span>450 m · 6 min à pied</span>
+            <a class="go3" href="Detail.dc.html">Voir sur la carte<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <!-- RIGHT -->
+    <aside class="rcol" aria-label="Réserver ce panier">
+      <div class="mer fu" style="--d:.05s">
+        <span class="mark" aria-hidden="true">BA</span>
+        <div><strong>Boulangerie Anfa</strong><span class="l">Maârif, Casablanca</span></div>
+        <span class="dist"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s7-6.2 7-11.5A7 7 0 0 0 5 9.5C5 14.8 12 21 12 21Z"/><circle cx="12" cy="9.5" r="2.5"/></svg>450 m</span>
+      </div>
+
+      <div class="fu" style="--d:.1s">
+        <p class="kick2">Boulangerie</p>
+        <h1 class="ttl">Pains &amp; viennoiseries</h1>
+      </div>
+      <p class="desc fu" style="--d:.15s">Le panier anti-gaspi du soir : pains, viennoiseries et pâtisseries de la journée, à petit prix.</p>
+
+      <div class="facts fu" style="--d:.2s">
+        <div class="fact"><span class="fi" style="background:#f6dfb5"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span><div><small>Retrait</small><b>19:00 – 21:00</b></div></div>
+        <div class="fact hot"><span class="fi" style="background:#f7d3c4"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 8l-9-5-9 5v8l9 5 9-5V8Z"/><path d="m3 8 9 5 9-5M12 13v8"/></svg></span><div><small>Il en reste</small><b>2 paniers</b></div></div>
+        <div class="fact"><span class="fi" style="background:#dcebc6"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s7-6.2 7-11.5A7 7 0 0 0 5 9.5C5 14.8 12 21 12 21Z"/><circle cx="12" cy="9.5" r="2.5"/></svg></span><div><small>Quartier</small><b>Maârif</b></div></div>
+      </div>
+
+      <section class="buy fu" style="--d:.25s" aria-label="Prix du panier">
+        <div class="bt">
+          <div class="bp"><span class="lbl">Prix du panier</span><b>25<small>DH</small></b></div>
+          <div class="bo"><del>75 DH</del><span class="sv"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 19c0-8 5-13 14-14 0 9-5 14-14 14Z"/><path d="M5 19c3-4 6-6 9-8"/></svg>Tu économises 50 DH</span></div>
+        </div>
+        <div class="cd">
+          <div class="hotrow"><span><i></i>Se termine dans 38 min</span><small>Retrait jusqu'à 21:00</small></div>
+          <div class="cbar"><i></i></div>
+        </div>
+        <div class="acts">
+          <a class="reserve" href="Cart.dc.html"><span class="bi" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></span>Ajouter au panier</a>
+          <a class="sq" href="Detail.dc.html" aria-label="Voir sur la carte"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s7-6.2 7-11.5A7 7 0 0 0 5 9.5C5 14.8 12 21 12 21Z"/><circle cx="12" cy="9.5" r="2.5"/></svg></a>
+          <a class="sq" href="Detail.dc.html" aria-label="Partager sur WhatsApp"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/></svg></a>
+        </div>
+        <a class="direct" href="Cart.dc.html">Réserver seulement ce panier</a>
+        <p class="note"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#1d6a3f" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>Rien n'est réservé avant ta confirmation.</p>
+      </section>
+    </aside>
+
+  </div>
+
+  <!-- MORE BASKETS -->
+  <section class="more2" aria-labelledby="more-t">
+    <p class="kk">Aussi près de toi</p>
+    <h2 class="h2" id="more-t">D'autres paniers à récupérer ce soir</h2>
+    <div class="grid">
+
+      <article class="card">
+        <div class="media m-meal">
+          <svg class="art" viewBox="42 0 290 181" aria-hidden="true"><use href="#a-meal"/></svg>
+          <span class="pill"><i></i>Il en reste 3</span>
+          <span class="off" aria-label="Réduction de 64 pour cent">−64%</span>
+        </div>
+        <div class="body">
+          <div><h3><a class="stretch" href="Detail.dc.html">Café Bir Rami</a></h3><p class="sub2">Plat marocain à emporter · 1,2 km</p></div>
+          <div class="when"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>Retrait 19:19 – 22:19</div>
+          <div class="foot"><div class="pr"><b>40<small>DH</small></b><del>110 DH</del></div><a class="btn" href="Cart.dc.html"><span class="bi" aria-hidden="true"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></span>Ajouter</a></div>
+        </div>
+      </article>
+
+      <article class="card">
+        <div class="media m-grocery">
+          <svg class="art" viewBox="42 0 290 181" aria-hidden="true"><use href="#a-grocery"/></svg>
+          <span class="pill"><i></i>Il en reste 1</span>
+          <span class="off" aria-label="Réduction de 63 pour cent">−63%</span>
+        </div>
+        <div class="body">
+          <div><h3><a class="stretch" href="Detail.dc.html">Épicerie Souss</a></h3><p class="sub2">Épicerie du jour · 2,1 km</p></div>
+          <div class="when"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>Retrait 18:45 – 20:30</div>
+          <div class="foot"><div class="pr"><b>35<small>DH</small></b><del>95 DH</del></div><a class="btn" href="Cart.dc.html"><span class="bi" aria-hidden="true"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></span>Ajouter</a></div>
+        </div>
+      </article>
+
+      <article class="card">
+        <div class="media m-produce">
+          <svg class="art" viewBox="42 0 290 181" aria-hidden="true"><use href="#a-produce"/></svg>
+          <span class="off" aria-label="Réduction de 67 pour cent">−67%</span>
+        </div>
+        <div class="body">
+          <div><h3><a class="stretch" href="Detail.dc.html">Primeur Derb Ghallef</a></h3><p class="sub2">Fruits &amp; légumes de saison · 1,6 km</p></div>
+          <div class="when"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>Retrait 19:00 – 21:30</div>
+          <div class="foot"><div class="pr"><b>20<small>DH</small></b><del>60 DH</del></div><a class="btn" href="Cart.dc.html"><span class="bi" aria-hidden="true"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></span>Ajouter</a></div>
+        </div>
+      </article>
+
+      <article class="card">
+        <div class="media m-drink">
+          <svg class="art" viewBox="42 0 290 181" aria-hidden="true"><use href="#a-drink"/></svg>
+          <span class="off" aria-label="Réduction de 67 pour cent">−67%</span>
+        </div>
+        <div class="body">
+          <div><h3><a class="stretch" href="Detail.dc.html">Jus Zerktouni</a></h3><p class="sub2">Jus frais &amp; boissons · 1,9 km</p></div>
+          <div class="when"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>Retrait 19:30 – 21:30</div>
+          <div class="foot"><div class="pr"><b>15<small>DH</small></b><del>45 DH</del></div><a class="btn" href="Cart.dc.html"><span class="bi" aria-hidden="true"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></span>Ajouter</a></div>
+        </div>
+      </article>
+
+    </div>
+  </section>
+
+</main>
+</div>
+</x-dc>
+
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":2100}}'>
+class Component extends DCLogic {
+  renderVals() {
+    return {};
+  }
+}
+</script>
+</body>
+</html>

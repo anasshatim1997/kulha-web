@@ -1,53 +1,26 @@
-import Link from "next/link";
 import { Suspense } from "react";
 import type { SiteLocale } from "@/lib/i18n/site-copy";
 import { listPublicOffers, type OfferSearch, type PublicOfferPage } from "@/lib/offers/public-api";
 import { publicOfferCopy } from "@/lib/offers/public-copy";
+import { marketplaceCopy } from "@/lib/offers/marketplace-copy";
 import { OfferProgressiveGrid } from "@/components/offers/OfferProgressiveGrid";
-import { OfferSearchDisclosure } from "@/components/offers/OfferSearchDisclosure";
-import { OfferFilterBar, OfferActiveFilters } from "@/components/offers/OfferFilterBar";
-import { OfferEmptyState, OfferErrorState } from "@/components/offers/OfferListStates";
-import { OfferCategoryNav } from "@/components/offers/OfferCategoryNav";
-import { OfferLocationControl } from "@/components/offers/OfferLocationControl";
-import { OfferSortSelect } from "@/components/offers/OfferSortSelect";
 import { OfferNearbyProvider } from "@/components/offers/OfferNearbyContext";
 import { OfferNearbyResults } from "@/components/offers/OfferNearbyResults";
-import { searchFromParams } from "@/lib/offers/search-params";
-import { getCasablancaQuickPickupRanges } from "@/lib/time/casablanca";
+import { OfferActiveFilters } from "@/components/offers/OfferFilterBar";
+import { OfferEmptyState, OfferErrorState } from "@/components/offers/OfferListStates";
 import { OfferResultsProgress } from "@/components/offers/OfferResultsProgress";
-import { OfferMapButton } from "@/components/offers/OfferMapButton";
-import { OfferNotifyPrompt } from "@/components/offers/OfferNotifyPrompt";
-import { offerDesignCopy, offerAreaLabel } from "@/lib/offers/design-copy";
-import { offerDistricts } from "@/lib/offers/location-options";
+import { EndingSection } from "@/components/offers/EndingSection";
+import { BandTicket } from "@/components/offers/BandTicket";
+import { ENDING_CARDS, endingSoon } from "@/lib/offers/band-data";
+import { OffersToolbar } from "@/components/offers/OffersToolbar";
+import { getCasablancaQuickPickupRanges } from "@/lib/time/casablanca";
 import { formatPickupWindow } from "@/lib/offers/format";
+import { localizedOfferPath } from "@/lib/offers/paths";
+import { hintReservesTicket, type BandHints, DEFAULT_BAND_HINTS } from "@/lib/offers/band-hints";
+import styles from "./OfferListPage.module.css";
 
-function offersPath(locale: SiteLocale): string {
-  return locale === "fr" ? "/offers" : `/${locale}/offers`;
-}
-
-function filterRecoveryHref(locale: SiteLocale, search: OfferSearch, omit?: keyof OfferSearch): string {
-  const query = new URLSearchParams();
-  for (const key of ["q", "category", "maxPriceMinor", "pickupFrom", "pickupTo", "city", "district", "sort"] as const) {
-    const value = search[key];
-    if (key !== omit && value) query.set(key, value);
-  }
-  if (search.availableOnly === "false" && omit !== "availableOnly") query.set("availableOnly", "false");
-  query.set("page", "0");
-  query.set("size", search.size || "20");
-  return `${offersPath(locale)}?${query.toString()}#kulha-offers-results`;
-}
-
-function pickupHref(locale: SiteLocale, search: OfferSearch, range: { from: string; to: string }): string {
-  const query = new URLSearchParams();
-  for (const key of ["q", "category", "maxPriceMinor", "city", "district", "sort", "size"] as const) {
-    const value = search[key];
-    if (value) query.set(key, value);
-  }
-  query.set("pickupFrom", range.from);
-  query.set("pickupTo", range.to);
-  if (search.availableOnly === "false") query.set("availableOnly", "false");
-  query.set("page", "0");
-  return `${offersPath(locale)}?${query.toString()}#kulha-offers-results`;
+function offersPath(locale: SiteLocale) {
+  return localizedOfferPath(locale, "/offers");
 }
 
 function selectedPickup(search: OfferSearch, ranges: ReturnType<typeof getCasablancaQuickPickupRanges>) {
@@ -59,134 +32,100 @@ function selectedPickup(search: OfferSearch, ranges: ReturnType<typeof getCasabl
   });
 }
 
-export async function OfferListPage({ locale, params }: { locale: SiteLocale; params: Record<string, string | string[] | undefined> }) {
-  const t = publicOfferCopy(locale);
-  const search = searchFromParams(params);
-  // This feed is progressively appended; legacy numbered-page URLs now start from page one.
-  search.page = "0";
-  const pickupRanges = getCasablancaQuickPickupRanges();
-  const activePickup = selectedPickup(search, pickupRanges);
-  const openFiltersFromMap = params.filters === "open" || (Array.isArray(params.filters) && params.filters[0] === "open");
-  const retryQuery = new URLSearchParams();
+function recoveryHref(locale: SiteLocale, search: OfferSearch) {
+  const query = new URLSearchParams();
   for (const [key, value] of Object.entries(search)) {
-    if (value !== undefined && value !== "") retryQuery.set(key, value);
+    if (value !== undefined && value !== "") query.set(key, value);
   }
-  const retryHref = retryQuery.size ? `${offersPath(locale)}?${retryQuery.toString()}` : offersPath(locale);
-  const loaded = await Promise.resolve()
-    .then(() => listPublicOffers(search))
-    .then(
-      (page) => ({ page, error: false as const }),
-      () => ({ page: undefined, error: true as const }),
-    );
+  query.set("page", "0");
+  return `${offersPath(locale)}?${query.toString()}`;
+}
+
+function safeList(search: OfferSearch): Promise<PublicOfferPage> {
+  return Promise.resolve().then(() => listPublicOffers(search));
+}
+
+function pickupLabel(offer: PublicOfferPage["items"][number], locale: SiteLocale) {
+  try { return formatPickupWindow(offer.pickupStart, offer.pickupEnd, locale); } catch { return marketplaceCopy(locale).reservationUnavailable; }
+}
+
+/**
+ * /offers is the live shopping surface. Search, availability and real baskets lead;
+ * brand storytelling belongs on the home page, not between customers and their orders.
+ */
+export async function OfferListPage({ locale, params, hints = DEFAULT_BAND_HINTS }: { locale: SiteLocale; params: Record<string, string | string[] | undefined>; hints?: BandHints }) {
+  const t = publicOfferCopy(locale);
+  const market = marketplaceCopy(locale);
+  const search: OfferSearch = {
+    ...Object.fromEntries(Object.entries(params).map(([key, value]) => [key, Array.isArray(value) ? value[0] : value])) as OfferSearch,
+    page: "0",
+    size: "16",
+    sort: typeof params.sort === "string" && params.sort ? params.sort : "pickup_end",
+  };
+  const ranges = getCasablancaQuickPickupRanges();
+  const activePickup = selectedPickup(search, ranges);
+  const filterQuery = { ...search, page: "0" };
+  const narrowed = Boolean(search.q || search.category || search.maxPriceMinor || search.city || search.district || search.availableOnly === "false");
+  const isFiltered = narrowed || Boolean(search.pickupFrom || search.pickupTo);
+  const now = new Date();
+  const loaded = await safeList(filterQuery).then(
+    (page) => ({ page, error: false as const }),
+    () => ({ page: undefined, error: true as const }),
+  );
+
   const result: PublicOfferPage | undefined = loaded.page;
   const error = loaded.error;
-  const total = result?.total ?? 0;
-  // Serialize pickup labels from the server so SSR and browser hydration use identical text.
   const initialPickupWindows = Object.fromEntries((result?.items ?? []).map((offer) => [
     offer.id,
-    offer.pickupStart && offer.pickupEnd
-      ? formatPickupWindow(offer.pickupStart, offer.pickupEnd, locale).replace(" · ", " ")
-      : t.notProvided,
+    offer.pickupStart && offer.pickupEnd ? pickupLabel(offer, locale).replace(" · ", " ") : t.notProvided,
   ]));
-  const explicitCity = Array.isArray(params.city) ? params.city[0] : params.city;
-  const isFiltered = Boolean(
-    search.q || search.category || search.maxPriceMinor || explicitCity || search.district ||
-    search.pickupFrom || search.pickupTo || search.availableOnly === "false" ||
-    (search.sort && search.sort !== "pickup_end"),
-  );
-  const recoveryKeys = ["q", "category", "maxPriceMinor", "pickupFrom", "pickupTo", "city", "district", "sort", "availableOnly"] as const;
-  const lastActiveKey = [...recoveryKeys].reverse().find((key) => key === "availableOnly"
-    ? search.availableOnly === "false"
-    : Boolean(search[key] && (key !== "sort" || search.sort !== "pickup_end")));
-  const removeLastFilterHref = lastActiveKey ? filterRecoveryHref(locale, search, lastActiveKey) : undefined;
-  const includeSoldOutHref = filterRecoveryHref(locale, { ...search, availableOnly: "false" });
-  const d = offerDesignCopy(locale);
-  const districtLabel = offerDistricts(search.city).find((district) => district.value === search.district)?.labels[locale];
-  const bannerArea = districtLabel ?? offerAreaLabel(locale, search) ?? d.yourArea;
+  const total = result?.total ?? 0;
+  const endingOffers = isFiltered || error ? [] : endingSoon(result?.items ?? [], now, ENDING_CARDS);
+  const showEnding = endingOffers.length >= 2;
+  const retryHref = recoveryHref(locale, search);
+  const soldOutHref = recoveryHref(locale, { ...search, availableOnly: "false" });
+  const hasPickupReminderHint = hintReservesTicket(hints);
 
   return (
-    <div className="kulha-offers-page kulha-offers-redesign" lang={locale} dir={locale === "ar" ? "rtl" : "ltr"}>
+    <div className={`offers-page ${styles.page}`} lang={locale} dir={locale === "ar" ? "rtl" : "ltr"}>
       <OfferNearbyProvider>
-      <section className="kulha-offers-hero kulha-offers-hero-compact" aria-labelledby="kulha-offers-title">
-        <div className="kulha-offers-hero-inner">
-          <div className="kulha-offers-intro">
-            <h1 id="kulha-offers-title">{d.title}</h1>
-            <p className="kulha-offers-intro-copy">{d.tagline}</p>
+        <OffersToolbar locale={locale} search={search} ranges={ranges} activePickup={activePickup} />
+
+        <div className={styles.resultsTitle}>
+          <div>
+            <span className={styles.kicker}>{t.resultsEyebrow}</span>
+            <h1>{market.allBaskets}</h1>
           </div>
-          <OfferLocationControl locale={locale} values={search} />
+          {!error && result && (
+            <p className={styles.count}>
+              <strong><bdi dir="auto">{total.toLocaleString(locale === "fr" ? "fr-MA" : locale === "ar" ? "ar-MA" : "en-MA")}</bdi></strong>
+              <span>{market.resultCount}</span>
+            </p>
+          )}
         </div>
-      </section>
 
-      <main className="kulha-offers-content" id="available-baskets">
-          <div className="kulha-marketplace-layout">
-            <div className="kulha-marketplace-main">
-              <div className="kulha-offers-toolbar" aria-label={t.searchLabel}>
-                <OfferSearchDisclosure key={search.q ?? ""} locale={locale} values={search} />
-                <div className="kulha-offers-view-switch" aria-label={locale === "fr" ? "Mode d’affichage" : locale === "ar" ? "طريقة العرض" : "View mode"}>
-                  <span className="is-active" aria-current="page">
-                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16" /></svg>
-                    {d.list}
-                  </span>
-                  <OfferMapButton locale={locale} mode="nearby" values={search} label={d.map} />
-                </div>
-              </div>
+        <div className={styles.personalOrder} data-reservation-reminder={hasPickupReminderHint ? "true" : undefined}>
+          <BandTicket locale={locale} />
+        </div>
 
-              <aside className="kulha-marketplace-sidebar" aria-label={t.categoriesTitle}>
-                <div className="kulha-sidebar-panel is-open" id="kulha-offers-sidebar-panel">
-                  <section className="kulha-sidebar-categories" aria-labelledby="kulha-sidebar-categories-title">
-                    <h2 id="kulha-sidebar-categories-title" className="sr-only">{t.categoriesTitle}</h2>
-                    <OfferCategoryNav locale={locale} search={search} />
-                  </section>
-                </div>
-              </aside>
+        {showEnding && <EndingSection locale={locale} offers={endingOffers} />}
 
-              <div className="kulha-offers-refine-row">
-                <div className="kulha-offers-pickup-quick" aria-label={t.pickupQuickLabel}>
-                  <span className="kulha-offers-pickup-label">{d.pickup}</span>
-                  <Link href={pickupHref(locale, search, pickupRanges.now)} scroll={false} className={`kulha-offers-pickup-chip${activePickup === "now" ? " is-active" : ""}`}>{t.pickupNow}</Link>
-                  <Link href={pickupHref(locale, search, pickupRanges.tonight)} scroll={false} className={`kulha-offers-pickup-chip${activePickup === "tonight" ? " is-active" : ""}`}>{t.pickupTonight}</Link>
-                  <Link href={pickupHref(locale, search, pickupRanges.tomorrow)} scroll={false} className={`kulha-offers-pickup-chip${activePickup === "tomorrow" ? " is-active" : ""}`}>{t.pickupTomorrow}</Link>
-                </div>
-                <div className="kulha-offers-sort-filter">
-                  <OfferSortSelect locale={locale} values={search} />
-                  <OfferFilterBar key={`${JSON.stringify(search)}:${openFiltersFromMap}`} locale={locale} values={search} pickupRanges={pickupRanges} total={error ? undefined : total} initialOpen={openFiltersFromMap} />
-                </div>
-              </div>
-
-              <OfferNearbyResults locale={locale}>
-                <OfferActiveFilters locale={locale} values={search} pickupRanges={pickupRanges} total={error ? undefined : total}>
-                  <Suspense fallback={null}>
-                    <OfferResultsProgress label={t.loading} />
-                  </Suspense>
-                </OfferActiveFilters>
-                <section className="kulha-offers-results" id="kulha-offers-results" aria-labelledby="kulha-results-title">
-                  {!error && result && (
-                    <p className="sr-only" role="status" aria-live="polite"><bdi dir="auto">{total}</bdi> {total === 1 ? t.resultCountOne : t.resultCount}</p>
-                  )}
-
-                  {error ? (
-                    <OfferErrorState locale={locale} href={retryHref} />
-                  ) : result?.items.length ? (
-                    <>
-                      <OfferProgressiveGrid key={JSON.stringify(search)} locale={locale} initialPage={result} search={search} initialPickupWindows={initialPickupWindows} />
-                    </>
-                  ) : (
-                    <OfferEmptyState
-                      locale={locale}
-                      href={isFiltered ? offersPath(locale) : undefined}
-                      filtered={isFiltered}
-                      removeLastFilterHref={removeLastFilterHref}
-                      includeSoldOutHref={search.availableOnly === "false" ? undefined : includeSoldOutHref}
-                    />
-                  )}
-                </section>
-              </OfferNearbyResults>
-
-
-            </div>
+        <main className={styles.results} id="kulha-offers-results">
+          <div id="offers-marketplace" className={styles.marketplaceAnchor}>
+            <OfferNearbyResults locale={locale}>
+              <OfferActiveFilters locale={locale} values={search} pickupRanges={ranges} total={error ? undefined : total}>
+                <Suspense fallback={null}><OfferResultsProgress label={t.loading} /></Suspense>
+              </OfferActiveFilters>
+              {error ? (
+                <OfferErrorState locale={locale} href={retryHref} />
+              ) : result?.items.length ? (
+                <OfferProgressiveGrid key={JSON.stringify(search)} locale={locale} initialPage={result} search={search} initialPickupWindows={initialPickupWindows} excludeIds={endingOffers.map((offer) => offer.id)} nowIso={now.toISOString()} />
+              ) : (
+                <OfferEmptyState locale={locale} href={isFiltered ? offersPath(locale) : undefined} filtered={isFiltered} includeSoldOutHref={search.availableOnly === "false" ? undefined : soldOutHref} />
+              )}
+            </OfferNearbyResults>
           </div>
-      </main>
-      <OfferNotifyPrompt locale={locale} title={d.missTitle} body={d.missBody.replace("{area}", bannerArea)} cta={d.missCta} />
+        </main>
       </OfferNearbyProvider>
     </div>
   );

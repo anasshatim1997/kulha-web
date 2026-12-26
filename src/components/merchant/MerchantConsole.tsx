@@ -1,4 +1,5 @@
 "use client";
+import { casablancaTimeZone } from "@/lib/time/casablanca";
 import Link from "next/link";
 import { useEffect, useMemo, useState, type FormEvent } from "react";
 import { useSession } from "@/components/session/SessionProvider";
@@ -22,7 +23,7 @@ const copy = {
 } as const;
 
 function money(value:number,locale:SiteLocale){return new Intl.NumberFormat(locale==="ar"?"ar-MA":locale==="en"?"en-MA":"fr-MA",{style:"currency",currency:"MAD",maximumFractionDigits:2}).format(value/100);}
-function localDate(value:string,locale:SiteLocale,time=false){return new Intl.DateTimeFormat(locale==="ar"?"ar-MA":locale==="en"?"en-MA":"fr-MA",time?{timeZone:"Africa/Casablanca",hour:"2-digit",minute:"2-digit"}:{timeZone:"Africa/Casablanca",day:"2-digit",month:"short"}).format(new Date(value));}
+function localDate(value:string,locale:SiteLocale,time=false){return new Intl.DateTimeFormat(locale==="ar"?"ar-MA":locale==="en"?"en-MA":"fr-MA",time?{timeZone:casablancaTimeZone(value),hour:"2-digit",minute:"2-digit"}:{timeZone:casablancaTimeZone(value),day:"2-digit",month:"short"}).format(new Date(value));}
 function Status({value,locale}:{value:string;locale:SiteLocale}){
  const labels:Record<string,Record<SiteLocale,string>>={
   CONFIRMED:{fr:"À récupérer",en:"To collect",ar:"بانتظار الاستلام"},COMPLETED:{fr:"Récupérée",en:"Collected",ar:"تم الاستلام"},
@@ -71,7 +72,8 @@ export function MerchantConsole({locale,page}:{locale:SiteLocale;page:PageKey;sh
 
  const isOwner=state.status==="authenticated"&&(state.user.roles.includes("MERCHANT")||state.user.roles.includes("MERCHANT_OWNER"));
  const title=page==="dashboard"?t.dashboard:page==="orders"?t.orders:page==="staff"?t.staff:t.salesTitle;
- const todayLabel=new Intl.DateTimeFormat(locale==="ar"?"ar-MA":locale==="en"?"en-MA":"fr-MA",{timeZone:"Africa/Casablanca",weekday:"long",day:"numeric",month:"long"}).format(new Date());
+ const today=new Date();
+ const todayLabel=new Intl.DateTimeFormat(locale==="ar"?"ar-MA":locale==="en"?"en-MA":"fr-MA",{timeZone:casablancaTimeZone(today),weekday:"long",day:"numeric",month:"long"}).format(today);
  const todayTitle=(locale==="ar"?"اليوم، ":locale==="en"?"Today, ":"Aujourd’hui, ")+todayLabel;
  if(loading)return <main className={styles.page} dir={locale==="ar"?"rtl":"ltr"}><div className={styles.skeleton}/><div className={styles.skeletonGrid}><i/><i/><i/><i/></div><div className={styles.skeletonPanel}/></main>;
  if(failed)return <main className={styles.page} dir={locale==="ar"?"rtl":"ltr"}><div className={styles.alert}>{message}<button onClick={()=>{setLoading(true);setFailed(false);setReload(v=>v+1);}}>{t.retry}</button></div></main>;
@@ -123,7 +125,7 @@ export function MerchantConsole({locale,page}:{locale:SiteLocale;page:PageKey;sh
   {page==="sales"&&sales&&<>
    <div className={styles.salesToolbar}><div><label>{t.date}<input type="date" value={from} onChange={e=>{setLoading(true);setFailed(false);setFrom(e.target.value);}}/></label><label>{t.toCollect}<input type="date" value={to} onChange={e=>{setLoading(true);setFailed(false);setTo(e.target.value);}}/></label></div><button className={styles.primaryAction} disabled={working} onClick={()=>void exportCsv()}>{t.export}</button></div>
    <section className={styles.metrics}><article><span>{t.basketsCollected}</span><strong>{sales.basketsCollected}</strong><small>{t.last7}</small></article><article><span>{t.salesMad}</span><strong>{money(sales.salesMinor,locale)}</strong><small>{t.salesNote}</small></article><article><span>{t.cancelled}</span><strong>{sales.cancelled}</strong><small>{t.orders}</small></article><article><span>{t.notCollected}</span><strong>{sales.notCollected}</strong><small>{t.orders}</small></article></section>
-   <section className={styles.panel}><h2>{t.byDay}</h2>{sales.daily.length===0?<p className={styles.empty}>{t.noSales}</p>:<div className={styles.chart}>{sales.daily.map(d=><div className={styles.chartBar} key={d.date}><strong>{money(d.amountMinor,locale)}</strong><span style={{height:Math.max(6,d.amountMinor/Math.max(1,...sales.daily.map(x=>x.amountMinor))*150)+"px"}}/><small>{new Intl.DateTimeFormat(locale==="ar"?"ar-MA":locale==="en"?"en-MA":"fr-MA",{timeZone:"Africa/Casablanca",weekday:"short"}).format(new Date(d.date+"T12:00:00"))}</small></div>)}</div>}</section>
+   <section className={styles.panel}><h2>{t.byDay}</h2>{sales.daily.length===0?<p className={styles.empty}>{t.noSales}</p>:<div className={styles.chart}>{sales.daily.map(d=><div className={styles.chartBar} key={d.date}><strong>{money(d.amountMinor,locale)}</strong><span style={{height:Math.max(6,d.amountMinor/Math.max(1,...sales.daily.map(x=>x.amountMinor))*150)+"px"}}/><small>{new Intl.DateTimeFormat(locale==="ar"?"ar-MA":locale==="en"?"en-MA":"fr-MA",{timeZone:casablancaTimeZone(d.date),weekday:"short"}).format(new Date(d.date+"T12:00:00"))}</small></div>)}</div>}</section>
    <section className={styles.panel}><h2>{t.latest}</h2><div className={styles.tableWrap}><table className={styles.table}><thead><tr><th>{t.date}</th><th>{t.reference}</th><th>{t.basket}</th><th>{t.quantity}</th><th>{t.amount}</th><th>{t.status}</th></tr></thead><tbody>
     {sales.latestOrders.map(row=><tr key={row.reference}><td>{localDate(row.createdAt,locale)}</td><td className={styles.ref}>{row.reference}</td><td>{row.basket}</td><td>{row.quantity}</td><td>{money(row.amountMinor,locale)}</td><td><Status value={row.status} locale={locale}/></td></tr>)}
    </tbody></table></div></section>

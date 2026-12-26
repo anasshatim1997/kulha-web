@@ -1,0 +1,269 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Kulha! Détail du panier, mobile</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@500..1000&display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#fcf4e7}
+.m{--forest:#073324;--cream:#fcf4e7;--paper:#fffdf8;--sun:#fdbe2e;--tomato:#ee3f29;--tomatoText:#c2301c;--ink:#123e2d;--muted:#50665a;--line:#e8dfcd;--ease:cubic-bezier(.2,.75,.1,1);position:relative;font-family:Nunito,ui-rounded,system-ui,sans-serif;font-weight:700;color:var(--ink);background:var(--cream);overflow-x:clip}
+.m *{box-sizing:border-box}
+:where(.m) button{font:inherit;cursor:pointer}
+:where(.m) a{color:inherit;text-decoration:none}
+.m :focus-visible{outline:3px solid var(--sun);outline-offset:3px}
+
+/* stage */
+.stage{position:relative;height:330px;background:radial-gradient(circle at 50% 56%,#fff3d6 0,#f6dfb5 56%,#efd29b 100%);overflow:hidden}
+.stage svg.scene{position:absolute;inset:0;width:100%;height:100%}
+.circ{position:absolute;z-index:4;top:14px;display:grid;place-items:center;width:46px;height:46px;border-radius:50%;background:var(--paper);color:var(--forest);box-shadow:0 6px 14px rgba(7,51,36,.18)}
+.circ.l{left:16px}
+.circ.r{right:16px}
+.circ.c{right:70px;width:auto;padding:0 14px 0 6px;gap:8px;grid-auto-flow:column;background:var(--forest);color:var(--cream);font-weight:1000;font-size:14px}
+.circ.c .ci{position:relative;width:34px;height:34px;border-radius:50%;background:var(--sun);color:var(--forest);display:grid;place-items:center}
+.circ.c .ci i{position:absolute;top:-7px;right:-7px;min-width:20px;height:20px;padding:0 5px;border:2px solid var(--cream);border-radius:99px;background:var(--tomatoText);color:#fff;font:900 11px/16px Nunito,sans-serif;font-style:normal;text-align:center}
+.chipc{position:absolute;z-index:3;left:16px;bottom:44px;display:inline-flex;align-items:center;gap:7px;height:34px;padding:0 14px;border-radius:99px;background:var(--paper);font-weight:900;font-size:13.5px;color:var(--forest);box-shadow:0 6px 14px rgba(7,51,36,.14)}
+.bigoff{position:absolute;z-index:3;right:18px;bottom:50px;width:84px;height:84px;border-radius:50%;background:var(--tomatoText);color:#fff;display:grid;place-items:center;font-size:25px;font-weight:1000;letter-spacing:-.03em;rotate:-10deg;box-shadow:0 12px 24px rgba(194,48,28,.4)}
+.bigoff::before{content:"";position:absolute;inset:6px;border-radius:50%;border:3px dashed rgba(255,255,255,.7)}
+.spk{position:absolute;color:var(--sun);width:16px;height:16px;z-index:2}
+
+/* sheet */
+.sheet{position:relative;z-index:5;margin-top:-28px;padding:22px 16px 0;border-radius:28px 28px 0 0;background:var(--cream)}
+.mer{display:flex;align-items:center;gap:12px}
+.mark{width:46px;height:46px;border-radius:15px;background:var(--forest);color:var(--sun);display:grid;place-items:center;font-weight:1000;font-size:17px;flex:none}
+.mer strong{display:block;font-size:16px;font-weight:1000;color:var(--forest)}
+.mer .l{font-size:13px;font-weight:700;color:var(--muted)}
+.dist{margin-inline-start:auto;display:inline-flex;align-items:center;gap:5px;height:32px;padding:0 12px;border-radius:99px;border:2px solid var(--line);background:var(--paper);font-size:13px;font-weight:900;color:var(--forest)}
+.kick2{display:inline-flex;align-items:center;gap:9px;margin:20px 0 0;font-size:13.5px;font-weight:900;color:var(--tomatoText)}
+.kick2::before{content:"";width:22px;height:3px;border-radius:3px;background:currentColor}
+.ttl{margin:6px 0 0;font-size:34px;line-height:1.05;font-weight:1000;letter-spacing:-.04em;color:var(--forest)}
+.desc{margin:10px 0 0;font-size:15px;line-height:1.55;font-weight:700;color:var(--muted)}
+
+.facts{display:grid;grid-template-columns:1.25fr 1fr 1fr;gap:8px;margin-top:18px}
+.fact{display:grid;gap:7px;padding:11px 12px;border-radius:16px;background:var(--paper);border:2px solid var(--line)}
+.fact .fi{width:30px;height:30px;border-radius:10px;display:grid;place-items:center;color:var(--forest)}
+.fact small{display:block;font-size:10.5px;font-weight:900;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.fact b{font-size:14px;font-weight:1000;color:var(--forest);white-space:nowrap}
+.fact.hot b{color:var(--tomatoText)}
+
+.cd{display:grid;gap:9px;margin-top:14px;padding:14px 16px;border-radius:18px;background:#fff1ec}
+.hotrow{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:14px;font-weight:1000;color:var(--tomatoText)}
+.hotrow span{display:flex;align-items:center;gap:8px}
+.hotrow i{width:9px;height:9px;border-radius:50%;background:var(--tomatoText)}
+.hotrow small{font-size:12.5px;font-weight:800;color:#6d4339}
+.cbar{height:7px;border-radius:99px;background:#f3d9cf;overflow:hidden}
+.cbar i{display:block;width:22%;height:100%;border-radius:99px;background:var(--tomatoText)}
+
+.sec{margin-top:30px}
+.sec h2{margin:0 0 12px;font-size:23px;line-height:1.1;font-weight:1000;letter-spacing:-.03em;color:var(--forest)}
+.steps{display:grid;gap:10px}
+.step{display:grid;grid-template-columns:46px minmax(0,1fr);gap:14px;align-items:center;padding:14px 16px;border-radius:20px;background:var(--paper);border:2px solid var(--line)}
+.step .ic{width:46px;height:46px;border-radius:15px;display:grid;place-items:center;color:var(--forest)}
+.step h3{margin:0 0 2px;font-size:16px;font-weight:1000;color:var(--forest)}
+.step p{margin:0;font-size:13.5px;line-height:1.4;font-weight:700;color:var(--muted)}
+.know{margin:0;padding:2px 18px;border-radius:22px;border:2px solid var(--line);background:var(--paper)}
+.r{display:grid;gap:5px;padding:14px 0;border-bottom:2px dashed var(--line)}
+.r:last-child{border-bottom:0}
+.r dt{font-size:12px;font-weight:900;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.r dd{margin:0;font-size:15px;line-height:1.45;font-weight:700;color:var(--ink)}
+.unk{display:inline-flex;align-items:center;gap:6px;height:28px;padding:0 12px;border-radius:99px;background:#fff1cf;color:#6b4a00;font-size:13px;font-weight:900}
+.r small{display:block;margin-top:6px;font-size:13px;font-weight:700;color:var(--muted)}
+
+.mapc{overflow:hidden;border-radius:22px;border:2px solid var(--line);background:var(--paper)}
+.mapc svg{display:block;width:100%;height:150px}
+.mapc .tx2{display:grid;gap:4px;padding:14px 16px 16px}
+.mapc .tx2 b{font-size:16px;font-weight:1000;color:var(--forest)}
+.mapc .tx2 span{font-size:14px;font-weight:700;color:var(--muted)}
+.mapc .go3{margin-top:10px;display:flex;align-items:center;justify-content:center;gap:8px;height:46px;border-radius:99px;border:2px solid var(--forest);font-weight:1000;font-size:14.5px;color:var(--forest)}
+
+/* other baskets */
+.kk{display:inline-flex;align-items:center;gap:9px;margin:0 0 6px;font-size:13.5px;font-weight:900;color:var(--tomatoText)}
+.kk::before{content:"";width:22px;height:3px;border-radius:3px;background:currentColor}
+.rail{display:flex;gap:12px;margin:0 -16px;padding:4px 16px 8px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none}
+.rail::-webkit-scrollbar{display:none}
+.card{position:relative;flex:none;width:224px;scroll-snap-align:start;display:flex;flex-direction:column;overflow:hidden;border-radius:20px;background:var(--paper);border:2px solid var(--line);color:var(--forest)}
+.media{position:relative;aspect-ratio:290/181;overflow:hidden}
+.media svg.art{position:absolute;inset:0;width:100%;height:100%}
+.m-meal{background:#f7d3c4}
+.m-grocery{background:#dcebc6}
+.m-produce{background:#e6f0c9}
+.off{position:absolute;z-index:2;top:8px;right:8px;width:48px;height:48px;border-radius:50%;background:var(--tomatoText);color:#fff;display:grid;place-items:center;font-size:13px;font-weight:1000;letter-spacing:-.02em;rotate:8deg}
+.body{display:flex;flex-direction:column;gap:6px;padding:12px 14px 14px}
+.body h3{margin:0;font-size:16px;line-height:1.15;font-weight:1000;letter-spacing:-.02em}
+.sub2{margin:0;font-size:12.5px;line-height:1.3;font-weight:700;color:var(--muted)}
+.stretch::after{content:"";position:absolute;inset:0;z-index:1}
+.cp{display:flex;align-items:baseline;gap:8px;margin-top:2px}
+.cp b{font-size:24px;font-weight:1000;letter-spacing:-.035em;color:var(--forest)}
+.cp b small{margin-inline-start:2px;font-size:12px;font-weight:900;letter-spacing:0}
+.cp del{font-size:12.5px;font-weight:800;color:#5d6f63}
+
+/* sticky bar */
+.bar{position:sticky;z-index:30;margin-top:28px;bottom:0;display:flex;align-items:center;gap:14px;padding:12px 16px 18px;background:rgba(255,253,248,.96);backdrop-filter:blur(14px);border-top:2px solid var(--line)}
+.bp{display:grid;gap:3px;line-height:1}
+.bp b{font-size:30px;font-weight:1000;letter-spacing:-.04em;color:var(--forest)}
+.bp b small{margin-inline-start:2px;font-size:13px;font-weight:900;letter-spacing:0}
+.bp del{font-size:12.5px;font-weight:800;color:#5d6f63}
+.reserve{position:relative;overflow:hidden;flex:1;display:flex;align-items:center;gap:12px;height:56px;padding:0 20px 0 6px;border-radius:99px;background:var(--sun);color:var(--forest);font-size:16.5px;font-weight:1000;box-shadow:0 4px 0 #cf940c,0 12px 22px -8px rgba(207,148,12,.6);transition:translate .18s var(--ease),box-shadow .18s var(--ease)}
+.reserve .bi{display:grid;place-items:center;width:44px;height:44px;border-radius:50%;background:var(--forest);color:var(--sun)}
+.reserve:active{translate:0 4px;box-shadow:0 0 0 #cf940c}
+.reserve::after{content:"";position:absolute;top:0;bottom:0;left:-60%;width:40%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.55),transparent);transform:skewX(-18deg)}
+
+@keyframes fadeUp{from{opacity:0;translate:0 14px}to{opacity:1;translate:0 0}}
+@keyframes slam{0%{scale:2.6;opacity:0;rotate:-32deg}60%{scale:.92;opacity:1;rotate:-8deg}100%{scale:1;opacity:1;rotate:-10deg}}
+@keyframes sway{from{rotate:-1.6deg}to{rotate:1.6deg}}
+@keyframes bob{from{translate:0 -4px}to{translate:0 5px}}
+@keyframes twinkle{0%,100%{scale:.4;opacity:.2}50%{scale:1;opacity:1}}
+@keyframes shine{0%,55%{left:-60%}80%,100%{left:140%}}
+@keyframes pulseRed{0%,100%{box-shadow:0 0 0 0 rgba(194,48,28,.45)}50%{box-shadow:0 0 0 7px rgba(194,48,28,0)}}
+.sw1,.sw2,.sw3,.loaf{transform-box:fill-box;transform-origin:50% 100%}
+@media (prefers-reduced-motion:no-preference){
+.bigoff{animation:slam .8s .3s var(--ease) both}
+.sw1{animation:sway 4s ease-in-out infinite alternate}
+.sw2{animation:sway 5s -1s ease-in-out infinite alternate}
+.sw3{animation:sway 4.5s -2s ease-in-out infinite alternate}
+.loaf{animation:bob 5s ease-in-out infinite alternate}
+.spk{animation:twinkle 2.4s var(--dl,0s) ease-in-out infinite}
+.fu{animation:fadeUp .7s var(--d,0s) var(--ease) both}
+.reserve::after{animation:shine 3.4s 1.2s ease-in-out infinite}
+.hotrow i{animation:pulseRed 2s ease-in-out infinite}
+}
+</style>
+</helmet>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <defs>
+    <g id="a-meal"><ellipse cx="190" cy="130" rx="68" ry="14" fill="#b5472f"/><path d="M130 126Q190 16 250 126Z" fill="#e0664a"/><path d="M146 102Q190 90 234 102" stroke="#fcf4e7" stroke-width="4" fill="none" stroke-linecap="round"/><circle cx="168" cy="116" r="3" fill="#fcf4e7"/><circle cx="190" cy="118" r="3" fill="#fcf4e7"/><circle cx="212" cy="116" r="3" fill="#fcf4e7"/><circle cx="190" cy="42" r="7" fill="#f2b84a"/><path d="M176 30q-7-9 0-17M204 30q-7-9 0-17" stroke="#fff" stroke-opacity=".85" stroke-width="3" fill="none" stroke-linecap="round"/></g>
+    <g id="a-grocery"><path d="M172 68c0-20 44-20 44 0" stroke="#a8742a" stroke-width="4" fill="none"/><path d="M166 70c-8-26 2-40 14-44 4 20 0 34-14 44Z" fill="#7ec34a"/><path d="M196 70c2-30 16-40 30-38 0 20-10 32-30 38Z" fill="#4f9a37"/><circle cx="238" cy="68" r="12" fill="#ee3f29"/><path d="M144 66h100l8 86q0 6-6 6h-104q-6 0-6-6z" fill="#e9b868"/><rect x="170" y="98" width="54" height="34" rx="8" fill="#fcf4e7"/><path d="M186 122c0-8 5-12 14-12 0 8-5 12-14 12Z" fill="#7ec34a"/></g>
+    <g id="a-produce"><circle cx="160" cy="108" r="36" fill="#ee3f29"/><ellipse cx="148" cy="94" rx="10" ry="6" fill="#fff" opacity=".35"/><path d="M160 72l-9 9 9-3 9 3-9-9Z" fill="#3f8a2e"/><circle cx="228" cy="120" r="30" fill="#f6a21e"/><ellipse cx="218" cy="108" rx="8" ry="5" fill="#fff" opacity=".35"/><path d="M228 90c0-8 6-12 14-12 0 8-6 12-14 12Z" fill="#4f9a37"/><path d="M196 62c8-10 22-12 30-6-6 10-20 14-30 6Z" fill="#7ec34a"/></g>
+  </defs>
+</svg>
+
+<div class="m" style="min-height:100%">
+
+  <div class="stage" role="img" aria-label="Panier de pains et viennoiseries de la Boulangerie Anfa">
+    <a class="circ l" href="Mobile.dc.html" aria-label="Retour aux paniers"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></a>
+    <a class="circ c" href="CartMobile.dc.html" aria-label="Mon panier, 2 paniers"><span class="ci"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8h12l-1 12H7L6 8Z"/><path d="M9 8a3 3 0 0 1 6 0"/></svg><i>2</i></span>75 DH</a>
+    <a class="circ r" href="DetailMobile.dc.html" aria-label="Partager sur WhatsApp"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/></svg></a>
+    <svg class="spk" style="left:64px;top:84px;--dl:.2s" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2l2.2 7.8L22 12l-7.8 2.2L12 22l-2.2-7.8L2 12l7.8-2.2Z"/></svg>
+    <svg class="spk" style="right:70px;top:110px;--dl:1.2s;width:13px;height:13px" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2l2.2 7.8L22 12l-7.8 2.2L12 22l-2.2-7.8L2 12l7.8-2.2Z"/></svg>
+    <svg class="scene" viewBox="0 0 390 330" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+      <circle cx="195" cy="170" r="140" fill="#fff6e0" opacity=".75"/>
+      <g transform="translate(195 175) scale(.66) translate(-340 -230)">
+        <g class="sw1"><g transform="rotate(-12 265 250)"><rect x="244" y="40" width="42" height="230" rx="21" fill="#c97a2e"/><path d="M252 80l26-12M252 112l26-12M252 144l26-12M252 176l26-12M252 208l26-12" stroke="#efc07a" stroke-width="5" stroke-linecap="round"/></g></g>
+        <g class="sw2"><g transform="rotate(5 340 250)"><rect x="318" y="24" width="42" height="246" rx="21" fill="#d58c3c"/><path d="M326 64l26-12M326 96l26-12M326 128l26-12M326 160l26-12M326 192l26-12" stroke="#f3d09a" stroke-width="5" stroke-linecap="round"/></g></g>
+        <g class="sw3"><g transform="rotate(20 415 250)"><rect x="394" y="52" width="42" height="220" rx="21" fill="#c97a2e"/><path d="M402 92l26-12M402 124l26-12M402 156l26-12M402 188l26-12" stroke="#efc07a" stroke-width="5" stroke-linecap="round"/></g></g>
+        <path d="M196 214h288l22 196q2 18-16 18H190q-18 0-16-18Z" fill="#e9b868"/>
+        <path d="M196 214h288l2 22H194Z" fill="#d9a352"/>
+        <rect x="258" y="272" width="164" height="96" rx="16" fill="#fcf4e7"/>
+        <text x="340" y="320" text-anchor="middle" font-family="Nunito,sans-serif" font-weight="1000" font-size="38" fill="#073324" letter-spacing="-1">Anfa</text>
+        <text x="340" y="348" text-anchor="middle" font-family="Nunito,sans-serif" font-weight="900" font-size="13" fill="#50665a" letter-spacing="3">BOULANGERIE</text>
+        <g class="loaf"><ellipse cx="560" cy="394" rx="104" ry="52" fill="#d58c3c"/><ellipse cx="542" cy="376" rx="66" ry="26" fill="#e6a455" opacity=".7"/><path d="M512 370q16-18 34-4M554 358q16-18 34-4M594 376q16-18 34-4" stroke="#f3d09a" stroke-width="7" fill="none" stroke-linecap="round"/></g>
+        <g><ellipse cx="130" cy="396" rx="40" ry="24" transform="rotate(-30 130 396)" fill="#e3a24f"/><ellipse cx="184" cy="380" rx="52" ry="32" fill="#eab25f"/><ellipse cx="240" cy="398" rx="40" ry="24" transform="rotate(30 240 398)" fill="#e3a24f"/><path d="M158 354l9 44M186 348v50M214 354l-9 44" stroke="#c7843a" stroke-width="5" stroke-linecap="round"/></g>
+      </g>
+    </svg>
+    <span class="chipc"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 15c0-4.5 3.5-8 8-8s8 3.5 8 8v3H4v-3Z"/><path d="M9 12l1 3M14 11l1 3"/></svg>Boulangerie</span>
+    <span class="bigoff" aria-label="Réduction de 67 pour cent">−67%</span>
+  </div>
+
+  <main class="sheet">
+    <div class="mer fu" style="--d:.05s">
+      <span class="mark" aria-hidden="true">BA</span>
+      <div><strong>Boulangerie Anfa</strong><span class="l">Maârif, Casablanca</span></div>
+      <span class="dist"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s7-6.2 7-11.5A7 7 0 0 0 5 9.5C5 14.8 12 21 12 21Z"/><circle cx="12" cy="9.5" r="2.5"/></svg>450 m</span>
+    </div>
+
+    <p class="kick2 fu" style="--d:.1s">Boulangerie</p>
+    <h1 class="ttl fu" style="--d:.12s">Pains &amp; viennoiseries</h1>
+    <p class="desc fu" style="--d:.16s">Le panier anti-gaspi du soir : pains, viennoiseries et pâtisseries de la journée, à petit prix.</p>
+
+    <div class="facts fu" style="--d:.2s">
+      <div class="fact"><span class="fi" style="background:#f6dfb5"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span><div><small>Retrait</small><b>19:00 – 21:00</b></div></div>
+      <div class="fact hot"><span class="fi" style="background:#f7d3c4"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 8l-9-5-9 5v8l9 5 9-5V8Z"/><path d="m3 8 9 5 9-5M12 13v8"/></svg></span><div><small>Il en reste</small><b>2</b></div></div>
+      <div class="fact"><span class="fi" style="background:#dcebc6"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s7-6.2 7-11.5A7 7 0 0 0 5 9.5C5 14.8 12 21 12 21Z"/><circle cx="12" cy="9.5" r="2.5"/></svg></span><div><small>Quartier</small><b>Maârif</b></div></div>
+    </div>
+
+    <div class="cd fu" style="--d:.24s">
+      <div class="hotrow"><span><i></i>Se termine dans 38 min</span><small>Jusqu'à 21:00</small></div>
+      <div class="cbar"><i></i></div>
+    </div>
+
+    <section class="sec" aria-labelledby="how-t">
+      <h2 id="how-t">Comment ça marche</h2>
+      <div class="steps">
+        <div class="step"><span class="ic" style="background:#f6dfb5"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8h12l-1 12H7L6 8Z"/><path d="M9 8a3 3 0 0 1 6 0"/></svg></span><div><h3>1. Tu réserves</h3><p>Tu vérifies le total, puis tu confirmes.</p></div></div>
+        <div class="step"><span class="ic" style="background:#dcebc6"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><path d="M14 14h3v3M21 14v.01M14 21h3M21 17v4"/></svg></span><div><h3>2. Tu montres ton code</h3><p>Ton QR code est dans « Mes réservations ».</p></div></div>
+        <div class="step"><span class="ic" style="background:#f7d3c4"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s7-6.2 7-11.5A7 7 0 0 0 5 9.5C5 14.8 12 21 12 21Z"/><circle cx="12" cy="9.5" r="2.5"/></svg></span><div><h3>3. Tu récupères</h3><p>Passe au commerce entre 19:00 et 21:00.</p></div></div>
+      </div>
+    </section>
+
+    <section class="sec" aria-labelledby="know-t">
+      <h2 id="know-t">À savoir</h2>
+      <dl class="know">
+        <div class="r"><dt>Contenu</dt><dd>Pains du jour et viennoiseries invendues, préparés ce matin. Le contenu exact varie selon la production.</dd></div>
+        <div class="r"><dt>Allergènes</dt><dd><span class="unk"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16.5v.01"/></svg>Non communiqué</span><small>Demande au commerçant au moment du retrait si tu as une allergie.</small></dd></div>
+        <div class="r"><dt>Retrait</dt><dd>12 rue des Écoles, Maârif · Entrée côté boulangerie, demande au comptoir.</dd></div>
+      </dl>
+    </section>
+
+    <section class="sec" aria-labelledby="map-t">
+      <h2 id="map-t">Où récupérer</h2>
+      <div class="mapc">
+        <svg viewBox="0 0 358 150" role="img" aria-label="Plan stylisé : la boulangerie est à 450 mètres de toi" preserveAspectRatio="xMidYMid slice">
+          <rect width="358" height="150" fill="#e9efdf"/>
+          <rect x="232" y="14" width="100" height="46" rx="12" fill="#cfe3b8"/>
+          <rect x="22" y="92" width="86" height="42" rx="10" fill="#dde8cf"/>
+          <g stroke="#fffdf8" stroke-linecap="round" fill="none"><path d="M-10 78H370" stroke-width="14"/><path d="M90 -10V160" stroke-width="12"/><path d="M210 -10V160" stroke-width="12"/><path d="M-10 30L370 120" stroke-width="8"/></g>
+          <path d="M96 112Q150 100 214 66" stroke="#073324" stroke-width="4" stroke-dasharray="2 9" stroke-linecap="round" fill="none"/>
+          <circle cx="96" cy="112" r="12" fill="#fdbe2e" opacity=".45"/><circle cx="96" cy="112" r="6" fill="#fdbe2e" stroke="#073324" stroke-width="3"/>
+          <path d="M214 90c-16-20-26-30-26-44a26 26 0 0 1 52 0c0 14-10 24-26 44Z" fill="#073324"/><circle cx="214" cy="46" r="9" fill="#fdbe2e"/>
+        </svg>
+        <div class="tx2">
+          <b>Boulangerie Anfa</b>
+          <span>12 rue des Écoles, Maârif, Casablanca</span>
+          <span>450 m · 6 min à pied</span>
+          <a class="go3" href="DetailMobile.dc.html">Voir sur la carte<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+        </div>
+      </div>
+    </section>
+
+    <section class="sec" aria-labelledby="more-t">
+      <p class="kk">Aussi près de toi</p>
+      <h2 id="more-t">D'autres paniers ce soir</h2>
+      <div class="rail">
+        <article class="card">
+          <div class="media m-meal"><svg class="art" viewBox="42 0 290 181" aria-hidden="true"><use href="#a-meal"/></svg><span class="off" aria-label="Réduction de 64 pour cent">−64%</span></div>
+          <div class="body"><h3><a class="stretch" href="DetailMobile.dc.html">Café Bir Rami</a></h3><p class="sub2">Plat marocain · 1,2 km · 19:19 – 22:19</p><div class="cp"><b>40<small>DH</small></b><del>110 DH</del></div></div>
+        </article>
+        <article class="card">
+          <div class="media m-grocery"><svg class="art" viewBox="42 0 290 181" aria-hidden="true"><use href="#a-grocery"/></svg><span class="off" aria-label="Réduction de 63 pour cent">−63%</span></div>
+          <div class="body"><h3><a class="stretch" href="DetailMobile.dc.html">Épicerie Souss</a></h3><p class="sub2">Épicerie du jour · 2,1 km · 18:45 – 20:30</p><div class="cp"><b>35<small>DH</small></b><del>95 DH</del></div></div>
+        </article>
+        <article class="card">
+          <div class="media m-produce"><svg class="art" viewBox="42 0 290 181" aria-hidden="true"><use href="#a-produce"/></svg><span class="off" aria-label="Réduction de 67 pour cent">−67%</span></div>
+          <div class="body"><h3><a class="stretch" href="DetailMobile.dc.html">Primeur Derb Ghallef</a></h3><p class="sub2">Fruits et légumes · 1,6 km · 19:00 – 21:30</p><div class="cp"><b>20<small>DH</small></b><del>60 DH</del></div></div>
+        </article>
+      </div>
+    </section>
+  </main>
+
+  <div class="bar">
+    <div class="bp"><b>25<small>DH</small></b><del>75 DH</del></div>
+    <a class="reserve" href="CartMobile.dc.html"><span class="bi" aria-hidden="true"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></span>Ajouter au panier</a>
+  </div>
+</div>
+</x-dc>
+
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":2060}}'>
+class Component extends DCLogic {
+  renderVals() {
+    return {};
+  }
+}
+</script>
+</body>
+</html>

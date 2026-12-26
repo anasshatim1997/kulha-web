@@ -1,96 +1,229 @@
 import Image from "next/image";
 import Link from "next/link";
+import { ArrowLeft, Check, CircleAlert, Clock3, ExternalLink, MapPin, Package, QrCode, Share2, ShoppingBag } from "lucide-react";
 import type { SiteLocale } from "@/lib/i18n/site-copy";
 import { formatMad, formatPickupWindow, roundMadMinor } from "@/lib/offers/format";
-import { PriceSticker } from "@/components/ui/PriceSticker";
-import { getMadPriceDisplayParts } from "@/lib/offers/price-display";
+import { getMadDiscountPercent, getMadPriceDisplayParts } from "@/lib/offers/price-display";
 import { offerCategoryLabel, publicOfferCopy } from "@/lib/offers/public-copy";
-import type { PublicOfferDetail } from "@/lib/offers/public-api";
+import type { PublicOffer, PublicOfferDetail } from "@/lib/offers/public-api";
 import { merchantInitials } from "@/lib/offers/merchant-initials";
-import { OfferMapButton } from "@/components/offers/OfferMapButton";
-import "@/components/offers/offer-detail.css";
+import { detailCopy } from "@/lib/offers/detail-copy";
+import { formatDistance } from "@/lib/offers/design-copy";
+import { walkingMinutes } from "@/lib/offers/band-data";
+import { AddToCartButton } from "@/components/cart/AddToCartButton";
+import { cartItemFromOffer } from "@/lib/cart/cart-item";
+import { OfferCard } from "@/components/offers/OfferCard";
+import { OfferScene } from "@/components/offers/OfferScene";
+import { EndsInCard } from "@/components/offers/EndsInCard";
+import { RelatedRail } from "@/components/offers/RelatedRail";
+import styles from "./offer-detail.module.css";
 
-type DetailArtwork = { src?: string; accents?: string[]; symbol?: string; tone: string };
-const detailArtwork: Record<string, DetailArtwork> = {
-  BREAD_PASTRY: { src: "/kulha-loader/baguette.webp", tone: "bread" },
-  PREPARED_MEALS: { symbol: "🍲", tone: "meals" },
-  GROCERIES: { src: "/kulha-loader/bag.webp", accents: ["/kulha-loader/tomato.webp", "/kulha-loader/pepper.webp", "/kulha-loader/greens-front.webp"], tone: "grocery" },
-  FRUIT_VEG: { src: "/kulha-loader/greens-back.webp", accents: ["/kulha-loader/tomato.webp", "/kulha-loader/pepper.webp"], tone: "produce" },
-  DRINKS: { symbol: "🥤", tone: "drinks" },
-  SURPRISE_BASKET: { src: "/kulha-loader/bag.webp", accents: ["/kulha-loader/baguette.webp", "/kulha-loader/tomato.webp", "/kulha-loader/greens-front.webp"], tone: "surprise" },
-  OTHER: { symbol: "🧺", tone: "other" },
+const TONE: Record<string, string> = {
+  BREAD_PASTRY: "bread", PREPARED_MEALS: "meal", GROCERIES: "grocery", FRUIT_VEG: "produce", DRINKS: "drink", SURPRISE_BASKET: "surprise", OTHER: "grocery",
 };
-const extra = {
-  fr: { area: "Quartier", left: "Restants", reserve: "Réserver ce panier", goodToKnow: "À savoir", pickup: "Retrait", saveBefore: "Vous économisez", saveAfter: "sur ce panier", unavailable: "Indisponible" },
-  en: { area: "Area", left: "Left", reserve: "Reserve this basket", goodToKnow: "Good to know", pickup: "Pickup", saveBefore: "You save", saveAfter: "on this basket", unavailable: "Unavailable" },
-  ar: { area: "الحي", left: "المتبقي", reserve: "احجز هذه السلة", goodToKnow: "معلومات مفيدة", pickup: "الاستلام", saveBefore: "ستوفر", saveAfter: "على هذه السلة", unavailable: "غير متاح" },
-} as const;
-function Icon({ name }: { name: "back" | "clock" | "box" | "pin" | "share" }) {
-  const paths = {
-    back: <path d="m15 18-6-6 6-6" />,
-    clock: <><circle cx="12" cy="12" r="9" /><path d="M12 7v5l3 2" /></>,
-    box: <><path d="m12 3 8 4.2v9.6L12 21l-8-4.2V7.2L12 3Z" /><path d="m4 7.2 8 4.3 8-4.3M12 11.5V21" /></>,
-    pin: <><path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 1 1 13 0c0 5.4-6.5 11-6.5 11Z" /><circle cx="12" cy="10" r="2.3" /></>,
-    share: <><path d="M12 15V4M8 8l4-4 4 4" /><path d="M5 12v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6" /></>,
-  } as const;
-  return <svg className="kd-icon" viewBox="0 0 24 24" aria-hidden="true">{paths[name]}</svg>;
-}
-export function OfferDetail({ offer, locale, reserveHref }: { offer: PublicOfferDetail; locale: SiteLocale; reserveHref?: string }) {
+
+/**
+ * The basket page: a stage, how pickup works, what to know, where to collect, and one sticky column to decide.
+ * On phones the column becomes a sheet and the price moves into a bar that stays at the bottom.
+ */
+export function OfferDetail({ offer, locale, reserveHref, related = [] }: { offer: PublicOfferDetail; locale: SiteLocale; reserveHref?: string; related?: PublicOffer[] }) {
   const t = publicOfferCopy(locale);
-  const x = extra[locale] ?? extra.en;
+  const x = detailCopy(locale);
   const offersPath = locale === "fr" ? "/offers" : `/${locale}/offers`;
   const allergensNotProvided = offer.allergensStatus === "UNKNOWN" || offer.allergens.length === 0;
-  const soldOut = offer.availableUnits === 0;
+  const soldOut = offer.availableUnits <= 0;
   const siteOrigin = (process.env.NEXT_PUBLIC_SITE_URL ?? "https://kulha.ma").replace(/\/+$/, "");
   const shareUrl = `${siteOrigin}${offersPath}/${offer.id}`;
   const shareText = `${offer.title} · ${getMadPriceDisplayParts(offer.priceMinor, locale).full} · ${offer.merchant.name}`;
   const whatsappUrl = `https://wa.me/?text=${encodeURIComponent(`${shareText} ${shareUrl}`)}`;
-  const artwork = detailArtwork[offer.category] ?? detailArtwork.OTHER;
+  const mapQuery = [offer.merchant.name, offer.merchant.address, offer.merchant.district, offer.merchant.city, "Morocco"].filter(Boolean).join(", ");
+  const embeddedMapUrl = `https://maps.google.com/maps?output=embed&q=${encodeURIComponent(mapQuery)}`;
+  const directionsUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(mapQuery)}`;
   const hasOriginalPrice = offer.originalPriceMinor !== null && offer.originalPriceMinor > offer.priceMinor;
   const savingsMinor = hasOriginalPrice ? Math.max(0, roundMadMinor(offer.originalPriceMinor!) - roundMadMinor(offer.priceMinor)) : 0;
+  const discountPercent = getMadDiscountPercent(offer.priceMinor, offer.originalPriceMinor) ?? 0;
   const pickup = offer.pickupStart && offer.pickupEnd ? formatPickupWindow(offer.pickupStart, offer.pickupEnd, locale) : t.notProvided;
   const address = [offer.merchant.address, offer.merchant.district, offer.merchant.city].filter(Boolean).join(", ");
   const area = offer.merchant.district ?? offer.merchant.city;
   const merchantLocation = [offer.merchant.district, offer.merchant.city].filter(Boolean).join(", ");
   const pickupDetail = [offer.merchant.address, offer.merchant.pickupInstructions].filter(Boolean).join(" · ") || address || t.notProvided;
   const checkoutHref = reserveHref ?? (locale === "fr" ? "/reservations/checkout/" + offer.id : `/${locale}/reservations/checkout/${offer.id}`);
+  const category = offerCategoryLabel(locale, offer.category);
+  const crumb = [offer.merchant.city, offer.merchant.district, category].filter(Boolean).join(x.crumbJoin);
+  const distanceKm = (offer as { distanceKm?: number | null }).distanceKm ?? null;
+  const distance = distanceKm !== null ? formatDistance(distanceKm, locale) : null;
+  const price = getMadPriceDisplayParts(offer.priceMinor, locale);
+  const priceNumber = price.fraction === "00" ? price.major : `${price.major},${price.fraction}`;
+  const oldPrice = hasOriginalPrice ? getMadPriceDisplayParts(offer.originalPriceMinor as number, locale).full : null;
+  const tone = TONE[offer.category] ?? "grocery";
+  const hot = !soldOut && offer.availableUnits <= 5;
+  const item = cartItemFromOffer(offer);
+  const lowCount = soldOut
+    ? <><bdi dir="auto">0</bdi> · {t.soldOut}</>
+    : <bdi dir="auto">{x.baskets(offer.availableUnits)}</bdi>;
+
+  const ends = !soldOut && offer.pickupStart && offer.pickupEnd
+    ? <EndsInCard pickupStart={offer.pickupStart} pickupEnd={offer.pickupEnd} locale={locale} />
+    : null;
+
+  const shareIcon = <Share2 size={22} strokeWidth={2.3} aria-hidden="true" />;
 
   return (
-    <article className="kd" lang={locale} dir={locale === "ar" ? "rtl" : "ltr"}>
-      <Link href={offersPath} className="kd-back"><Icon name="back" /><span>{t.back}</span></Link>
-      <div className="kd-layout">
-        <div className={`kd-stage is-${artwork.tone}`} aria-label={offer.title}>
-          <span className="kd-chip">{offerCategoryLabel(locale, offer.category)}</span>
-          {offer.imageUrl ? <Image src={offer.imageUrl} alt={offer.title} fill priority unoptimized sizes="(max-width: 760px) 92vw, (max-width: 1100px) 48vw, 560px" className="kd-offer-photo" /> : artwork.src ? <Image src={artwork.src} alt={offer.title} width={1100} height={1000} priority unoptimized sizes="(max-width: 760px) 92vw, (max-width: 1100px) 48vw, 560px" className="kd-hero" /> : <span className="kd-symbol" role="img" aria-label={offer.title}>{artwork.symbol}</span>}
-          {artwork.accents?.map((src, index) => <Image key={src} src={src} alt="" aria-hidden="true" width={230} height={230} unoptimized className={`kd-accent accent-${index + 1}`} />)}
+    <article className={styles.page} lang={locale} dir={locale === "ar" ? "rtl" : "ltr"}>
+      <div className={styles.wrap}>
+        <div className={styles.top2}>
+          <Link href={offersPath} className={styles.back}><ArrowLeft size={18} strokeWidth={2.6} aria-hidden="true" className={styles.flip} /><span>{t.back}</span></Link>
+          <span className={styles.crumb}><bdi dir="auto">{crumb}</bdi></span>
         </div>
-        <div className="kd-info">
-          <div className="kd-merchant"><span className="kd-merchant__mark" aria-hidden="true">{merchantInitials(offer.merchant.name)}</span><div><strong><bdi dir="auto">{offer.merchant.name}</bdi></strong><span><bdi dir="auto">{merchantLocation || offer.merchant.city}</bdi></span></div></div>
-          <h1><bdi dir="auto">{offer.title}</bdi></h1>
-          <p className="kd-description"><bdi dir="auto">{offer.description}</bdi></p>
-          <div className="kd-facts">
-            <section className="kd-fact"><Icon name="clock" /><div><h2>{t.pickupWindowLabel}</h2><p><bdi dir="auto">{pickup}</bdi></p></div></section>
-            <section className={`kd-fact is-stock${soldOut ? " is-out" : ""}`}><Icon name="box" /><div><h2>{x.left}</h2><p>{soldOut ? <><bdi dir="auto">0</bdi> · {t.soldOut}</> : t.unitsAvailable.replace("{count}", String(offer.availableUnits))}</p></div></section>
-            <section className="kd-fact"><Icon name="pin" /><div><h2>{x.area}</h2><p><bdi dir="auto">{area}</bdi></p></div></section>
+
+        <div className={styles.dl}>
+          <div className={`${styles.stage} ${styles[`tone-${tone}`]}`} aria-label={offer.title}>
+            {offer.imageUrl
+              ? <Image src={offer.imageUrl} alt={offer.title} fill priority unoptimized sizes="(max-width: 900px) 100vw, 700px" className={styles.photo} />
+              : <OfferScene category={offer.category} />}
+            <Link href={offersPath} className={`${styles.circ} ${styles.circL}`} aria-label={t.back}><ArrowLeft size={22} strokeWidth={2.6} aria-hidden="true" className={styles.flip} /></Link>
+            <a className={`${styles.circ} ${styles.circR}`} href={whatsappUrl} target="_blank" rel="noopener noreferrer" aria-label={x.shareAria}>{shareIcon}</a>
+            <span className={styles.chipc}>{category}</span>
+            {hasOriginalPrice && discountPercent > 0 && <span className={styles.bigoff} aria-label={`−${discountPercent}%`}>−{discountPercent}%</span>}
+            <span className={styles.when2}><span className={styles.ci} aria-hidden="true"><Clock3 size={18} strokeWidth={2.4} /></span><bdi dir="auto">{pickup}</bdi></span>
           </div>
-          <section className="kd-buy" aria-label={t.basketPrice}>
-            <div className="kd-buy__price"><PriceSticker priceMinor={offer.priceMinor} originalPriceMinor={hasOriginalPrice ? offer.originalPriceMinor : null} locale={locale} size="lg" /></div>
-            <div className="kd-buy__action">
-              {hasOriginalPrice && savingsMinor > 0 && <p className="kd-saving">{x.saveBefore} <strong>{formatMad(savingsMinor, locale)}</strong> {x.saveAfter}</p>}
-              <div className="kd-buy__row">
-                {soldOut ? <span className="kd-reserve is-disabled" aria-disabled="true">{t.soldOut}</span> : <Link href={checkoutHref} className="kd-reserve">{x.reserve}</Link>}
-                <OfferMapButton locale={locale} mode="single" offer={offer} />
-                <a className="kd-share" href={whatsappUrl} target="_blank" rel="noopener noreferrer" aria-label={t.shareWhatsApp} title={t.shareWhatsApp}><Icon name="share" /></a>
+
+          <aside className={styles.aside} aria-label={t.basketPrice}>
+            <div className={styles.mer}>
+              <span className={styles.mark} aria-hidden="true">{merchantInitials(offer.merchant.name)}</span>
+              <div>
+                <strong><bdi dir="auto">{offer.merchant.name}</bdi></strong>
+                <span className={styles.l}><bdi dir="auto">{merchantLocation || offer.merchant.city}</bdi></span>
+              </div>
+              {distance && <span className={styles.dist}><MapPin size={15} strokeWidth={2.4} aria-hidden="true" /><bdi dir="ltr">{distance}</bdi></span>}
+            </div>
+
+            <div>
+              <p className={styles.kick2}>{category}</p>
+              <h1 className={styles.ttl}><bdi dir="auto">{offer.title}</bdi></h1>
+            </div>
+            <p className={styles.desc}><bdi dir="auto">{offer.description}</bdi></p>
+
+            <div className={styles.facts}>
+              <div className={styles.fact}>
+                <span className={`${styles.fi} ${styles.fiBread}`}><Clock3 size={18} strokeWidth={2.4} aria-hidden="true" /></span>
+                <div><small>{t.pickupWindowLabel}</small><b><bdi dir="auto">{pickup}</bdi></b></div>
+              </div>
+              <div className={`${styles.fact} ${hot || soldOut ? styles.hot : ""}`}>
+                <span className={`${styles.fi} ${styles.fiMeal}`}><Package size={18} strokeWidth={2.4} aria-hidden="true" /></span>
+                <div><small>{x.fact.left}</small><b>{lowCount}</b></div>
+              </div>
+              <div className={styles.fact}>
+                <span className={`${styles.fi} ${styles.fiGrocery}`}><MapPin size={18} strokeWidth={2.4} aria-hidden="true" /></span>
+                <div><small>{x.fact.area}</small><b><bdi dir="auto">{area}</bdi></b></div>
+              </div>
+            </div>
+
+            {ends && <div className={styles.cdPhone}>{ends}</div>}
+
+            <section className={styles.buy} aria-label={t.basketPrice}>
+              <div className={styles.bt}>
+                <div className={styles.bp}><span className={styles.lbl}>{t.basketPrice}</span><b>{priceNumber}<small>{price.currency}</small></b></div>
+                <div className={styles.bo}>
+                  {oldPrice && <del>{oldPrice}</del>}
+                  {savingsMinor > 0 && <span className={styles.sv}><LeafIcon />{x.saving(formatMad(savingsMinor, locale))}</span>}
+                </div>
+              </div>
+              {ends}
+              <div className={styles.acts}>
+                {soldOut
+                  ? <span className={styles.soldBtn} aria-disabled="true">{t.soldOut}</span>
+                  : <AddToCartButton item={item} locale={locale} variant="detail" />}
+                <a className={styles.sq} href="#pickup-map" aria-label={x.mapSq} title={x.mapSq}><MapPin size={22} strokeWidth={2.3} aria-hidden="true" /></a>
+                <a className={styles.sq} href={whatsappUrl} target="_blank" rel="noopener noreferrer" aria-label={t.shareWhatsApp} title={t.shareWhatsApp}>{shareIcon}</a>
+              </div>
+              {!soldOut && <Link className={styles.direct} href={checkoutHref}>{x.reserveOnly}</Link>}
+              <p className={styles.note}><Check size={16} strokeWidth={2.8} aria-hidden="true" />{x.note}</p>
+            </section>
+          </aside>
+
+          <section className={`${styles.sec} ${styles.how}`} aria-labelledby="how-title">
+            <h2 id="how-title">{x.howTitle}</h2>
+            <div className={styles.steps}>
+              <div className={styles.step}><span className={styles.n} aria-hidden="true">1</span><span className={`${styles.ic} ${styles.fiBread}`}><ShoppingBag size={22} strokeWidth={2.3} aria-hidden="true" /></span><div><h3>{x.steps[0].title}</h3><p>{x.steps[0].text}</p></div></div>
+              <div className={styles.step}><span className={styles.n} aria-hidden="true">2</span><span className={`${styles.ic} ${styles.fiGrocery}`}><QrCode size={22} strokeWidth={2.3} aria-hidden="true" /></span><div><h3>{x.steps[1].title}</h3><p>{x.steps[1].text}</p></div></div>
+              <div className={styles.step}><span className={styles.n} aria-hidden="true">3</span><span className={`${styles.ic} ${styles.fiMeal}`}><MapPin size={22} strokeWidth={2.3} aria-hidden="true" /></span><div><h3>{x.steps[2].title}</h3><p>{x.steps[2].text(pickup)}</p></div></div>
+            </div>
+          </section>
+
+          <section className={`${styles.sec} ${styles.knowSec}`} aria-labelledby="know-title">
+            <h2 id="know-title">{x.knowTitle}</h2>
+            <dl className={styles.know}>
+              <div className={styles.r}><dt>{x.content}</dt><dd>{offer.foodNotes ? <bdi dir="auto">{offer.foodNotes}</bdi> : t.notProvided}</dd></div>
+              <div className={styles.r}>
+                <dt>{t.allergens}</dt>
+                <dd>
+                  {allergensNotProvided
+                    ? <><span className={styles.unk}><CircleAlert size={14} strokeWidth={2.6} aria-hidden="true" />{t.notProvided}</span><small>{t.allergenUnknownNote}</small></>
+                    : <ul className={styles.allergens}>{offer.allergens.map((value) => <li key={value}><bdi dir="auto">{value}</bdi></li>)}</ul>}
+                </dd>
+              </div>
+              <div className={styles.r}><dt>{x.pickup}</dt><dd><bdi dir="auto">{pickupDetail}</bdi></dd></div>
+            </dl>
+          </section>
+
+          <section className={`${styles.sec} ${styles.mapSec}`} id="pickup-map" aria-labelledby="map-title">
+            <h2 id="map-title">{x.mapTitle}</h2>
+            <div className={styles.mapc}>
+              <div className={styles.mapVisual}>
+                <iframe
+                  className={styles.mapEmbed}
+                  src={embeddedMapUrl}
+                  title={x.mapAria(offer.merchant.name)}
+                  loading="lazy"
+                  referrerPolicy="no-referrer-when-downgrade"
+                  allowFullScreen
+                />
+                <span className={styles.mapLegend}><MapPin size={15} strokeWidth={2.5} aria-hidden="true" />{x.mapPickup}</span>
+              </div>
+              <div className={styles.tx2}>
+                <span className={styles.mapKicker}>{x.mapPickup}</span>
+                <b><bdi dir="auto">{offer.merchant.name}</bdi></b>
+                <span><bdi dir="auto">{address || t.notProvided}</bdi></span>
+                {distanceKm !== null && distance && <span className={styles.mapDistance}><MapPin size={14} strokeWidth={2.4} aria-hidden="true" /><bdi dir="ltr">{x.walk(distance, walkingMinutes(distanceKm))}</bdi></span>}
+                <a className={styles.go3} href={directionsUrl} target="_blank" rel="noopener noreferrer">
+                  <span>{x.mapCta}</span>
+                  <ExternalLink size={17} strokeWidth={2.4} aria-hidden="true" />
+                </a>
               </div>
             </div>
           </section>
-          <section className="kd-know" aria-labelledby="kd-know-title"><h2 id="kd-know-title">{x.goodToKnow}</h2><dl>
-            <div><dt>{t.foodNotes}</dt><dd>{offer.foodNotes ? <bdi dir="auto">{offer.foodNotes}</bdi> : t.notProvided}</dd></div>
-            <div><dt>{t.allergens}</dt><dd>{allergensNotProvided ? <><span className="kd-allergen-unknown">{t.notProvided}</span><small className="kd-allergen-note">{t.allergenUnknownNote}</small></> : <ul className="kd-allergens">{offer.allergens.map((value) => <li key={value}><bdi dir="auto">{value}</bdi></li>)}</ul>}</dd></div>
-            <div><dt>{x.pickup}</dt><dd><bdi dir="auto">{pickupDetail}</bdi></dd></div>
-          </dl></section>
         </div>
+
+        {related.length > 0 && (
+          <section className={styles.more2} aria-labelledby="more-title">
+            <p className={styles.kk}>{x.moreKicker}</p>
+            <h2 className={styles.h2} id="more-title">{x.moreTitle}</h2>
+            <div className={styles.relGrid}>
+              {related.slice(0, 4).map((other, index) => <OfferCard key={other.id} offer={other} locale={locale} staggerIndex={index} />)}
+            </div>
+            <RelatedRail offers={related} locale={locale} />
+          </section>
+        )}
+      </div>
+
+      <div className={styles.bar}>
+        <div className={styles.barPrice}>
+          <small>{t.basketPrice}</small>
+          <b>{priceNumber}<i>{price.currency}</i></b>
+        </div>
+        {soldOut
+          ? <span className={styles.soldBtn} aria-disabled="true">{t.soldOut}</span>
+          : <AddToCartButton item={item} locale={locale} variant="detail" className={styles.barBtn} />}
       </div>
     </article>
+  );
+}
+
+function LeafIcon() {
+  return (
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d="M5 19c0-8 5-13 14-14 0 9-5 14-14 14Z" /><path d="M5 19c3-4 6-6 9-8" />
+    </svg>
   );
 }

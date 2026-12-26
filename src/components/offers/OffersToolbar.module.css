@@ -1,0 +1,207 @@
+.fBar {
+  position: sticky;
+  top: 78px;
+  z-index: 40;
+  background: rgba(252, 244, 231, 0.94);
+  backdrop-filter: blur(12px);
+  border-bottom: 1px solid #e8dfcd;
+}
+
+.fIn {
+  max-width: var(--ko-max, 1240px);
+  margin: 0 auto;
+  padding: 12px var(--ko-gutter, 32px);
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.fSea {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 54px;
+  padding: 5px;
+  border-radius: 99px;
+  background: #fffdf8;
+  border: 2px solid #e8dfcd;
+}
+
+.fLoc {
+  height: 44px;
+  padding: 0 18px;
+  border-radius: 99px;
+  background: #fcf4e7;
+  border: 0;
+  font-size: 14px;
+  font-weight: 900;
+  color: #073324;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.fSea input {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  background: transparent;
+  font: 800 15px Nunito, sans-serif;
+  color: #073324;
+  outline: none;
+}
+
+.fGo {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: #fdbe2e;
+  border: 0;
+  display: grid;
+  place-items: center;
+  color: #073324;
+  cursor: pointer;
+}
+
+.fSeg {
+  display: flex;
+  gap: 4px;
+  padding: 5px;
+  border-radius: 99px;
+  background: #fffdf8;
+  border: 2px solid #e8dfcd;
+}
+
+.fSeg a {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  height: 44px;
+  padding: 0 18px;
+  border-radius: 99px;
+  font-size: 14px;
+  font-weight: 900;
+  color: #50665a;
+  text-decoration: none;
+}
+
+.fSeg a.on {
+  background: #073324;
+  color: #fcf4e7;
+}
+
+.fSeg a small {
+  display: grid;
+  place-items: center;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 5px;
+  border-radius: 99px;
+  background: rgba(252, 244, 231, 0.2);
+  font-size: 11px;
+  font-weight: 1000;
+}
+
+.fTog {
+  display: flex;
+  gap: 4px;
+  padding: 5px;
+  border-radius: 99px;
+  background: #fffdf8;
+  border: 2px solid #e8dfcd;
+}
+
+.fTog a {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 44px;
+  padding: 0 18px;
+  border-radius: 99px;
+  font-size: 14px;
+  font-weight: 900;
+  color: #50665a;
+  text-decoration: none;
+}
+
+.fTog a.on {
+  background: #073324;
+  color: #fcf4e7;
+}
+
+.fCat {
+  background: #fcf4e7;
+  border-bottom: 1px solid #e8dfcd;
+}
+
+.fCat .fIn {
+  padding: 10px var(--ko-gutter, 32px);
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.fCat .fIn::-webkit-scrollbar {
+  display: none;
+}
+
+.fCat a {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 40px;
+  padding: 0 16px;
+  border-radius: 99px;
+  border: 2px solid #e8dfcd;
+  background: #fffdf8;
+  font-size: 14px;
+  font-weight: 900;
+  color: #073324;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.fCat a.on {
+  background: #073324;
+  border-color: #073324;
+  color: #fcf4e7;
+}
+
+@media (max-width: 1024px) {
+  .fIn { padding: 10px 16px; flex-wrap: wrap; }
+  .fSea { flex: 1 1 100%; }
+  .fSeg, .fTog { display: flex; }
+  .fSeg a, .fTog a { padding-inline: 13px; font-size: 13px; }
+}
+@media (max-width: 640px) {
+  .fBar { top: 78px; }
+  .fIn { gap: 8px; padding: 8px 12px; }
+  .fSea { height: 48px; }
+  .fLoc { height: 38px; padding-inline: 11px; font-size: 12px; }
+  .fSea input { font-size: 13px; }
+  .fGo { width: 38px; height: 38px; flex: 0 0 38px; }
+  .fSeg { flex: 1; min-width: 0; justify-content: space-between; }
+  .fSeg a { flex: 1; justify-content: center; gap: 4px; min-width: 0; height: 36px; padding-inline: 5px; font-size: 11px; }
+  .fTog { flex: 0 0 auto; }
+  .fTog a { height: 36px; padding-inline: 9px; font-size: 11px; }
+  .fCat .fIn { padding: 7px 12px; }
+  .fCat a { height: 36px; padding-inline: 11px; font-size: 12px; }
+}
+
+@media (max-width: 640px) {
+  .fLoc {
+    padding-inline: 12px;
+    font-size: 13px;
+  }
+}
+
+.desktopLoc { flex: 0 0 auto; }
+.mobileLoc { display: none; }
+.desktopLoc :global(button) { height: 44px; padding-inline: 11px; border: 0; border-radius: 99px; background: #fcf4e7; color: #073324; font-size: 12px; font-weight: 900; }
+@media (max-width: 640px) {
+  .desktopLoc { display: none; }
+  .mobileLoc { display: block; flex: 0 0 auto; }
+  .mobileLoc :global(button) { min-height: 36px; height: 36px; padding-inline: 10px; border: 2px solid #fdbe2e; background: #fff7de; color: #123e2d; font-size: 11px; }
+}
