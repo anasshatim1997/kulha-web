@@ -64,21 +64,38 @@ export function SessionProvider({ children }: { children: ReactNode }) {
   }, []);
 
   useEffect(() => {
-    const handleEmailVerified = async (event: StorageEvent) => {
-      if (event.key !== "kulha:email-verified" || !event.newValue) return;
+    let handling = false;
+    const handleEmailVerified = async () => {
+      if (handling || !window.localStorage.getItem("kulha:email-verified")) return;
+      handling = true;
+      window.localStorage.removeItem("kulha:email-verified");
       const user = await reload();
-      if (!user) return;
+      if (!user) {
+        window.dispatchEvent(new Event("kulha:navigation-start"));
+        router.replace("/login?verified=1");
+        handling = false;
+        return;
+      }
       const savedNext = window.localStorage.getItem("kulha:after-verification-path");
       window.localStorage.removeItem("kulha:after-verification-path");
-      const merchantDashboard = savedNext && /^\/(?:en\/|ar\/)?merchant\/dashboard$/.test(savedNext)
+      const merchantDashboard = savedNext && /^\\/(?:en\\/|ar\\/)?merchant\\/dashboard$/.test(savedNext)
         ? savedNext
         : null;
       const destination = merchantDashboard ?? (user.roles.includes("MERCHANT") ? "/merchant/dashboard" : "/offers");
       window.dispatchEvent(new Event("kulha:navigation-start"));
       router.replace(destination);
+      handling = false;
     };
-    window.addEventListener("storage", handleEmailVerified);
-    return () => window.removeEventListener("storage", handleEmailVerified);
+    const handleStorage = (event: StorageEvent) => {
+      if (event.key === "kulha:email-verified" && event.newValue) void handleEmailVerified();
+    };
+    const handleFocus = () => void handleEmailVerified();
+    window.addEventListener("storage", handleStorage);
+    window.addEventListener("focus", handleFocus);
+    return () => {
+      window.removeEventListener("storage", handleStorage);
+      window.removeEventListener("focus", handleFocus);
+    };
   }, [reload, router]);
 
   const value = useMemo(() => ({ state, reload, signOut }), [state, reload, signOut]);
