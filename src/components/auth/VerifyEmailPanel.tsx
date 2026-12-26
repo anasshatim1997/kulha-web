@@ -1,8 +1,6 @@
 "use client";
 
-import { useRouter } from "next/navigation";
-import { useState } from "react";
-import { useSession } from "@/components/session/SessionProvider";
+import { useEffect, useRef, useState } from "react";
 import { Alert } from "@/components/ui/Alert";
 import { Button, LinkButton } from "@/components/ui/Button";
 import { ApiError, authApi } from "@/lib/api/client";
@@ -17,12 +15,49 @@ const t = messages.auth.verify;
 export function VerifyEmailPanel() {
   const { token, ready } = useEmailTokenFragment();
   const toast = useToast();
-  const router = useRouter();
-  const { reload } = useSession();
   const [status, setStatus] = useState<"idle" | "pending" | "done" | "signedIn" | "invalid">("idle");
   const [error, setError] = useState<string | null>(null);
+  const attemptedToken = useRef<string | null>(null);
 
-  if (!ready) {
+  useEffect(() => {
+    if (!ready || !token || attemptedToken.current === token) return;
+    attemptedToken.current = token;
+    let cancelled = false;
+
+    async function verify() {
+      setStatus("pending");
+      setError(null);
+      try {
+        const result = await authApi.verifyEmail(token);
+        if (cancelled) return;
+        if (result.signedIn) {
+          setStatus("signedIn");
+          window.localStorage.setItem("kulha:email-verified", String(Date.now()));
+          toast.success({ title: t.doneSignedIn });
+          return;
+        }
+        setStatus("done");
+        toast.success({ title: t.done });
+      } catch (e) {
+        if (cancelled) return;
+        if (e instanceof ApiError && e.status === 400) {
+          setStatus("invalid");
+        } else {
+          setError(describeError(e));
+          toast.error({ title: messages.errors.generic, description: describeError(e) });
+          setStatus("idle");
+          attemptedToken.current = null;
+        }
+      }
+    }
+
+    void verify();
+    return () => {
+      cancelled = true;
+    };
+  }, [ready, token, toast]);
+
+  if (!ready || (token && status === "idle")) {
     return <p className="text-sm text-forest-600">{messages.common.loading}</p>;
   }
 
@@ -35,35 +70,8 @@ export function VerifyEmailPanel() {
     );
   }
 
-  async function confirm() {
-    setStatus("pending");
-    setError(null);
-    try {
-      const result = await authApi.verifyEmail(token as string);
-      if (result.signedIn) {
-        const user = await reload();
-        const savedNext = window.localStorage.getItem("kulha:after-verification-path");
-        window.localStorage.removeItem("kulha:after-verification-path");
-        const merchantApplicationPath = savedNext && /^\/(?:en\/|ar\/)?merchant\/dashboard$/.test(savedNext)
-          ? savedNext
-          : null;
-        setStatus("signedIn");
-        toast.success({ title: t.doneSignedIn });
-        window.dispatchEvent(new Event("kulha:navigation-start"));
-        router.replace(merchantApplicationPath ?? (user?.roles.includes("MERCHANT") ? "/merchant/dashboard" : "/offers"));
-        return;
-      }
-      setStatus("done");
-      toast.success({ title: t.done });
-    } catch (e) {
-      if (e instanceof ApiError && e.status === 400) {
-        setStatus("invalid");
-      } else {
-        setError(describeError(e));
-        toast.error({ title: messages.errors.generic, description: describeError(e) });
-        setStatus("idle");
-      }
-    }
+  if (status === "pending") {
+    return <p className="text-sm text-forest-600">{t.submitting}</p>;
   }
 
   if (status === "signedIn") {
@@ -103,8 +111,8 @@ export function VerifyEmailPanel() {
   return (
     <div className="space-y-5">
       {error && <Alert tone="error">{error}</Alert>}
-      <Button type="button" variant="accent" loading={status === "pending"} onClick={() => void confirm()} className="w-full">
-        {status === "pending" ? t.submitting : t.submit}
+      <Button type="button" variant="accent" loading className="w-full">
+        {t.submitting}
       </Button>
     </div>
   );
