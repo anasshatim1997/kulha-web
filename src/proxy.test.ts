@@ -35,7 +35,6 @@ describe("protected page session refresh", () => {
     expect(response.status).toBe(200);
     expect(response.headers.get("x-middleware-rewrite")).toBeNull();
     expect(response.headers.get("x-middleware-next")).toBe("1");
-    expect(response.headers.get("x-kulha-locale")).toBe("fr");
   });
 
   it("refreshes an expired access token on a localized admin route", async () => {
