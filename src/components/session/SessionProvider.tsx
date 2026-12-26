@@ -17,7 +17,6 @@ export type SessionState = { status: "loading" } | { status: "anonymous" } | { s
 
 type SessionValue = {
   state: SessionState;
-  /** Loads the current user again, for example right after a login. */
   reload: () => Promise<Me | null>;
   signOut: () => Promise<void>;
 };
@@ -63,6 +62,24 @@ export function SessionProvider({ children }: { children: ReactNode }) {
       cancelled = true;
     };
   }, []);
+
+  useEffect(() => {
+    const handleEmailVerified = async (event: StorageEvent) => {
+      if (event.key !== "kulha:email-verified" || !event.newValue) return;
+      const user = await reload();
+      if (!user) return;
+      const savedNext = window.localStorage.getItem("kulha:after-verification-path");
+      window.localStorage.removeItem("kulha:after-verification-path");
+      const merchantDashboard = savedNext && /^\/(?:en\/|ar\/)?merchant\/dashboard$/.test(savedNext)
+        ? savedNext
+        : null;
+      const destination = merchantDashboard ?? (user.roles.includes("MERCHANT") ? "/merchant/dashboard" : "/offers");
+      window.dispatchEvent(new Event("kulha:navigation-start"));
+      router.replace(destination);
+    };
+    window.addEventListener("storage", handleEmailVerified);
+    return () => window.removeEventListener("storage", handleEmailVerified);
+  }, [reload, router]);
 
   const value = useMemo(() => ({ state, reload, signOut }), [state, reload, signOut]);
   return <SessionContext.Provider value={value}>{children}</SessionContext.Provider>;
